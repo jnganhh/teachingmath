@@ -51,109 +51,220 @@
     @media (prefers-reduced-motion: reduce) { .comic-btn { transition: none; } }
   </style>
 </head>
-<body class="bg-yellow-50 text-slate-900 font-sans min-h-screen p-3 sm:p-5">
-  <main class="max-w-7xl mx-auto space-y-4">
-    <header class="bg-white rounded-xl comic-border p-3.5 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-3">
-      <div>
-        <div class="flex items-center gap-2 flex-wrap">
-          <a href="index.html" class="px-2.5 py-1 text-xs font-black rounded-lg bg-slate-100 hover:bg-slate-200 border-2 border-slate-800">← Hub</a>
-          <span class="px-2.5 py-1 text-xs font-black uppercase rounded bg-blue-100 text-blue-900 border-2 border-slate-800">Ontario MPM2D</span>
-          <span class="px-2.5 py-1 text-xs font-black rounded bg-purple-100 text-purple-900 border-2 border-slate-800">Building Thinking Classrooms</span>
+<body class="bg-yellow-50 text-slate-800 font-sans min-h-screen flex flex-col">
+  <!-- Strict 3-Zone Sticky Top Navigation Bar (matching RatioStrings) -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b-[3px] border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-6">
+      <!-- Zone 1: Back to Hub + Wordmark -->
+      <div class="flex items-center gap-3 shrink-0">
+        <a href="index.html" class="text-xs font-black px-2.5 py-1 rounded-lg border-2 border-slate-800 shadow-[2px_2px_0px_#1e293b] bg-yellow-50 hover:bg-yellow-100 text-slate-800 transition-all whitespace-nowrap shrink-0">← Hub</a>
+        <button type="button" data-view-tab="library" class="text-lg sm:text-xl font-black tracking-tight text-blue-600 hover:text-blue-700 whitespace-nowrap shrink-0">AlgebraStrings</button>
+      </div>
+
+      <!-- Zone 2: Clean Single-Line Navigation Links -->
+      <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-7 text-sm font-bold">
+        <button type="button" data-view-tab="library" class="nav-tab py-1 border-b-2 transition-colors whitespace-nowrap shrink-0 text-blue-700 border-blue-600 font-black">Library</button>
+        <button type="button" data-view-tab="detail" class="nav-tab py-1 border-b-2 transition-colors whitespace-nowrap shrink-0 text-slate-600 border-transparent hover:text-blue-600">Sequence Stage</button>
+        <button type="button" data-view-tab="plan" class="nav-tab py-1 border-b-2 transition-colors whitespace-nowrap shrink-0 text-slate-600 border-transparent hover:text-blue-600">My Plan (<span id="planCountNav">0</span>)</button>
+      </nav>
+
+      <!-- Zone 3: 1 Primary Action -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" data-action="custom" id="customOpenBtn" aria-haspopup="dialog" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-blue-600 text-white text-xs sm:text-sm font-black border-2 border-slate-800 shadow-[3px_3px_0px_#1e293b] hover:bg-blue-700 transition-all whitespace-nowrap shrink-0">+ Create String</button>
+      </div>
+    </div>
+    <!-- Mobile Nav Strip -->
+    <div class="md:hidden border-t border-slate-200 px-4 py-2 flex items-center justify-around gap-3 text-xs font-black bg-white">
+      <button type="button" data-view-tab="library" class="nav-tab-mobile text-blue-700">Library</button>
+      <button type="button" data-view-tab="detail" class="nav-tab-mobile text-slate-600">Sequence Stage</button>
+      <button type="button" data-view-tab="plan" class="nav-tab-mobile text-slate-600">My Plan (<span id="planCountMobile">0</span>)</button>
+    </div>
+  </header>
+
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5 flex-1">
+    <p id="mathStatus" role="status" class="p-3 rounded-lg bg-amber-100 border-2 border-slate-800 text-sm font-bold" hidden>Math typesetting could not load. Expressions are shown as entered.</p>
+    <p id="libraryStatus" role="status" class="p-3 rounded-lg bg-amber-100 border-2 border-slate-800 text-sm font-bold" hidden></p>
+
+    <!-- VIEW 1: LIBRARY VIEW -->
+    <section id="libraryView" class="space-y-5" aria-label="Problem string library">
+      <div class="bg-white rounded-xl comic-border p-5 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap mb-2">
+            <span class="px-2.5 py-0.5 text-xs font-black uppercase rounded-full bg-blue-100 text-blue-900 border-2 border-slate-800">Ontario MPM2D</span>
+            <span class="px-2.5 py-0.5 text-xs font-black rounded-full bg-purple-100 text-purple-900 border-2 border-slate-800">Building Thinking Classrooms</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-black text-slate-900">Algebra Problem String Library</h1>
+          <p class="text-sm text-slate-600 font-medium mt-1">Browse sequenced problem strings by topic, build a multi-string lesson plan, or launch full-screen classroom projection.</p>
         </div>
-        <h1 class="text-xl sm:text-3xl font-black text-blue-700 mt-2">🔗 Algebra Problem String Presenter</h1>
-        <p class="text-sm text-slate-700 mt-1">On the stage, <kbd>Space</kbd> or <kbd>→</kbd> reveals the next problem. <kbd>←</kbd> or <kbd>Backspace</kbd> goes back.</p>
+        <div class="w-full lg:w-80 shrink-0">
+          <label for="librarySearchInput" class="sr-only">Search problem strings</label>
+          <input id="librarySearchInput" type="search" placeholder="Search title, topic, or goal..." class="w-full px-3.5 py-2.5 text-sm font-bold rounded-lg border-2 border-slate-800 bg-yellow-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600" />
+        </div>
       </div>
-      <div class="flex flex-wrap items-center gap-2">
-        <button type="button" data-action="sketch" id="sketchToggleBtn" aria-controls="sketchPadSection" aria-expanded="false" class="px-3 py-2 text-sm font-black rounded-lg bg-amber-200 comic-btn">✏️ Show Sketch Pad</button>
-        <button type="button" data-action="custom" id="customOpenBtn" aria-haspopup="dialog" class="px-3 py-2 text-sm font-black rounded-lg bg-purple-100 text-purple-900 comic-btn">Custom Strings</button>
-        <button type="button" data-action="projector" id="projectorBtn" aria-pressed="false" class="px-3 py-2 text-sm font-black rounded-lg bg-slate-800 text-white comic-btn">Large Font</button>
-        <button type="button" data-action="refresh" class="px-3 py-2 text-sm font-black rounded-lg bg-cyan-100 text-cyan-950 comic-btn" title="Reload the latest version">Refresh</button>
+
+      <div class="bg-white rounded-xl comic-border p-4 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5" id="unitFilterBar" aria-label="Topics" role="group"></div>
+          <span id="libraryMatchCount" class="text-xs font-black text-slate-500"></span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="stringSelectorGrid"></div>
       </div>
-    </header>
-
-    <p id="mathStatus" role="status" class="p-3 rounded-lg bg-amber-100 text-sm font-bold" hidden>Math typesetting could not load. Expressions are shown as entered.</p>
-    <p id="libraryStatus" role="status" class="p-3 rounded-lg bg-amber-100 text-sm font-bold" hidden></p>
-
-    <section class="bg-white rounded-xl comic-border p-3 sm:p-4 space-y-3" aria-label="Browse problem strings">
-      <div class="flex flex-wrap items-center gap-1.5" id="unitFilterBar" aria-label="Topics" role="group"></div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 p-1 max-h-48 overflow-y-auto" id="stringSelectorGrid"></div>
     </section>
 
-    <div id="mainWorkspace" class="grid grid-cols-1 items-start gap-4">
-      <section id="presenterStage" tabindex="0" aria-labelledby="activeStringTitle" aria-keyshortcuts="Space ArrowRight ArrowLeft Backspace" class="min-w-0 bg-white rounded-xl comic-border p-3 sm:p-5 space-y-4">
-        <div class="flex flex-wrap items-start justify-between gap-3 border-b-2 border-slate-200 pb-3">
-          <div class="min-w-0 max-w-full">
-            <span id="activeStringUnit" class="px-2 py-0.5 text-xs font-black uppercase rounded bg-blue-100 text-blue-900 border border-slate-800"></span>
-            <h2 id="activeStringTitle" class="text-lg sm:text-2xl font-black mt-1 break-words"></h2>
-            <p id="activeStringGoal" class="math-text text-sm font-bold text-slate-700 mt-1"></p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" data-action="back" id="stepBackBtn" class="px-3 py-2 text-sm font-black rounded-lg bg-slate-100 comic-btn">← Back</button>
-            <button type="button" data-action="next" id="revealNextBtn" class="px-3 py-2 text-sm font-black rounded-lg bg-emerald-700 text-white comic-btn">Reveal Next</button>
-            <button type="button" data-action="all-steps" id="revealAllBtn" class="px-3 py-2 text-sm font-black rounded-lg bg-blue-100 text-blue-900 comic-btn">Reveal All Steps</button>
-            <button type="button" data-action="all-answers" id="allAnswersBtn" aria-controls="stepsContainer" title="Show or hide answers to revealed problems" class="px-3 py-2 text-sm font-black rounded-lg bg-purple-100 text-purple-900 comic-btn">Show All Answers</button>
-            <button type="button" data-action="reset" class="px-3 py-2 text-sm font-black rounded-lg bg-slate-100 comic-btn">Reset</button>
-          </div>
-          <p id="stepCounter" role="status" class="text-sm font-bold text-slate-700"></p>
+    <!-- VIEW 2: SEQUENCE / DETAIL VIEW -->
+    <section id="detailView" class="space-y-4" hidden>
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <button type="button" data-view-tab="library" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-black rounded-lg bg-white border-2 border-slate-800 shadow-[2px_2px_0px_#1e293b] hover:bg-yellow-50">← Back to Library</button>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" data-action="toggle-plan-active" id="togglePlanActiveBtn" class="px-3 py-2 text-xs sm:text-sm font-black rounded-lg bg-white comic-btn">+ Add to Plan</button>
+          <button type="button" data-action="sketch" id="sketchToggleBtn" aria-controls="sketchPadSection" aria-expanded="false" class="px-3 py-2 text-xs sm:text-sm font-black rounded-lg bg-amber-200 comic-btn">✏️ Show Sketch Pad</button>
+          <button type="button" data-action="projector" id="projectorBtn" aria-pressed="false" class="px-3 py-2 text-xs sm:text-sm font-black rounded-lg bg-slate-800 text-white comic-btn">Large Font</button>
+          <button type="button" data-action="launch-present" class="px-3.5 py-2 text-xs sm:text-sm font-black rounded-lg bg-blue-600 text-white comic-btn">▶ Project String</button>
         </div>
+      </div>
 
-        <ol id="stepsContainer" class="space-y-3"></ol>
-        <section id="consolidationBox" class="p-3.5 rounded-xl bg-amber-50 border-2 border-slate-800" aria-labelledby="consolidationHeading" hidden>
-          <h3 id="consolidationHeading" class="text-sm font-black text-amber-900">💡 Consolidation question</h3>
-          <p id="consolidationText" class="math-text step-note text-sm text-slate-800 mt-1"></p>
+      <div id="mainWorkspace" class="grid grid-cols-1 items-start gap-5">
+        <section id="presenterStage" tabindex="0" aria-labelledby="activeStringTitle" aria-keyshortcuts="Space ArrowRight ArrowLeft Backspace" class="min-w-0 bg-white rounded-xl comic-border p-4 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-3 border-b-2 border-slate-200 pb-4">
+            <div class="min-w-0 max-w-full">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span id="activeStringUnit" class="px-2.5 py-0.5 text-xs font-black uppercase rounded-full bg-blue-100 text-blue-900 border-2 border-slate-800"></span>
+                <span id="stepCounter" role="status" class="text-xs font-black text-slate-600"></span>
+              </div>
+              <h2 id="activeStringTitle" class="text-xl sm:text-2xl font-black mt-2 break-words text-slate-900"></h2>
+              <p id="activeStringGoal" class="math-text text-sm font-bold text-slate-600 mt-1"></p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" data-action="back" id="stepBackBtn" class="px-3 py-2 text-xs sm:text-sm font-black rounded-lg bg-slate-100 comic-btn">← Back</button>
+              <button type="button" data-action="next" id="revealNextBtn" class="px-3 py-2 text-xs sm:text-sm font-black rounded-lg bg-emerald-700 text-white comic-btn">Reveal Next</button>
+              <button type="button" data-action="all-steps" id="revealAllBtn" class="px-3 py-2 text-xs sm:text-sm font-black rounded-lg bg-blue-100 text-blue-900 comic-btn">Reveal All Steps</button>
+              <button type="button" data-action="all-answers" id="allAnswersBtn" aria-controls="stepsContainer" title="Show or hide answers to revealed problems" class="px-3 py-2 text-xs sm:text-sm font-black rounded-lg bg-purple-100 text-purple-900 comic-btn">Show All Answers</button>
+              <button type="button" data-action="reset" class="px-3 py-2 text-xs sm:text-sm font-black rounded-lg bg-slate-100 comic-btn">Reset</button>
+            </div>
+          </div>
+
+          <p class="text-xs font-bold text-slate-500">Keyboard on stage: <kbd class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-300">Space</kbd> / <kbd class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-300">→</kbd> next · <kbd class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-300">←</kbd> back</p>
+
+          <ol id="stepsContainer" class="space-y-3"></ol>
+          <section id="consolidationBox" class="p-4 rounded-xl bg-amber-50 border-2 border-slate-800" aria-labelledby="consolidationHeading" hidden>
+            <h3 id="consolidationHeading" class="text-sm font-black text-amber-900">💡 Consolidation Question</h3>
+            <p id="consolidationText" class="math-text step-note text-sm text-slate-800 mt-1"></p>
+          </section>
         </section>
-      </section>
 
-      <section id="sketchPadSection" class="min-w-0 bg-white rounded-xl comic-border p-3 sm:p-4 space-y-3 lg:sticky lg:top-3" aria-labelledby="sketchHeading" hidden>
-        <h2 id="sketchHeading" class="text-base font-black">✏️ Teacher Sketch Pad</h2>
-        <div id="sketchTools" class="flex flex-wrap items-end gap-x-3 gap-y-2">
-          <div class="flex flex-wrap items-center gap-0.5" role="group" aria-label="Pen colour">
-            <button type="button" data-colour="#0f172a" aria-label="Black pen" aria-pressed="true" class="pen-swatch"><span class="bg-slate-900"></span></button>
-            <button type="button" data-colour="#2563eb" aria-label="Blue pen" aria-pressed="false" class="pen-swatch"><span class="bg-blue-600"></span></button>
-            <button type="button" data-colour="#dc2626" aria-label="Red pen" aria-pressed="false" class="pen-swatch"><span class="bg-red-600"></span></button>
-            <button type="button" data-colour="#15803d" aria-label="Green pen" aria-pressed="false" class="pen-swatch"><span class="bg-green-700"></span></button>
+        <section id="sketchPadSection" class="min-w-0 bg-white rounded-xl comic-border p-3 sm:p-4 space-y-3 lg:sticky lg:top-20" aria-labelledby="sketchHeading" hidden>
+          <h2 id="sketchHeading" class="text-base font-black">✏️ Teacher Sketch Pad</h2>
+          <div id="sketchTools" class="flex flex-wrap items-end gap-x-3 gap-y-2">
+            <div class="flex flex-wrap items-center gap-0.5" role="group" aria-label="Pen colour">
+              <button type="button" data-colour="#0f172a" aria-label="Black pen" aria-pressed="true" class="pen-swatch"><span class="bg-slate-900"></span></button>
+              <button type="button" data-colour="#2563eb" aria-label="Blue pen" aria-pressed="false" class="pen-swatch"><span class="bg-blue-600"></span></button>
+              <button type="button" data-colour="#dc2626" aria-label="Red pen" aria-pressed="false" class="pen-swatch"><span class="bg-red-600"></span></button>
+              <button type="button" data-colour="#15803d" aria-label="Green pen" aria-pressed="false" class="pen-swatch"><span class="bg-green-700"></span></button>
+            </div>
+            <label class="text-xs font-bold" for="penWidth">Thickness
+              <select id="penWidth" class="block min-h-11 mt-0.5 px-2 rounded-lg bg-white border-2 border-slate-800 text-sm">
+                <option value="3">Thin</option>
+                <option value="6" selected>Medium</option>
+                <option value="12">Thick</option>
+              </select>
+            </label>
+            <label class="text-xs font-bold" for="sketchBackground">Background
+              <select id="sketchBackground" class="block min-h-11 mt-0.5 px-2 rounded-lg bg-white border-2 border-slate-800 text-sm">
+                <option value="blank">Blank</option>
+                <option value="dots">Dot Grid</option>
+                <option value="axes">Coordinate Axes</option>
+              </select>
+            </label>
+            <button type="button" data-action="eraser" id="eraserBtn" aria-pressed="false" class="px-2.5 py-1 text-sm font-bold rounded-lg bg-amber-100 comic-btn">Eraser</button>
+            <button type="button" data-action="undo-sketch" id="undoSketchBtn" class="px-2.5 py-1 text-sm font-bold rounded-lg bg-blue-100 comic-btn" disabled>Undo</button>
+            <button type="button" data-action="clear-sketch" id="clearSketchBtn" class="px-2.5 py-1 text-sm font-bold rounded-lg bg-red-100 text-red-900 comic-btn" disabled>Clear</button>
           </div>
-          <label class="text-xs font-bold" for="penWidth">Thickness
-            <select id="penWidth" class="block min-h-11 mt-0.5 px-2 rounded-lg bg-white border-2 border-slate-800 text-sm">
-              <option value="3">Thin</option>
-              <option value="6" selected>Medium</option>
-              <option value="12">Thick</option>
-            </select>
-          </label>
-          <label class="text-xs font-bold" for="sketchBackground">Background
-            <select id="sketchBackground" class="block min-h-11 mt-0.5 px-2 rounded-lg bg-white border-2 border-slate-800 text-sm">
-              <option value="blank">Blank</option>
-              <option value="dots">Dot Grid</option>
-              <option value="axes">Coordinate Axes</option>
-            </select>
-          </label>
-          <button type="button" data-action="eraser" id="eraserBtn" aria-pressed="false" class="px-2.5 py-1 text-sm font-bold rounded-lg bg-amber-100 comic-btn">Eraser</button>
-          <button type="button" data-action="undo-sketch" id="undoSketchBtn" class="px-2.5 py-1 text-sm font-bold rounded-lg bg-blue-100 comic-btn" disabled>Undo</button>
-          <button type="button" data-action="clear-sketch" id="clearSketchBtn" class="px-2.5 py-1 text-sm font-bold rounded-lg bg-red-100 text-red-900 comic-btn" disabled>Clear</button>
+          <p id="sketchStatus" role="status" class="sr-only"></p>
+          <div class="sketch-surface bg-slate-50 rounded-xl border-2 border-slate-800 overflow-hidden">
+            <svg viewBox="0 0 900 600" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <pattern id="sketchDots" width="30" height="30" patternUnits="userSpaceOnUse">
+                  <circle cx="15" cy="15" r="2.5" fill="#94a3b8"/>
+                </pattern>
+                <pattern id="sketchGrid" width="30" height="30" patternUnits="userSpaceOnUse">
+                  <path d="M30 0H0V30" fill="none" stroke="#cbd5e1" stroke-width="2"/>
+                </pattern>
+              </defs>
+              <rect id="sketchDotLayer" width="900" height="600" fill="url(#sketchDots)" hidden/>
+              <g id="sketchAxesLayer" hidden>
+                <rect width="900" height="600" fill="url(#sketchGrid)"/>
+                <path d="M30 300H870 M450 570V30 M855 288L870 300L855 312 M438 45L450 30L462 45" fill="none" stroke="#475569" stroke-width="4"/>
+                <g fill="#334155" font-size="23" font-weight="bold"><text x="870" y="277">x</text><text x="470" y="45">y</text><text x="427" y="328">0</text></g>
+              </g>
+            </svg>
+            <canvas id="sketchCanvas" role="img" aria-label="Teacher’s live drawing">The sketch pad requires canvas support.</canvas>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- VIEW 3: MY PLAN (MULTI-STRING LESSON QUEUE) -->
+    <section id="planView" class="space-y-5" hidden aria-label="My Lesson Plan">
+      <div class="bg-white rounded-xl comic-border p-5 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="text-2xl font-black text-slate-900">My Lesson Plan</h2>
+          <p class="text-sm text-slate-600 font-medium mt-1">Queue multiple problem strings and project them back-to-back in full-screen Classroom Projection Mode.</p>
         </div>
-        <p id="sketchStatus" role="status" class="sr-only"></p>
-        <div class="sketch-surface bg-slate-50 rounded-xl border-2 border-slate-800 overflow-hidden">
-          <svg viewBox="0 0 900 600" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <pattern id="sketchDots" width="30" height="30" patternUnits="userSpaceOnUse">
-                <circle cx="15" cy="15" r="2.5" fill="#94a3b8"/>
-              </pattern>
-              <pattern id="sketchGrid" width="30" height="30" patternUnits="userSpaceOnUse">
-                <path d="M30 0H0V30" fill="none" stroke="#cbd5e1" stroke-width="2"/>
-              </pattern>
-            </defs>
-            <rect id="sketchDotLayer" width="900" height="600" fill="url(#sketchDots)" hidden/>
-            <g id="sketchAxesLayer" hidden>
-              <rect width="900" height="600" fill="url(#sketchGrid)"/>
-              <path d="M30 300H870 M450 570V30 M855 288L870 300L855 312 M438 45L450 30L462 45" fill="none" stroke="#475569" stroke-width="4"/>
-              <g fill="#334155" font-size="23" font-weight="bold"><text x="870" y="277">x</text><text x="470" y="45">y</text><text x="427" y="328">0</text></g>
-            </g>
-          </svg>
-          <canvas id="sketchCanvas" role="img" aria-label="Teacher’s live drawing">The sketch pad requires canvas support.</canvas>
+        <div class="flex items-center gap-2">
+          <button type="button" data-action="clear-plan" id="clearPlanBtn" class="px-3.5 py-2 text-sm font-black rounded-lg bg-red-100 text-red-900 comic-btn">Clear Plan</button>
+          <button type="button" data-action="project-plan" id="projectPlanBtn" class="px-4 py-2 text-sm font-black rounded-lg bg-blue-600 text-white comic-btn">▶ Project Full Plan</button>
         </div>
-      </section>
-    </div>
+      </div>
+      <div id="planListContainer" class="space-y-3"></div>
+    </section>
   </main>
+
+  <!-- FULL-SCREEN CLASSROOM PROJECTION OVERLAY (matching RatioStrings PresentMode) -->
+  <div id="presentOverlay" class="fixed inset-0 z-50 flex flex-col bg-slate-950 text-slate-100" hidden>
+    <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-3 border-b border-slate-800 bg-slate-900/90">
+      <div class="flex items-center gap-3 min-w-0">
+        <span id="presentSetBadge" class="px-2.5 py-0.5 text-xs font-black rounded-full bg-blue-600 text-white shrink-0" hidden></span>
+        <span id="presentUnitBadge" class="px-2.5 py-0.5 text-xs font-black uppercase rounded-full bg-slate-800 text-blue-300 border border-slate-700 shrink-0"></span>
+        <h2 id="presentTitle" class="text-base sm:text-lg font-black truncate"></h2>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" data-action="present-prev-string" id="presentPrevStringBtn" class="px-2.5 py-1.5 text-xs font-bold rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700" hidden>« Prev String</button>
+        <button type="button" data-action="present-next-string" id="presentNextStringBtn" class="px-2.5 py-1.5 text-xs font-bold rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700" hidden>Next String »</button>
+        <button type="button" data-action="present-theme" id="presentThemeBtn" class="px-2.5 py-1.5 text-xs font-bold rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700">☀️ Light</button>
+        <button type="button" data-action="exit-present" class="px-3 py-1.5 text-xs font-black rounded-lg bg-red-600 hover:bg-red-700 text-white">✕ Exit (Esc)</button>
+      </div>
+    </div>
+
+    <div class="flex-1 overflow-y-auto px-6 sm:px-12 py-8 max-w-5xl w-full mx-auto flex flex-col justify-between gap-8">
+      <div class="space-y-6">
+        <div id="presentPrevList" class="space-y-3 opacity-80"></div>
+        <div id="presentCurrentCard" class="p-6 sm:p-8 rounded-2xl border-2 border-blue-500 bg-slate-900/90 space-y-4 shadow-xl">
+          <div class="flex items-center justify-between gap-2">
+            <span id="presentStepBadge" class="text-xs font-black uppercase tracking-wider text-blue-400"></span>
+            <div class="flex items-center gap-2">
+              <button type="button" data-action="present-hint" id="presentHintBtn" class="px-3 py-1 text-xs font-black rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500/30">Hint (H)</button>
+              <button type="button" data-action="present-answer" id="presentAnswerBtn" class="px-3 py-1 text-xs font-black rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/30">Answer (A)</button>
+            </div>
+          </div>
+          <div id="presentPrompt" class="math-text text-2xl sm:text-4xl font-bold leading-snug"></div>
+          <div id="presentHintBox" class="math-text text-base sm:text-lg rounded-xl bg-amber-500/15 border border-amber-500/40 px-4 py-3 text-amber-200" hidden></div>
+          <div id="presentAnswerBox" class="math-text text-xl sm:text-2xl font-bold rounded-xl bg-emerald-500/15 border border-emerald-500/40 px-4 py-3 text-emerald-200" hidden></div>
+        </div>
+        <div id="presentConsolidationBox" class="p-5 rounded-xl bg-amber-500/15 border-2 border-amber-400/50 space-y-1" hidden>
+          <div class="text-xs font-black uppercase tracking-wider text-amber-300">💡 Consolidation Question</div>
+          <div id="presentConsolidationText" class="math-text text-lg sm:text-xl font-bold"></div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-800">
+        <span class="text-xs font-bold opacity-70">Space / → Next · ← Back · H Hint · A Answer · Esc Exit</span>
+        <div class="flex items-center gap-2">
+          <button type="button" data-action="present-back" id="presentBackBtn" class="px-4 py-2 text-sm font-black rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700">← Back</button>
+          <button type="button" data-action="present-next" id="presentNextBtn" class="px-5 py-2 text-sm font-black rounded-lg bg-blue-600 hover:bg-blue-700 text-white">Reveal Next →</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <dialog id="customStringModal" class="rounded-xl comic-border bg-white p-4 sm:p-6 text-slate-900" aria-labelledby="customDialogHeading">
     <div class="flex items-center justify-between gap-3 border-b-2 border-slate-200 pb-3">
@@ -4499,17 +4610,267 @@
       renderStringSelector();
     }
 
-    function renderStringSelector() {
-      const matches = allStrings().filter(string => activeUnit === 'All' || string.unit === activeUnit);
-      byId('stringSelectorGrid').replaceChildren(...matches.map(string => {
-        const button = createButton('min-w-0 text-left p-2 rounded-xl border-2 border-slate-800 bg-slate-50 hover:bg-yellow-50 break-words');
-        button.dataset.stringId = string.id;
-        button.append(
-          makeElement('span', 'block text-xs font-bold text-blue-700', string.unit),
-          makeElement('span', 'block text-sm font-black', string.title),
-          makeElement('span', 'block text-xs font-bold text-slate-600', string.steps.length === 1 ? '1 problem' : string.steps.length + ' problems')
+    const PLAN_STORAGE_KEY = 'algebra_strings_plan_v1';
+    let currentView = 'library';
+    let librarySearch = '';
+    let planIds = [];
+    let presentQueue = [];
+    let presentStringIdx = 0;
+    let presentStepIdx = 0;
+    let presentHintOpen = false;
+    let presentAnswerOpen = false;
+    let presentLightTheme = false;
+
+    function loadPlan() {
+      try {
+        const raw = localStorage.getItem(PLAN_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        if (Array.isArray(parsed)) planIds = parsed.filter(id => typeof id === 'string');
+      } catch { planIds = []; }
+      updatePlanBadges();
+    }
+
+    function savePlan() {
+      try { localStorage.setItem(PLAN_STORAGE_KEY, JSON.stringify(planIds)); } catch {}
+      updatePlanBadges();
+    }
+
+    function updatePlanBadges() {
+      const count = String(planIds.length);
+      byId('planCountNav').textContent = count;
+      byId('planCountMobile').textContent = count;
+      const btn = byId('togglePlanActiveBtn');
+      if (btn && activeString) {
+        const inPlan = planIds.includes(activeString.id);
+        btn.textContent = inPlan ? '✓ In My Plan' : '+ Add to Plan';
+        btn.classList.toggle('bg-emerald-100', inPlan);
+        btn.classList.toggle('bg-white', !inPlan);
+      }
+    }
+
+    function togglePlanId(id) {
+      if (planIds.includes(id)) planIds = planIds.filter(x => x !== id);
+      else planIds.push(id);
+      savePlan();
+      renderStringSelector();
+      if (currentView === 'plan') renderPlanView();
+    }
+
+    function switchView(view) {
+      currentView = view;
+      byId('libraryView').hidden = view !== 'library';
+      byId('detailView').hidden = view !== 'detail';
+      byId('planView').hidden = view !== 'plan';
+      document.querySelectorAll('.nav-tab').forEach(tab => {
+        const active = tab.dataset.viewTab === view;
+        tab.classList.toggle('text-blue-700', active);
+        tab.classList.toggle('border-blue-600', active);
+        tab.classList.toggle('font-black', active);
+        tab.classList.toggle('text-slate-600', !active);
+        tab.classList.toggle('border-transparent', !active);
+      });
+      document.querySelectorAll('.nav-tab-mobile').forEach(tab => {
+        const active = tab.dataset.viewTab === view;
+        tab.classList.toggle('text-blue-700', active);
+        tab.classList.toggle('text-slate-600', !active);
+      });
+      if (view === 'plan') renderPlanView();
+      if (view === 'detail') {
+        updatePlanBadges();
+        focusStage(false);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderPlanView() {
+      const list = byId('planListContainer');
+      const items = planIds.map(id => allStrings().find(s => s.id === id)).filter(Boolean);
+      byId('projectPlanBtn').disabled = items.length === 0;
+      byId('clearPlanBtn').disabled = items.length === 0;
+      if (!items.length) {
+        const empty = makeElement('div', 'bg-white rounded-xl comic-border p-8 text-center space-y-3');
+        empty.append(
+          makeElement('p', 'text-lg font-black text-slate-800', 'Your Lesson Plan is empty'),
+          makeElement('p', 'text-sm text-slate-600 font-medium', 'Click "+ Plan" on any problem string in the Library to queue a multi-string lesson set.')
         );
-        return button;
+        const goBtn = createButton('px-4 py-2 text-sm font-black rounded-lg bg-blue-600 text-white comic-btn', 'Browse Library');
+        goBtn.dataset.viewTab = 'library';
+        empty.append(goBtn);
+        list.replaceChildren(empty);
+        return;
+      }
+      list.replaceChildren(...items.map((string, idx) => {
+        const row = makeElement('div', 'bg-white rounded-xl comic-border p-4 flex flex-wrap items-center justify-between gap-3');
+        const left = makeElement('div', 'min-w-0 flex-1');
+        const meta = makeElement('div', 'flex items-center gap-2 flex-wrap mb-1');
+        meta.append(
+          makeElement('span', 'w-6 h-6 rounded-full bg-slate-900 text-white text-xs font-black grid place-items-center', String(idx + 1)),
+          makeElement('span', 'px-2 py-0.5 text-xs font-black uppercase rounded-full bg-blue-100 text-blue-900 border border-slate-800', string.unit),
+          makeElement('span', 'text-xs font-bold text-slate-500', string.steps.length + ' problems')
+        );
+        left.append(meta, makeElement('h3', 'text-base sm:text-lg font-black text-slate-900', string.title));
+        const actions = makeElement('div', 'flex items-center gap-2 shrink-0');
+        const openBtn = createButton('px-3 py-1.5 text-xs font-black rounded-lg bg-slate-100 hover:bg-slate-200 border-2 border-slate-800', 'Open');
+        openBtn.dataset.stringId = string.id;
+        const projBtn = createButton('px-3 py-1.5 text-xs font-black rounded-lg bg-blue-600 text-white hover:bg-blue-700 border-2 border-slate-800', '▶ Project');
+        projBtn.dataset.projectFromPlan = String(idx);
+        const remBtn = createButton('px-3 py-1.5 text-xs font-black rounded-lg bg-red-100 text-red-900 hover:bg-red-200 border-2 border-slate-800', 'Remove');
+        remBtn.dataset.togglePlan = string.id;
+        actions.append(openBtn, projBtn, remBtn);
+        row.append(left, actions);
+        return row;
+      }));
+    }
+
+    function launchPresentMode(strings, startIndex = 0) {
+      if (!strings.length) return;
+      presentQueue = strings;
+      presentStringIdx = Math.max(0, Math.min(startIndex, strings.length - 1));
+      presentStepIdx = 0;
+      presentHintOpen = false;
+      presentAnswerOpen = false;
+      byId('presentOverlay').hidden = false;
+      document.body.style.overflow = 'hidden';
+      renderPresentOverlay();
+    }
+
+    function exitPresentMode() {
+      byId('presentOverlay').hidden = true;
+      document.body.style.overflow = '';
+    }
+
+    function applyPresentTheme() {
+      const overlay = byId('presentOverlay');
+      const card = byId('presentCurrentCard');
+      const btn = byId('presentThemeBtn');
+      if (presentLightTheme) {
+        overlay.className = 'fixed inset-0 z-50 flex flex-col bg-yellow-50 text-slate-900';
+        card.className = 'p-6 sm:p-8 rounded-2xl border-[3px] border-slate-800 shadow-[6px_6px_0px_#1e293b] bg-white space-y-4';
+        btn.textContent = '🌙 Dark';
+      } else {
+        overlay.className = 'fixed inset-0 z-50 flex flex-col bg-slate-950 text-slate-100';
+        card.className = 'p-6 sm:p-8 rounded-2xl border-2 border-blue-500 bg-slate-900/90 space-y-4 shadow-xl';
+        btn.textContent = '☀️ Light';
+      }
+    }
+
+    function renderPresentOverlay() {
+      const str = presentQueue[presentStringIdx];
+      if (!str) return;
+      applyPresentTheme();
+      const multi = presentQueue.length > 1;
+      byId('presentSetBadge').hidden = !multi;
+      if (multi) byId('presentSetBadge').textContent = `String ${presentStringIdx + 1} of ${presentQueue.length}`;
+      byId('presentPrevStringBtn').hidden = !multi;
+      byId('presentNextStringBtn').hidden = !multi;
+      byId('presentPrevStringBtn').disabled = presentStringIdx === 0;
+      byId('presentNextStringBtn').disabled = presentStringIdx === presentQueue.length - 1;
+      byId('presentUnitBadge').textContent = str.unit;
+      byId('presentTitle').textContent = str.title;
+
+      const prevList = byId('presentPrevList');
+      prevList.replaceChildren(...str.steps.slice(0, presentStepIdx).map((s, i) => {
+        const item = makeElement('div', presentLightTheme
+          ? 'p-3.5 rounded-xl border-2 border-slate-300 bg-white/80 flex items-baseline gap-3'
+          : 'p-3.5 rounded-xl border border-slate-800 bg-slate-900/60 flex items-baseline gap-3');
+        item.append(
+          makeElement('span', 'text-xs font-black text-blue-500 shrink-0', `#${i + 1}`),
+          makeElement('span', 'math-text text-lg sm:text-xl font-bold', s.prompt)
+        );
+        return item;
+      }));
+
+      const cur = str.steps[presentStepIdx];
+      const isLast = presentStepIdx === str.steps.length - 1;
+      byId('presentStepBadge').textContent = `Problem ${presentStepIdx + 1} of ${str.steps.length}`;
+      byId('presentPrompt').textContent = cur.prompt;
+      byId('presentHintBtn').hidden = !cur.hint;
+      byId('presentAnswerBtn').hidden = !cur.answer;
+      byId('presentHintBox').hidden = !presentHintOpen || !cur.hint;
+      byId('presentHintBox').textContent = cur.hint || '';
+      byId('presentAnswerBox').hidden = !presentAnswerOpen || !cur.answer;
+      byId('presentAnswerBox').textContent = cur.answer || '';
+
+      byId('presentConsolidationBox').hidden = !isLast || !str.consolidation;
+      byId('presentConsolidationText').textContent = str.consolidation || '';
+
+      byId('presentBackBtn').disabled = presentStepIdx === 0 && presentStringIdx === 0;
+      byId('presentNextBtn').disabled = isLast && presentStringIdx === presentQueue.length - 1;
+      byId('presentNextBtn').textContent = isLast && presentStringIdx < presentQueue.length - 1
+        ? 'Next String →'
+        : 'Reveal Next →';
+
+      for (const id of ['presentPrevList', 'presentPrompt', 'presentHintBox', 'presentAnswerBox', 'presentConsolidationText']) {
+        typeset(byId(id));
+      }
+    }
+
+    function stepPresent(delta) {
+      const str = presentQueue[presentStringIdx];
+      if (!str) return;
+      const nextStep = presentStepIdx + delta;
+      if (nextStep >= 0 && nextStep < str.steps.length) {
+        presentStepIdx = nextStep;
+        presentHintOpen = false;
+        presentAnswerOpen = false;
+        renderPresentOverlay();
+      } else if (delta > 0 && presentStringIdx < presentQueue.length - 1) {
+        presentStringIdx++;
+        presentStepIdx = 0;
+        presentHintOpen = false;
+        presentAnswerOpen = false;
+        renderPresentOverlay();
+      } else if (delta < 0 && presentStringIdx > 0) {
+        presentStringIdx--;
+        presentStepIdx = presentQueue[presentStringIdx].steps.length - 1;
+        presentHintOpen = false;
+        presentAnswerOpen = false;
+        renderPresentOverlay();
+      }
+    }
+
+    function renderStringSelector() {
+      const q = librarySearch.trim().toLowerCase();
+      const matches = allStrings().filter(string => {
+        if (activeUnit !== 'All' && string.unit !== activeUnit) return false;
+        if (!q) return true;
+        return (
+          string.title.toLowerCase().includes(q) ||
+          string.unit.toLowerCase().includes(q) ||
+          (string.goal || '').toLowerCase().includes(q)
+        );
+      });
+      byId('libraryMatchCount').textContent = `${matches.length} string${matches.length === 1 ? '' : 's'}`;
+      byId('stringSelectorGrid').replaceChildren(...matches.map(string => {
+        const inPlan = planIds.includes(string.id);
+        const card = makeElement('article', 'min-w-0 p-4 rounded-xl border-2 border-slate-800 shadow-[4px_4px_0px_#1e293b] bg-white hover:bg-yellow-50/60 transition-all flex flex-col justify-between gap-3');
+        const top = makeElement('div', 'space-y-2');
+        const badges = makeElement('div', 'flex items-center justify-between gap-2');
+        badges.append(
+          makeElement('span', 'px-2 py-0.5 text-[11px] font-black uppercase rounded-full bg-blue-100 text-blue-900 border border-slate-800', string.unit),
+          makeElement('span', 'text-xs font-bold text-slate-500', string.steps.length === 1 ? '1 problem' : string.steps.length + ' problems')
+        );
+        const titleBtn = createButton('block text-left text-base font-black text-slate-900 hover:text-blue-700 leading-snug', string.title);
+        titleBtn.dataset.stringId = string.id;
+        top.append(badges, titleBtn);
+        if (string.goal) {
+          top.append(makeElement('p', 'text-xs text-slate-600 font-medium line-clamp-2', string.goal.replace(/\$/g, '')));
+        }
+        const footer = makeElement('div', 'flex items-center justify-between gap-2 pt-2 border-t border-slate-200');
+        const openBtn = createButton('px-2.5 py-1.5 text-xs font-black rounded-lg bg-slate-100 hover:bg-slate-200 border-2 border-slate-800', 'Open Sequence');
+        openBtn.dataset.stringId = string.id;
+        const rightBtns = makeElement('div', 'flex items-center gap-1.5');
+        const planBtn = createButton(
+          'px-2.5 py-1.5 text-xs font-black rounded-lg border-2 border-slate-800 ' + (inPlan ? 'bg-emerald-100 text-emerald-900' : 'bg-white hover:bg-yellow-50'),
+          inPlan ? '✓ Plan' : '+ Plan'
+        );
+        planBtn.dataset.togglePlan = string.id;
+        const presBtn = createButton('px-2.5 py-1.5 text-xs font-black rounded-lg bg-blue-600 text-white hover:bg-blue-700 border-2 border-slate-800', '▶ Present');
+        presBtn.dataset.presentNow = string.id;
+        rightBtns.append(planBtn, presBtn);
+        footer.append(openBtn, rightBtns);
+        card.append(top, footer);
+        return card;
       }));
       updateLibrarySelection();
     }
@@ -4519,13 +4880,6 @@
         const selected = button.dataset.unit === activeUnit;
         button.setAttribute('aria-pressed', selected);
         button.classList.toggle('tab-active', selected);
-      });
-      byId('stringSelectorGrid').querySelectorAll('button').forEach(button => {
-        const selected = button.dataset.stringId === activeString.id;
-        if (selected) button.setAttribute('aria-current', 'true');
-        else button.removeAttribute('aria-current');
-        button.classList.toggle('ring-2', selected);
-        button.classList.toggle('ring-blue-700', selected);
       });
     }
 
@@ -5162,15 +5516,38 @@
       if (!(event.target instanceof Element)) return;
       const button = event.target.closest('button');
       if (!button || button.disabled) return;
+      if ('viewTab' in button.dataset) {
+        switchView(button.dataset.viewTab);
+        return;
+      }
       if ('unit' in button.dataset) {
         activeUnit = button.dataset.unit;
         renderStringSelector();
         return;
       }
+      if ('togglePlan' in button.dataset) {
+        togglePlanId(button.dataset.togglePlan);
+        return;
+      }
+      if ('presentNow' in button.dataset) {
+        const string = allStrings().find(entry => entry.id === button.dataset.presentNow);
+        if (string) {
+          presentString(string);
+          launchPresentMode([string], 0);
+        }
+        return;
+      }
+      if ('projectFromPlan' in button.dataset) {
+        const items = planIds.map(id => allStrings().find(s => s.id === id)).filter(Boolean);
+        launchPresentMode(items, Number(button.dataset.projectFromPlan) || 0);
+        return;
+      }
       if ('stringId' in button.dataset) {
         const string = allStrings().find(entry => entry.id === button.dataset.stringId);
-        if (string && string.id !== activeString.id) presentString(string);
-        focusStage(true);
+        if (string) {
+          if (string.id !== activeString.id) presentString(string);
+          switchView('detail');
+        }
         return;
       }
       if ('colour' in button.dataset) {
@@ -5189,6 +5566,38 @@
         case 'reset': resetSteps(); break;
         case 'hint': toggleStepDetail(button, openHints); break;
         case 'answer': toggleStepDetail(button, openAnswers); break;
+        case 'toggle-plan-active': if (activeString) togglePlanId(activeString.id); break;
+        case 'clear-plan': planIds = []; savePlan(); renderStringSelector(); renderPlanView(); break;
+        case 'project-plan': {
+          const items = planIds.map(id => allStrings().find(s => s.id === id)).filter(Boolean);
+          launchPresentMode(items, 0);
+          break;
+        }
+        case 'launch-present': if (activeString) launchPresentMode([activeString], 0); break;
+        case 'exit-present': exitPresentMode(); break;
+        case 'present-theme': presentLightTheme = !presentLightTheme; renderPresentOverlay(); break;
+        case 'present-next': stepPresent(1); break;
+        case 'present-back': stepPresent(-1); break;
+        case 'present-next-string':
+          if (presentStringIdx < presentQueue.length - 1) {
+            presentStringIdx++;
+            presentStepIdx = 0;
+            presentHintOpen = false;
+            presentAnswerOpen = false;
+            renderPresentOverlay();
+          }
+          break;
+        case 'present-prev-string':
+          if (presentStringIdx > 0) {
+            presentStringIdx--;
+            presentStepIdx = 0;
+            presentHintOpen = false;
+            presentAnswerOpen = false;
+            renderPresentOverlay();
+          }
+          break;
+        case 'present-hint': presentHintOpen = !presentHintOpen; renderPresentOverlay(); break;
+        case 'present-answer': presentAnswerOpen = !presentAnswerOpen; renderPresentOverlay(); break;
         case 'projector': {
           const enlarged = stage.classList.toggle('projector-mode');
           button.setAttribute('aria-pressed', enlarged);
@@ -5229,11 +5638,28 @@
       // Deferred KaTeX scripts have finished by DOMContentLoaded.
       byId('mathStatus').hidden = typeof window.renderMathInElement === 'function';
       readCustomLibrary();
+      loadPlan();
       renderLibrary();
       presentString(activeString);
+      switchView('library');
+
+      byId('librarySearchInput').addEventListener('input', event => {
+        librarySearch = event.target.value;
+        renderStringSelector();
+      });
 
       document.addEventListener('click', handleAction);
-      document.addEventListener('keydown', handlePresentationKey);
+      document.addEventListener('keydown', event => {
+        if (!byId('presentOverlay').hidden) {
+          if (event.key === 'Escape') { event.preventDefault(); exitPresentMode(); return; }
+          if (event.key === 'ArrowRight' || event.key === ' ') { event.preventDefault(); stepPresent(1); return; }
+          if (event.key === 'ArrowLeft' || event.key === 'Backspace') { event.preventDefault(); stepPresent(-1); return; }
+          if (event.key.toLowerCase() === 'h') { event.preventDefault(); presentHintOpen = !presentHintOpen; renderPresentOverlay(); return; }
+          if (event.key.toLowerCase() === 'a') { event.preventDefault(); presentAnswerOpen = !presentAnswerOpen; renderPresentOverlay(); return; }
+          return;
+        }
+        handlePresentationKey(event);
+      });
       byId('customStringForm').addEventListener('submit', saveCustomString);
       byId('customStringForm').addEventListener('input', queuePreview);
       byId('customLibrary').addEventListener('change', event => {
