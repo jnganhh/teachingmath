@@ -1,0 +1,2135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Parabola Launch — MPM2D Quadratics Mission</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="./firebase-config.js"></script>
+  <style>
+    :root {
+      --ink: #0f172a;
+      --accent: #2563eb;
+      --go: #16a34a;
+      --go-dark: #15803d;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      background: #f1f5f9;
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      min-height: 100vh;
+    }
+    .app-shell {
+      max-width: 620px;
+      margin: 0 auto;
+      background: #ffffff;
+      min-height: 100vh;
+      box-shadow: 0 0 40px rgba(15, 23, 42, 0.12);
+      display: flex;
+      flex-direction: column;
+    }
+    .pill-btn {
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      border-radius: 9999px;
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .pill-btn:hover { background: #eff6ff; border-color: #93c5fd; }
+    .pill-btn:active { transform: scale(0.96); }
+    .go-btn {
+      background: linear-gradient(180deg, #22c55e 0%, #16a34a 100%);
+      border: 2px solid #15803d;
+      box-shadow: 0 4px 0 #166534;
+      color: #fff;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+    .go-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #166534; }
+    .go-btn.running {
+      background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%);
+      border-color: #b91c1c;
+      box-shadow: 0 4px 0 #991b1b;
+    }
+    .icon-btn {
+      border: 2px solid #cbd5e1;
+      background: #fff;
+      box-shadow: 0 3px 0 #cbd5e1;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+    .icon-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #cbd5e1; }
+    .param-box {
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      background: #f8fafc;
+      padding: 5px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .param-box.locked {
+      opacity: 0.68;
+      background: #f1f5f9;
+    }
+    .step-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      font-weight: 900;
+      font-size: 1rem;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: #1e293b;
+      user-select: none;
+    }
+    .step-btn:hover:not(:disabled) { background: #dbeafe; border-color: #3b82f6; color: #1d4ed8; }
+    .step-btn:active:not(:disabled) { transform: scale(0.92); }
+    .step-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    canvas { display: block; width: 100%; }
+    #graphCanvas { touch-action: none; cursor: crosshair; }
+    .hud-pill {
+      background: rgba(15, 23, 42, 0.78);
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 9999px;
+      backdrop-filter: blur(4px);
+      white-space: nowrap;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.86); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .modal-pop { animation: popIn 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="px-3 pt-2.5 pb-2 border-b border-slate-200 bg-white sticky top-0 z-20">
+      <div class="flex items-center justify-between gap-2 mb-1.5">
+        <div class="flex items-center gap-2 min-w-0">
+          <a href="index.html" class="pill-btn no-underline text-slate-700">🏠 Hub</a>
+          <h1 class="text-base sm:text-lg font-black tracking-tight text-slate-900 truncate">🚀 Parabola Launch</h1>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <span class="text-[11px] font-extrabold text-slate-400 hidden sm:inline">MPM2D Quadratics</span>
+          <button id="soundBtn" class="pill-btn text-slate-700" title="Toggle Sound">🔊</button>
+          <button id="studentBtn" class="pill-btn text-blue-700 border-blue-200 bg-blue-50" title="Student Sign-In & Teacher Report">👤 <span id="studentLabel">Sign In</span></button>
+        </div>
+      </div>
+      <div class="flex items-center justify-between gap-1.5 flex-wrap">
+        <div class="flex items-center gap-1.5">
+          <button id="levelSelectBtn" class="pill-btn bg-indigo-50 border-indigo-200 text-indigo-800">
+            <span id="lvlBadge">LVL 1/18</span> ▾
+          </button>
+          <span class="pill-btn bg-amber-50 border-amber-200 text-amber-800 cursor-default" title="Consecutive Cleared Levels">🔥 <span id="streakVal">0</span></span>
+          <span id="syncStatus" class="text-[11px] font-bold text-slate-400 px-1"></span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span class="pill-btn bg-yellow-50 border-yellow-300 text-amber-800 cursor-default">⭐ <span id="starsTotal">0</span>/54</span>
+          <span class="pill-btn bg-emerald-50 border-emerald-200 text-emerald-800 cursor-default">🪙 <span id="coinsTotal">0</span></span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Mission / Diagnostic Banner -->
+    <div id="statusBanner" class="px-3 py-2 bg-slate-900 text-white transition-colors duration-200">
+      <div class="flex items-center justify-between gap-2 mb-0.5">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="formTag" class="text-[10px] uppercase tracking-wider font-black px-2 py-0.5 rounded bg-blue-500 text-white shrink-0">Vertex Form</span>
+          <span id="levelTitle" class="font-black text-sm truncate">First Shift</span>
+        </div>
+        <span id="blindTag" class="hidden text-[10px] font-black uppercase px-2 py-0.5 rounded bg-purple-600 text-white shrink-0">🎯 Blind Algebra</span>
+      </div>
+      <p id="statusMsg" class="text-xs sm:text-[13px] font-bold text-slate-200 leading-snug">
+        Drag the blue dot on the graph to aim the parabola at the target flag and collect all 3 coins!
+      </p>
+    </div>
+
+    <!-- Top Stage: Animated World -->
+    <div class="relative bg-sky-200 select-none overflow-hidden border-b-2 border-slate-800" style="height: 218px;">
+      <canvas id="worldCanvas" height="218"></canvas>
+      <!-- Floating Telemetry HUD -->
+      <div class="absolute top-2 left-2 right-2 flex items-center justify-between gap-1.5 pointer-events-none">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <span class="hud-pill" id="hudX">x = 0.0 m</span>
+          <span class="hud-pill" id="hudY">y = 0.0 m</span>
+          <span class="hud-pill bg-indigo-900/80" id="hudVertex">V(5.0, 6.0)</span>
+        </div>
+        <button id="speedBtn" class="pointer-events-auto text-xs font-black px-2.5 py-1 rounded-full bg-amber-400 text-slate-950 border-2 border-amber-600 shadow cursor-pointer">
+          1x
+        </button>
+      </div>
+    </div>
+
+    <!-- Live Equation Strip -->
+    <div class="px-3 py-2 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2 flex-wrap">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="text-[11px] font-extrabold uppercase tracking-wide text-slate-400">Equation</span>
+        <div id="equationDisplay" class="font-mono font-black text-sm sm:text-base text-blue-700 bg-white px-2.5 py-0.5 rounded-lg border border-blue-200 shadow-sm truncate">
+          y = -0.25(x - 5)² + 6
+        </div>
+      </div>
+      <div id="featuresDisplay" class="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full px-2.5 py-0.5 whitespace-nowrap">
+        Zeros: 0.1, 9.9
+      </div>
+    </div>
+
+    <!-- Bottom Interactive Coordinate Graph -->
+    <div class="relative bg-white px-2 pt-1.5 pb-1 flex-1 flex flex-col justify-center">
+      <div class="relative w-full" style="height: 230px;">
+        <canvas id="graphCanvas" height="230"></canvas>
+      </div>
+      <!-- Parameter Controls -->
+      <div id="paramControls" class="grid grid-cols-3 gap-2 px-1 pt-1.5 pb-2">
+        <!-- Populated dynamically per form -->
+      </div>
+    </div>
+
+    <!-- Bottom Action Bar -->
+    <footer class="px-3 py-2.5 bg-white border-t border-slate-200 flex items-center gap-2.5 sticky bottom-0 z-20">
+      <button id="hintBtn" class="icon-btn w-12 h-12 rounded-xl flex items-center justify-center text-xl text-amber-500 cursor-pointer shrink-0" title="Get a Hint">
+        💡
+      </button>
+      <button id="resetBtn" class="icon-btn w-12 h-12 rounded-xl flex items-center justify-center text-xl text-slate-700 cursor-pointer shrink-0" title="Reset Level">
+        ↺
+      </button>
+      <button id="goBtn" class="go-btn flex-1 h-12 rounded-xl text-lg flex items-center justify-center gap-2 cursor-pointer">
+        ▶ GO!
+      </button>
+    </footer>
+  </div>
+
+  <!-- Level Picker Modal -->
+  <div id="levelModal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full max-h-[85vh] overflow-y-auto p-4 shadow-2xl modal-pop">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h2 class="text-lg font-black text-slate-900">Select Mission (18 Levels)</h2>
+          <p class="text-xs font-semibold text-slate-500">MPM2D Quadratic Relations: Vertex, Factored &amp; Standard Form</p>
+        </div>
+        <button id="closeLevelModal" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-black text-slate-600 cursor-pointer">✕</button>
+      </div>
+      <div id="levelGrid" class="space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- Hint Modal -->
+  <div id="hintModal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl modal-pop">
+      <div class="flex items-center justify-between mb-2">
+        <h2 class="text-lg font-black text-amber-600">💡 Mission Hint</h2>
+        <button id="closeHintModal" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-black text-slate-600 cursor-pointer">✕</button>
+      </div>
+      <div id="hintBody" class="text-sm text-slate-700 font-medium space-y-2.5 leading-relaxed"></div>
+      <div class="mt-4 flex items-center justify-between gap-2">
+        <button id="moreHintBtn" class="pill-btn bg-amber-50 border-amber-300 text-amber-800 px-3 py-1.5 text-xs">Show Formula Setup</button>
+        <button id="okHintBtn" class="px-4 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-black cursor-pointer">Got it!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Level Clear Modal -->
+  <div id="winModal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl text-center modal-pop">
+      <div id="winStars" class="text-4xl tracking-widest mb-1">⭐⭐⭐</div>
+      <h2 id="winTitle" class="text-2xl font-black text-slate-900 mb-1">Target Hit!</h2>
+      <p id="winSub" class="text-sm font-semibold text-slate-600 mb-3"></p>
+      <div id="winMathBox" class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-left text-xs font-mono text-slate-800 space-y-1 mb-4"></div>
+      <div class="flex gap-2">
+        <button id="replayBtn" class="flex-1 py-2.5 rounded-xl border-2 border-slate-300 font-black text-sm text-slate-700 hover:bg-slate-50 cursor-pointer">↺ Replay</button>
+        <button id="nextLevelBtn" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm cursor-pointer">Next Level →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Student Sign-In & Teacher Report Modal -->
+  <div id="studentModal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl modal-pop">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-lg font-black text-slate-900">👤 Student Progress &amp; Report</h2>
+        <button id="closeStudentModal" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-black text-slate-600 cursor-pointer">✕</button>
+      </div>
+      <p class="text-xs text-slate-500 font-medium mb-3">Enter your name and class to sync your stars and levels to Mr. Ngan's MPM2D dashboard.</p>
+      <div class="space-y-2.5 mb-4">
+        <div>
+          <label class="block text-xs font-black text-slate-700 mb-1">Student Name</label>
+          <input id="inputName" type="text" maxlength="60" placeholder="e.g. Alex Chen" class="w-full px-3 py-2 border-2 border-slate-300 rounded-lg text-sm font-bold focus:outline-none focus:border-blue-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-black text-slate-700 mb-1">Class / Section</label>
+          <input id="inputCls" type="text" maxlength="30" placeholder="e.g. MPM2D-01" class="w-full px-3 py-2 border-2 border-slate-300 rounded-lg text-sm font-bold focus:outline-none focus:border-blue-500" />
+        </div>
+      </div>
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs font-bold text-slate-700 mb-4 space-y-1">
+        <div class="flex justify-between"><span>Levels Cleared:</span><span id="repCleared">0 / 18</span></div>
+        <div class="flex justify-between"><span>Total Stars:</span><span id="repStars">0 / 54</span></div>
+        <div class="flex justify-between"><span>Total Launches:</span><span id="repAttempts">0</span></div>
+        <div class="flex justify-between"><span>Active Time:</span><span id="repTime">0 min</span></div>
+      </div>
+      <div class="flex flex-col gap-2">
+        <button id="saveStudentBtn" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-black text-sm cursor-pointer">Save &amp; Submit Report to Teacher</button>
+        <p id="reportFeedback" class="text-xs font-bold text-center text-slate-500 min-h-[16px]"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Break Reminder Toast -->
+  <div id="breakToast" class="fixed bottom-16 left-1/2 -translate-x-1/2 bg-indigo-900 text-white px-4 py-2.5 rounded-xl shadow-xl text-xs font-bold hidden items-center gap-3 z-40">
+    <span>🧠 15 minutes of active problem-solving! Take a quick 30-second eye break.</span>
+    <button id="dismissBreak" class="px-2 py-0.5 rounded bg-white/20 hover:bg-white/30 font-black cursor-pointer">OK</button>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  // =========================================================================
+  // 1. LEVEL DEFINITIONS (18 Mathematically Verified MPM2D Levels)
+  // =========================================================================
+  const LEVELS = [
+    // --- WORLD 1: VERTEX FORM y = a(x - h)^2 + k ---
+    {
+      id: 1, world: 1, worldName: 'World 1 · Vertex Form',
+      form: 'vertex', tag: 'Vertex Form', title: 'First Shift',
+      xMin: 0, xMax: 16, yMin: 0, yMax: 11,
+      init: { a: -0.25, h: 5, k: 6 },
+      locked: { a: true, h: false, k: false },
+      fixedStart: false, // Launch rail auto-positions at left x-intercept
+      target: { x: 14, y: 0, tol: 0.55 },
+      coins: [{ x: 4, y: 5 }, { x: 8, y: 9 }, { x: 12, y: 5 }],
+      obstacles: [],
+      prompt: 'Drag the blue Vertex dot (h, k) so the parabola lands on the 14 m flag and grabs all 3 coins!',
+      hint1: 'Keep a = -0.25. Notice the highest coin sits right at (8, 9) — that is your vertex (h, k)!',
+      hint2: 'Set h = 8 and k = 9 → y = -0.25(x - 8)² + 9. Its x-intercepts are x = 2 and x = 14.'
+    },
+    {
+      id: 2, world: 1, worldName: 'World 1 · Vertex Form',
+      form: 'vertex', tag: 'Vertex Form', title: 'Clear the Wall & Duck!',
+      xMin: 0, xMax: 16, yMin: 0, yMax: 11,
+      init: { a: -0.5, h: 6, k: 5 },
+      locked: { a: true, h: false, k: false },
+      fixedStart: false,
+      target: { x: 12, y: 0, tol: 0.55 },
+      coins: [{ x: 6, y: 6 }, { x: 8, y: 8 }, { x: 10, y: 6 }],
+      obstacles: [
+        { type: 'wall', x1: 7.5, x2: 8.5, y1: 0, y2: 6.4, label: 'Wall 6.4m' },
+        { type: 'ceiling', x1: 5.5, x2: 10.5, y1: 9.4, y2: 11, label: 'Low Beam' }
+      ],
+      prompt: 'Shift (h, k) to clear the 6.4 m wall, stay under the 9.4 m beam, and hit the 12 m flag!',
+      hint1: 'The peak must be directly above the wall at x = 8, between height 6.4 m and 9.4 m.',
+      hint2: 'Set h = 8, k = 8 → y = -0.5(x - 8)² + 8. Check: -0.5(12 - 8)² + 8 = -8 + 8 = 0!'
+    },
+    {
+      id: 3, world: 1, worldName: 'World 1 · Vertex Form',
+      form: 'vertex', tag: 'Vertex Form', title: 'Dial the Stretch (a)',
+      xMin: 0, xMax: 14, yMin: 0, yMax: 11,
+      init: { a: -0.5, h: 6, k: 9 },
+      locked: { a: false, h: true, k: true },
+      fixedStart: true,
+      start: { x: 0, y: 0 },
+      target: { x: 12, y: 0, tol: 0.55 },
+      coins: [{ x: 2, y: 5 }, { x: 6, y: 9 }, { x: 10, y: 5 }],
+      obstacles: [
+        { type: 'wall', x1: 5.5, x2: 6.5, y1: 0, y2: 7.2, label: 'Wall 7.2m' }
+      ],
+      prompt: 'Vertex (6, 9) is locked! Adjust parameter a (drag purple dot or tap −/+) to launch from (0, 0) and hit (12, 0).',
+      hint1: 'Substitute the start point (0, 0) into y = a(x - 6)² + 9 and solve for a.',
+      hint2: '0 = a(0 - 6)² + 9 → 36a = -9 → a = -0.25!'
+    },
+    {
+      id: 4, world: 1, worldName: 'World 1 · Vertex Form',
+      form: 'vertex', tag: 'Vertex Form', title: 'Twin Towers',
+      xMin: 0, xMax: 16, yMin: 0, yMax: 11,
+      init: { a: -0.2, h: 8, k: 8 },
+      locked: { a: false, h: true, k: true },
+      fixedStart: true,
+      start: { x: 4, y: 0 },
+      target: { x: 12, y: 0, tol: 0.55 },
+      coins: [{ x: 6, y: 6 }, { x: 8, y: 8 }, { x: 10, y: 6 }],
+      obstacles: [
+        { type: 'wall', x1: 5.7, x2: 6.3, y1: 0, y2: 4.5, label: '4.5m' },
+        { type: 'wall', x1: 9.7, x2: 10.3, y1: 0, y2: 4.5, label: '4.5m' }
+      ],
+      prompt: 'Make the parabola narrower! Find a so it launches from (4, 0), peaks at (8, 8), and hits (12, 0).',
+      hint1: 'A larger |a| makes the parabola narrower. Plug (12, 0) into y = a(x - 8)² + 8.',
+      hint2: '0 = a(12 - 8)² + 8 → 16a = -8 → a = -0.5!'
+    },
+    {
+      id: 5, world: 1, worldName: 'World 1 · Vertex Form',
+      form: 'vertex', tag: 'Vertex Form', title: 'Cliff Jump',
+      xMin: 0, xMax: 12, yMin: 0, yMax: 11,
+      init: { a: -0.25, h: 6, k: 7 },
+      locked: { a: false, h: false, k: false },
+      fixedStart: true,
+      start: { x: 0, y: 5 },
+      target: { x: 10, y: 0, tol: 0.5 },
+      coins: [{ x: 2, y: 8 }, { x: 4, y: 9 }, { x: 8, y: 5 }],
+      obstacles: [
+        { type: 'wall', x1: 3.6, x2: 4.4, y1: 0, y2: 7.2, label: 'Wall 7.2m' }
+      ],
+      prompt: 'Launch off the 5 m cliff at (0, 5), clear the wall, and land on the 10 m flag!',
+      hint1: 'Look at the highest coin at (4, 9) for the vertex (h, k). Then check f(0) = 5 and f(10) = 0.',
+      hint2: 'With h = 4, k = 9: f(0) = a(16) + 9 = 5 → a = -0.25. Check f(10) = -0.25(36) + 9 = 0!'
+    },
+    {
+      id: 6, world: 1, worldName: 'World 1 · Vertex Form',
+      form: 'vertex', tag: 'Vertex Form', title: 'Low Bridge Squeeze',
+      xMin: 0, xMax: 14, yMin: 0, yMax: 11,
+      init: { a: -0.5, h: 7, k: 8 },
+      locked: { a: false, h: false, k: false },
+      fixedStart: true,
+      start: { x: 2, y: 0 },
+      target: { x: 12, y: 0, tol: 0.5 },
+      coins: [{ x: 5, y: 4.2 }, { x: 7, y: 5 }, { x: 9, y: 4.2 }],
+      obstacles: [
+        { type: 'wall', x1: 6.6, x2: 7.4, y1: 0, y2: 3.6, label: '3.6m' },
+        { type: 'ceiling', x1: 4.5, x2: 9.5, y1: 6.2, y2: 11, label: 'Bridge 6.2m' }
+      ],
+      prompt: 'Thread the needle! Launch from (2, 0) to (12, 0) between the 3.6 m wall and 6.2 m bridge.',
+      hint1: 'By symmetry between x = 2 and x = 12, the vertex must be at h = 7. Pick k = 5 (right in the gap!).',
+      hint2: 'Plug (2, 0) into y = a(x - 7)² + 5 → 0 = 25a + 5 → a = -0.2!'
+    },
+
+    // --- WORLD 2: FACTORED FORM y = a(x - r)(x - s) ---
+    {
+      id: 7, world: 2, worldName: 'World 2 · Factored Form',
+      form: 'factored', tag: 'Factored Form', title: 'Spot the Zeros',
+      xMin: 0, xMax: 16, yMin: 0, yMax: 11,
+      init: { a: -0.25, r: 4, s: 10 },
+      locked: { a: true, r: false, s: false },
+      fixedStart: true,
+      start: { x: 2, y: 0 },
+      target: { x: 14, y: 0, tol: 0.5 },
+      coins: [{ x: 4, y: 5 }, { x: 8, y: 9 }, { x: 12, y: 5 }],
+      obstacles: [
+        { type: 'wall', x1: 7.6, x2: 8.4, y1: 0, y2: 6.5, label: 'Wall 6.5m' }
+      ],
+      prompt: 'In factored form y = a(x - r)(x - s), r and s are the x-intercepts! Drag them to the launch pad and flag.',
+      hint1: 'Set r to the start pad x-coordinate and s to the target flag x-coordinate.',
+      hint2: 'Set r = 2 and s = 14 → y = -0.25(x - 2)(x - 14). Peak at x = 8 is y = 9 m!'
+    },
+    {
+      id: 8, world: 2, worldName: 'World 2 · Factored Form',
+      form: 'factored', tag: 'Factored Form', title: 'Symmetry Leap',
+      xMin: 0, xMax: 14, yMin: 0, yMax: 11,
+      init: { a: -0.5, r: 3, s: 8 },
+      locked: { a: true, r: true, s: false },
+      fixedStart: true,
+      start: { x: 3, y: 0 },
+      target: { x: 11, y: 0, tol: 0.5 },
+      coins: [{ x: 5, y: 6 }, { x: 7, y: 8 }, { x: 9, y: 6 }],
+      obstacles: [
+        { type: 'wall', x1: 6.6, x2: 7.4, y1: 0, y2: 6.5, label: 'Wall 6.5m' }
+      ],
+      prompt: 'Launch pad r = 3 is locked! Place the second zero s so the parabola peaks above x = 7 and lands at (11, 0).',
+      hint1: 'The axis of symmetry is halfway between the zeros: h = (r + s) / 2.',
+      hint2: 'With r = 3 and s = 11: y = -0.5(x - 3)(x - 11). Peak at x = 7 gives y = -0.5(4)(-4) = 8 m!'
+    },
+    {
+      id: 9, world: 2, worldName: 'World 2 · Factored Form',
+      form: 'factored', tag: 'Factored Form', title: 'Height Control',
+      xMin: 0, xMax: 12, yMin: 0, yMax: 11,
+      init: { a: -0.25, r: 2, s: 10 },
+      locked: { a: false, r: true, s: true },
+      fixedStart: true,
+      start: { x: 2, y: 0 },
+      target: { x: 10, y: 0, tol: 0.5 },
+      coins: [{ x: 4, y: 6 }, { x: 6, y: 8 }, { x: 8, y: 6 }],
+      obstacles: [
+        { type: 'wall', x1: 5.6, x2: 6.4, y1: 0, y2: 6.2, label: 'Wall 6.2m' },
+        { type: 'ceiling', x1: 4.0, x2: 8.0, y1: 9.4, y2: 11, label: 'Ceiling 9.4m' }
+      ],
+      prompt: 'Both zeros (2 and 10) are locked! Adjust a to raise the peak above the 6.2 m wall without hitting the ceiling.',
+      hint1: 'The peak occurs at midpoint x = (2 + 10)/2 = 6. At x = 6, y = a(6 - 2)(6 - 10) = -16a.',
+      hint2: 'To reach y = 8 m: -16a = 8 → a = -0.5!'
+    },
+    {
+      id: 10, world: 2, worldName: 'World 2 · Factored Form',
+      form: 'factored', tag: 'Factored Form', title: 'Tunnel Run',
+      xMin: 0, xMax: 13, yMin: 0, yMax: 11,
+      init: { a: -0.4, r: 2, s: 9 },
+      locked: { a: false, r: false, s: false },
+      fixedStart: true,
+      start: { x: 1, y: 0 },
+      target: { x: 11, y: 0, tol: 0.5 },
+      coins: [{ x: 3, y: 3.2 }, { x: 6, y: 5 }, { x: 9, y: 3.2 }],
+      obstacles: [
+        { type: 'wall', x1: 5.6, x2: 6.4, y1: 0, y2: 3.5, label: '3.5m' },
+        { type: 'ceiling', x1: 3.5, x2: 8.5, y1: 6.1, y2: 11, label: 'Tunnel 6.1m' }
+      ],
+      prompt: 'Set r, s, and a to launch from (1, 0), glide through the tunnel, and land on (11, 0)!',
+      hint1: 'Set r = 1 and s = 11. At midpoint x = 6, y = a(5)(-5) = -25a. We want y around 5 m.',
+      hint2: '-25a = 5 → a = -0.2! Equation: y = -0.2(x - 1)(x - 11).'
+    },
+    {
+      id: 11, world: 2, worldName: 'World 2 · Factored Form',
+      form: 'factored', tag: 'Factored Form', title: 'Laser Gate',
+      xMin: 0, xMax: 12, yMin: 0, yMax: 11,
+      init: { a: -0.25, r: 2, s: 10 },
+      locked: { a: false, r: false, s: false },
+      fixedStart: true,
+      start: { x: 2, y: 0 },
+      target: { x: 10, y: 0, tol: 0.5 },
+      coins: [{ x: 4, y: 6 }, { x: 6, y: 8 }, { x: 8, y: 6 }],
+      obstacles: [
+        { type: 'wall', x1: 7.7, x2: 8.3, y1: 0, y2: 4.8, label: 'Laser' },
+        { type: 'ceiling', x1: 7.7, x2: 8.3, y1: 7.2, y2: 11, label: 'Laser' }
+      ],
+      prompt: 'Fly cleanly through the laser gap at x = 8 (height 4.8 m to 7.2 m) and land on (10, 0)!',
+      hint1: 'Keep r = 2 and s = 10. Plug the gate midpoint (8, 6) into y = a(x - 2)(x - 10).',
+      hint2: '6 = a(8 - 2)(8 - 10) = -12a → a = -0.5!'
+    },
+    {
+      id: 12, world: 2, worldName: 'World 2 · Factored Form',
+      form: 'factored', tag: 'Factored Form', title: 'Hidden Negative Zero',
+      xMin: -3, xMax: 12, yMin: 0, yMax: 11,
+      init: { a: -0.25, r: 0, s: 8 },
+      locked: { a: false, r: false, s: false },
+      fixedStart: true,
+      start: { x: 0, y: 5 },
+      target: { x: 10, y: 0, tol: 0.5 },
+      coins: [{ x: 2, y: 8 }, { x: 4, y: 9 }, { x: 8, y: 5 }],
+      obstacles: [
+        { type: 'wall', x1: 3.6, x2: 4.4, y1: 0, y2: 7.0, label: 'Wall 7.0m' }
+      ],
+      prompt: 'Launch from the cliff at (0, 5) to (10, 0)! Hint: the left x-intercept r is NEGATIVE (behind the cliff).',
+      hint1: 'Set s = 10. For y = a(x - r)(x - 10) to give f(0) = 5, we need a(-r)(-10) = 10ar = 5.',
+      hint2: 'Try a = -0.25 and r = -2: y = -0.25(x + 2)(x - 10). Check f(0) = -0.25(2)(-10) = 5!'
+    },
+
+    // --- WORLD 3: STANDARD FORM & MPM2D MASTERY ---
+    {
+      id: 13, world: 3, worldName: 'World 3 · Standard Form & Mastery',
+      form: 'standard', tag: 'Standard Form', title: 'Cliff Height (c)',
+      xMin: 0, xMax: 12, yMin: 0, yMax: 11,
+      init: { a: -0.25, b: 2, c: 2 },
+      locked: { a: true, b: true, c: false },
+      fixedStart: true,
+      start: { x: 0, y: 5 },
+      target: { x: 10, y: 0, tol: 0.5 },
+      coins: [{ x: 2, y: 8 }, { x: 4, y: 9 }, { x: 8, y: 5 }],
+      obstacles: [
+        { type: 'wall', x1: 3.6, x2: 4.4, y1: 0, y2: 7.2, label: 'Wall 7.2m' }
+      ],
+      prompt: 'In standard form y = ax² + bx + c, c is the y-intercept! Raise c to match the cliff at (0, 5).',
+      hint1: 'When x = 0, y = a(0)² + b(0) + c = c. So c equals the cliff launch height!',
+      hint2: 'Set c = 5 → y = -0.25x² + 2x + 5. Check f(10) = -25 + 20 + 5 = 0!'
+    },
+    {
+      id: 14, world: 3, worldName: 'World 3 · Standard Form & Mastery',
+      form: 'standard', tag: 'Standard Form', title: 'Aim with b',
+      xMin: 0, xMax: 14, yMin: 0, yMax: 11,
+      init: { a: -0.25, b: 2, c: 0 },
+      locked: { a: true, b: false, c: true },
+      fixedStart: true,
+      start: { x: 0, y: 0 },
+      target: { x: 12, y: 0, tol: 0.5 },
+      coins: [{ x: 4, y: 8 }, { x: 6, y: 9 }, { x: 8, y: 8 }],
+      obstacles: [
+        { type: 'wall', x1: 5.6, x2: 6.4, y1: 0, y2: 7.0, label: 'Wall 7.0m' }
+      ],
+      prompt: 'Adjust b so y = -0.25x² + bx clears the wall and lands right on (12, 0)!',
+      hint1: 'Factor out x: y = x(-0.25x + b). For a zero at x = 12, we need -0.25(12) + b = 0.',
+      hint2: '-3 + b = 0 → b = 3! Axis of symmetry: h = -b/(2a) = -3/(-0.5) = 6.'
+    },
+    {
+      id: 15, world: 3, worldName: 'World 3 · Standard Form & Mastery',
+      form: 'standard', tag: 'Standard Form', title: 'Standard Control',
+      xMin: 0, xMax: 10, yMin: 0, yMax: 12,
+      init: { a: -0.5, b: 2, c: 2 },
+      locked: { a: false, b: false, c: false },
+      fixedStart: true,
+      start: { x: 0, y: 4 },
+      target: { x: 8, y: 0, tol: 0.45 },
+      coins: [{ x: 2, y: 9 }, { x: 4, y: 10 }, { x: 6, y: 7 }],
+      obstacles: [
+        { type: 'wall', x1: 2.7, x2: 3.3, y1: 0, y2: 7.5, label: '7.5m' }
+      ],
+      prompt: 'Full standard form! Launch from (0, 4), clear the 7.5 m wall, and hit the flag at (8, 0).',
+      hint1: 'Start at (0, 4) fixes c = 4. Keep a = -0.5 and plug in (8, 0): -0.5(64) + 8b + 4 = 0.',
+      hint2: '-32 + 8b + 4 = 0 → 8b = 28 → b = 3.5! Equation: y = -0.5x² + 3.5x + 4.'
+    },
+    {
+      id: 16, world: 3, worldName: 'World 3 · Standard Form & Mastery',
+      form: 'vertex', tag: 'Blind Algebra', title: 'Blind Shot: Vertex',
+      blindAfterX: 3,
+      xMin: 0, xMax: 14, yMin: 0, yMax: 11,
+      init: { a: -0.5, h: 4, k: 7 },
+      locked: { a: false, h: false, k: false },
+      fixedStart: true,
+      start: { x: 0, y: 0 },
+      target: { x: 12, y: 0, tol: 0.5 },
+      coins: [{ x: 4, y: 8 }, { x: 6, y: 9 }, { x: 8, y: 8 }],
+      obstacles: [
+        { type: 'wall', x1: 5.6, x2: 6.4, y1: 0, y2: 7.2, label: '7.2m' },
+        { type: 'ceiling', x1: 4, x2: 8, y1: 10.1, y2: 11, label: '10.1m' }
+      ],
+      prompt: 'Preview fades after x = 3! Use vertex form algebra to launch from (0, 0) to (12, 0) through the gap.',
+      hint1: 'Halfway between 0 and 12 is h = 6. Pick k = 9 (between 7.2 and 10.1), then solve 0 = a(0 - 6)² + 9.',
+      hint2: 'a = -9/36 = -0.25, h = 6, k = 9 → y = -0.25(x - 6)² + 9!'
+    },
+    {
+      id: 17, world: 3, worldName: 'World 3 · Standard Form & Mastery',
+      form: 'factored', tag: 'Blind Algebra', title: 'Blind Shot: Factored',
+      blindAfterX: 3.5,
+      xMin: 0, xMax: 12, yMin: 0, yMax: 11,
+      init: { a: -0.25, r: 1, s: 9 },
+      locked: { a: false, r: false, s: false },
+      fixedStart: true,
+      start: { x: 2, y: 0 },
+      target: { x: 10, y: 0, tol: 0.5 },
+      coins: [{ x: 4, y: 6 }, { x: 6, y: 8 }, { x: 8, y: 6 }],
+      obstacles: [
+        { type: 'wall', x1: 5.7, x2: 6.3, y1: 0, y2: 6.8, label: 'Laser' },
+        { type: 'ceiling', x1: 5.7, x2: 6.3, y1: 9.2, y2: 11, label: 'Laser' }
+      ],
+      prompt: 'Preview fades after x = 3.5! Calculate r, s, and a to thread the laser gate at x = 6 (6.8 m–9.2 m).',
+      hint1: 'r = 2, s = 10. At midpoint x = 6, y = a(6 - 2)(6 - 10) = -16a. Target height is 8 m.',
+      hint2: '-16a = 8 → a = -0.5. Equation: y = -0.5(x - 2)(x - 10)!'
+    },
+    {
+      id: 18, world: 3, worldName: 'World 3 · Standard Form & Mastery',
+      form: 'standard', tag: 'Final Boss', title: 'Canyon Expansion',
+      xMin: 0, xMax: 12, yMin: 0, yMax: 11,
+      init: { a: -0.5, b: 3, c: 1 },
+      locked: { a: false, b: false, c: false },
+      fixedStart: true,
+      start: { x: 0, y: 0 },
+      target: { x: 10, y: 0, tol: 0.45 },
+      coins: [{ x: 3, y: 6.3 }, { x: 5, y: 7.5 }, { x: 7, y: 6.3 }],
+      obstacles: [
+        { type: 'wall', x1: 4.6, x2: 5.4, y1: 0, y2: 6.2, label: '6.2m' },
+        { type: 'ceiling', x1: 3, x2: 7, y1: 8.8, y2: 11, label: 'Airship 8.8m' }
+      ],
+      prompt: 'Final Boss! Plan in factored form y = ax(x - 10), then expand to Standard Form y = ax² + bx + c!',
+      hint1: 'Start (0, 0) means c = 0. With y = ax(x - 10), peak at x = 5 is y = -25a. Aim for y = 7.5 m.',
+      hint2: '-25a = 7.5 → a = -0.3. Expand -0.3x(x - 10) = -0.3x² + 3x + 0 → a = -0.3, b = 3, c = 0!'
+    }
+  ];
+
+  // =========================================================================
+  // 2. SOUND ENGINE (Web Audio API — zero external assets)
+  // =========================================================================
+  let audioCtx = null;
+  let soundEnabled = true;
+
+  function ensureAudio() {
+    if (!soundEnabled) return null;
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    return audioCtx;
+  }
+
+  function playTone(freq, dur, type = 'sine', vol = 0.14, slideTo = null) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+    gain.gain.setValueAtTime(vol, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + dur);
+  }
+
+  function sfxLaunch() { playTone(220, 0.18, 'triangle', 0.14, 520); }
+  function sfxCoin() {
+    playTone(880, 0.09, 'sine', 0.14);
+    setTimeout(() => playTone(1318, 0.14, 'sine', 0.14), 60);
+  }
+  function sfxCrash() { playTone(160, 0.28, 'sawtooth', 0.16, 48); }
+  function sfxWin() {
+    [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 0.18, 'triangle', 0.14), i * 80));
+  }
+  function sfxClick() { playTone(520, 0.04, 'sine', 0.06); }
+
+  // =========================================================================
+  // 3. STATE & STORAGE + FIREBASE SYNC
+  // =========================================================================
+  const STORAGE_KEY = 'mpm2d_parabola_launch_v1';
+  const defaultStore = {
+    student: { name: '', cls: '' },
+    stars: {},        // { [levelId]: 1|2|3 }
+    bestCoins: {},    // { [levelId]: 0..3 }
+    attempts: 0,
+    clears: 0,
+    streak: 0,
+    bestStreak: 0,
+    activeSec: 0,
+    lastLevel: 1,
+    modesPracticed: []
+  };
+
+  let store = loadStore();
+  function loadStore() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return JSON.parse(JSON.stringify(defaultStore));
+      return { ...JSON.parse(JSON.stringify(defaultStore)), ...JSON.parse(raw) };
+    } catch {
+      return JSON.parse(JSON.stringify(defaultStore));
+    }
+  }
+  function saveStore() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch {}
+  }
+
+  // Firebase setup (matching teachingmath/firestore.rules)
+  let db = null;
+  let fbUid = null;
+  async function initFirebase() {
+    try {
+      if (typeof firebase === 'undefined' || !window.MATHPRACTICE_FIREBASE_CONFIG) return;
+      if (!firebase.apps.length) firebase.initializeApp(window.MATHPRACTICE_FIREBASE_CONFIG);
+      db = firebase.firestore();
+      const auth = firebase.auth();
+      const cred = auth.currentUser ? { user: auth.currentUser } : await auth.signInAnonymously();
+      fbUid = cred.user ? cred.user.uid : null;
+    } catch (err) {
+      console.warn('Firebase offline/unavailable:', err);
+    }
+  }
+
+  function sanitizeDocId(name, cls) {
+    return `${name}_${cls}`.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 50) || 'student';
+  }
+
+  async function syncToFirestore(reason = 'progress') {
+    const statusEl = document.getElementById('syncStatus');
+    if (!store.student.name || !store.student.cls) return false;
+    if (!db || !fbUid) await initFirebase();
+    if (!db || !fbUid) {
+      if (statusEl) statusEl.textContent = 'Saved locally';
+      return false;
+    }
+    try {
+      const totalStars = Object.values(store.stars).reduce((a, b) => a + b, 0);
+      const levelsCleared = Object.keys(store.stars).length;
+      const key = `${sanitizeDocId(store.student.name, store.student.cls)}_pl_${fbUid.slice(0, 8)}`;
+      const modes = Array.from(new Set(store.modesPracticed.length ? store.modesPracticed : ['vertex']));
+      const totalCorrect = Math.max(store.clears, levelsCleared);
+      const totalAttempts = Math.max(store.attempts, totalCorrect);
+      const payload = {
+        ownerUid: fbUid,
+        name: store.student.name.trim().slice(0, 80),
+        cls: store.student.cls.trim().slice(0, 40),
+        course: 'MPM2D',
+        practiceType: 'Parabola Launch (MPM2D Quadratics Game)',
+        lastMode: currentLevel.form,
+        modesPracticed: modes,
+        totalCorrect: Math.floor(totalCorrect),
+        totalAttempts: Math.floor(totalAttempts),
+        bestStreak: Math.floor(store.bestStreak),
+        activeMin: Math.floor(store.activeSec / 60),
+        levelled: {
+          levelsCleared,
+          totalStars,
+          maxStars: LEVELS.length * 3,
+          currentLevel: currentLevel.id
+        },
+        skills: {
+          vertex: countWorldStars(1),
+          factored: countWorldStars(2),
+          standard: countWorldStars(3)
+        },
+        lastReason: reason,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      };
+      await db.collection('mpm2d_students').doc(key).set(payload, { merge: true });
+      if (statusEl) {
+        statusEl.textContent = 'Synced ✓';
+        statusEl.className = 'text-[11px] font-bold text-emerald-600 px-1';
+      }
+      return true;
+    } catch (err) {
+      console.warn('Firestore sync error:', err);
+      if (statusEl) {
+        statusEl.textContent = 'Local only';
+        statusEl.className = 'text-[11px] font-bold text-slate-400 px-1';
+      }
+      return false;
+    }
+  }
+
+  function countWorldStars(worldNum) {
+    return LEVELS.filter(l => l.world === worldNum).reduce((sum, l) => sum + (store.stars[l.id] || 0), 0);
+  }
+
+  // Active time + break reminder (15 min)
+  let lastActivityAt = Date.now();
+  let breakShown = false;
+  ['pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, () => { lastActivityAt = Date.now(); }, { passive: true }));
+  setInterval(() => {
+    if (Date.now() - lastActivityAt < 60000) {
+      store.activeSec += 5;
+      saveStore();
+      if (!breakShown && store.activeSec >= 900) {
+        breakShown = true;
+        document.getElementById('breakToast').classList.remove('hidden');
+        document.getElementById('breakToast').classList.add('flex');
+      }
+    }
+  }, 5000);
+
+  // =========================================================================
+  // 4. QUADRATIC MATH ENGINE
+  // =========================================================================
+  let currentLevelIdx = Math.max(0, Math.min(LEVELS.length - 1, (store.lastLevel || 1) - 1));
+  let currentLevel = LEVELS[currentLevelIdx];
+  let params = { ...currentLevel.init };
+  let speedMult = 1;
+  let hintStage = 0;
+
+  // Simulation state
+  let sim = {
+    running: false,
+    x: 0,
+    y: 0,
+    startX: 0,
+    trail: [],
+    collected: new Set(),
+    particles: [],
+    crashPoint: null,
+    finished: false,
+    won: false,
+    rafId: null,
+    time: 0
+  };
+
+  function evalY(x, lvl = currentLevel, p = params) {
+    if (lvl.form === 'vertex') {
+      return p.a * (x - p.h) * (x - p.h) + p.k;
+    } else if (lvl.form === 'factored') {
+      return p.a * (x - p.r) * (x - p.s);
+    } else {
+      return p.a * x * x + p.b * x + p.c;
+    }
+  }
+
+  function getStandardCoeffs(lvl = currentLevel, p = params) {
+    if (lvl.form === 'vertex') {
+      const a = p.a;
+      const b = -2 * a * p.h;
+      const c = a * p.h * p.h + p.k;
+      return { a, b, c };
+    } else if (lvl.form === 'factored') {
+      const a = p.a;
+      const b = -a * (p.r + p.s);
+      const c = a * p.r * p.s;
+      return { a, b, c };
+    }
+    return { a: p.a, b: p.b, c: p.c };
+  }
+
+  function getVertex(lvl = currentLevel, p = params) {
+    if (lvl.form === 'vertex') return { h: p.h, k: p.k };
+    if (lvl.form === 'factored') {
+      const h = (p.r + p.s) / 2;
+      return { h, k: evalY(h, lvl, p) };
+    }
+    const h = Math.abs(p.a) > 1e-6 ? -p.b / (2 * p.a) : 0;
+    return { h, k: evalY(h, lvl, p) };
+  }
+
+  function getZeros(lvl = currentLevel, p = params) {
+    const { a, b, c } = getStandardCoeffs(lvl, p);
+    if (Math.abs(a) < 1e-6) return [];
+    const disc = b * b - 4 * a * c;
+    if (disc < -1e-6) return [];
+    const s = Math.sqrt(Math.max(0, disc));
+    const z1 = (-b - s) / (2 * a);
+    const z2 = (-b + s) / (2 * a);
+    return [Math.min(z1, z2), Math.max(z1, z2)];
+  }
+
+  function getLaunchStart() {
+    if (currentLevel.fixedStart && currentLevel.start) {
+      return { x: currentLevel.start.x, y: currentLevel.start.y };
+    }
+    const zeros = getZeros();
+    if (zeros.length === 2) {
+      const lx = Math.max(currentLevel.xMin, Math.min(currentLevel.xMax - 1, zeros[0]));
+      return { x: lx, y: Math.max(0, evalY(lx)) };
+    }
+    return { x: Math.max(0, currentLevel.xMin), y: Math.max(0, evalY(Math.max(0, currentLevel.xMin))) };
+  }
+
+  function fmtNum(n) {
+    const r = Math.round(n * 100) / 100;
+    if (Object.is(r, -0)) return '0';
+    return Number.isInteger(r) ? String(r) : String(r);
+  }
+
+  function formatEquation() {
+    const p = params;
+    if (currentLevel.form === 'vertex') {
+      const hPart = p.h === 0 ? 'x²' : p.h > 0 ? `(x − ${fmtNum(p.h)})²` : `(x + ${fmtNum(Math.abs(p.h))})²`;
+      const kPart = p.k === 0 ? '' : p.k > 0 ? ` + ${fmtNum(p.k)}` : ` − ${fmtNum(Math.abs(p.k))}`;
+      return `y = ${fmtNum(p.a)}${hPart}${kPart}`;
+    } else if (currentLevel.form === 'factored') {
+      const rPart = p.r === 0 ? 'x' : p.r > 0 ? `(x − ${fmtNum(p.r)})` : `(x + ${fmtNum(Math.abs(p.r))})`;
+      const sPart = p.s === 0 ? 'x' : p.s > 0 ? `(x − ${fmtNum(p.s)})` : `(x + ${fmtNum(Math.abs(p.s))})`;
+      return `y = ${fmtNum(p.a)}${rPart}${sPart}`;
+    } else {
+      const bSign = p.b >= 0 ? ' + ' : ' − ';
+      const cSign = p.c >= 0 ? ' + ' : ' − ';
+      const bStr = p.b === 0 ? '' : `${bSign}${fmtNum(Math.abs(p.b))}x`;
+      const cStr = p.c === 0 ? '' : `${cSign}${fmtNum(Math.abs(p.c))}`;
+      return `y = ${fmtNum(p.a)}x²${bStr}${cStr}`;
+    }
+  }
+
+  function roundStep(val, step) {
+    return Math.round(val / step) * step;
+  }
+
+  // =========================================================================
+  // 5. CANVAS RENDERING (Synchronized X-Axis Top World & Bottom Graph)
+  // =========================================================================
+  const worldCanvas = document.getElementById('worldCanvas');
+  const graphCanvas = document.getElementById('graphCanvas');
+  const wCtx = worldCanvas.getContext('2d');
+  const gCtx = graphCanvas.getContext('2d');
+
+  const PAD = { left: 38, right: 16, topW: 34, botW: 30, topG: 14, botG: 26 };
+
+  function resizeCanvases() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    [worldCanvas, graphCanvas].forEach(c => {
+      const rect = c.parentElement.getBoundingClientRect();
+      c.width = Math.max(300, Math.round(rect.width * dpr));
+      c.height = Math.round(rect.height * dpr);
+      c.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+    });
+    renderAll();
+  }
+
+  function worldToPx(x, y, canvas, padTop, padBot) {
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+    const plotW = w - PAD.left - PAD.right;
+    const plotH = h - padTop - padBot;
+    const px = PAD.left + ((x - currentLevel.xMin) / (currentLevel.xMax - currentLevel.xMin)) * plotW;
+    const py = padTop + ((currentLevel.yMax - y) / (currentLevel.yMax - currentLevel.yMin)) * plotH;
+    return { px, py };
+  }
+
+  function pxToGraph(px, py) {
+    const w = graphCanvas.clientWidth;
+    const h = graphCanvas.clientHeight;
+    const plotW = w - PAD.left - PAD.right;
+    const plotH = h - PAD.topG - PAD.botG;
+    const x = currentLevel.xMin + ((px - PAD.left) / plotW) * (currentLevel.xMax - currentLevel.xMin);
+    const y = currentLevel.yMax - ((py - PAD.topG) / plotH) * (currentLevel.yMax - currentLevel.yMin);
+    return { x, y };
+  }
+
+  function drawWorld() {
+    const ctx = wCtx;
+    const w = worldCanvas.clientWidth;
+    const h = worldCanvas.clientHeight;
+    const groundY = worldToPx(0, 0, worldCanvas, PAD.topW, PAD.botW).py;
+
+    // Sky gradient
+    const sky = ctx.createLinearGradient(0, 0, 0, groundY);
+    sky.addColorStop(0, '#38bdf8');
+    sky.addColorStop(0.65, '#bae6fd');
+    sky.addColorStop(1, '#e0f2fe');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, w, groundY);
+
+    // Distant mountains
+    ctx.fillStyle = '#93c5fd';
+    ctx.beginPath();
+    ctx.moveTo(0, groundY);
+    ctx.lineTo(w * 0.16, groundY - 56);
+    ctx.lineTo(w * 0.34, groundY - 18);
+    ctx.lineTo(w * 0.56, groundY - 72);
+    ctx.lineTo(w * 0.78, groundY - 26);
+    ctx.lineTo(w * 0.94, groundY - 62);
+    ctx.lineTo(w, groundY - 38);
+    ctx.lineTo(w, groundY);
+    ctx.closePath();
+    ctx.fill();
+
+    // Soft clouds
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    [[w * 0.22, 46, 22], [w * 0.72, 38, 26], [w * 0.88, 60, 18]].forEach(([cx, cy, r]) => {
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * 0.7, 0, Math.PI * 2);
+      ctx.arc(cx + r * 0.65, cy - 4, r * 0.85, 0, Math.PI * 2);
+      ctx.arc(cx + r * 1.35, cy, r * 0.65, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Ground & ruler bar (Go Crash style dark ruler strip!)
+    ctx.fillStyle = '#22c55e';
+    ctx.fillRect(0, groundY, w, 6);
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(0, groundY + 6, w, h - groundY - 6);
+
+    // X-axis distance ticks on dark ruler
+    ctx.fillStyle = '#cbd5e1';
+    ctx.strokeStyle = '#64748b';
+    ctx.font = '700 10px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    const stepX = (currentLevel.xMax - currentLevel.xMin) > 12 ? 2 : 2;
+    for (let x = Math.ceil(currentLevel.xMin / stepX) * stepX; x <= currentLevel.xMax; x += stepX) {
+      const { px } = worldToPx(x, 0, worldCanvas, PAD.topW, PAD.botW);
+      ctx.beginPath();
+      ctx.moveTo(px, groundY + 6);
+      ctx.lineTo(px, groundY + 12);
+      ctx.stroke();
+      ctx.fillText(`${x}m`, px, groundY + 23);
+    }
+
+    // Draw cliff pedestal if fixedStart has y > 0
+    if (currentLevel.fixedStart && currentLevel.start && currentLevel.start.y > 0) {
+      const sPt = worldToPx(currentLevel.start.x, currentLevel.start.y, worldCanvas, PAD.topW, PAD.botW);
+      const cliffW = 28;
+      ctx.fillStyle = '#64748b';
+      ctx.fillRect(Math.max(0, sPt.px - cliffW), sPt.py, cliffW + 10, groundY - sPt.py);
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(Math.max(0, sPt.px - cliffW), sPt.py, cliffW + 10, 6);
+      // Height label
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '800 10px system-ui, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(`(${currentLevel.start.x}, ${currentLevel.start.y})`, sPt.px + 6, sPt.py - 6);
+    }
+
+    // Draw Obstacles (Walls & Ceilings with Go Crash hazard stripes!)
+    currentLevel.obstacles.forEach(obs => {
+      const tl = worldToPx(obs.x1, obs.y2, worldCanvas, PAD.topW, PAD.botW);
+      const br = worldToPx(obs.x2, obs.y1, worldCanvas, PAD.topW, PAD.botW);
+      const rw = Math.max(8, br.px - tl.px);
+      const rh = Math.max(6, br.py - tl.py);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(tl.px, tl.py, rw, rh);
+      ctx.clip();
+
+      if (obs.type === 'wall') {
+        ctx.fillStyle = '#b45309';
+        ctx.fillRect(tl.px, tl.py, rw, rh);
+        // Brick lines
+        ctx.strokeStyle = '#fef3c7';
+        ctx.lineWidth = 1;
+        for (let by = tl.py; by < br.py; by += 8) {
+          ctx.beginPath();
+          ctx.moveTo(tl.px, by);
+          ctx.lineTo(br.px, by);
+          ctx.stroke();
+        }
+      } else {
+        // Hazard striped beam/ceiling
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(tl.px, tl.py, rw, rh);
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 6;
+        for (let sx = tl.px - rh; sx < br.px + rh; sx += 14) {
+          ctx.beginPath();
+          ctx.moveTo(sx, tl.py);
+          ctx.lineTo(sx + rh, br.py);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+
+      ctx.strokeStyle = obs.type === 'wall' ? '#78350f' : '#facc15';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(tl.px, tl.py, rw, rh);
+
+      if (obs.label) {
+        const lx = (tl.px + br.px) / 2;
+        const ly = obs.type === 'wall' ? tl.py - 5 : br.py + 12;
+        ctx.font = '800 10px system-ui, sans-serif';
+        const tw = ctx.measureText(obs.label).width + 8;
+        ctx.fillStyle = 'rgba(15,23,42,0.82)';
+        ctx.beginPath();
+        ctx.roundRect(lx - tw / 2, ly - 9, tw, 13, 4);
+        ctx.fill();
+        ctx.fillStyle = '#fef08a';
+        ctx.textAlign = 'center';
+        ctx.fillText(obs.label, lx, ly + 1);
+      }
+    });
+
+    // Draw Launch Pad
+    const ls = getLaunchStart();
+    const lp = worldToPx(ls.x, currentLevel.fixedStart ? currentLevel.start.y : 0, worldCanvas, PAD.topW, PAD.botW);
+    ctx.fillStyle = '#2563eb';
+    ctx.beginPath();
+    ctx.roundRect(lp.px - 14, lp.py - 5, 28, 8, 4);
+    ctx.fill();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    // START badge
+    ctx.fillStyle = '#2563eb';
+    ctx.beginPath();
+    ctx.roundRect(lp.px - 18, lp.py - 22, 36, 13, 4);
+    ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.font = '900 9px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('START', lp.px, lp.py - 12);
+
+    // Draw Target Flag
+    const tp = worldToPx(currentLevel.target.x, currentLevel.target.y, worldCanvas, PAD.topW, PAD.botW);
+    // Checkered landing pad
+    const padHalf = Math.max(10, ((currentLevel.target.tol) / (currentLevel.xMax - currentLevel.xMin)) * (w - PAD.left - PAD.right));
+    ctx.fillStyle = '#16a34a';
+    ctx.fillRect(tp.px - padHalf, tp.py - 4, padHalf * 2, 7);
+    // Flag pole
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(tp.px, tp.py);
+    ctx.lineTo(tp.px, tp.py - 38);
+    ctx.stroke();
+    // Flag pennant
+    ctx.fillStyle = '#16a34a';
+    ctx.beginPath();
+    ctx.moveTo(tp.px, tp.py - 38);
+    ctx.lineTo(tp.px + 20, tp.py - 31);
+    ctx.lineTo(tp.px, tp.py - 23);
+    ctx.closePath();
+    ctx.fill();
+    // Target tag pill
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath();
+    ctx.roundRect(tp.px - 19, tp.py - 53, 38, 14, 4);
+    ctx.fill();
+    ctx.fillStyle = '#4ade80';
+    ctx.font = '900 9px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`🏁 ${currentLevel.target.x}m`, tp.px, tp.py - 43);
+
+    // Draw Collectible Coins
+    const bob = Math.sin(performance.now() / 280) * 2.5;
+    currentLevel.coins.forEach((c, idx) => {
+      if (sim.collected.has(idx)) return;
+      const cp = worldToPx(c.x, c.y, worldCanvas, PAD.topW, PAD.botW);
+      ctx.save();
+      ctx.translate(cp.px, cp.py + (sim.running ? 0 : bob));
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath();
+      ctx.arc(0, 0, 9.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath();
+      ctx.arc(0, 0, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#92400e';
+      ctx.font = '900 10px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('$', 0, 0.5);
+      ctx.restore();
+    });
+
+    // Subtle preview path in world (unless blindAfterX hides it)
+    if (!sim.running) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(37, 99, 235, 0.28)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath();
+      let started = false;
+      const maxPrev = currentLevel.blindAfterX ?? currentLevel.xMax;
+      for (let x = ls.x; x <= maxPrev; x += 0.15) {
+        const y = evalY(x);
+        if (y < -0.5 || y > currentLevel.yMax + 2) { started = false; continue; }
+        const pt = worldToPx(x, y, worldCanvas, PAD.topW, PAD.botW);
+        if (!started) { ctx.moveTo(pt.px, pt.py); started = true; }
+        else ctx.lineTo(pt.px, pt.py);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Active flight trail
+    if (sim.trail.length > 1) {
+      ctx.save();
+      ctx.strokeStyle = sim.crashPoint ? '#ef4444' : '#2563eb';
+      ctx.lineWidth = 3.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      sim.trail.forEach((p, i) => {
+        const pt = worldToPx(p.x, p.y, worldCanvas, PAD.topW, PAD.botW);
+        if (i === 0) ctx.moveTo(pt.px, pt.py);
+        else ctx.lineTo(pt.px, pt.py);
+      });
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Draw Rocket / Projectile
+    const projX = sim.running || sim.finished ? sim.x : ls.x;
+    const projY = sim.running || sim.finished ? sim.y : evalY(ls.x);
+    const pPt = worldToPx(projX, Math.max(0, projY), worldCanvas, PAD.topW, PAD.botW);
+    const slope = (evalY(projX + 0.05) - evalY(projX - 0.05)) / 0.1;
+    const angle = Math.atan2(-slope, 1);
+
+    ctx.save();
+    ctx.translate(pPt.px, pPt.py);
+    ctx.rotate(angle);
+    // Rocket body
+    ctx.fillStyle = sim.crashPoint ? '#ef4444' : '#ffffff';
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 11, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    // Nose cone
+    ctx.fillStyle = '#ef4444';
+    ctx.beginPath();
+    ctx.moveTo(6, -5);
+    ctx.lineTo(14, 0);
+    ctx.lineTo(6, 5);
+    ctx.closePath();
+    ctx.fill();
+    // Window
+    ctx.fillStyle = '#38bdf8';
+    ctx.beginPath();
+    ctx.arc(1, 0, 2.8, 0, Math.PI * 2);
+    ctx.fill();
+    // Flame if flying
+    if (sim.running) {
+      ctx.fillStyle = '#f97316';
+      ctx.beginPath();
+      ctx.moveTo(-10, -4);
+      ctx.lineTo(-19 - Math.random() * 5, 0);
+      ctx.lineTo(-10, 4);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Crash burst marker
+    if (sim.crashPoint) {
+      const cp = worldToPx(sim.crashPoint.x, sim.crashPoint.y, worldCanvas, PAD.topW, PAD.botW);
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath();
+      ctx.arc(cp.px, cp.py, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.font = '900 11px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('✕', cp.px, cp.py + 0.5);
+    }
+
+    // Particles
+    sim.particles.forEach(pt => {
+      const pp = worldToPx(pt.x, pt.y, worldCanvas, PAD.topW, PAD.botW);
+      ctx.globalAlpha = Math.max(0, pt.life);
+      ctx.fillStyle = pt.color;
+      ctx.beginPath();
+      ctx.arc(pp.px, pp.py, pt.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+  }
+
+  // Interactive Handles list for hit-testing
+  let handles = [];
+
+  function drawGraph() {
+    const ctx = gCtx;
+    const w = graphCanvas.clientWidth;
+    const h = graphCanvas.clientHeight;
+    ctx.clearRect(0, 0, w, h);
+
+    const { xMin, xMax, yMin, yMax } = currentLevel;
+    const plotTL = worldToPx(xMin, yMax, graphCanvas, PAD.topG, PAD.botG);
+    const plotBR = worldToPx(xMax, yMin, graphCanvas, PAD.topG, PAD.botG);
+
+    // Subtle grid
+    ctx.lineWidth = 1;
+    for (let x = Math.ceil(xMin); x <= xMax; x++) {
+      const { px } = worldToPx(x, 0, graphCanvas, PAD.topG, PAD.botG);
+      ctx.strokeStyle = x === 0 ? '#64748b' : (x % 2 === 0 ? '#e2e8f0' : '#f1f5f9');
+      ctx.lineWidth = x === 0 ? 1.8 : 1;
+      ctx.beginPath();
+      ctx.moveTo(px, plotTL.py);
+      ctx.lineTo(px, plotBR.py);
+      ctx.stroke();
+
+      if (x % 2 === 0) {
+        ctx.fillStyle = '#64748b';
+        ctx.font = '700 10px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(String(x), px, plotBR.py + 14);
+      }
+    }
+    for (let y = Math.ceil(yMin); y <= yMax; y++) {
+      const { py } = worldToPx(0, y, graphCanvas, PAD.topG, PAD.botG);
+      ctx.strokeStyle = y === 0 ? '#64748b' : (y % 2 === 0 ? '#e2e8f0' : '#f1f5f9');
+      ctx.lineWidth = y === 0 ? 1.8 : 1;
+      ctx.beginPath();
+      ctx.moveTo(plotTL.px, py);
+      ctx.lineTo(plotBR.px, py);
+      ctx.stroke();
+
+      if (y % 2 === 0) {
+        ctx.fillStyle = '#64748b';
+        ctx.font = '700 10px system-ui, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(String(y), plotTL.px - 6, py + 3);
+      }
+    }
+
+    // Axis titles
+    ctx.fillStyle = '#475569';
+    ctx.font = '800 10px system-ui, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('y (m)', 4, 11);
+
+    // Draw faint obstacle zones on the graph so students see math constraints
+    currentLevel.obstacles.forEach(obs => {
+      const tl = worldToPx(obs.x1, obs.y2, graphCanvas, PAD.topG, PAD.botG);
+      const br = worldToPx(obs.x2, obs.y1, graphCanvas, PAD.topG, PAD.botG);
+      ctx.fillStyle = obs.type === 'wall' ? 'rgba(239, 68, 68, 0.13)' : 'rgba(234, 179, 8, 0.16)';
+      ctx.fillRect(tl.px, tl.py, br.px - tl.px, br.py - tl.py);
+      ctx.strokeStyle = obs.type === 'wall' ? 'rgba(220, 38, 38, 0.45)' : 'rgba(202, 138, 4, 0.55)';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([3, 3]);
+      ctx.strokeRect(tl.px, tl.py, br.px - tl.px, br.py - tl.py);
+      ctx.setLineDash([]);
+    });
+
+    // Blind zone curtain if blindAfterX
+    if (currentLevel.blindAfterX !== undefined) {
+      const bx = worldToPx(currentLevel.blindAfterX, yMax, graphCanvas, PAD.topG, PAD.botG).px;
+      ctx.fillStyle = 'rgba(139, 92, 246, 0.08)';
+      ctx.fillRect(bx, plotTL.py, plotBR.px - bx, plotBR.py - plotTL.py);
+      ctx.strokeStyle = '#8b5cf6';
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(bx, plotTL.py);
+      ctx.lineTo(bx, plotBR.py);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#7c3aed';
+      ctx.font = '800 10px system-ui, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('🎯 Hidden Zone — Use Algebra!', bx + 6, plotTL.py + 13);
+    }
+
+    // Coin markers on graph
+    currentLevel.coins.forEach((c, idx) => {
+      const pt = worldToPx(c.x, c.y, graphCanvas, PAD.topG, PAD.botG);
+      ctx.fillStyle = sim.collected.has(idx) ? 'rgba(34,197,94,0.35)' : 'rgba(245, 158, 11, 0.28)';
+      ctx.beginPath();
+      ctx.arc(pt.px, pt.py, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#d97706';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    });
+
+    // Start & Target markers on graph
+    if (currentLevel.fixedStart && currentLevel.start) {
+      const sp = worldToPx(currentLevel.start.x, currentLevel.start.y, graphCanvas, PAD.topG, PAD.botG);
+      ctx.fillStyle = '#2563eb';
+      ctx.beginPath();
+      ctx.arc(sp.px, sp.py, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    const tp = worldToPx(currentLevel.target.x, currentLevel.target.y, graphCanvas, PAD.topG, PAD.botG);
+    ctx.strokeStyle = '#16a34a';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath();
+    ctx.moveTo(tp.px, plotTL.py);
+    ctx.lineTo(tp.px, plotBR.py);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#16a34a';
+    ctx.beginPath();
+    ctx.arc(tp.px, tp.py, 6, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Draw Student Parabola Curve (clipped to plot & blindAfterX)
+    ctx.save();
+    ctx.beginPath();
+    const clipMaxX = (currentLevel.blindAfterX !== undefined && !sim.running && !sim.finished)
+      ? worldToPx(currentLevel.blindAfterX, 0, graphCanvas, PAD.topG, PAD.botG).px
+      : plotBR.px;
+    ctx.rect(plotTL.px, plotTL.py, Math.max(0, clipMaxX - plotTL.px), plotBR.py - plotTL.py);
+    ctx.clip();
+
+    // Area tint under parabola above y=0 (Go Crash visual cue!)
+    ctx.beginPath();
+    let areaStarted = false;
+    for (let x = xMin; x <= xMax; x += 0.08) {
+      const y = Math.max(0, evalY(x));
+      const pt = worldToPx(x, y, graphCanvas, PAD.topG, PAD.botG);
+      if (!areaStarted) { ctx.moveTo(pt.px, plotBR.py); ctx.lineTo(pt.px, pt.py); areaStarted = true; }
+      else ctx.lineTo(pt.px, pt.py);
+    }
+    ctx.lineTo(plotBR.px, plotBR.py);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(16, 185, 129, 0.12)';
+    ctx.fill();
+
+    // Curve line
+    ctx.beginPath();
+    let started = false;
+    for (let x = xMin; x <= xMax; x += 0.06) {
+      const y = evalY(x);
+      const pt = worldToPx(x, y, graphCanvas, PAD.topG, PAD.botG);
+      if (!started) { ctx.moveTo(pt.px, pt.py); started = true; }
+      else ctx.lineTo(pt.px, pt.py);
+    }
+    ctx.strokeStyle = '#2563eb';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.restore();
+
+    // Axis of Symmetry dashed line
+    const v = getVertex();
+    if (v.h >= xMin && v.h <= xMax && (currentLevel.blindAfterX === undefined || v.h <= currentLevel.blindAfterX)) {
+      const vx = worldToPx(v.h, 0, graphCanvas, PAD.topG, PAD.botG).px;
+      ctx.strokeStyle = 'rgba(99, 102, 241, 0.45)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(vx, plotTL.py);
+      ctx.lineTo(vx, plotBR.py);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // Build & Draw Draggable Control Handles
+    handles = [];
+    if (currentLevel.form === 'vertex') {
+      if (!currentLevel.locked.h || !currentLevel.locked.k) {
+        const pt = worldToPx(params.h, params.k, graphCanvas, PAD.topG, PAD.botG);
+        handles.push({ id: 'vertex', x: pt.px, y: pt.py, color: '#2563eb', label: `V(${fmtNum(params.h)}, ${fmtNum(params.k)})` });
+      }
+      if (!currentLevel.locked.a) {
+        const sx = Math.min(xMax - 0.5, params.h + 2);
+        const sy = evalY(sx);
+        if (sy >= yMin && sy <= yMax && (currentLevel.blindAfterX === undefined || sx <= currentLevel.blindAfterX)) {
+          const pt = worldToPx(sx, sy, graphCanvas, PAD.topG, PAD.botG);
+          handles.push({ id: 'stretchA', x: pt.px, y: pt.py, color: '#9333ea', label: `a = ${fmtNum(params.a)}` });
+        }
+      }
+    } else if (currentLevel.form === 'factored') {
+      if (!currentLevel.locked.r) {
+        const pt = worldToPx(params.r, 0, graphCanvas, PAD.topG, PAD.botG);
+        handles.push({ id: 'zeroR', x: pt.px, y: pt.py, color: '#2563eb', label: `r = ${fmtNum(params.r)}` });
+      }
+      if (!currentLevel.locked.s) {
+        const pt = worldToPx(params.s, 0, graphCanvas, PAD.topG, PAD.botG);
+        handles.push({ id: 'zeroS', x: pt.px, y: pt.py, color: '#0284c7', label: `s = ${fmtNum(params.s)}` });
+      }
+      if (!currentLevel.locked.a) {
+        const midX = (params.r + params.s) / 2;
+        const midY = evalY(midX);
+        if (midX >= xMin && midX <= xMax && (currentLevel.blindAfterX === undefined || midX <= currentLevel.blindAfterX)) {
+          const pt = worldToPx(midX, Math.max(yMin + 0.3, Math.min(yMax - 0.3, midY)), graphCanvas, PAD.topG, PAD.botG);
+          handles.push({ id: 'factoredA', x: pt.px, y: pt.py, color: '#9333ea', label: `a = ${fmtNum(params.a)}` });
+        }
+      }
+    } else if (currentLevel.form === 'standard') {
+      if (!currentLevel.locked.c) {
+        const pt = worldToPx(0, Math.max(yMin, Math.min(yMax, params.c)), graphCanvas, PAD.topG, PAD.botG);
+        handles.push({ id: 'stdC', x: pt.px, y: pt.py, color: '#2563eb', label: `c = ${fmtNum(params.c)}` });
+      }
+      if (!currentLevel.locked.b) {
+        const vh = v.h;
+        const vk = v.k;
+        if (vh >= xMin && vh <= xMax && vk >= yMin && vk <= yMax) {
+          const pt = worldToPx(vh, vk, graphCanvas, PAD.topG, PAD.botG);
+          handles.push({ id: 'stdB', x: pt.px, y: pt.py, color: '#9333ea', label: `b = ${fmtNum(params.b)}` });
+        }
+      }
+    }
+
+    handles.forEach(hd => {
+      // Halo
+      ctx.fillStyle = hd.color + '28';
+      ctx.beginPath();
+      ctx.arc(hd.x, hd.y, 14, 0, Math.PI * 2);
+      ctx.fill();
+      // Main dot
+      ctx.fillStyle = hd.color;
+      ctx.beginPath();
+      ctx.arc(hd.x, hd.y, 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      // Tag
+      ctx.font = '800 10px system-ui, sans-serif';
+      const tw = ctx.measureText(hd.label).width + 10;
+      const ly = hd.y < 32 ? hd.y + 18 : hd.y - 20;
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect(Math.max(4, Math.min(w - tw - 4, hd.x - tw / 2)), ly - 8, tw, 16, 6);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#0f172a';
+      ctx.textAlign = 'center';
+      ctx.fillText(hd.label, Math.max(4 + tw / 2, Math.min(w - tw / 2 - 4, hd.x)), ly + 3);
+    });
+  }
+
+  function renderAll() {
+    drawWorld();
+    drawGraph();
+    updateReadouts();
+  }
+
+  // =========================================================================
+  // 6. DRAG INTERACTION ON GRAPH CANVAS
+  // =========================================================================
+  let activeDrag = null;
+
+  function getCanvasPos(e) {
+    const rect = graphCanvas.getBoundingClientRect();
+    return { px: e.clientX - rect.left, py: e.clientY - rect.top };
+  }
+
+  graphCanvas.addEventListener('pointerdown', e => {
+    if (sim.running) return;
+    const { px, py } = getCanvasPos(e);
+    let best = null;
+    let bestDist = 28;
+    handles.forEach(hd => {
+      const d = Math.hypot(hd.x - px, hd.y - py);
+      if (d < bestDist) { bestDist = d; best = hd; }
+    });
+    if (best) {
+      activeDrag = best.id;
+      graphCanvas.setPointerCapture(e.pointerId);
+      clearRunState();
+    }
+  });
+
+  graphCanvas.addEventListener('pointermove', e => {
+    if (!activeDrag) return;
+    const { px, py } = getCanvasPos(e);
+    const { x, y } = pxToGraph(px, py);
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+    if (activeDrag === 'vertex') {
+      if (!currentLevel.locked.h) params.h = roundStep(clamp(x, currentLevel.xMin, currentLevel.xMax), 0.5);
+      if (!currentLevel.locked.k) params.k = roundStep(clamp(y, 0.5, currentLevel.yMax), 0.5);
+    } else if (activeDrag === 'stretchA') {
+      const rawA = (y - params.k) / 4;
+      params.a = roundStep(clamp(rawA, -2, -0.05), 0.05);
+    } else if (activeDrag === 'zeroR') {
+      params.r = roundStep(clamp(x, currentLevel.xMin, params.s - 1), 0.5);
+    } else if (activeDrag === 'zeroS') {
+      params.s = roundStep(clamp(x, params.r + 1, currentLevel.xMax), 0.5);
+    } else if (activeDrag === 'factoredA') {
+      const halfSpan = (params.s - params.r) / 2;
+      if (halfSpan > 0.25) {
+        const rawA = -clamp(y, 0.5, currentLevel.yMax) / (halfSpan * halfSpan);
+        params.a = roundStep(clamp(rawA, -2, -0.05), 0.05);
+      }
+    } else if (activeDrag === 'stdC') {
+      params.c = roundStep(clamp(y, 0, currentLevel.yMax), 0.5);
+    } else if (activeDrag === 'stdB') {
+      const targetH = clamp(x, 0.5, currentLevel.xMax - 0.5);
+      params.b = roundStep(clamp(-2 * params.a * targetH, -2, 12), 0.25);
+    }
+    buildParamControls();
+    renderAll();
+  });
+
+  graphCanvas.addEventListener('pointerup', () => { activeDrag = null; });
+  graphCanvas.addEventListener('pointercancel', () => { activeDrag = null; });
+
+  // =========================================================================
+  // 7. SIMULATION & DIAGNOSTIC ENGINE (▶ GO!)
+  // =========================================================================
+  function clearRunState() {
+    if (sim.rafId) cancelAnimationFrame(sim.rafId);
+    sim.running = false;
+    sim.finished = false;
+    sim.won = false;
+    sim.trail = [];
+    sim.collected = new Set();
+    sim.particles = [];
+    sim.crashPoint = null;
+    updateGoBtn();
+    setBanner('default', currentLevel.prompt);
+  }
+
+  function spawnParticles(x, y, color, count = 12) {
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 0.05 + Math.random() * 0.14;
+      sim.particles.push({
+        x, y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        life: 1,
+        color,
+        r: 2.5 + Math.random() * 2.5
+      });
+    }
+  }
+
+  function setBanner(type, text) {
+    const el = document.getElementById('statusBanner');
+    const msg = document.getElementById('statusMsg');
+    msg.textContent = text;
+    if (type === 'error') {
+      el.className = 'px-3 py-2 bg-red-800 text-white transition-colors duration-200';
+      msg.className = 'text-xs sm:text-[13px] font-bold text-amber-100 leading-snug';
+    } else if (type === 'win') {
+      el.className = 'px-3 py-2 bg-emerald-700 text-white transition-colors duration-200';
+      msg.className = 'text-xs sm:text-[13px] font-bold text-emerald-50 leading-snug';
+    } else {
+      el.className = 'px-3 py-2 bg-slate-900 text-white transition-colors duration-200';
+      msg.className = 'text-xs sm:text-[13px] font-bold text-slate-200 leading-snug';
+    }
+  }
+
+  function startSimulation() {
+    if (sim.running) {
+      clearRunState();
+      renderAll();
+      return;
+    }
+
+    clearRunState();
+    store.attempts += 1;
+    if (!store.modesPracticed.includes(currentLevel.form)) store.modesPracticed.push(currentLevel.form);
+    saveStore();
+
+    const ls = getLaunchStart();
+    const fStart = evalY(ls.x);
+
+    // Check launch pad alignment for fixedStart levels
+    if (currentLevel.fixedStart && currentLevel.start) {
+      const diff = Math.abs(fStart - currentLevel.start.y);
+      if (diff > 0.45) {
+        sfxCrash();
+        sim.finished = true;
+        sim.x = currentLevel.start.x;
+        sim.y = currentLevel.start.y;
+        sim.crashPoint = { x: currentLevel.start.x, y: currentLevel.start.y };
+        spawnParticles(sim.x, sim.y, '#ef4444', 14);
+        const hintTip = currentLevel.form === 'standard'
+          ? `Check y-intercept c!`
+          : currentLevel.form === 'factored'
+          ? `Adjust r or a so f(${currentLevel.start.x}) = ${currentLevel.start.y}!`
+          : `Adjust a, h, or k so f(${currentLevel.start.x}) = ${currentLevel.start.y}!`;
+        setBanner('error', `⚠️ Curve is at y = ${fmtNum(fStart)} m at x = ${currentLevel.start.x} (launch pad is at y = ${currentLevel.start.y} m). ${hintTip}`);
+        store.streak = 0;
+        saveStore();
+        updateHeaderStats();
+        animateParticlesOnly();
+        return;
+      }
+    }
+
+    // Check opening direction
+    if (params.a >= 0) {
+      sfxCrash();
+      setBanner('error', '⚠️ Parabola opens upward (a ≥ 0)! Set a < 0 so it forms a downward launch arc.');
+      renderAll();
+      return;
+    }
+
+    sfxLaunch();
+    sim.running = true;
+    sim.startX = ls.x;
+    sim.x = ls.x;
+    sim.y = Math.max(0, fStart);
+    sim.trail = [{ x: sim.x, y: sim.y }];
+    updateGoBtn();
+    setBanner('default', '🚀 Launching along your parabola...');
+
+    const stepLoop = () => {
+      if (!sim.running) return;
+      const subSteps = 4 * speedMult;
+      const dx = 0.042;
+
+      for (let s = 0; s < subSteps; s++) {
+        const nextX = sim.x + dx;
+        const nextY = evalY(nextX);
+
+        // Update particles
+        sim.particles.forEach(p => { p.x += p.vx; p.y += p.vy; p.life -= 0.025; });
+        sim.particles = sim.particles.filter(p => p.life > 0);
+
+        // Coin collection
+        currentLevel.coins.forEach((c, idx) => {
+          if (!sim.collected.has(idx)) {
+            if (Math.hypot(nextX - c.x, nextY - c.y) < 0.72) {
+              sim.collected.add(idx);
+              sfxCoin();
+              spawnParticles(c.x, c.y, '#facc15', 14);
+            }
+          }
+        });
+
+        // Obstacle collision
+        for (const obs of currentLevel.obstacles) {
+          if (nextX >= obs.x1 && nextX <= obs.x2 && nextY >= obs.y1 && nextY <= obs.y2) {
+            sim.x = nextX;
+            sim.y = nextY;
+            sim.trail.push({ x: sim.x, y: sim.y });
+            sim.crashPoint = { x: nextX, y: nextY };
+            sim.running = false;
+            sim.finished = true;
+            sfxCrash();
+            spawnParticles(nextX, nextY, '#ef4444', 18);
+            const reason = obs.type === 'wall'
+              ? `⚠️ Hit wall at x = ${nextX.toFixed(1)} m (height ${nextY.toFixed(1)} m, needed > ${obs.y2} m). Raise the arc!`
+              : `⚠️ Hit overhead beam at x = ${nextX.toFixed(1)} m (height ${nextY.toFixed(1)} m, must stay < ${obs.y1} m). Lower the peak!`;
+            setBanner('error', reason);
+            store.streak = 0;
+            saveStore();
+            updateHeaderStats();
+            updateGoBtn();
+            animateParticlesOnly();
+            return;
+          }
+        }
+
+        // Ground landing check (after leaving launch point)
+        if (nextX > sim.startX + 0.25 && nextY <= 0) {
+          // Interpolate exact zero crossing
+          const t = sim.y / Math.max(1e-6, sim.y - nextY);
+          const landX = sim.x + t * dx;
+          sim.x = landX;
+          sim.y = 0;
+          sim.trail.push({ x: landX, y: 0 });
+          sim.running = false;
+          sim.finished = true;
+          updateGoBtn();
+
+          const err = Math.abs(landX - currentLevel.target.x);
+          if (err <= currentLevel.target.tol) {
+            handleWin(landX);
+          } else {
+            sfxCrash();
+            sim.crashPoint = { x: landX, y: 0 };
+            spawnParticles(landX, 0.2, '#f97316', 14);
+            const dir = landX < currentLevel.target.x ? 'short' : 'past';
+            setBanner('error', `⚠️ Landed ${dir} at x = ${landX.toFixed(1)} m (goal: ${currentLevel.target.x} m). Nudge a dot or parameter!`);
+            store.streak = 0;
+            saveStore();
+            updateHeaderStats();
+            animateParticlesOnly();
+          }
+          return;
+        }
+
+        // Out of right bounds
+        if (nextX > currentLevel.xMax + 0.5) {
+          sim.running = false;
+          sim.finished = true;
+          sfxCrash();
+          setBanner('error', `⚠️ Overshot the field past x = ${currentLevel.xMax} m! Goal is at ${currentLevel.target.x} m.`);
+          store.streak = 0;
+          saveStore();
+          updateHeaderStats();
+          updateGoBtn();
+          renderAll();
+          return;
+        }
+
+        sim.x = nextX;
+        sim.y = nextY;
+        sim.trail.push({ x: sim.x, y: sim.y });
+      }
+
+      renderAll();
+      sim.rafId = requestAnimationFrame(stepLoop);
+    };
+
+    sim.rafId = requestAnimationFrame(stepLoop);
+  }
+
+  function animateParticlesOnly() {
+    let frames = 0;
+    const tick = () => {
+      sim.particles.forEach(p => { p.x += p.vx; p.y += p.vy; p.life -= 0.04; });
+      sim.particles = sim.particles.filter(p => p.life > 0);
+      renderAll();
+      if (sim.particles.length > 0 && frames++ < 35) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+
+  function handleWin(landX) {
+    sim.won = true;
+    sfxWin();
+    spawnParticles(landX, 0.5, '#22c55e', 24);
+    spawnParticles(landX, 1.0, '#facc15', 16);
+
+    const coinsGot = sim.collected.size;
+    const earnedStars = coinsGot === 3 ? 3 : coinsGot === 2 ? 2 : 1;
+    const prevStars = store.stars[currentLevel.id] || 0;
+    store.stars[currentLevel.id] = Math.max(prevStars, earnedStars);
+    store.bestCoins[currentLevel.id] = Math.max(store.bestCoins[currentLevel.id] || 0, coinsGot);
+    store.clears += 1;
+    store.streak += 1;
+    store.bestStreak = Math.max(store.bestStreak, store.streak);
+    saveStore();
+    updateHeaderStats();
+    syncToFirestore(`cleared_lvl_${currentLevel.id}`);
+
+    const starStr = '⭐'.repeat(earnedStars) + '☆'.repeat(3 - earnedStars);
+    setBanner('win', `🎉 Bullseye at ${landX.toFixed(1)} m! Collected ${coinsGot}/3 coins — ${starStr}`);
+    animateParticlesOnly();
+
+    // Show win modal shortly after celebration
+    setTimeout(() => {
+      const v = getVertex();
+      const { a, b, c } = getStandardCoeffs();
+      const zeros = getZeros();
+      document.getElementById('winStars').textContent = starStr;
+      document.getElementById('winTitle').textContent = earnedStars === 3 ? 'Perfect Parabola!' : 'Target Reached!';
+      document.getElementById('winSub').textContent = earnedStars === 3
+        ? `All 3 coins collected on Level ${currentLevel.id}!`
+        : `Collected ${coinsGot}/3 coins. Replay to grab all 3 coins for ⭐⭐⭐!`;
+      document.getElementById('winMathBox').innerHTML = `
+        <div><strong>Equation:</strong> ${formatEquation()}</div>
+        <div><strong>Vertex:</strong> (${fmtNum(v.h)}, ${fmtNum(v.k)})</div>
+        <div><strong>Zeros:</strong> ${zeros.length === 2 ? `x = ${fmtNum(zeros[0])}, x = ${fmtNum(zeros[1])}` : 'None'}</div>
+        <div><strong>Standard:</strong> y = ${fmtNum(a)}x² ${b >= 0 ? '+' : '−'} ${fmtNum(Math.abs(b))}x ${c >= 0 ? '+' : '−'} ${fmtNum(Math.abs(c))}</div>
+      `;
+      const nextBtn = document.getElementById('nextLevelBtn');
+      nextBtn.textContent = currentLevelIdx < LEVELS.length - 1 ? 'Next Level →' : 'Play Again ↺';
+      document.getElementById('winModal').classList.remove('hidden');
+      document.getElementById('winModal').classList.add('flex');
+    }, 520);
+  }
+
+  // =========================================================================
+  // 8. UI CONTROLS & PARAMETER BUILDER
+  // =========================================================================
+  function buildParamControls() {
+    const container = document.getElementById('paramControls');
+    const defs = currentLevel.form === 'vertex'
+      ? [
+          { key: 'a', label: 'a', step: 0.05, min: -2, max: -0.05, color: 'text-purple-700' },
+          { key: 'h', label: 'h', step: 0.5, min: currentLevel.xMin, max: currentLevel.xMax, color: 'text-blue-700' },
+          { key: 'k', label: 'k', step: 0.5, min: 0, max: currentLevel.yMax, color: 'text-blue-700' }
+        ]
+      : currentLevel.form === 'factored'
+      ? [
+          { key: 'a', label: 'a', step: 0.05, min: -2, max: -0.05, color: 'text-purple-700' },
+          { key: 'r', label: 'r', step: 0.5, min: currentLevel.xMin, max: currentLevel.xMax - 1, color: 'text-blue-700' },
+          { key: 's', label: 's', step: 0.5, min: currentLevel.xMin + 1, max: currentLevel.xMax, color: 'text-sky-700' }
+        ]
+      : [
+          { key: 'a', label: 'a', step: 0.05, min: -2, max: -0.05, color: 'text-purple-700' },
+          { key: 'b', label: 'b', step: 0.25, min: -4, max: 12, color: 'text-indigo-700' },
+          { key: 'c', label: 'c', step: 0.5, min: -2, max: currentLevel.yMax, color: 'text-blue-700' }
+        ];
+
+    container.innerHTML = '';
+    defs.forEach(d => {
+      const isLocked = !!currentLevel.locked[d.key];
+      const box = document.createElement('div');
+      box.className = `param-box ${isLocked ? 'locked' : ''}`;
+      box.innerHTML = `
+        <button class="step-btn" data-dir="-1" ${isLocked ? 'disabled' : ''}>−</button>
+        <div class="text-center min-w-0">
+          <div class="text-[10px] font-black uppercase text-slate-400 leading-none">${d.label}${isLocked ? ' 🔒' : ''}</div>
+          <div class="font-mono font-black text-sm ${d.color} leading-tight">${fmtNum(params[d.key])}</div>
+        </div>
+        <button class="step-btn" data-dir="1" ${isLocked ? 'disabled' : ''}>+</button>
+      `;
+      if (!isLocked) {
+        box.querySelectorAll('.step-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (sim.running) return;
+            sfxClick();
+            clearRunState();
+            const dir = Number(btn.dataset.dir);
+            let next = roundStep(params[d.key] + dir * d.step, d.step);
+            next = Math.max(d.min, Math.min(d.max, next));
+            if (currentLevel.form === 'factored') {
+              if (d.key === 'r' && next >= params.s - 0.5) next = params.s - 0.5;
+              if (d.key === 's' && next <= params.r + 0.5) next = params.r + 0.5;
+            }
+            params[d.key] = next;
+            buildParamControls();
+            renderAll();
+          });
+        });
+      }
+      container.appendChild(box);
+    });
+  }
+
+  function updateReadouts() {
+    document.getElementById('equationDisplay').textContent = formatEquation();
+    const v = getVertex();
+    const zeros = getZeros();
+    const ls = getLaunchStart();
+    const dispX = sim.running || sim.finished ? sim.x : ls.x;
+    const dispY = sim.running || sim.finished ? sim.y : evalY(ls.x);
+
+    document.getElementById('hudX').textContent = `x = ${dispX.toFixed(1)} m`;
+    document.getElementById('hudY').textContent = `y = ${dispY.toFixed(1)} m`;
+    document.getElementById('hudVertex').textContent = `V(${fmtNum(v.h)}, ${fmtNum(v.k)})`;
+
+    if (currentLevel.blindAfterX !== undefined && !sim.finished) {
+      document.getElementById('featuresDisplay').textContent = '🎯 Blind Mode';
+    } else if (zeros.length === 2) {
+      document.getElementById('featuresDisplay').textContent = `Zeros: ${fmtNum(zeros[0])}, ${fmtNum(zeros[1])}`;
+    } else {
+      document.getElementById('featuresDisplay').textContent = `No real zeros`;
+    }
+  }
+
+  function updateHeaderStats() {
+    const totalStars = Object.values(store.stars).reduce((a, b) => a + b, 0);
+    const totalCoins = Object.values(store.bestCoins).reduce((a, b) => a + b, 0);
+    document.getElementById('lvlBadge').textContent = `LVL ${currentLevel.id}/${LEVELS.length}`;
+    document.getElementById('streakVal').textContent = String(store.streak);
+    document.getElementById('starsTotal').textContent = String(totalStars);
+    document.getElementById('coinsTotal').textContent = String(totalCoins);
+    document.getElementById('studentLabel').textContent = store.student.name ? store.student.name.split(' ')[0] : 'Sign In';
+  }
+
+  function updateGoBtn() {
+    const btn = document.getElementById('goBtn');
+    if (sim.running) {
+      btn.textContent = '■ STOP';
+      btn.classList.add('running');
+    } else {
+      btn.textContent = '▶ GO!';
+      btn.classList.remove('running');
+    }
+  }
+
+  function loadLevel(idx) {
+    currentLevelIdx = Math.max(0, Math.min(LEVELS.length - 1, idx));
+    currentLevel = LEVELS[currentLevelIdx];
+    store.lastLevel = currentLevel.id;
+    saveStore();
+    params = { ...currentLevel.init };
+    hintStage = 0;
+
+    const tagColors = {
+      'Vertex Form': 'bg-blue-500',
+      'Factored Form': 'bg-emerald-600',
+      'Standard Form': 'bg-amber-600',
+      'Blind Algebra': 'bg-purple-600',
+      'Final Boss': 'bg-rose-600'
+    };
+    const formTag = document.getElementById('formTag');
+    formTag.textContent = currentLevel.tag;
+    formTag.className = `text-[10px] uppercase tracking-wider font-black px-2 py-0.5 rounded text-white shrink-0 ${tagColors[currentLevel.tag] || 'bg-blue-500'}`;
+    document.getElementById('levelTitle').textContent = currentLevel.title;
+    document.getElementById('blindTag').classList.toggle('hidden', currentLevel.blindAfterX === undefined);
+
+    clearRunState();
+    buildParamControls();
+    updateHeaderStats();
+    renderAll();
+  }
+
+  // =========================================================================
+  // 9. MODALS & BUTTON BINDINGS
+  // =========================================================================
+  document.getElementById('goBtn').addEventListener('click', startSimulation);
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    sfxClick();
+    params = { ...currentLevel.init };
+    clearRunState();
+    buildParamControls();
+    renderAll();
+  });
+
+  document.getElementById('speedBtn').addEventListener('click', () => {
+    sfxClick();
+    speedMult = speedMult === 1 ? 2 : 1;
+    document.getElementById('speedBtn').textContent = `${speedMult}x`;
+  });
+
+  document.getElementById('soundBtn').addEventListener('click', () => {
+    soundEnabled = !soundEnabled;
+    document.getElementById('soundBtn').textContent = soundEnabled ? '🔊' : '🔇';
+    if (soundEnabled) sfxClick();
+  });
+
+  // Level Picker
+  function openLevelModal() {
+    const grid = document.getElementById('levelGrid');
+    grid.innerHTML = '';
+    const worlds = [1, 2, 3];
+    worlds.forEach(wNum => {
+      const list = LEVELS.filter(l => l.world === wNum);
+      const sec = document.createElement('div');
+      sec.innerHTML = `<h3 class="text-xs font-black uppercase tracking-wider text-slate-500 mb-1.5">${list[0].worldName}</h3>`;
+      const row = document.createElement('div');
+      row.className = 'grid grid-cols-3 gap-2';
+      list.forEach(lvl => {
+        const s = store.stars[lvl.id] || 0;
+        const active = lvl.id === currentLevel.id;
+        const btn = document.createElement('button');
+        btn.className = `p-2 rounded-xl border-2 text-left cursor-pointer transition ${active ? 'border-blue-600 bg-blue-50' : s > 0 ? 'border-emerald-300 bg-emerald-50/50' : 'border-slate-200 bg-white hover:bg-slate-50'}`;
+        btn.innerHTML = `
+          <div class="flex items-center justify-between text-[11px] font-black text-slate-800">
+            <span>L${lvl.id}</span>
+            <span>${'⭐'.repeat(s)}${'☆'.repeat(3 - s)}</span>
+          </div>
+          <div class="text-[11px] font-bold text-slate-600 truncate mt-0.5">${lvl.title}</div>
+        `;
+        btn.addEventListener('click', () => {
+          sfxClick();
+          document.getElementById('levelModal').classList.add('hidden');
+          document.getElementById('levelModal').classList.remove('flex');
+          loadLevel(lvl.id - 1);
+        });
+        row.appendChild(btn);
+      });
+      sec.appendChild(row);
+      grid.appendChild(sec);
+    });
+    document.getElementById('levelModal').classList.remove('hidden');
+    document.getElementById('levelModal').classList.add('flex');
+  }
+  document.getElementById('levelSelectBtn').addEventListener('click', openLevelModal);
+  document.getElementById('closeLevelModal').addEventListener('click', () => {
+    document.getElementById('levelModal').classList.add('hidden');
+    document.getElementById('levelModal').classList.remove('flex');
+  });
+
+  // Hint Modal
+  function openHintModal() {
+    sfxClick();
+    hintStage = Math.max(1, hintStage);
+    renderHintBody();
+    document.getElementById('hintModal').classList.remove('hidden');
+    document.getElementById('hintModal').classList.add('flex');
+  }
+  function renderHintBody() {
+    const body = document.getElementById('hintBody');
+    const moreBtn = document.getElementById('moreHintBtn');
+    body.innerHTML = `<div class="p-3 rounded-xl bg-amber-50 border border-amber-200"><strong>Step 1 — Strategy:</strong><br>${currentLevel.hint1}</div>`;
+    if (hintStage >= 2) {
+      body.innerHTML += `<div class="p-3 rounded-xl bg-blue-50 border border-blue-200 font-mono text-xs"><strong>Step 2 — Algebra Setup:</strong><br>${currentLevel.hint2}</div>`;
+      moreBtn.classList.add('hidden');
+    } else {
+      moreBtn.classList.remove('hidden');
+    }
+  }
+  document.getElementById('hintBtn').addEventListener('click', openHintModal);
+  document.getElementById('moreHintBtn').addEventListener('click', () => { hintStage = 2; renderHintBody(); });
+  ['closeHintModal', 'okHintBtn'].forEach(id => {
+    document.getElementById(id).addEventListener('click', () => {
+      document.getElementById('hintModal').classList.add('hidden');
+      document.getElementById('hintModal').classList.remove('flex');
+    });
+  });
+
+  // Win Modal buttons
+  document.getElementById('replayBtn').addEventListener('click', () => {
+    document.getElementById('winModal').classList.add('hidden');
+    document.getElementById('winModal').classList.remove('flex');
+    clearRunState();
+    renderAll();
+  });
+  document.getElementById('nextLevelBtn').addEventListener('click', () => {
+    document.getElementById('winModal').classList.add('hidden');
+    document.getElementById('winModal').classList.remove('flex');
+    loadLevel(currentLevelIdx < LEVELS.length - 1 ? currentLevelIdx + 1 : 0);
+  });
+
+  // Student Modal
+  document.getElementById('studentBtn').addEventListener('click', () => {
+    document.getElementById('inputName').value = store.student.name || '';
+    document.getElementById('inputCls').value = store.student.cls || '';
+    document.getElementById('repCleared').textContent = `${Object.keys(store.stars).length} / ${LEVELS.length}`;
+    document.getElementById('repStars').textContent = `${Object.values(store.stars).reduce((a, b) => a + b, 0)} / ${LEVELS.length * 3}`;
+    document.getElementById('repAttempts').textContent = String(store.attempts);
+    document.getElementById('repTime').textContent = `${Math.floor(store.activeSec / 60)} min`;
+    document.getElementById('reportFeedback').textContent = '';
+    document.getElementById('studentModal').classList.remove('hidden');
+    document.getElementById('studentModal').classList.add('flex');
+  });
+  document.getElementById('closeStudentModal').addEventListener('click', () => {
+    document.getElementById('studentModal').classList.add('hidden');
+    document.getElementById('studentModal').classList.remove('flex');
+  });
+  document.getElementById('saveStudentBtn').addEventListener('click', async () => {
+    const name = document.getElementById('inputName').value.trim();
+    const cls = document.getElementById('inputCls').value.trim();
+    const fb = document.getElementById('reportFeedback');
+    if (!name || !cls) {
+      fb.textContent = 'Please enter both your name and class.';
+      fb.className = 'text-xs font-bold text-center text-rose-600';
+      return;
+    }
+    store.student = { name, cls };
+    saveStore();
+    updateHeaderStats();
+    fb.textContent = 'Syncing to teacher dashboard...';
+    fb.className = 'text-xs font-bold text-center text-blue-600';
+    const ok = await syncToFirestore('manual_report');
+    fb.textContent = ok ? '✅ Report submitted to Mr. Ngan!' : 'Saved locally (offline mode).';
+    fb.className = ok ? 'text-xs font-bold text-center text-emerald-600' : 'text-xs font-bold text-center text-amber-600';
+  });
+
+  document.getElementById('dismissBreak').addEventListener('click', () => {
+    document.getElementById('breakToast').classList.add('hidden');
+    document.getElementById('breakToast').classList.remove('flex');
+  });
+
+  // Gentle idle animation loop for floating coins
+  function idleLoop() {
+    if (!sim.running && sim.particles.length === 0) drawWorld();
+    requestAnimationFrame(idleLoop);
+  }
+
+  // Boot
+  window.addEventListener('resize', resizeCanvases);
+  initFirebase();
+  loadLevel(currentLevelIdx);
+  resizeCanvases();
+  requestAnimationFrame(idleLoop);
+})();
+</script>
+</body>
+</html>

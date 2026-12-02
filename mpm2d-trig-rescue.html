@@ -1,0 +1,1948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Trig Rescue — MPM2D SOH-CAH-TOA Mission</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="./firebase-config.js"></script>
+  <style>
+    :root {
+      --ink: #0f172a;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      background: #f1f5f9;
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      min-height: 100vh;
+    }
+    .app-shell {
+      max-width: 620px;
+      margin: 0 auto;
+      background: #ffffff;
+      min-height: 100vh;
+      box-shadow: 0 0 40px rgba(15, 23, 42, 0.12);
+      display: flex;
+      flex-direction: column;
+    }
+    .pill-btn {
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      border-radius: 9999px;
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .pill-btn:hover { background: #ecfeff; border-color: #67e8f9; }
+    .pill-btn:active { transform: scale(0.96); }
+    .go-btn {
+      background: linear-gradient(180deg, #22c55e 0%, #16a34a 100%);
+      border: 2px solid #15803d;
+      box-shadow: 0 4px 0 #166534;
+      color: #fff;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+    .go-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #166534; }
+    .go-btn.running {
+      background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%);
+      border-color: #b91c1c;
+      box-shadow: 0 4px 0 #991b1b;
+    }
+    .icon-btn {
+      border: 2px solid #cbd5e1;
+      background: #fff;
+      box-shadow: 0 3px 0 #cbd5e1;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+    .icon-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #cbd5e1; }
+    .ratio-btn {
+      border: 2px solid #cbd5e1;
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 6px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .ratio-btn:hover { border-color: #38bdf8; background: #f0f9ff; }
+    .ratio-btn.active {
+      border-color: #0284c7;
+      background: #e0f2fe;
+      box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.22);
+    }
+    .nudge-btn {
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      border-radius: 9px;
+      padding: 6px 8px;
+      font-weight: 900;
+      font-size: 0.8rem;
+      cursor: pointer;
+      color: #1e293b;
+      user-select: none;
+    }
+    .nudge-btn:hover { background: #e0f2fe; border-color: #0284c7; color: #0369a1; }
+    .nudge-btn:active { transform: scale(0.93); }
+    canvas { display: block; width: 100%; }
+    #triCanvas { touch-action: none; }
+    .hud-pill {
+      background: rgba(15, 23, 42, 0.78);
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 9999px;
+      backdrop-filter: blur(4px);
+      white-space: nowrap;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.86); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .modal-pop { animation: popIn 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="px-3 pt-2.5 pb-2 border-b border-slate-200 bg-white sticky top-0 z-20">
+      <div class="flex items-center justify-between gap-2 mb-1.5">
+        <div class="flex items-center gap-2 min-w-0">
+          <a href="index.html" class="pill-btn no-underline text-slate-700">🏠 Hub</a>
+          <h1 class="text-base sm:text-lg font-black tracking-tight text-slate-900 truncate">📐 Trig Rescue</h1>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <span class="text-[11px] font-extrabold text-slate-400 hidden sm:inline">MPM2D SOH-CAH-TOA</span>
+          <button id="soundBtn" class="pill-btn text-slate-700" title="Toggle Sound">🔊</button>
+          <button id="studentBtn" class="pill-btn text-cyan-800 border-cyan-200 bg-cyan-50" title="Student Sign-In & Teacher Report">👤 <span id="studentLabel">Sign In</span></button>
+        </div>
+      </div>
+      <div class="flex items-center justify-between gap-1.5 flex-wrap">
+        <div class="flex items-center gap-1.5">
+          <button id="levelSelectBtn" class="pill-btn bg-cyan-50 border-cyan-200 text-cyan-900">
+            <span id="lvlBadge">LVL 1/18</span> ▾
+          </button>
+          <span class="pill-btn bg-amber-50 border-amber-200 text-amber-800 cursor-default" title="Consecutive Cleared Levels">🔥 <span id="streakVal">0</span></span>
+          <span id="syncStatus" class="text-[11px] font-bold text-slate-400 px-1"></span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span class="pill-btn bg-yellow-50 border-yellow-300 text-amber-800 cursor-default">⭐ <span id="starsTotal">0</span>/54</span>
+          <span class="pill-btn bg-emerald-50 border-emerald-200 text-emerald-800 cursor-default">🪙 <span id="coinsTotal">0</span></span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Mission / Diagnostic Banner -->
+    <div id="statusBanner" class="px-3 py-2 bg-slate-900 text-white transition-colors duration-200">
+      <div class="flex items-center justify-between gap-2 mb-0.5">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="ratioTag" class="text-[10px] uppercase tracking-wider font-black px-2 py-0.5 rounded bg-cyan-600 text-white shrink-0">TOA · Tangent</span>
+          <span id="levelTitle" class="font-black text-sm truncate">Rooftop Rescue</span>
+        </div>
+        <span id="degBadge" class="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-slate-700 text-cyan-300 shrink-0">DEG Mode</span>
+      </div>
+      <p id="statusMsg" class="text-xs sm:text-[13px] font-bold text-slate-200 leading-snug">
+        Pick the right trig ratio, calculate the missing value, then hit GO! to launch the rescue!
+      </p>
+    </div>
+
+    <!-- Top Stage: Animated Real-World Scene -->
+    <div class="relative bg-sky-200 select-none overflow-hidden border-b-2 border-slate-800" style="height: 215px;">
+      <canvas id="worldCanvas" height="215"></canvas>
+      <!-- Floating Telemetry HUD -->
+      <div class="absolute top-2 left-2 right-2 flex items-center justify-between gap-1.5 pointer-events-none">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <span class="hud-pill" id="hudTheta">θ = 35°</span>
+          <span class="hud-pill bg-rose-700/85" id="hudOpp">O = ?</span>
+          <span class="hud-pill bg-sky-700/85" id="hudAdj">A = 12 m</span>
+          <span class="hud-pill bg-amber-700/85" id="hudHyp">H = —</span>
+        </div>
+        <button id="speedBtn" class="pointer-events-auto text-xs font-black px-2.5 py-1 rounded-full bg-amber-400 text-slate-950 border-2 border-amber-600 shadow cursor-pointer">
+          1x
+        </button>
+      </div>
+    </div>
+
+    <!-- Bottom Interactive Right-Triangle Workbench -->
+    <div class="bg-white px-3 pt-2 pb-2 flex-1 flex flex-col justify-between gap-2">
+      <!-- Interactive Triangle Diagram -->
+      <div class="bg-slate-50 border border-slate-200 rounded-xl overflow-hidden">
+        <div class="relative" style="height: 156px;">
+          <canvas id="triCanvas" height="156"></canvas>
+          <div id="formulaPreview" class="absolute top-1.5 right-2 bg-white/95 border border-slate-200 rounded-lg px-2 py-0.5 font-mono text-[11px] font-black text-slate-800 shadow-sm">
+            Pick SOH, CAH, or TOA
+          </div>
+        </div>
+        <div id="dragHint" class="px-2.5 py-1 bg-white/80 border-t border-slate-200 text-[10px] font-bold text-slate-500 text-center">
+          Tip: Drag the blue dot on the triangle or enter your exact value below
+        </div>
+      </div>
+
+      <!-- Step 1: Ratio Selector -->
+      <div>
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-[11px] font-black uppercase tracking-wider text-slate-500">1. Choose Primary Trig Ratio</span>
+          <span class="text-[11px] font-bold text-slate-400">
+            <span class="text-rose-600">O=Opp</span> · <span class="text-sky-600">A=Adj</span> · <span class="text-amber-600">H=Hyp</span>
+          </span>
+        </div>
+        <div class="grid grid-cols-3 gap-2" id="ratioButtons">
+          <button class="ratio-btn" data-ratio="sin">
+            <div class="font-black text-sm text-slate-900">SOH · sin θ</div>
+            <div class="text-[11px] font-bold text-slate-500"><span class="text-rose-600">Opp</span> / <span class="text-amber-600">Hyp</span></div>
+          </button>
+          <button class="ratio-btn" data-ratio="cos">
+            <div class="font-black text-sm text-slate-900">CAH · cos θ</div>
+            <div class="text-[11px] font-bold text-slate-500"><span class="text-sky-600">Adj</span> / <span class="text-amber-600">Hyp</span></div>
+          </button>
+          <button class="ratio-btn" data-ratio="tan">
+            <div class="font-black text-sm text-slate-900">TOA · tan θ</div>
+            <div class="text-[11px] font-bold text-slate-500"><span class="text-rose-600">Opp</span> / <span class="text-sky-600">Adj</span></div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 2: Set Value + Mini Trig Calc -->
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-2">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <span id="targetPromptLabel" class="text-xs font-black text-slate-800">2. Set Opposite Height (x):</span>
+          <button id="calcToggleBtn" class="pill-btn bg-indigo-50 border-indigo-200 text-indigo-800 text-[11px] py-0.5">
+            🧮 Trig Calc
+          </button>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button class="nudge-btn" data-delta="-1">−1</button>
+          <button class="nudge-btn" data-delta="-0.1">−0.1</button>
+          <div class="flex-1 relative">
+            <input id="answerInput" type="number" step="0.1" class="w-full text-center font-mono font-black text-lg text-blue-700 bg-white border-2 border-blue-300 rounded-xl py-1 pr-7 pl-2 focus:outline-none focus:border-blue-600" />
+            <span id="unitLabel" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-black text-slate-400">m</span>
+          </div>
+          <button class="nudge-btn" data-delta="0.1">+0.1</button>
+          <button class="nudge-btn" data-delta="1">+1</button>
+        </div>
+
+        <!-- Collapsible Built-In Degree Trig Calculator -->
+        <div id="trigCalcDrawer" class="hidden mt-2 pt-2 border-t border-slate-200">
+          <div class="flex items-center justify-between text-[11px] font-bold text-slate-500 mb-1.5">
+            <span>Degree Trig Calculator (e.g. <code class="bg-white px-1 rounded border">12*tan(35)</code> or <code class="bg-white px-1 rounded border">atan(9/12)</code>)</span>
+            <span id="calcOut" class="font-mono font-black text-indigo-700 text-xs">= —</span>
+          </div>
+          <div class="flex gap-1.5 mb-1.5">
+            <input id="calcInput" type="text" placeholder="Type e.g. 15*sin(50) or 9/sin(30)" class="flex-1 px-2.5 py-1 text-xs font-mono font-bold bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500" />
+            <button id="calcUseBtn" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black cursor-pointer shrink-0">Use →</button>
+          </div>
+          <div class="flex flex-wrap gap-1">
+            <button class="calc-chip px-2 py-0.5 rounded bg-white border border-slate-300 text-[11px] font-mono font-bold hover:bg-indigo-50 cursor-pointer" data-ins="sin(">sin(</button>
+            <button class="calc-chip px-2 py-0.5 rounded bg-white border border-slate-300 text-[11px] font-mono font-bold hover:bg-indigo-50 cursor-pointer" data-ins="cos(">cos(</button>
+            <button class="calc-chip px-2 py-0.5 rounded bg-white border border-slate-300 text-[11px] font-mono font-bold hover:bg-indigo-50 cursor-pointer" data-ins="tan(">tan(</button>
+            <button class="calc-chip px-2 py-0.5 rounded bg-white border border-slate-300 text-[11px] font-mono font-bold hover:bg-indigo-50 cursor-pointer" data-ins="asin(">sin⁻¹(</button>
+            <button class="calc-chip px-2 py-0.5 rounded bg-white border border-slate-300 text-[11px] font-mono font-bold hover:bg-indigo-50 cursor-pointer" data-ins="acos(">cos⁻¹(</button>
+            <button class="calc-chip px-2 py-0.5 rounded bg-white border border-slate-300 text-[11px] font-mono font-bold hover:bg-indigo-50 cursor-pointer" data-ins="atan(">tan⁻¹(</button>
+            <button id="calcClearBtn" class="px-2 py-0.5 rounded bg-rose-50 border border-rose-200 text-[11px] font-bold text-rose-700 hover:bg-rose-100 cursor-pointer ml-auto">Clear</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Action Bar -->
+    <footer class="px-3 py-2.5 bg-white border-t border-slate-200 flex items-center gap-2.5 sticky bottom-0 z-20">
+      <button id="hintBtn" class="icon-btn w-12 h-12 rounded-xl flex items-center justify-center text-xl text-amber-500 cursor-pointer shrink-0" title="Get a Hint">
+        💡
+      </button>
+      <button id="resetBtn" class="icon-btn w-12 h-12 rounded-xl flex items-center justify-center text-xl text-slate-700 cursor-pointer shrink-0" title="Reset Level">
+        ↺
+      </button>
+      <button id="goBtn" class="go-btn flex-1 h-12 rounded-xl text-lg flex items-center justify-center gap-2 cursor-pointer">
+        ▶ GO!
+      </button>
+    </footer>
+  </div>
+
+  <!-- Level Picker Modal -->
+  <div id="levelModal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full max-h-[85vh] overflow-y-auto p-4 shadow-2xl modal-pop">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h2 class="text-lg font-black text-slate-900">Select Mission (18 Levels)</h2>
+          <p class="text-xs font-semibold text-slate-500">MPM2D Trigonometry: SOH-CAH-TOA, Inverse Trig &amp; 2-Step Bosses</p>
+        </div>
+        <button id="closeLevelModal" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-black text-slate-600 cursor-pointer">✕</button>
+      </div>
+      <div id="levelGrid" class="space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- Hint Modal -->
+  <div id="hintModal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl modal-pop">
+      <div class="flex items-center justify-between mb-2">
+        <h2 class="text-lg font-black text-amber-600">💡 Mission Hint</h2>
+        <button id="closeHintModal" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-black text-slate-600 cursor-pointer">✕</button>
+      </div>
+      <div id="hintBody" class="text-sm text-slate-700 font-medium space-y-2.5 leading-relaxed"></div>
+      <div class="mt-4 flex items-center justify-between gap-2">
+        <button id="moreHintBtn" class="pill-btn bg-amber-50 border-amber-300 text-amber-800 px-3 py-1.5 text-xs">Show Worked Equation</button>
+        <button id="okHintBtn" class="px-4 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-black cursor-pointer">Got it!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Level Clear Modal -->
+  <div id="winModal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl text-center modal-pop">
+      <div id="winStars" class="text-4xl tracking-widest mb-1">⭐⭐⭐</div>
+      <h2 id="winTitle" class="text-2xl font-black text-slate-900 mb-1">Rescue Complete!</h2>
+      <p id="winSub" class="text-sm font-semibold text-slate-600 mb-3"></p>
+      <div id="winMathBox" class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-left text-xs font-mono text-slate-800 space-y-1 mb-4"></div>
+      <div class="flex gap-2">
+        <button id="replayBtn" class="flex-1 py-2.5 rounded-xl border-2 border-slate-300 font-black text-sm text-slate-700 hover:bg-slate-50 cursor-pointer">↺ Replay</button>
+        <button id="nextLevelBtn" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm cursor-pointer">Next Level →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Student Sign-In & Teacher Report Modal -->
+  <div id="studentModal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl modal-pop">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-lg font-black text-slate-900">👤 Student Progress &amp; Report</h2>
+        <button id="closeStudentModal" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-black text-slate-600 cursor-pointer">✕</button>
+      </div>
+      <p class="text-xs text-slate-500 font-medium mb-3">Enter your name and class to sync your stars and SOH-CAH-TOA mastery to Mr. Ngan's MPM2D dashboard.</p>
+      <div class="space-y-2.5 mb-4">
+        <div>
+          <label class="block text-xs font-black text-slate-700 mb-1">Student Name</label>
+          <input id="inputName" type="text" maxlength="60" placeholder="e.g. Alex Chen" class="w-full px-3 py-2 border-2 border-slate-300 rounded-lg text-sm font-bold focus:outline-none focus:border-cyan-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-black text-slate-700 mb-1">Class / Section</label>
+          <input id="inputCls" type="text" maxlength="30" placeholder="e.g. MPM2D-01" class="w-full px-3 py-2 border-2 border-slate-300 rounded-lg text-sm font-bold focus:outline-none focus:border-cyan-500" />
+        </div>
+      </div>
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs font-bold text-slate-700 mb-4 space-y-1">
+        <div class="flex justify-between"><span>Levels Cleared:</span><span id="repCleared">0 / 18</span></div>
+        <div class="flex justify-between"><span>Total Stars:</span><span id="repStars">0 / 54</span></div>
+        <div class="flex justify-between"><span>Total Missions Run:</span><span id="repAttempts">0</span></div>
+        <div class="flex justify-between"><span>Active Time:</span><span id="repTime">0 min</span></div>
+      </div>
+      <div class="flex flex-col gap-2">
+        <button id="saveStudentBtn" class="w-full py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white font-black text-sm cursor-pointer">Save &amp; Submit Report to Teacher</button>
+        <p id="reportFeedback" class="text-xs font-bold text-center text-slate-500 min-h-[16px]"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Break Reminder Toast -->
+  <div id="breakToast" class="fixed bottom-16 left-1/2 -translate-x-1/2 bg-indigo-900 text-white px-4 py-2.5 rounded-xl shadow-xl text-xs font-bold hidden items-center gap-3 z-40">
+    <span>🧠 15 minutes of active trigonometry! Take a quick 30-second eye break.</span>
+    <button id="dismissBreak" class="px-2 py-0.5 rounded bg-white/20 hover:bg-white/30 font-black cursor-pointer">OK</button>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  const DEG = Math.PI / 180;
+  const sinD = d => Math.sin(d * DEG);
+  const cosD = d => Math.cos(d * DEG);
+  const tanD = d => Math.tan(d * DEG);
+
+  // =========================================================================
+  // 1. LEVEL DEFINITIONS (18 Verified MPM2D Right-Triangle Missions)
+  // =========================================================================
+  const LEVELS = [
+    // --- WORLD 1: FIND A SIDE (MULTIPLY) ---
+    {
+      id: 1, world: 1, worldName: 'World 1 · SOH-CAH-TOA (Multiply)',
+      theme: 'fire', tag: 'TOA · Tangent', title: 'Rooftop Rescue',
+      ratio: 'tan', solveFor: 'opp', unit: 'm',
+      given: { adj: 12, theta: 35 },
+      answer: 12 * tanD(35), // 8.40 m
+      initVal: 5.0, minVal: 1, maxVal: 18,
+      prompt: 'The rescue truck is 12 m from the building and aims at 35°. Set the window height (Opposite) to lift the basket!',
+      targetLabel: '2. Set Opposite Height (O):',
+      hint1: 'You know Adjacent (12 m) and θ (35°), and need Opposite. Which ratio uses O and A? TOA → tan(θ) = O / A.',
+      hint2: 'tan(35°) = O / 12  →  O = 12 × tan(35°) ≈ 8.40 m.'
+    },
+    {
+      id: 2, world: 1, worldName: 'World 1 · SOH-CAH-TOA (Multiply)',
+      theme: 'zipline', tag: 'SOH · Sine', title: 'Canyon Zipline Drop',
+      ratio: 'sin', solveFor: 'opp', unit: 'm',
+      given: { hyp: 20, theta: 30 },
+      answer: 20 * sinD(30), // 10.00 m exact
+      initVal: 6.0, minVal: 2, maxVal: 19,
+      prompt: 'A 20 m zipline slopes down at 30°. Calculate the vertical cliff drop (Opposite) to place the landing deck!',
+      targetLabel: '2. Set Cliff Drop (O):',
+      hint1: 'You know Hypotenuse (20 m) and θ (30°), and need Opposite. Use SOH: sin(θ) = O / H.',
+      hint2: 'sin(30°) = O / 20  →  O = 20 × sin(30°) = 20 × 0.5 = 10.0 m!'
+    },
+    {
+      id: 3, world: 1, worldName: 'World 1 · SOH-CAH-TOA (Multiply)',
+      theme: 'lighthouse', tag: 'CAH · Cosine', title: 'Harbor Beacon Range',
+      ratio: 'cos', solveFor: 'adj', unit: 'm',
+      given: { hyp: 16, theta: 60 },
+      answer: 16 * cosD(60), // 8.00 m exact
+      initVal: 12.0, minVal: 2, maxVal: 16,
+      prompt: 'The lighthouse beam is 16 m long at a 60° angle to the sea. Find the horizontal distance (Adjacent) to guide the ship!',
+      targetLabel: '2. Set Ship Distance (A):',
+      hint1: 'You know Hypotenuse (16 m) and θ (60°), and need Adjacent. Use CAH: cos(θ) = A / H.',
+      hint2: 'cos(60°) = A / 16  →  A = 16 × cos(60°) = 16 × 0.5 = 8.0 m!'
+    },
+    {
+      id: 4, world: 1, worldName: 'World 1 · SOH-CAH-TOA (Multiply)',
+      theme: 'fire', tag: 'SOH · Sine', title: 'High Ladder Reach',
+      ratio: 'sin', solveFor: 'opp', unit: 'm',
+      given: { hyp: 15, theta: 50 },
+      answer: 15 * sinD(50), // 11.49 m
+      initVal: 7.0, minVal: 2, maxVal: 15,
+      prompt: 'A 15 m fire ladder rises at 50°. How high up the wall (Opposite) does the rescue platform sit?',
+      targetLabel: '2. Set Window Height (O):',
+      hint1: 'Hypotenuse = 15 m and θ = 50°. To find Opposite, use SOH: sin(50°) = O / 15.',
+      hint2: 'O = 15 × sin(50°) ≈ 11.49 m.'
+    },
+    {
+      id: 5, world: 1, worldName: 'World 1 · SOH-CAH-TOA (Multiply)',
+      theme: 'drone', tag: 'CAH · Cosine', title: 'Drone Ground Drop',
+      ratio: 'cos', solveFor: 'adj', unit: 'm',
+      given: { hyp: 18, theta: 28 },
+      answer: 18 * cosD(28), // 15.89 m
+      initVal: 10.0, minVal: 3, maxVal: 18,
+      prompt: 'A supply drone flies 18 m along a 28° line of sight. Set the horizontal ground distance (Adjacent) to the drop pad!',
+      targetLabel: '2. Set Ground Distance (A):',
+      hint1: 'Hypotenuse = 18 m, θ = 28°, Unknown = Adjacent. Use CAH: cos(28°) = A / 18.',
+      hint2: 'A = 18 × cos(28°) ≈ 15.89 m.'
+    },
+    {
+      id: 6, world: 1, worldName: 'World 1 · SOH-CAH-TOA (Multiply)',
+      theme: 'laser', tag: 'TOA · Tangent', title: 'Solar Tower Mirror',
+      ratio: 'tan', solveFor: 'opp', unit: 'm',
+      given: { adj: 14, theta: 42 },
+      answer: 14 * tanD(42), // 12.61 m
+      initVal: 8.0, minVal: 2, maxVal: 20,
+      prompt: 'A laser emitter 14 m from the tower shoots upward at 42°. Set the mirror height (Opposite) to catch the beam!',
+      targetLabel: '2. Set Mirror Height (O):',
+      hint1: 'Adjacent = 14 m, θ = 42°, Unknown = Opposite. Use TOA: tan(42°) = O / 14.',
+      hint2: 'O = 14 × tan(42°) ≈ 12.61 m.'
+    },
+
+    // --- WORLD 2: UNKNOWN IN DENOMINATOR (DIVIDE!) ---
+    {
+      id: 7, world: 2, worldName: 'World 2 · Unknown in Denominator (Divide)',
+      theme: 'zipline', tag: 'SOH ÷ Divide', title: 'Cable Length Check',
+      ratio: 'sin', solveFor: 'hyp', unit: 'm',
+      given: { opp: 9, theta: 30 },
+      answer: 9 / sinD(30), // 18.00 m exact
+      initVal: 12.0, minVal: 9.5, maxVal: 26,
+      prompt: 'The cliff is 9 m tall and the zipline angle is 30°. How long must the cable (Hypotenuse) be?',
+      targetLabel: '2. Set Cable Length (H):',
+      hint1: 'sin(30°) = 9 / H. Notice H is in the DENOMINATOR — swap H and sin(30°) to divide!',
+      hint2: 'H = 9 ÷ sin(30°) = 9 ÷ 0.5 = 18.0 m!'
+    },
+    {
+      id: 8, world: 2, worldName: 'World 2 · Unknown in Denominator (Divide)',
+      theme: 'laser', tag: 'CAH ÷ Divide', title: 'Laser Bridge Span',
+      ratio: 'cos', solveFor: 'hyp', unit: 'm',
+      given: { adj: 10, theta: 38 },
+      answer: 10 / cosD(38), // 12.69 m
+      initVal: 16.0, minVal: 10.2, maxVal: 24,
+      prompt: 'The canyon gap is 10 m wide and the laser rises at 38°. Find the total beam length (Hypotenuse)!',
+      targetLabel: '2. Set Beam Length (H):',
+      hint1: 'cos(38°) = 10 / H. Since H is in the denominator, divide: H = 10 ÷ cos(38°).',
+      hint2: 'H = 10 ÷ cos(38°) ≈ 12.69 m.'
+    },
+    {
+      id: 9, world: 2, worldName: 'World 2 · Unknown in Denominator (Divide)',
+      theme: 'lighthouse', tag: 'TOA ÷ Divide', title: 'Angle of Depression',
+      ratio: 'tan', solveFor: 'adj', unit: 'm',
+      given: { opp: 12, theta: 32 },
+      answer: 12 / tanD(32), // 19.20 m
+      initVal: 12.0, minVal: 4, maxVal: 26,
+      prompt: 'From a 12 m lighthouse, the angle of depression to the rescue boat is 32° (Z-pattern = 32° at boat). Find distance A!',
+      targetLabel: '2. Set Boat Distance (A):',
+      hint1: 'By alternate interior angles, the angle of elevation from the boat is also 32°. tan(32°) = 12 / A.',
+      hint2: 'A = 12 ÷ tan(32°) ≈ 19.20 m.'
+    },
+    {
+      id: 10, world: 2, worldName: 'World 2 · Unknown in Denominator (Divide)',
+      theme: 'fire', tag: 'SOH ÷ Divide', title: 'High Window Ladder',
+      ratio: 'sin', solveFor: 'hyp', unit: 'm',
+      given: { opp: 11, theta: 55 },
+      answer: 11 / sinD(55), // 13.43 m
+      initVal: 18.0, minVal: 11.2, maxVal: 24,
+      prompt: 'A trapped cat is at an 11 m window and the ladder angle is 55°. Extend the ladder (Hypotenuse) to the exact length!',
+      targetLabel: '2. Set Ladder Length (H):',
+      hint1: 'Opposite = 11 m, θ = 55°, Unknown = Hypotenuse. Set up sin(55°) = 11 / H.',
+      hint2: 'H = 11 ÷ sin(55°) ≈ 13.43 m.'
+    },
+    {
+      id: 11, world: 2, worldName: 'World 2 · Unknown in Denominator (Divide)',
+      theme: 'fire', tag: 'TOA ÷ Divide', title: 'Safe Parking Spot',
+      ratio: 'tan', solveFor: 'adj', unit: 'm',
+      given: { opp: 15, theta: 62 },
+      answer: 15 / tanD(62), // 7.98 m
+      initVal: 13.0, minVal: 3, maxVal: 20,
+      prompt: 'The rooftop is 15 m high and the ladder must stay at 62°. How far back (Adjacent) should the fire truck park?',
+      targetLabel: '2. Set Truck Distance (A):',
+      hint1: 'Opposite = 15 m, θ = 62°, Unknown = Adjacent. Set up tan(62°) = 15 / A.',
+      hint2: 'A = 15 ÷ tan(62°) ≈ 7.98 m (8.0 m).'
+    },
+    {
+      id: 12, world: 2, worldName: 'World 2 · Unknown in Denominator (Divide)',
+      theme: 'zipline', tag: 'CAH ÷ Divide', title: 'Sky Tram Cable',
+      ratio: 'cos', solveFor: 'hyp', unit: 'm',
+      given: { adj: 15, theta: 25 },
+      answer: 15 / cosD(25), // 16.55 m
+      initVal: 21.0, minVal: 15.2, maxVal: 26,
+      prompt: 'Two towers sit 15 m apart horizontally and the cable climbs at 25°. Find the exact cable length (Hypotenuse)!',
+      targetLabel: '2. Set Cable Length (H):',
+      hint1: 'Adjacent = 15 m, θ = 25°, Unknown = Hypotenuse. Set up cos(25°) = 15 / H.',
+      hint2: 'H = 15 ÷ cos(25°) ≈ 16.55 m.'
+    },
+
+    // --- WORLD 3: INVERSE TRIG (FIND ANGLE θ) ---
+    {
+      id: 13, world: 3, worldName: 'World 3 · Inverse Trig (Find Angle θ)',
+      theme: 'laser', tag: 'tan⁻¹ · Angle', title: 'Aim the Laser',
+      ratio: 'tan', solveFor: 'theta', unit: '°',
+      given: { opp: 9, adj: 12 },
+      answer: Math.atan(9 / 12) / DEG, // 36.87°
+      initVal: 55.0, minVal: 10, maxVal: 80,
+      prompt: 'Target sensor is 9 m high and 12 m away. Use inverse trig to dial the exact elevation angle θ!',
+      targetLabel: '2. Set Elevation Angle (θ):',
+      hint1: 'You know Opposite (9 m) and Adjacent (12 m). Use TOA: tan(θ) = 9 / 12, so θ = tan⁻¹(9 / 12).',
+      hint2: 'θ = tan⁻¹(0.75) ≈ 36.9° (classic 3-4-5 right triangle!).'
+    },
+    {
+      id: 14, world: 3, worldName: 'World 3 · Inverse Trig (Find Angle θ)',
+      theme: 'zipline', tag: 'sin⁻¹ · Angle', title: 'Zipline Slope Angle',
+      ratio: 'sin', solveFor: 'theta', unit: '°',
+      given: { opp: 8, hyp: 16 },
+      answer: Math.asin(8 / 16) / DEG, // 30.0° exact
+      initVal: 50.0, minVal: 10, maxVal: 80,
+      prompt: 'A 16 m zipline drops 8 m down a cliff. Calculate the exact slope angle θ!',
+      targetLabel: '2. Set Slope Angle (θ):',
+      hint1: 'You know Opposite (8 m) and Hypotenuse (16 m). Use SOH: sin(θ) = 8 / 16 = 0.5.',
+      hint2: 'θ = sin⁻¹(8 / 16) = sin⁻¹(0.5) = 30.0°!'
+    },
+    {
+      id: 15, world: 3, worldName: 'World 3 · Inverse Trig (Find Angle θ)',
+      theme: 'fire', tag: 'cos⁻¹ · Angle', title: 'Safe Ladder Angle',
+      ratio: 'cos', solveFor: 'theta', unit: '°',
+      given: { adj: 6, hyp: 12 },
+      answer: Math.acos(6 / 12) / DEG, // 60.0° exact
+      initVal: 35.0, minVal: 10, maxVal: 80,
+      prompt: 'A 12 m fire ladder is parked 6 m from the building base. What angle θ does it make with the ground?',
+      targetLabel: '2. Set Ladder Angle (θ):',
+      hint1: 'You know Adjacent (6 m) and Hypotenuse (12 m). Use CAH: cos(θ) = 6 / 12 = 0.5.',
+      hint2: 'θ = cos⁻¹(6 / 12) = cos⁻¹(0.5) = 60.0°!'
+    },
+    {
+      id: 16, world: 3, worldName: 'World 3 · Inverse Trig (Find Angle θ)',
+      theme: 'lighthouse', tag: 'tan⁻¹ · Angle', title: 'Lighthouse Sightline',
+      ratio: 'tan', solveFor: 'theta', unit: '°',
+      given: { opp: 11, adj: 17 },
+      answer: Math.atan(11 / 17) / DEG, // 32.91°
+      initVal: 52.0, minVal: 10, maxVal: 80,
+      prompt: 'From an 11 m cliff lighthouse, a boat is 17 m offshore. Find the angle of depression θ to lock the spotlight!',
+      targetLabel: '2. Set Angle of Depression (θ):',
+      hint1: 'Opposite = 11 m, Adjacent = 17 m. Use TOA: tan(θ) = 11 / 17.',
+      hint2: 'θ = tan⁻¹(11 / 17) ≈ 32.9°!'
+    },
+
+    // --- WORLD 4: TWO-TRIANGLE BOSS CHALLENGES ---
+    {
+      id: 17, world: 4, worldName: 'World 4 · Two-Triangle Bosses',
+      theme: 'drone', tag: '2-Step Boss', title: 'Split Cliff Rescue',
+      isTwoStep: 'splitCliff',
+      ratio: 'tan', solveFor: 'adj2', unit: 'm',
+      given: { hyp1: 14, theta1: 30, theta2: 35, sharedH: 7 },
+      answer: 7 / tanD(35), // 10.00 m
+      initVal: 6.0, minVal: 3, maxVal: 18,
+      prompt: 'Two linked triangles! Left cable is 14 m at 30° → find cliff height h first, then use θ₂ = 35° to find boat distance d!',
+      targetLabel: '2. Set Boat Distance (d):',
+      hint1: 'Step 1 (Left triangle): h = 14 × sin(30°) = 7.0 m. Step 2 (Right triangle): tan(35°) = h / d.',
+      hint2: 'd = 7 ÷ tan(35°) ≈ 10.0 m!'
+    },
+    {
+      id: 18, world: 4, worldName: 'World 4 · Two-Triangle Bosses',
+      theme: 'laser', tag: 'Final Boss', title: 'Twin-Angle Antenna Tower',
+      isTwoStep: 'twinAngle',
+      ratio: 'tan', solveFor: 'antenna', unit: 'm',
+      given: { adj: 15, theta1: 32, theta2: 48 },
+      answer: 15 * tanD(48) - 15 * tanD(32), // 16.659 - 9.373 = 7.29 m
+      initVal: 4.0, minVal: 1, maxVal: 14,
+      prompt: 'Standing 15 m away, elevation is 32° to the roof and 48° to the antenna tip. Find the antenna height x!',
+      targetLabel: '2. Set Antenna Height (x):',
+      hint1: 'Use TOA on BOTH triangles: total height = 15 × tan(48°), building height = 15 × tan(32°). Subtract them!',
+      hint2: '15 × tan(48°) − 15 × tan(32°) = 16.66 − 9.37 ≈ 7.29 m!'
+    }
+  ];
+
+  // =========================================================================
+  // 2. SOUND ENGINE (Web Audio API)
+  // =========================================================================
+  let audioCtx = null;
+  let soundEnabled = true;
+
+  function ensureAudio() {
+    if (!soundEnabled) return null;
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    return audioCtx;
+  }
+
+  function playTone(freq, dur, type = 'sine', vol = 0.14, slideTo = null) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+    gain.gain.setValueAtTime(vol, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + dur);
+  }
+
+  const sfxLaunch = () => playTone(260, 0.18, 'triangle', 0.13, 560);
+  const sfxCoin = () => { playTone(880, 0.08, 'sine', 0.13); setTimeout(() => playTone(1318, 0.12, 'sine', 0.13), 55); };
+  const sfxFail = () => playTone(180, 0.28, 'sawtooth', 0.14, 65);
+  const sfxWin = () => [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 0.18, 'triangle', 0.14), i * 80));
+  const sfxClick = () => playTone(540, 0.04, 'sine', 0.06);
+
+  // =========================================================================
+  // 3. STORAGE & FIREBASE SYNC
+  // =========================================================================
+  const STORAGE_KEY = 'mpm2d_trig_rescue_v1';
+  const defaultStore = {
+    student: { name: '', cls: '' },
+    stars: {},
+    bestCoins: {},
+    attempts: 0,
+    clears: 0,
+    streak: 0,
+    bestStreak: 0,
+    activeSec: 0,
+    lastLevel: 1,
+    modesPracticed: []
+  };
+
+  let store = loadStore();
+  function loadStore() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return JSON.parse(JSON.stringify(defaultStore));
+      return { ...JSON.parse(JSON.stringify(defaultStore)), ...JSON.parse(raw) };
+    } catch { return JSON.parse(JSON.stringify(defaultStore)); }
+  }
+  function saveStore() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch {}
+  }
+
+  let db = null;
+  let fbUid = null;
+  async function initFirebase() {
+    try {
+      if (typeof firebase === 'undefined' || !window.MATHPRACTICE_FIREBASE_CONFIG) return;
+      if (!firebase.apps.length) firebase.initializeApp(window.MATHPRACTICE_FIREBASE_CONFIG);
+      db = firebase.firestore();
+      const auth = firebase.auth();
+      const cred = auth.currentUser ? { user: auth.currentUser } : await auth.signInAnonymously();
+      fbUid = cred.user ? cred.user.uid : null;
+    } catch (err) {
+      console.warn('Firebase offline/unavailable:', err);
+    }
+  }
+
+  function sanitizeDocId(name, cls) {
+    return `${name}_${cls}`.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 50) || 'student';
+  }
+
+  function countWorldStars(wNum) {
+    return LEVELS.filter(l => l.world === wNum).reduce((s, l) => s + (store.stars[l.id] || 0), 0);
+  }
+
+  async function syncToFirestore(reason = 'progress') {
+    const statusEl = document.getElementById('syncStatus');
+    if (!store.student.name || !store.student.cls) return false;
+    if (!db || !fbUid) await initFirebase();
+    if (!db || !fbUid) {
+      if (statusEl) statusEl.textContent = 'Saved locally';
+      return false;
+    }
+    try {
+      const totalStars = Object.values(store.stars).reduce((a, b) => a + b, 0);
+      const levelsCleared = Object.keys(store.stars).length;
+      const key = `${sanitizeDocId(store.student.name, store.student.cls)}_tr_${fbUid.slice(0, 8)}`;
+      const modes = Array.from(new Set(store.modesPracticed.length ? store.modesPracticed : ['tan']));
+      const totalCorrect = Math.max(store.clears, levelsCleared);
+      const totalAttempts = Math.max(store.attempts, totalCorrect);
+      const payload = {
+        ownerUid: fbUid,
+        name: store.student.name.trim().slice(0, 80),
+        cls: store.student.cls.trim().slice(0, 40),
+        course: 'MPM2D',
+        practiceType: 'Trig Rescue (MPM2D SOH-CAH-TOA Game)',
+        lastMode: currentLevel.ratio,
+        modesPracticed: modes,
+        totalCorrect: Math.floor(totalCorrect),
+        totalAttempts: Math.floor(totalAttempts),
+        bestStreak: Math.floor(store.bestStreak),
+        activeMin: Math.floor(store.activeSec / 60),
+        levelled: {
+          levelsCleared,
+          totalStars,
+          maxStars: LEVELS.length * 3,
+          currentLevel: currentLevel.id
+        },
+        skills: {
+          multiply: countWorldStars(1),
+          divide: countWorldStars(2),
+          inverse: countWorldStars(3),
+          twoStep: countWorldStars(4)
+        },
+        lastReason: reason,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      };
+      await db.collection('mpm2d_students').doc(key).set(payload, { merge: true });
+      if (statusEl) {
+        statusEl.textContent = 'Synced ✓';
+        statusEl.className = 'text-[11px] font-bold text-emerald-600 px-1';
+      }
+      return true;
+    } catch (err) {
+      console.warn('Firestore sync error:', err);
+      if (statusEl) {
+        statusEl.textContent = 'Local only';
+        statusEl.className = 'text-[11px] font-bold text-slate-400 px-1';
+      }
+      return false;
+    }
+  }
+
+  // Active time + 15 min break reminder
+  let lastActivityAt = Date.now();
+  let breakShown = false;
+  ['pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, () => { lastActivityAt = Date.now(); }, { passive: true }));
+  setInterval(() => {
+    if (Date.now() - lastActivityAt < 60000) {
+      store.activeSec += 5;
+      saveStore();
+      if (!breakShown && store.activeSec >= 900) {
+        breakShown = true;
+        document.getElementById('breakToast').classList.remove('hidden');
+        document.getElementById('breakToast').classList.add('flex');
+      }
+    }
+  }, 5000);
+
+  // =========================================================================
+  // 4. GAME STATE & TRIANGLE GEOMETRY
+  // =========================================================================
+  let currentLevelIdx = Math.max(0, Math.min(LEVELS.length - 1, (store.lastLevel || 1) - 1));
+  let currentLevel = LEVELS[currentLevelIdx];
+  let selectedRatio = null; // 'sin' | 'cos' | 'tan'
+  let userVal = currentLevel.initVal;
+  let speedMult = 1;
+  let hintStage = 0;
+
+  let sim = {
+    running: false,
+    progress: 0, // 0..1 animation progress
+    collected: new Set(),
+    particles: [],
+    finished: false,
+    won: false,
+    rafId: null
+  };
+
+  function getTrueTriangle(lvl = currentLevel) {
+    if (lvl.isTwoStep === 'splitCliff') {
+      return { opp: lvl.given.sharedH, adj: lvl.answer, hyp: Math.hypot(lvl.given.sharedH, lvl.answer), theta: lvl.given.theta2 };
+    }
+    if (lvl.isTwoStep === 'twinAngle') {
+      const hBot = lvl.given.adj * tanD(lvl.given.theta1);
+      const hTop = lvl.given.adj * tanD(lvl.given.theta2);
+      return { opp: hTop, adj: lvl.given.adj, hyp: Math.hypot(hTop, lvl.given.adj), theta: lvl.given.theta2, hBot };
+    }
+    const g = lvl.given;
+    let opp = g.opp, adj = g.adj, hyp = g.hyp, theta = g.theta;
+    if (lvl.solveFor === 'opp') opp = lvl.answer;
+    if (lvl.solveFor === 'adj') adj = lvl.answer;
+    if (lvl.solveFor === 'hyp') hyp = lvl.answer;
+    if (lvl.solveFor === 'theta') theta = lvl.answer;
+    if (opp === undefined) opp = hyp !== undefined && adj !== undefined ? Math.sqrt(Math.max(0, hyp * hyp - adj * adj)) : adj * tanD(theta);
+    if (adj === undefined) adj = hyp !== undefined && opp !== undefined ? Math.sqrt(Math.max(0, hyp * hyp - opp * opp)) : opp / tanD(theta);
+    if (hyp === undefined) hyp = Math.hypot(opp, adj);
+    if (theta === undefined) theta = Math.atan2(opp, adj) / DEG;
+    return { opp, adj, hyp, theta };
+  }
+
+  // Computes the student's constructed endpoint (x, y) in scene units compared to true target
+  function getStudentGeom() {
+    const tr = getTrueTriangle();
+    const g = currentLevel.given;
+    const v = Math.max(0.1, Number(userVal) || 0.1);
+
+    if (currentLevel.isTwoStep === 'splitCliff') {
+      return {
+        target: { x: tr.adj, y: 0 },
+        student: { x: v, y: 0 },
+        start: { x: 0, y: tr.opp }
+      };
+    }
+    if (currentLevel.isTwoStep === 'twinAngle') {
+      const hBot = g.adj * tanD(g.theta1);
+      return {
+        target: { x: g.adj, y: hBot + currentLevel.answer },
+        student: { x: g.adj, y: hBot + v },
+        start: { x: 0, y: 0 },
+        hBot
+      };
+    }
+
+    if (currentLevel.solveFor === 'opp') {
+      return {
+        start: { x: 0, y: 0 },
+        target: { x: tr.adj, y: tr.opp },
+        student: { x: tr.adj, y: v }
+      };
+    } else if (currentLevel.solveFor === 'adj') {
+      return {
+        start: { x: 0, y: tr.opp },
+        target: { x: tr.adj, y: 0 },
+        student: { x: v, y: 0 }
+      };
+    } else if (currentLevel.solveFor === 'hyp') {
+      // Ladder / cable extends at angle theta to length v!
+      const sx = v * cosD(tr.theta);
+      const sy = v * sinD(tr.theta);
+      return {
+        start: { x: 0, y: 0 },
+        target: { x: tr.adj, y: tr.opp },
+        student: { x: sx, y: sy }
+      };
+    } else {
+      // solveFor === 'theta': beam shoots at angle v for length tr.hyp (or until x = tr.adj)
+      const rad = Math.max(5, Math.min(85, v)) * DEG;
+      const sx = tr.hyp * Math.cos(rad);
+      const sy = tr.hyp * Math.sin(rad);
+      return {
+        start: { x: 0, y: 0 },
+        target: { x: tr.adj, y: tr.opp },
+        student: { x: sx, y: sy }
+      };
+    }
+  }
+
+  // =========================================================================
+  // 5. CANVAS RENDERING (Top Real-World Scene + Bottom Interactive Triangle)
+  // =========================================================================
+  const worldCanvas = document.getElementById('worldCanvas');
+  const triCanvas = document.getElementById('triCanvas');
+  const wCtx = worldCanvas.getContext('2d');
+  const tCtx = triCanvas.getContext('2d');
+
+  function resizeCanvases() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    [worldCanvas, triCanvas].forEach(c => {
+      const rect = c.parentElement.getBoundingClientRect();
+      c.width = Math.max(280, Math.round(rect.width * dpr));
+      c.height = Math.round(rect.height * dpr);
+      c.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+    });
+    renderAll();
+  }
+
+  function drawWorld() {
+    const ctx = wCtx;
+    const w = worldCanvas.clientWidth;
+    const h = worldCanvas.clientHeight;
+    const tr = getTrueTriangle();
+    const geom = getStudentGeom();
+
+    const groundY = h - 30;
+    const maxWorldX = Math.max(tr.adj * 1.35, geom.student.x * 1.15, 16);
+    const maxWorldY = Math.max(tr.opp * 1.35, geom.student.y * 1.15, 12);
+    const padL = currentLevel.isTwoStep === 'splitCliff' ? 115 : 54;
+    const padR = 36;
+    const padT = 40;
+    const scale = Math.min((w - padL - padR) / maxWorldX, (groundY - padT) / maxWorldY);
+
+    const toPx = (x, y) => ({ px: padL + x * scale, py: groundY - y * scale });
+
+    // Background sky by theme
+    const sky = ctx.createLinearGradient(0, 0, 0, groundY);
+    if (currentLevel.theme === 'lighthouse') {
+      sky.addColorStop(0, '#0f172a');
+      sky.addColorStop(1, '#1e3a8a');
+    } else if (currentLevel.theme === 'laser') {
+      sky.addColorStop(0, '#1e1b4b');
+      sky.addColorStop(1, '#312e81');
+    } else {
+      sky.addColorStop(0, '#38bdf8');
+      sky.addColorStop(1, '#e0f2fe');
+    }
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, w, groundY);
+
+    // Stars for night themes
+    if (currentLevel.theme === 'lighthouse' || currentLevel.theme === 'laser') {
+      ctx.fillStyle = 'rgba(255,255,255,0.75)';
+      [[45, 50], [120, 38], [210, 62], [310, 44], [420, 56], [510, 36]].forEach(([sx, sy]) => {
+        ctx.beginPath();
+        ctx.arc((sx / 560) * w, sy, 1.3, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    } else {
+      // Mountains & clouds
+      ctx.fillStyle = '#93c5fd';
+      ctx.beginPath();
+      ctx.moveTo(0, groundY);
+      ctx.lineTo(w * 0.2, groundY - 58);
+      ctx.lineTo(w * 0.45, groundY - 22);
+      ctx.lineTo(w * 0.72, groundY - 68);
+      ctx.lineTo(w, groundY - 30);
+      ctx.lineTo(w, groundY);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Ground / Ocean strip
+    if (currentLevel.theme === 'lighthouse' || currentLevel.isTwoStep === 'splitCliff') {
+      ctx.fillStyle = '#0284c7';
+      ctx.fillRect(0, groundY, w, h - groundY);
+      // Waves
+      ctx.strokeStyle = 'rgba(186,230,253,0.6)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      const waveOff = (performance.now() / 60) % 24;
+      for (let wx = -24; wx < w + 24; wx += 24) {
+        ctx.moveTo(wx + waveOff, groundY + 10);
+        ctx.quadraticCurveTo(wx + 6 + waveOff, groundY + 6, wx + 12 + waveOff, groundY + 10);
+      }
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = '#22c55e';
+      ctx.fillRect(0, groundY, w, 6);
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(0, groundY + 6, w, h - groundY - 6);
+    }
+
+    // Theme landmarks (Building / Cliff / Lighthouse / Tower)
+    const originPx = toPx(0, 0);
+    const topLeftPx = toPx(0, tr.opp);
+    const targetBasePx = toPx(tr.adj, 0);
+    const targetTopPx = toPx(tr.adj, tr.opp);
+
+    if (currentLevel.theme === 'fire') {
+      // Building at x = tr.adj
+      ctx.fillStyle = '#475569';
+      ctx.fillRect(targetBasePx.px, targetTopPx.py - 16, 44, groundY - targetTopPx.py + 16);
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(targetBasePx.px, targetTopPx.py - 16, 44, groundY - targetTopPx.py + 16);
+      // Rescue Window
+      ctx.fillStyle = '#fde047';
+      ctx.fillRect(targetBasePx.px + 6, targetTopPx.py - 8, 16, 16);
+      ctx.strokeStyle = '#92400e';
+      ctx.strokeRect(targetBasePx.px + 6, targetTopPx.py - 8, 16, 16);
+      // Fire truck at origin
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath();
+      ctx.roundRect(originPx.px - 28, groundY - 16, 34, 14, 4);
+      ctx.fill();
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(originPx.px - 20, groundY - 2, 4, 0, Math.PI * 2);
+      ctx.arc(originPx.px - 4, groundY - 2, 4, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (currentLevel.theme === 'lighthouse') {
+      // Cliff + striped lighthouse at x = 0
+      ctx.fillStyle = '#64748b';
+      ctx.fillRect(0, topLeftPx.py + 14, originPx.px + 12, groundY - topLeftPx.py - 14);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(originPx.px - 8, topLeftPx.py - 8, 16, 26);
+      ctx.fillStyle = '#ef4444';
+      ctx.fillRect(originPx.px - 8, topLeftPx.py, 16, 7);
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath();
+      ctx.arc(originPx.px, topLeftPx.py - 10, 6, 0, Math.PI * 2);
+      ctx.fill();
+      // Rescue boat at target
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath();
+      ctx.moveTo(targetBasePx.px - 16, groundY - 4);
+      ctx.lineTo(targetBasePx.px + 16, groundY - 4);
+      ctx.lineTo(targetBasePx.px + 10, groundY + 4);
+      ctx.lineTo(targetBasePx.px - 10, groundY + 4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#ef4444';
+      ctx.fillRect(targetBasePx.px - 4, groundY - 12, 8, 8);
+    } else if (currentLevel.theme === 'zipline') {
+      // Mountain cliff on left or right
+      if (currentLevel.solveFor === 'adj') {
+        ctx.fillStyle = '#78716c';
+        ctx.fillRect(0, topLeftPx.py, originPx.px + 8, groundY - topLeftPx.py);
+      } else {
+        ctx.fillStyle = '#78716c';
+        ctx.fillRect(targetBasePx.px, targetTopPx.py, w - targetBasePx.px, groundY - targetTopPx.py);
+      }
+    } else if (currentLevel.theme === 'laser') {
+      if (currentLevel.isTwoStep === 'twinAngle') {
+        const roofPx = toPx(tr.adj, tr.hBot);
+        // Building body
+        ctx.fillStyle = '#475569';
+        ctx.fillRect(targetBasePx.px, roofPx.py, 36, groundY - roofPx.py);
+        // Antenna mast (drawn up to true target faintly, solid up to student)
+        ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(targetBasePx.px + 10, roofPx.py);
+        ctx.lineTo(targetBasePx.px + 10, targetTopPx.py);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        // Lower laser sightline (32 deg)
+        ctx.strokeStyle = 'rgba(56,189,248,0.6)';
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(originPx.px, originPx.py);
+        ctx.lineTo(roofPx.px + 10, roofPx.py);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      } else {
+        // Tower on right
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(targetBasePx.px, targetTopPx.py - 12, 26, groundY - targetTopPx.py + 12);
+      }
+      // Emitter dish at origin
+      ctx.fillStyle = '#22d3ee';
+      ctx.beginPath();
+      ctx.arc(originPx.px, originPx.py - 4, 7, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (currentLevel.theme === 'drone') {
+      if (currentLevel.isTwoStep === 'splitCliff') {
+        // Central cliff pillar at x = 0, height = sharedH
+        ctx.fillStyle = '#78716c';
+        ctx.fillRect(originPx.px - 14, topLeftPx.py, 28, groundY - topLeftPx.py);
+        // Left triangle cable going left!
+        const leftAnchorX = originPx.px - (currentLevel.given.hyp1 * cosD(currentLevel.given.theta1)) * scale;
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(leftAnchorX, groundY);
+        ctx.lineTo(originPx.px, topLeftPx.py);
+        ctx.stroke();
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '800 10px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('14m (30°)', (leftAnchorX + originPx.px) / 2 - 8, (groundY + topLeftPx.py) / 2 - 6);
+        // Boat on right
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath();
+        ctx.moveTo(targetBasePx.px - 14, groundY - 3);
+        ctx.lineTo(targetBasePx.px + 14, groundY - 3);
+        ctx.lineTo(targetBasePx.px + 9, groundY + 4);
+        ctx.lineTo(targetBasePx.px - 9, groundY + 4);
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        // Drop pad
+        ctx.fillStyle = '#16a34a';
+        ctx.fillRect(targetBasePx.px - 14, groundY - 5, 28, 6);
+      }
+    }
+
+    // Draw Target Bullseye Ring at true target
+    const tPx = toPx(geom.target.x, geom.target.y);
+    ctx.strokeStyle = '#22c55e';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(tPx.px, tPx.py, 11, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(34, 197, 94, 0.25)';
+    ctx.fill();
+
+    // Draw 3 Collectible Coins along the true action line!
+    const sPx = toPx(geom.start.x, geom.start.y);
+    const bob = Math.sin(performance.now() / 280) * 2;
+    [0.3, 0.6, 0.88].forEach((frac, idx) => {
+      if (sim.collected.has(idx)) return;
+      const cx = sPx.px + (tPx.px - sPx.px) * frac;
+      const cy = sPx.py + (tPx.py - sPx.py) * frac + (sim.running ? 0 : bob);
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath();
+      ctx.arc(cx, cy, 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath();
+      ctx.arc(cx, cy, 5.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#92400e';
+      ctx.font = '900 9px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('$', cx, cy + 0.5);
+    });
+
+    // Draw Student Action Line (when running or finished, animate from start -> student endpoint!)
+    const endPx = toPx(geom.student.x, geom.student.y);
+    const p = sim.running ? sim.progress : (sim.finished ? 1 : 0);
+
+    if (p > 0) {
+      const curX = sPx.px + (endPx.px - sPx.px) * p;
+      const curY = sPx.py + (endPx.py - sPx.py) * p;
+
+      if (currentLevel.isTwoStep === 'twinAngle') {
+        // Draw antenna growing up from roof, plus laser beam from origin to tip!
+        const roofPx = toPx(tr.adj, geom.hBot);
+        const antTipY = roofPx.py + (endPx.py - roofPx.py) * p;
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(roofPx.px + 10, roofPx.py);
+        ctx.lineTo(roofPx.px + 10, antTipY);
+        ctx.stroke();
+
+        // Laser beam at true 48 deg
+        ctx.strokeStyle = '#22d3ee';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(originPx.px, originPx.py - 4);
+        ctx.lineTo(originPx.px + (tPx.px + 10 - originPx.px) * p, originPx.py - 4 + (tPx.py - (originPx.py - 4)) * p);
+        ctx.stroke();
+      } else {
+        // Action beam / ladder / zipline
+        ctx.strokeStyle = currentLevel.theme === 'laser' || currentLevel.theme === 'lighthouse'
+          ? '#fde047'
+          : currentLevel.theme === 'fire'
+          ? '#e2e8f0'
+          : '#f97316';
+        ctx.lineWidth = currentLevel.theme === 'fire' ? 5 : 3.5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(sPx.px, sPx.py);
+        ctx.lineTo(curX, curY);
+        ctx.stroke();
+
+        // Moving rescue marker at tip
+        ctx.fillStyle = sim.finished && !sim.won ? '#ef4444' : '#22c55e';
+        ctx.beginPath();
+        ctx.arc(curX, curY, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+    }
+
+    // Particles
+    sim.particles.forEach(pt => {
+      ctx.globalAlpha = Math.max(0, pt.life);
+      ctx.fillStyle = pt.color;
+      ctx.beginPath();
+      ctx.arc(pt.px, pt.py, pt.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+  }
+
+  // Interactive Handle on Triangle Canvas
+  let triHandle = null;
+
+  function drawTriangleWorkbench() {
+    const ctx = tCtx;
+    const w = triCanvas.clientWidth;
+    const h = triCanvas.clientHeight;
+    ctx.clearRect(0, 0, w, h);
+
+    const tr = getTrueTriangle();
+    const g = currentLevel.given;
+
+    // Special diagram for Two-Triangle levels
+    if (currentLevel.isTwoStep === 'splitCliff') {
+      const baseY = h - 28;
+      const midX = w * 0.48;
+      const topY = 34;
+      const leftX = w * 0.14;
+      const rightX = w * 0.84;
+
+      // Left triangle
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(leftX, baseY); ctx.lineTo(midX, baseY); ctx.lineTo(midX, topY); ctx.closePath();
+      ctx.stroke();
+
+      // Right triangle
+      ctx.strokeStyle = '#0284c7';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(midX, baseY); ctx.lineTo(rightX, baseY); ctx.lineTo(midX, topY); ctx.closePath();
+      ctx.stroke();
+
+      // Shared height highlight
+      ctx.strokeStyle = '#e11d48';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.moveTo(midX, baseY); ctx.lineTo(midX, topY); ctx.stroke();
+
+      // Labels
+      ctx.font = '800 11px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#d97706';
+      ctx.fillText('H₁ = 14 m', (leftX + midX) / 2 - 14, (baseY + topY) / 2 - 6);
+      ctx.fillStyle = '#7c3aed';
+      ctx.fillText('30°', leftX + 26, baseY - 6);
+      ctx.fillText('35°', rightX - 28, baseY - 6);
+      ctx.fillStyle = '#e11d48';
+      ctx.fillText('h = ?', midX + 18, (baseY + topY) / 2);
+      ctx.fillStyle = '#0284c7';
+      ctx.fillText(`d = ${Number(userVal).toFixed(1)} m`, (midX + rightX) / 2, baseY + 16);
+      triHandle = null;
+      return;
+    }
+
+    if (currentLevel.isTwoStep === 'twinAngle') {
+      const baseY = h - 26;
+      const leftX = w * 0.14;
+      const rightX = w * 0.78;
+      const roofY = baseY - 56;
+      const tipY = 24;
+
+      ctx.strokeStyle = '#0284c7';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(leftX, baseY); ctx.lineTo(rightX, baseY); ctx.stroke();
+      ctx.strokeStyle = '#64748b';
+      ctx.beginPath(); ctx.moveTo(rightX, baseY); ctx.lineTo(rightX, roofY); ctx.lineTo(leftX, baseY); ctx.stroke();
+      ctx.strokeStyle = '#e11d48';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.moveTo(rightX, roofY); ctx.lineTo(rightX, tipY); ctx.stroke();
+      ctx.strokeStyle = '#d97706';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(leftX, baseY); ctx.lineTo(rightX, tipY); ctx.stroke();
+
+      ctx.font = '800 11px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#0284c7';
+      ctx.fillText('Adj = 15 m', (leftX + rightX) / 2, baseY + 15);
+      ctx.fillStyle = '#7c3aed';
+      ctx.fillText('32° / 48°', leftX + 42, baseY - 8);
+      ctx.fillStyle = '#e11d48';
+      ctx.textAlign = 'left';
+      ctx.fillText(`x = ${Number(userVal).toFixed(1)} m`, rightX + 8, (roofY + tipY) / 2 + 4);
+      triHandle = null;
+      return;
+    }
+
+    // Standard single right-triangle diagram (dynamically reflects userVal!)
+    let dispOpp = tr.opp, dispAdj = tr.adj, dispTheta = tr.theta;
+    const v = Math.max(0.5, Number(userVal) || 1);
+    if (currentLevel.solveFor === 'opp') dispOpp = v;
+    if (currentLevel.solveFor === 'adj') dispAdj = v;
+    if (currentLevel.solveFor === 'theta') {
+      dispTheta = Math.max(8, Math.min(82, v));
+      dispOpp = dispAdj * tanD(dispTheta);
+    }
+    if (currentLevel.solveFor === 'hyp') {
+      dispOpp = v * sinD(tr.theta);
+      dispAdj = v * cosD(tr.theta);
+    }
+
+    // Fit nicely inside triCanvas
+    const maxW = w * 0.56;
+    const maxH = h * 0.62;
+    const sc = Math.min(maxW / Math.max(dispAdj, 4), maxH / Math.max(dispOpp, 4));
+    const drawW = Math.max(60, Math.min(maxW, dispAdj * sc));
+    const drawH = Math.max(40, Math.min(maxH, dispOpp * sc));
+
+    const x0 = w * 0.18;
+    const y0 = h - 26;
+    const x1 = x0 + drawW;
+    const y1 = y0 - drawH;
+
+    // Highlight active sides for selected ratio
+    const hlOpp = selectedRatio === 'sin' || selectedRatio === 'tan';
+    const hlAdj = selectedRatio === 'cos' || selectedRatio === 'tan';
+    const hlHyp = selectedRatio === 'sin' || selectedRatio === 'cos';
+
+    // Fill soft triangle tint
+    ctx.fillStyle = 'rgba(2, 132, 199, 0.06)';
+    ctx.beginPath();
+    ctx.moveTo(x0, y0); ctx.lineTo(x1, y0); ctx.lineTo(x1, y1); ctx.closePath();
+    ctx.fill();
+
+    // Right angle square
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 1.6;
+    ctx.strokeRect(x1 - 11, y0 - 11, 11, 11);
+
+    // Angle arc at (x0, y0)
+    const angRad = Math.atan2(drawH, drawW);
+    ctx.strokeStyle = '#7c3aed';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.arc(x0, y0, 22, -angRad, 0);
+    ctx.stroke();
+
+    // Adjacent side (bottom)
+    ctx.strokeStyle = hlAdj ? '#0284c7' : '#94a3b8';
+    ctx.lineWidth = hlAdj ? 4 : 2.2;
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y0); ctx.stroke();
+
+    // Opposite side (right vertical)
+    ctx.strokeStyle = hlOpp ? '#e11d48' : '#94a3b8';
+    ctx.lineWidth = hlOpp ? 4 : 2.2;
+    ctx.beginPath(); ctx.moveTo(x1, y0); ctx.lineTo(x1, y1); ctx.stroke();
+
+    // Hypotenuse (slanted)
+    ctx.strokeStyle = hlHyp ? '#d97706' : '#94a3b8';
+    ctx.lineWidth = hlHyp ? 4 : 2.2;
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+
+    // Side & Angle Labels
+    ctx.font = '800 11px system-ui, sans-serif';
+    const oppTxt = currentLevel.solveFor === 'opp' ? `O = ${v.toFixed(1)} m ?` : g.opp !== undefined ? `O = ${g.opp} m` : 'Opp';
+    const adjTxt = currentLevel.solveFor === 'adj' ? `A = ${v.toFixed(1)} m ?` : g.adj !== undefined ? `A = ${g.adj} m` : 'Adj';
+    const hypTxt = currentLevel.solveFor === 'hyp' ? `H = ${v.toFixed(1)} m ?` : g.hyp !== undefined ? `H = ${g.hyp} m` : 'Hyp';
+    const thTxt = currentLevel.solveFor === 'theta' ? `θ = ${v.toFixed(1)}° ?` : `θ = ${g.theta}°`;
+
+    ctx.fillStyle = '#0284c7';
+    ctx.textAlign = 'center';
+    ctx.fillText(adjTxt, (x0 + x1) / 2, y0 + 15);
+
+    ctx.fillStyle = '#e11d48';
+    ctx.textAlign = 'left';
+    ctx.fillText(oppTxt, x1 + 8, (y0 + y1) / 2 + 4);
+
+    ctx.fillStyle = '#b45309';
+    ctx.textAlign = 'right';
+    ctx.fillText(hypTxt, (x0 + x1) / 2 - 8, (y0 + y1) / 2 - 6);
+
+    ctx.fillStyle = '#7c3aed';
+    ctx.textAlign = 'left';
+    ctx.fillText(thTxt, x0 + 26, y0 - 6);
+
+    // Draggable handle at top-right vertex (x1, y1)
+    triHandle = { x: x1, y: y1, x0, y0, sc };
+    ctx.fillStyle = 'rgba(37, 99, 235, 0.22)';
+    ctx.beginPath(); ctx.arc(x1, y1, 13, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#2563eb';
+    ctx.beginPath(); ctx.arc(x1, y1, 7, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+
+  function renderAll() {
+    drawWorld();
+    drawTriangleWorkbench();
+    updateReadouts();
+  }
+
+  // Drag handle on Triangle Canvas to visually adjust userVal
+  let draggingTri = false;
+  triCanvas.addEventListener('pointerdown', e => {
+    if (sim.running || !triHandle) return;
+    const rect = triCanvas.getBoundingClientRect();
+    const px = e.clientX - rect.left;
+    const py = e.clientY - rect.top;
+    if (Math.hypot(px - triHandle.x, py - triHandle.y) < 28) {
+      draggingTri = true;
+      triCanvas.setPointerCapture(e.pointerId);
+      clearRunState();
+    }
+  });
+
+  triCanvas.addEventListener('pointermove', e => {
+    if (!draggingTri || !triHandle) return;
+    const rect = triCanvas.getBoundingClientRect();
+    const px = e.clientX - rect.left;
+    const py = e.clientY - rect.top;
+    const dx = Math.max(15, px - triHandle.x0);
+    const dy = Math.max(10, triHandle.y0 - py);
+
+    let next = userVal;
+    if (currentLevel.solveFor === 'theta') {
+      next = Math.atan2(dy, dx) / DEG;
+    } else if (currentLevel.solveFor === 'opp') {
+      next = dy / triHandle.sc;
+    } else if (currentLevel.solveFor === 'adj') {
+      next = dx / triHandle.sc;
+    } else if (currentLevel.solveFor === 'hyp') {
+      next = Math.hypot(dx, dy) / triHandle.sc;
+    }
+    next = Math.max(currentLevel.minVal, Math.min(currentLevel.maxVal, Math.round(next * 10) / 10));
+    userVal = next;
+    document.getElementById('answerInput').value = next.toFixed(1);
+    renderAll();
+  });
+
+  triCanvas.addEventListener('pointerup', () => { draggingTri = false; });
+  triCanvas.addEventListener('pointercancel', () => { draggingTri = false; });
+
+  // =========================================================================
+  // 6. SIMULATION & SMART MPM2D DIAGNOSTICS (▶ GO!)
+  // =========================================================================
+  function setBanner(type, text) {
+    const el = document.getElementById('statusBanner');
+    const msg = document.getElementById('statusMsg');
+    msg.textContent = text;
+    if (type === 'error') {
+      el.className = 'px-3 py-2 bg-red-800 text-white transition-colors duration-200';
+      msg.className = 'text-xs sm:text-[13px] font-bold text-amber-100 leading-snug';
+    } else if (type === 'win') {
+      el.className = 'px-3 py-2 bg-emerald-700 text-white transition-colors duration-200';
+      msg.className = 'text-xs sm:text-[13px] font-bold text-emerald-50 leading-snug';
+    } else {
+      el.className = 'px-3 py-2 bg-slate-900 text-white transition-colors duration-200';
+      msg.className = 'text-xs sm:text-[13px] font-bold text-slate-200 leading-snug';
+    }
+  }
+
+  function clearRunState() {
+    if (sim.rafId) cancelAnimationFrame(sim.rafId);
+    sim.running = false;
+    sim.progress = 0;
+    sim.collected = new Set();
+    sim.particles = [];
+    sim.finished = false;
+    sim.won = false;
+    updateGoBtn();
+    setBanner('default', currentLevel.prompt);
+  }
+
+  function diagnoseMistake(val) {
+    const g = currentLevel.given;
+    const ans = currentLevel.answer;
+    const near = (a, b, t = 0.55) => Math.abs(a - b) <= t;
+
+    // 1. Check complementary angle (90 - theta) for inverse trig!
+    if (currentLevel.solveFor === 'theta') {
+      if (near(val, 90 - ans, 1.8)) {
+        return `⚠️ ${val.toFixed(1)}° is the complementary angle (90° − θ)! Did you flip Opp and Adj (or swap sin⁻¹ / cos⁻¹)?`;
+      }
+      if (selectedRatio && selectedRatio !== currentLevel.ratio) {
+        return `⚠️ Aimed at ${val.toFixed(1)}° (off target!). Double-check your ratio — you picked ${selectedRatio.toUpperCase()}, check which two sides are given!`;
+      }
+      const dir = val < ans ? 'too low' : 'too high';
+      return `⚠️ Angle ${val.toFixed(1)}° aimed ${dir}! Check your inverse trig calculation in DEG mode.`;
+    }
+
+    // 2. Check multiply vs. divide mistake!
+    if (g.opp !== undefined && g.theta !== undefined) {
+      if (currentLevel.solveFor === 'hyp' && near(val, g.opp * sinD(g.theta))) {
+        return `⚠️ Got ${val.toFixed(1)} m — looks like you MULTIPLIED (${g.opp} × sin ${g.theta}°)! Since H is in the denominator, DIVIDE: ${g.opp} ÷ sin(${g.theta}°).`;
+      }
+      if (currentLevel.solveFor === 'adj' && near(val, g.opp * tanD(g.theta))) {
+        return `⚠️ Got ${val.toFixed(1)} m — looks like you MULTIPLIED (${g.opp} × tan ${g.theta}°)! Since A is in the denominator, DIVIDE: ${g.opp} ÷ tan(${g.theta}°).`;
+      }
+    }
+    if (g.adj !== undefined && g.theta !== undefined) {
+      if (currentLevel.solveFor === 'hyp' && near(val, g.adj * cosD(g.theta))) {
+        return `⚠️ Got ${val.toFixed(1)} m — looks like you MULTIPLIED (${g.adj} × cos ${g.theta}°)! Since H is in the denominator, DIVIDE: ${g.adj} ÷ cos(${g.theta}°).`;
+      }
+      if (currentLevel.solveFor === 'opp' && near(val, g.adj / tanD(g.theta))) {
+        return `⚠️ Got ${val.toFixed(1)} m — looks like you divided instead of multiplying! Since O is on top, O = ${g.adj} × tan(${g.theta}°).`;
+      }
+    }
+
+    // 3. Check wrong ratio substitution (sin vs cos vs tan)
+    if (g.hyp !== undefined && g.theta !== undefined) {
+      if (currentLevel.solveFor === 'opp' && near(val, g.hyp * cosD(g.theta))) {
+        return `⚠️ Got ${val.toFixed(1)} m — that's ${g.hyp} × cos(${g.theta}°)! Use SOH (sin) for the OPPOSITE side.`;
+      }
+      if (currentLevel.solveFor === 'adj' && near(val, g.hyp * sinD(g.theta))) {
+        return `⚠️ Got ${val.toFixed(1)} m — that's ${g.hyp} × sin(${g.theta}°)! Use CAH (cos) for the ADJACENT side.`;
+      }
+    }
+
+    if (selectedRatio && selectedRatio !== currentLevel.ratio && !currentLevel.isTwoStep) {
+      return `⚠️ Reached ${val.toFixed(1)} m (off target!). Re-check your ratio choice — you selected ${selectedRatio.toUpperCase()}.`;
+    }
+    const dir = val < ans ? 'fell short' : 'overshot';
+    return `⚠️ Mission ${dir} at ${val.toFixed(1)} ${currentLevel.unit}! Re-check your SOH-CAH-TOA setup or tap 💡 for a hint.`;
+  }
+
+  function startSimulation() {
+    if (sim.running) {
+      clearRunState();
+      renderAll();
+      return;
+    }
+
+    const parsed = parseFloat(document.getElementById('answerInput').value);
+    if (!Number.isFinite(parsed) || parsed <= 0) {
+      sfxFail();
+      setBanner('error', '⚠️ Please enter a positive number before pressing GO!');
+      return;
+    }
+    userVal = parsed;
+    clearRunState();
+    store.attempts += 1;
+    if (!store.modesPracticed.includes(currentLevel.ratio)) store.modesPracticed.push(currentLevel.ratio);
+    saveStore();
+
+    sfxLaunch();
+    sim.running = true;
+    sim.progress = 0;
+    updateGoBtn();
+    setBanner('default', '🚀 Deploying rescue equipment...');
+
+    const isAngle = currentLevel.solveFor === 'theta';
+    const err = Math.abs(userVal - currentLevel.answer);
+    const passTol = isAngle ? 1.5 : 0.40;
+    const twoStarTol = isAngle ? 0.75 : 0.18;
+    const threeStarTol = isAngle ? 0.35 : 0.09;
+    const willPass = err <= passTol;
+
+    // Determine how many coins are aligned with student's path
+    const coinsHitCount = err <= threeStarTol ? 3 : err <= twoStarTol ? 2 : willPass ? 1 : 0;
+
+    const tick = () => {
+      if (!sim.running) return;
+      sim.progress = Math.min(1, sim.progress + 0.025 * speedMult);
+
+      // Trigger coin pickups along the way if aligned
+      [0.3, 0.6, 0.88].forEach((frac, idx) => {
+        if (idx < coinsHitCount && sim.progress >= frac && !sim.collected.has(idx)) {
+          sim.collected.add(idx);
+          sfxCoin();
+        }
+      });
+
+      renderAll();
+
+      if (sim.progress >= 1) {
+        sim.running = false;
+        sim.finished = true;
+        updateGoBtn();
+        if (willPass) {
+          handleWin(err, threeStarTol, twoStarTol);
+        } else {
+          sfxFail();
+          store.streak = 0;
+          saveStore();
+          updateHeaderStats();
+          setBanner('error', diagnoseMistake(userVal));
+          renderAll();
+        }
+        return;
+      }
+      sim.rafId = requestAnimationFrame(tick);
+    };
+
+    sim.rafId = requestAnimationFrame(tick);
+  }
+
+  function handleWin(err, threeStarTol, twoStarTol) {
+    sim.won = true;
+    sfxWin();
+    const rightRatio = currentLevel.isTwoStep || selectedRatio === currentLevel.ratio;
+    let earnedStars = 1;
+    if (err <= threeStarTol && rightRatio) earnedStars = 3;
+    else if (err <= twoStarTol) earnedStars = 2;
+
+    const coinsGot = sim.collected.size;
+    store.stars[currentLevel.id] = Math.max(store.stars[currentLevel.id] || 0, earnedStars);
+    store.bestCoins[currentLevel.id] = Math.max(store.bestCoins[currentLevel.id] || 0, coinsGot);
+    store.clears += 1;
+    store.streak += 1;
+    store.bestStreak = Math.max(store.bestStreak, store.streak);
+    saveStore();
+    updateHeaderStats();
+    syncToFirestore(`cleared_lvl_${currentLevel.id}`);
+
+    const starStr = '⭐'.repeat(earnedStars) + '☆'.repeat(3 - earnedStars);
+    setBanner('win', `🎉 Rescue succeeded! Your value ${userVal.toFixed(2)}${currentLevel.unit} (exact: ${currentLevel.answer.toFixed(2)}${currentLevel.unit}) — ${starStr}`);
+    renderAll();
+
+    setTimeout(() => {
+      document.getElementById('winStars').textContent = starStr;
+      document.getElementById('winTitle').textContent = earnedStars === 3 ? 'Pinpoint Rescue!' : 'Mission Cleared!';
+      const ratioNote = !rightRatio ? ' (Select the matching SOH/CAH/TOA button for 3 stars!)' : '';
+      document.getElementById('winSub').textContent = earnedStars === 3
+        ? `Exact trig accuracy on Level ${currentLevel.id}!`
+        : `Off by ${err.toFixed(2)} ${currentLevel.unit}.${ratioNote}`;
+      document.getElementById('winMathBox').innerHTML = `
+        <div><strong>Worked Setup:</strong> ${currentLevel.hint2}</div>
+        <div><strong>Exact Value:</strong> ${currentLevel.answer.toFixed(2)} ${currentLevel.unit}</div>
+        <div><strong>Your Value:</strong> ${userVal.toFixed(2)} ${currentLevel.unit} (error ${err.toFixed(2)})</div>
+      `;
+      const nextBtn = document.getElementById('nextLevelBtn');
+      nextBtn.textContent = currentLevelIdx < LEVELS.length - 1 ? 'Next Level →' : 'Play Again ↺';
+      document.getElementById('winModal').classList.remove('hidden');
+      document.getElementById('winModal').classList.add('flex');
+    }, 450);
+  }
+
+  // =========================================================================
+  // 7. READOUTS, RATIO SELECTOR & MINI DEGREE CALCULATOR
+  // =========================================================================
+  function updateReadouts() {
+    const g = currentLevel.given;
+    const v = Number(userVal) || 0;
+
+    if (currentLevel.isTwoStep === 'splitCliff') {
+      document.getElementById('hudTheta').textContent = `θ₁=30°, θ₂=35°`;
+      document.getElementById('hudOpp').textContent = `h = ?`;
+      document.getElementById('hudAdj').textContent = `d = ${v.toFixed(1)} m`;
+      document.getElementById('hudHyp').textContent = `H₁ = 14 m`;
+    } else if (currentLevel.isTwoStep === 'twinAngle') {
+      document.getElementById('hudTheta').textContent = `32° & 48°`;
+      document.getElementById('hudOpp').textContent = `x = ${v.toFixed(1)} m`;
+      document.getElementById('hudAdj').textContent = `A = 15 m`;
+      document.getElementById('hudHyp').textContent = `2-Step`;
+    } else {
+      document.getElementById('hudTheta').textContent = currentLevel.solveFor === 'theta' ? `θ = ${v.toFixed(1)}°` : `θ = ${g.theta}°`;
+      document.getElementById('hudOpp').textContent = currentLevel.solveFor === 'opp' ? `O = ${v.toFixed(1)} m` : g.opp !== undefined ? `O = ${g.opp} m` : 'O = —';
+      document.getElementById('hudAdj').textContent = currentLevel.solveFor === 'adj' ? `A = ${v.toFixed(1)} m` : g.adj !== undefined ? `A = ${g.adj} m` : 'A = —';
+      document.getElementById('hudHyp').textContent = currentLevel.solveFor === 'hyp' ? `H = ${v.toFixed(1)} m` : g.hyp !== undefined ? `H = ${g.hyp} m` : 'H = —';
+    }
+
+    // Formula preview chip
+    const fp = document.getElementById('formulaPreview');
+    if (!selectedRatio) {
+      fp.textContent = 'Pick SOH, CAH, or TOA';
+    } else if (selectedRatio === 'sin') {
+      fp.textContent = currentLevel.solveFor === 'theta' ? 'sin(θ) = Opp / Hyp' : `sin(${g.theta ?? 'θ'}°) = Opp / Hyp`;
+    } else if (selectedRatio === 'cos') {
+      fp.textContent = currentLevel.solveFor === 'theta' ? 'cos(θ) = Adj / Hyp' : `cos(${g.theta ?? 'θ'}°) = Adj / Hyp`;
+    } else {
+      fp.textContent = currentLevel.solveFor === 'theta' ? 'tan(θ) = Opp / Adj' : `tan(${g.theta ?? 'θ'}°) = Opp / Adj`;
+    }
+  }
+
+  function updateHeaderStats() {
+    const totalStars = Object.values(store.stars).reduce((a, b) => a + b, 0);
+    const totalCoins = Object.values(store.bestCoins).reduce((a, b) => a + b, 0);
+    document.getElementById('lvlBadge').textContent = `LVL ${currentLevel.id}/${LEVELS.length}`;
+    document.getElementById('streakVal').textContent = String(store.streak);
+    document.getElementById('starsTotal').textContent = String(totalStars);
+    document.getElementById('coinsTotal').textContent = String(totalCoins);
+    document.getElementById('studentLabel').textContent = store.student.name ? store.student.name.split(' ')[0] : 'Sign In';
+  }
+
+  function updateGoBtn() {
+    const btn = document.getElementById('goBtn');
+    if (sim.running) {
+      btn.textContent = '■ STOP';
+      btn.classList.add('running');
+    } else {
+      btn.textContent = '▶ GO!';
+      btn.classList.remove('running');
+    }
+  }
+
+  function loadLevel(idx) {
+    currentLevelIdx = Math.max(0, Math.min(LEVELS.length - 1, idx));
+    currentLevel = LEVELS[currentLevelIdx];
+    store.lastLevel = currentLevel.id;
+    saveStore();
+
+    selectedRatio = null;
+    userVal = currentLevel.initVal;
+    hintStage = 0;
+
+    document.querySelectorAll('.ratio-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('answerInput').value = userVal.toFixed(1);
+    document.getElementById('unitLabel').textContent = currentLevel.unit;
+    document.getElementById('targetPromptLabel').textContent = currentLevel.targetLabel;
+    document.getElementById('dragHint').textContent = currentLevel.isTwoStep
+      ? 'Two-Step Boss: Calculate using the diagram or built-in Trig Calc'
+      : 'Tip: Drag the blue dot on the triangle or enter your exact value below';
+
+    const tagColors = {
+      1: 'bg-cyan-600',
+      2: 'bg-amber-600',
+      3: 'bg-purple-600',
+      4: 'bg-rose-600'
+    };
+    const rTag = document.getElementById('ratioTag');
+    rTag.textContent = currentLevel.tag;
+    rTag.className = `text-[10px] uppercase tracking-wider font-black px-2 py-0.5 rounded text-white shrink-0 ${tagColors[currentLevel.world] || 'bg-cyan-600'}`;
+    document.getElementById('levelTitle').textContent = currentLevel.title;
+
+    clearRunState();
+    updateHeaderStats();
+    renderAll();
+  }
+
+  // Ratio buttons
+  document.querySelectorAll('.ratio-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      sfxClick();
+      selectedRatio = btn.dataset.ratio;
+      document.querySelectorAll('.ratio-btn').forEach(b => b.classList.toggle('active', b === btn));
+      renderAll();
+    });
+  });
+
+  // Answer input & nudge buttons
+  const ansInput = document.getElementById('answerInput');
+  ansInput.addEventListener('input', () => {
+    const v = parseFloat(ansInput.value);
+    if (Number.isFinite(v)) {
+      userVal = v;
+      clearRunState();
+      renderAll();
+    }
+  });
+  document.querySelectorAll('.nudge-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (sim.running) return;
+      sfxClick();
+      const delta = parseFloat(btn.dataset.delta);
+      let next = Math.round(((Number(userVal) || 0) + delta) * 100) / 100;
+      next = Math.max(0.1, Math.min(currentLevel.solveFor === 'theta' ? 89 : 99, next));
+      userVal = next;
+      ansInput.value = next.toFixed(1);
+      clearRunState();
+      renderAll();
+    });
+  });
+
+  // Built-In Safe Degree Trig Evaluator
+  let lastCalcVal = null;
+  function evalTrigExpr(raw) {
+    const clean = raw.replace(/\s+/g, '').replace(/×/g, '*').replace(/÷/g, '/').replace(/°/g, '');
+    if (!clean || !/^[0-9.+\-*/()a-z]+$/i.test(clean)) return null;
+    // Allow only sin, cos, tan, asin, acos, atan, sqrt
+    const tokens = clean.match(/[a-z]+/gi) || [];
+    const allowed = new Set(['sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'sqrt']);
+    if (tokens.some(t => !allowed.has(t.toLowerCase()))) return null;
+    try {
+      const fn = new Function(
+        'sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'sqrt',
+        `"use strict"; return (${clean.toLowerCase()});`
+      );
+      const res = fn(
+        x => Math.sin(x * DEG),
+        x => Math.cos(x * DEG),
+        x => Math.tan(x * DEG),
+        x => Math.asin(x) / DEG,
+        x => Math.acos(x) / DEG,
+        x => Math.atan(x) / DEG,
+        x => Math.sqrt(x)
+      );
+      return Number.isFinite(res) ? res : null;
+    } catch {
+      return null;
+    }
+  }
+
+  const calcInput = document.getElementById('calcInput');
+  const calcOut = document.getElementById('calcOut');
+  function updateCalc() {
+    const val = evalTrigExpr(calcInput.value);
+    lastCalcVal = val;
+    calcOut.textContent = val !== null ? `= ${val.toFixed(3)}` : '= —';
+  }
+  calcInput.addEventListener('input', updateCalc);
+  document.getElementById('calcToggleBtn').addEventListener('click', () => {
+    sfxClick();
+    document.getElementById('trigCalcDrawer').classList.toggle('hidden');
+  });
+  document.querySelectorAll('.calc-chip').forEach(ch => {
+    ch.addEventListener('click', () => {
+      sfxClick();
+      calcInput.value += ch.dataset.ins;
+      calcInput.focus();
+      updateCalc();
+    });
+  });
+  document.getElementById('calcClearBtn').addEventListener('click', () => {
+    calcInput.value = '';
+    updateCalc();
+  });
+  document.getElementById('calcUseBtn').addEventListener('click', () => {
+    if (lastCalcVal === null || lastCalcVal <= 0) return;
+    sfxClick();
+    userVal = Math.round(lastCalcVal * 100) / 100;
+    ansInput.value = userVal.toFixed(2);
+    clearRunState();
+    renderAll();
+  });
+
+  // =========================================================================
+  // 8. ACTION BAR & MODALS
+  // =========================================================================
+  document.getElementById('goBtn').addEventListener('click', startSimulation);
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    sfxClick();
+    userVal = currentLevel.initVal;
+    ansInput.value = userVal.toFixed(1);
+    selectedRatio = null;
+    document.querySelectorAll('.ratio-btn').forEach(b => b.classList.remove('active'));
+    clearRunState();
+    renderAll();
+  });
+  document.getElementById('speedBtn').addEventListener('click', () => {
+    sfxClick();
+    speedMult = speedMult === 1 ? 2 : 1;
+    document.getElementById('speedBtn').textContent = `${speedMult}x`;
+  });
+  document.getElementById('soundBtn').addEventListener('click', () => {
+    soundEnabled = !soundEnabled;
+    document.getElementById('soundBtn').textContent = soundEnabled ? '🔊' : '🔇';
+    if (soundEnabled) sfxClick();
+  });
+
+  // Level Picker Modal
+  document.getElementById('levelSelectBtn').addEventListener('click', () => {
+    const grid = document.getElementById('levelGrid');
+    grid.innerHTML = '';
+    [1, 2, 3, 4].forEach(wNum => {
+      const list = LEVELS.filter(l => l.world === wNum);
+      const sec = document.createElement('div');
+      sec.innerHTML = `<h3 class="text-xs font-black uppercase tracking-wider text-slate-500 mb-1.5">${list[0].worldName}</h3>`;
+      const row = document.createElement('div');
+      row.className = 'grid grid-cols-3 gap-2';
+      list.forEach(lvl => {
+        const s = store.stars[lvl.id] || 0;
+        const active = lvl.id === currentLevel.id;
+        const btn = document.createElement('button');
+        btn.className = `p-2 rounded-xl border-2 text-left cursor-pointer transition ${active ? 'border-cyan-600 bg-cyan-50' : s > 0 ? 'border-emerald-300 bg-emerald-50/50' : 'border-slate-200 bg-white hover:bg-slate-50'}`;
+        btn.innerHTML = `
+          <div class="flex items-center justify-between text-[11px] font-black text-slate-800">
+            <span>L${lvl.id}</span>
+            <span>${'⭐'.repeat(s)}${'☆'.repeat(3 - s)}</span>
+          </div>
+          <div class="text-[11px] font-bold text-slate-600 truncate mt-0.5">${lvl.title}</div>
+        `;
+        btn.addEventListener('click', () => {
+          sfxClick();
+          document.getElementById('levelModal').classList.add('hidden');
+          document.getElementById('levelModal').classList.remove('flex');
+          loadLevel(lvl.id - 1);
+        });
+        row.appendChild(btn);
+      });
+      sec.appendChild(row);
+      grid.appendChild(sec);
+    });
+    document.getElementById('levelModal').classList.remove('hidden');
+    document.getElementById('levelModal').classList.add('flex');
+  });
+  document.getElementById('closeLevelModal').addEventListener('click', () => {
+    document.getElementById('levelModal').classList.add('hidden');
+    document.getElementById('levelModal').classList.remove('flex');
+  });
+
+  // Hint Modal
+  function renderHintBody() {
+    const body = document.getElementById('hintBody');
+    const moreBtn = document.getElementById('moreHintBtn');
+    body.innerHTML = `<div class="p-3 rounded-xl bg-amber-50 border border-amber-200"><strong>Step 1 — Identify Ratio:</strong><br>${currentLevel.hint1}</div>`;
+    if (hintStage >= 2) {
+      body.innerHTML += `<div class="p-3 rounded-xl bg-cyan-50 border border-cyan-200 font-mono text-xs"><strong>Step 2 — Worked Equation:</strong><br>${currentLevel.hint2}</div>`;
+      moreBtn.classList.add('hidden');
+    } else {
+      moreBtn.classList.remove('hidden');
+    }
+  }
+  document.getElementById('hintBtn').addEventListener('click', () => {
+    sfxClick();
+    hintStage = Math.max(1, hintStage);
+    renderHintBody();
+    document.getElementById('hintModal').classList.remove('hidden');
+    document.getElementById('hintModal').classList.add('flex');
+  });
+  document.getElementById('moreHintBtn').addEventListener('click', () => { hintStage = 2; renderHintBody(); });
+  ['closeHintModal', 'okHintBtn'].forEach(id => {
+    document.getElementById(id).addEventListener('click', () => {
+      document.getElementById('hintModal').classList.add('hidden');
+      document.getElementById('hintModal').classList.remove('flex');
+    });
+  });
+
+  // Win Modal
+  document.getElementById('replayBtn').addEventListener('click', () => {
+    document.getElementById('winModal').classList.add('hidden');
+    document.getElementById('winModal').classList.remove('flex');
+    clearRunState();
+    renderAll();
+  });
+  document.getElementById('nextLevelBtn').addEventListener('click', () => {
+    document.getElementById('winModal').classList.add('hidden');
+    document.getElementById('winModal').classList.remove('flex');
+    loadLevel(currentLevelIdx < LEVELS.length - 1 ? currentLevelIdx + 1 : 0);
+  });
+
+  // Student Modal
+  document.getElementById('studentBtn').addEventListener('click', () => {
+    document.getElementById('inputName').value = store.student.name || '';
+    document.getElementById('inputCls').value = store.student.cls || '';
+    document.getElementById('repCleared').textContent = `${Object.keys(store.stars).length} / ${LEVELS.length}`;
+    document.getElementById('repStars').textContent = `${Object.values(store.stars).reduce((a, b) => a + b, 0)} / ${LEVELS.length * 3}`;
+    document.getElementById('repAttempts').textContent = String(store.attempts);
+    document.getElementById('repTime').textContent = `${Math.floor(store.activeSec / 60)} min`;
+    document.getElementById('reportFeedback').textContent = '';
+    document.getElementById('studentModal').classList.remove('hidden');
+    document.getElementById('studentModal').classList.add('flex');
+  });
+  document.getElementById('closeStudentModal').addEventListener('click', () => {
+    document.getElementById('studentModal').classList.add('hidden');
+    document.getElementById('studentModal').classList.remove('flex');
+  });
+  document.getElementById('saveStudentBtn').addEventListener('click', async () => {
+    const name = document.getElementById('inputName').value.trim();
+    const cls = document.getElementById('inputCls').value.trim();
+    const fb = document.getElementById('reportFeedback');
+    if (!name || !cls) {
+      fb.textContent = 'Please enter both your name and class.';
+      fb.className = 'text-xs font-bold text-center text-rose-600';
+      return;
+    }
+    store.student = { name, cls };
+    saveStore();
+    updateHeaderStats();
+    fb.textContent = 'Syncing to teacher dashboard...';
+    fb.className = 'text-xs font-bold text-center text-cyan-700';
+    const ok = await syncToFirestore('manual_report');
+    fb.textContent = ok ? '✅ Report submitted to Mr. Ngan!' : 'Saved locally (offline mode).';
+    fb.className = ok ? 'text-xs font-bold text-center text-emerald-600' : 'text-xs font-bold text-center text-amber-600';
+  });
+
+  document.getElementById('dismissBreak').addEventListener('click', () => {
+    document.getElementById('breakToast').classList.add('hidden');
+    document.getElementById('breakToast').classList.remove('flex');
+  });
+
+  // Idle animation loop (waves + bobbing coins)
+  function idleLoop() {
+    if (!sim.running) drawWorld();
+    requestAnimationFrame(idleLoop);
+  }
+
+  // Boot
+  window.addEventListener('resize', resizeCanvases);
+  initFirebase();
+  loadLevel(currentLevelIdx);
+  resizeCanvases();
+  requestAnimationFrame(idleLoop);
+})();
+</script>
+</body>
+</html>
