@@ -95,7 +95,7 @@
     }
     .nudge-btn:hover { background: #e0f2fe; border-color: #0284c7; color: #0369a1; }
     .nudge-btn:active { transform: scale(0.93); }
-    canvas { display: block; width: 100%; }
+    canvas { display: block; width: 100%; height: 100%; }
     #triCanvas { touch-action: none; }
     .hud-pill {
       background: rgba(15, 23, 42, 0.78);
@@ -120,7 +120,7 @@
     <header class="px-3 pt-2.5 pb-2 border-b border-slate-200 bg-white sticky top-0 z-20">
       <div class="flex items-center justify-between gap-2 mb-1.5">
         <div class="flex items-center gap-2 min-w-0">
-          <a href="index.html" class="pill-btn no-underline text-slate-700">🏠 Hub</a>
+          <a id="hubLink" href="index.html" class="pill-btn no-underline text-slate-700">🏠 Hub</a>
           <h1 class="text-base sm:text-lg font-black tracking-tight text-slate-900 truncate">📐 Trig Rescue</h1>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
@@ -658,12 +658,38 @@
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch {}
   }
 
+  // Polyfill CanvasRenderingContext2D.roundRect for older iPad/Safari browsers
+  if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
+    CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+      const rad = Math.min(Number(r) || 0, Math.abs(w) / 2, Math.abs(h) / 2);
+      this.moveTo(x + rad, y);
+      this.arcTo(x + w, y, x + w, y + h, rad);
+      this.arcTo(x + w, y + h, x, y + h, rad);
+      this.arcTo(x, y + h, x, y, rad);
+      this.arcTo(x, y, x + w, y, rad);
+      this.closePath();
+      return this;
+    };
+  }
+
+  // Inline Firebase config fallback so the file works even when pasted directly into Google Sites
+  const FALLBACK_FB_CONFIG = {
+    apiKey: "AIzaSyCRaUzNdJR7r5QL_v65kSIkch7IedxarSk",
+    authDomain: "mathpractice-9a4cc.firebaseapp.com",
+    projectId: "mathpractice-9a4cc",
+    storageBucket: "mathpractice-9a4cc.firebasestorage.app",
+    messagingSenderId: "128215048205",
+    appId: "1:128215048205:web:4f368a6255467fb1b3f544",
+    measurementId: "G-VVJ9ZXQS9Q"
+  };
+
   let db = null;
   let fbUid = null;
   async function initFirebase() {
     try {
-      if (typeof firebase === 'undefined' || !window.MATHPRACTICE_FIREBASE_CONFIG) return;
-      if (!firebase.apps.length) firebase.initializeApp(window.MATHPRACTICE_FIREBASE_CONFIG);
+      const cfg = window.MATHPRACTICE_FIREBASE_CONFIG || FALLBACK_FB_CONFIG;
+      if (typeof firebase === 'undefined' || !cfg) return;
+      if (!firebase.apps.length) firebase.initializeApp(cfg);
       db = firebase.firestore();
       const auth = firebase.auth();
       const cred = auth.currentUser ? { user: auth.currentUser } : await auth.signInAnonymously();
@@ -820,6 +846,34 @@
       };
     }
 
+    // Fire truck parking distance (Level 11): building sits at right, truck parks distance v away!
+    if (currentLevel.theme === 'fire' && currentLevel.solveFor === 'adj') {
+      const buildingX = Math.max(tr.adj + 4, currentLevel.maxVal);
+      const truckX = Math.max(0.5, buildingX - v);
+      const trueTruckX = buildingX - tr.adj;
+      return {
+        buildingX,
+        truckX,
+        trueTruckX,
+        start: { x: truckX, y: 0 },
+        trueStart: { x: trueTruckX, y: 0 },
+        target: { x: buildingX, y: tr.opp },
+        student: { x: truckX + tr.hyp * cosD(tr.theta), y: tr.hyp * sinD(tr.theta) }
+      };
+    }
+
+    // Zipline downward cliff drop (Level 2)
+    if (currentLevel.theme === 'zipline' && currentLevel.solveFor === 'opp') {
+      return {
+        slopeDown: true,
+        start: { x: 0, y: v },
+        trueStart: { x: 0, y: tr.opp },
+        target: { x: tr.adj, y: 0 },
+        student: { x: tr.adj, y: 0 },
+        cliffY: v
+      };
+    }
+
     if (currentLevel.solveFor === 'opp') {
       return {
         start: { x: 0, y: 0 },
@@ -833,7 +887,6 @@
         student: { x: v, y: 0 }
       };
     } else if (currentLevel.solveFor === 'hyp') {
-      // Ladder / cable extends at angle theta to length v!
       const sx = v * cosD(tr.theta);
       const sy = v * sinD(tr.theta);
       return {
@@ -842,7 +895,6 @@
         student: { x: sx, y: sy }
       };
     } else {
-      // solveFor === 'theta': beam shoots at angle v for length tr.hyp (or until x = tr.adj)
       const rad = Math.max(5, Math.min(85, v)) * DEG;
       const sx = tr.hyp * Math.cos(rad);
       const sy = tr.hyp * Math.sin(rad);
@@ -866,7 +918,8 @@
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     [worldCanvas, triCanvas].forEach(c => {
       const rect = c.parentElement.getBoundingClientRect();
-      c.width = Math.max(280, Math.round(rect.width * dpr));
+      if (rect.width < 10 || rect.height < 10) return;
+      c.width = Math.round(rect.width * dpr);
       c.height = Math.round(rect.height * dpr);
       c.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
     });
@@ -877,14 +930,15 @@
     const ctx = wCtx;
     const w = worldCanvas.clientWidth;
     const h = worldCanvas.clientHeight;
+    if (w < 10 || h < 10) return;
     const tr = getTrueTriangle();
     const geom = getStudentGeom();
 
     const groundY = h - 30;
-    const maxWorldX = Math.max(tr.adj * 1.35, geom.student.x * 1.15, 16);
-    const maxWorldY = Math.max(tr.opp * 1.35, geom.student.y * 1.15, 12);
+    const maxWorldX = Math.max(tr.adj * 1.35, geom.target.x * 1.25, geom.student.x * 1.15, (geom.buildingX || 0) * 1.2, 16);
+    const maxWorldY = Math.max(tr.opp * 1.35, geom.target.y * 1.25, geom.student.y * 1.15, geom.start.y * 1.2, 12);
     const padL = currentLevel.isTwoStep === 'splitCliff' ? 115 : 54;
-    const padR = 36;
+    const padR = 44;
     const padT = 40;
     const scale = Math.min((w - padL - padR) / maxWorldX, (groundY - padT) / maxWorldY);
 
@@ -914,7 +968,6 @@
         ctx.fill();
       });
     } else {
-      // Mountains & clouds
       ctx.fillStyle = '#93c5fd';
       ctx.beginPath();
       ctx.moveTo(0, groundY);
@@ -931,7 +984,6 @@
     if (currentLevel.theme === 'lighthouse' || currentLevel.isTwoStep === 'splitCliff') {
       ctx.fillStyle = '#0284c7';
       ctx.fillRect(0, groundY, w, h - groundY);
-      // Waves
       ctx.strokeStyle = 'rgba(186,230,253,0.6)';
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -948,36 +1000,38 @@
       ctx.fillRect(0, groundY + 6, w, h - groundY - 6);
     }
 
-    // Theme landmarks (Building / Cliff / Lighthouse / Tower)
+    // Theme landmarks
     const originPx = toPx(0, 0);
     const topLeftPx = toPx(0, tr.opp);
-    const targetBasePx = toPx(tr.adj, 0);
-    const targetTopPx = toPx(tr.adj, tr.opp);
+    const targetBasePx = toPx(geom.buildingX ?? tr.adj, 0);
+    const targetTopPx = toPx(geom.buildingX ?? tr.adj, tr.opp);
 
     if (currentLevel.theme === 'fire') {
-      // Building at x = tr.adj
+      // Building on right
       ctx.fillStyle = '#475569';
-      ctx.fillRect(targetBasePx.px, targetTopPx.py - 16, 44, groundY - targetTopPx.py + 16);
+      ctx.fillRect(targetBasePx.px, targetTopPx.py - 16, 40, groundY - targetTopPx.py + 16);
       ctx.strokeStyle = '#1e293b';
       ctx.lineWidth = 2;
-      ctx.strokeRect(targetBasePx.px, targetTopPx.py - 16, 44, groundY - targetTopPx.py + 16);
+      ctx.strokeRect(targetBasePx.px, targetTopPx.py - 16, 40, groundY - targetTopPx.py + 16);
       // Rescue Window
       ctx.fillStyle = '#fde047';
       ctx.fillRect(targetBasePx.px + 6, targetTopPx.py - 8, 16, 16);
       ctx.strokeStyle = '#92400e';
       ctx.strokeRect(targetBasePx.px + 6, targetTopPx.py - 8, 16, 16);
-      // Fire truck at origin
+      // Fire truck (moves dynamically on Level 11!)
+      const truckPx = toPx(geom.truckX ?? 0, 0);
       ctx.fillStyle = '#dc2626';
       ctx.beginPath();
-      ctx.roundRect(originPx.px - 28, groundY - 16, 34, 14, 4);
+      ctx.roundRect(truckPx.px - 28, groundY - 16, 34, 14, 4);
       ctx.fill();
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(truckPx.px - 6, groundY - 14, 8, 6);
       ctx.fillStyle = '#0f172a';
       ctx.beginPath();
-      ctx.arc(originPx.px - 20, groundY - 2, 4, 0, Math.PI * 2);
-      ctx.arc(originPx.px - 4, groundY - 2, 4, 0, Math.PI * 2);
+      ctx.arc(truckPx.px - 20, groundY - 2, 4, 0, Math.PI * 2);
+      ctx.arc(truckPx.px - 4, groundY - 2, 4, 0, Math.PI * 2);
       ctx.fill();
     } else if (currentLevel.theme === 'lighthouse') {
-      // Cliff + striped lighthouse at x = 0
       ctx.fillStyle = '#64748b';
       ctx.fillRect(0, topLeftPx.py + 14, originPx.px + 12, groundY - topLeftPx.py - 14);
       ctx.fillStyle = '#ffffff';
@@ -988,7 +1042,7 @@
       ctx.beginPath();
       ctx.arc(originPx.px, topLeftPx.py - 10, 6, 0, Math.PI * 2);
       ctx.fill();
-      // Rescue boat at target
+      // Rescue boat
       ctx.fillStyle = '#f8fafc';
       ctx.beginPath();
       ctx.moveTo(targetBasePx.px - 16, groundY - 4);
@@ -1000,22 +1054,27 @@
       ctx.fillStyle = '#ef4444';
       ctx.fillRect(targetBasePx.px - 4, groundY - 12, 8, 8);
     } else if (currentLevel.theme === 'zipline') {
-      // Mountain cliff on left or right
-      if (currentLevel.solveFor === 'adj') {
+      if (geom.slopeDown || currentLevel.solveFor === 'adj') {
+        const cliffPx = toPx(0, geom.cliffY ?? tr.opp);
         ctx.fillStyle = '#78716c';
-        ctx.fillRect(0, topLeftPx.py, originPx.px + 8, groundY - topLeftPx.py);
+        ctx.fillRect(0, cliffPx.py, originPx.px + 8, groundY - cliffPx.py);
+        ctx.fillStyle = '#57534e';
+        ctx.fillRect(0, cliffPx.py, originPx.px + 8, 5);
+        // Landing deck at right
+        ctx.fillStyle = '#16a34a';
+        ctx.fillRect(targetBasePx.px - 12, groundY - 5, 24, 6);
       } else {
         ctx.fillStyle = '#78716c';
         ctx.fillRect(targetBasePx.px, targetTopPx.py, w - targetBasePx.px, groundY - targetTopPx.py);
+        ctx.fillStyle = '#57534e';
+        ctx.fillRect(targetBasePx.px, targetTopPx.py, w - targetBasePx.px, 5);
       }
     } else if (currentLevel.theme === 'laser') {
       if (currentLevel.isTwoStep === 'twinAngle') {
         const roofPx = toPx(tr.adj, tr.hBot);
-        // Building body
         ctx.fillStyle = '#475569';
         ctx.fillRect(targetBasePx.px, roofPx.py, 36, groundY - roofPx.py);
-        // Antenna mast (drawn up to true target faintly, solid up to student)
-        ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+        ctx.strokeStyle = 'rgba(255,255,255,0.4)';
         ctx.lineWidth = 3;
         ctx.setLineDash([4, 3]);
         ctx.beginPath();
@@ -1028,26 +1087,22 @@
         ctx.lineWidth = 1.8;
         ctx.setLineDash([5, 4]);
         ctx.beginPath();
-        ctx.moveTo(originPx.px, originPx.py);
+        ctx.moveTo(originPx.px, originPx.py - 4);
         ctx.lineTo(roofPx.px + 10, roofPx.py);
         ctx.stroke();
         ctx.setLineDash([]);
       } else {
-        // Tower on right
         ctx.fillStyle = '#334155';
         ctx.fillRect(targetBasePx.px, targetTopPx.py - 12, 26, groundY - targetTopPx.py + 12);
       }
-      // Emitter dish at origin
       ctx.fillStyle = '#22d3ee';
       ctx.beginPath();
       ctx.arc(originPx.px, originPx.py - 4, 7, 0, Math.PI * 2);
       ctx.fill();
     } else if (currentLevel.theme === 'drone') {
       if (currentLevel.isTwoStep === 'splitCliff') {
-        // Central cliff pillar at x = 0, height = sharedH
         ctx.fillStyle = '#78716c';
         ctx.fillRect(originPx.px - 14, topLeftPx.py, 28, groundY - topLeftPx.py);
-        // Left triangle cable going left!
         const leftAnchorX = originPx.px - (currentLevel.given.hyp1 * cosD(currentLevel.given.theta1)) * scale;
         ctx.strokeStyle = '#f59e0b';
         ctx.lineWidth = 2.5;
@@ -1059,7 +1114,6 @@
         ctx.font = '800 10px system-ui, sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText('14m (30°)', (leftAnchorX + originPx.px) / 2 - 8, (groundY + topLeftPx.py) / 2 - 6);
-        // Boat on right
         ctx.fillStyle = '#f8fafc';
         ctx.beginPath();
         ctx.moveTo(targetBasePx.px - 14, groundY - 3);
@@ -1069,14 +1123,39 @@
         ctx.closePath();
         ctx.fill();
       } else {
-        // Drop pad
+        // Animated quadcopter drone hovering at (0, tr.opp)!
+        const droneHover = Math.sin(performance.now() / 220) * 2.5;
+        const dx = topLeftPx.px;
+        const dy = topLeftPx.py + droneHover;
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(dx - 16, dy - 3); ctx.lineTo(dx + 16, dy - 3);
+        ctx.stroke();
+        // Spinning rotor blurs
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2;
+        const rw = 8 + Math.sin(performance.now() / 30) * 3;
+        ctx.beginPath();
+        ctx.moveTo(dx - 16 - rw, dy - 7); ctx.lineTo(dx - 16 + rw, dy - 7);
+        ctx.moveTo(dx + 16 - rw, dy - 7); ctx.lineTo(dx + 16 + rw, dy - 7);
+        ctx.stroke();
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.roundRect(dx - 10, dy - 5, 20, 8, 4);
+        ctx.fill();
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(dx - 4, dy + 3, 8, 6);
+        // Drop pad on ground
         ctx.fillStyle = '#16a34a';
         ctx.fillRect(targetBasePx.px - 14, groundY - 5, 28, 6);
       }
     }
 
-    // Draw Target Bullseye Ring at true target
-    const tPx = toPx(geom.target.x, geom.target.y);
+    // Draw Target Bullseye Ring at true target (aligned on antenna mast for Level 18!)
+    const tOffsetX = currentLevel.isTwoStep === 'twinAngle' ? 10 : 0;
+    const tPxRaw = toPx(geom.target.x, geom.target.y);
+    const tPx = { px: tPxRaw.px + tOffsetX, py: tPxRaw.py };
     ctx.strokeStyle = '#22c55e';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
@@ -1085,13 +1164,14 @@
     ctx.fillStyle = 'rgba(34, 197, 94, 0.25)';
     ctx.fill();
 
-    // Draw 3 Collectible Coins along the true action line!
+    // Draw 3 Collectible Coins along the TRUE action line!
+    const trueSPx = toPx((geom.trueStart ?? geom.start).x, (geom.trueStart ?? geom.start).y);
     const sPx = toPx(geom.start.x, geom.start.y);
     const bob = Math.sin(performance.now() / 280) * 2;
     [0.3, 0.6, 0.88].forEach((frac, idx) => {
       if (sim.collected.has(idx)) return;
-      const cx = sPx.px + (tPx.px - sPx.px) * frac;
-      const cy = sPx.py + (tPx.py - sPx.py) * frac + (sim.running ? 0 : bob);
+      const cx = trueSPx.px + (tPx.px - trueSPx.px) * frac;
+      const cy = trueSPx.py + (tPx.py - trueSPx.py) * frac + (sim.running ? 0 : bob);
       ctx.fillStyle = '#f59e0b';
       ctx.beginPath();
       ctx.arc(cx, cy, 8, 0, Math.PI * 2);
@@ -1107,7 +1187,7 @@
       ctx.fillText('$', cx, cy + 0.5);
     });
 
-    // Draw Student Action Line (when running or finished, animate from start -> student endpoint!)
+    // Draw Student Action Line when running or finished
     const endPx = toPx(geom.student.x, geom.student.y);
     const p = sim.running ? sim.progress : (sim.finished ? 1 : 0);
 
@@ -1116,7 +1196,6 @@
       const curY = sPx.py + (endPx.py - sPx.py) * p;
 
       if (currentLevel.isTwoStep === 'twinAngle') {
-        // Draw antenna growing up from roof, plus laser beam from origin to tip!
         const roofPx = toPx(tr.adj, geom.hBot);
         const antTipY = roofPx.py + (endPx.py - roofPx.py) * p;
         ctx.strokeStyle = '#facc15';
@@ -1126,15 +1205,13 @@
         ctx.lineTo(roofPx.px + 10, antTipY);
         ctx.stroke();
 
-        // Laser beam at true 48 deg
         ctx.strokeStyle = '#22d3ee';
         ctx.lineWidth = 3;
         ctx.beginPath();
         ctx.moveTo(originPx.px, originPx.py - 4);
-        ctx.lineTo(originPx.px + (tPx.px + 10 - originPx.px) * p, originPx.py - 4 + (tPx.py - (originPx.py - 4)) * p);
+        ctx.lineTo(originPx.px + (tPx.px - originPx.px) * p, originPx.py - 4 + (tPx.py - (originPx.py - 4)) * p);
         ctx.stroke();
       } else {
-        // Action beam / ladder / zipline
         ctx.strokeStyle = currentLevel.theme === 'laser' || currentLevel.theme === 'lighthouse'
           ? '#fde047'
           : currentLevel.theme === 'fire'
@@ -1147,7 +1224,6 @@
         ctx.lineTo(curX, curY);
         ctx.stroke();
 
-        // Moving rescue marker at tip
         ctx.fillStyle = sim.finished && !sim.won ? '#ef4444' : '#22c55e';
         ctx.beginPath();
         ctx.arc(curX, curY, 6.5, 0, Math.PI * 2);
@@ -1176,39 +1252,35 @@
     const ctx = tCtx;
     const w = triCanvas.clientWidth;
     const h = triCanvas.clientHeight;
+    if (w < 10 || h < 10) return;
     ctx.clearRect(0, 0, w, h);
 
     const tr = getTrueTriangle();
     const g = currentLevel.given;
 
-    // Special diagram for Two-Triangle levels
     if (currentLevel.isTwoStep === 'splitCliff') {
-      const baseY = h - 28;
+      const baseY = h - 24;
       const midX = w * 0.48;
-      const topY = 34;
+      const topY = 30;
       const leftX = w * 0.14;
       const rightX = w * 0.84;
 
-      // Left triangle
       ctx.strokeStyle = '#64748b';
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(leftX, baseY); ctx.lineTo(midX, baseY); ctx.lineTo(midX, topY); ctx.closePath();
       ctx.stroke();
 
-      // Right triangle
       ctx.strokeStyle = '#0284c7';
       ctx.lineWidth = 2.5;
       ctx.beginPath();
       ctx.moveTo(midX, baseY); ctx.lineTo(rightX, baseY); ctx.lineTo(midX, topY); ctx.closePath();
       ctx.stroke();
 
-      // Shared height highlight
       ctx.strokeStyle = '#e11d48';
       ctx.lineWidth = 3.5;
       ctx.beginPath(); ctx.moveTo(midX, baseY); ctx.lineTo(midX, topY); ctx.stroke();
 
-      // Labels
       ctx.font = '800 11px system-ui, sans-serif';
       ctx.textAlign = 'center';
       ctx.fillStyle = '#d97706';
@@ -1219,17 +1291,17 @@
       ctx.fillStyle = '#e11d48';
       ctx.fillText('h = ?', midX + 18, (baseY + topY) / 2);
       ctx.fillStyle = '#0284c7';
-      ctx.fillText(`d = ${Number(userVal).toFixed(1)} m`, (midX + rightX) / 2, baseY + 16);
+      ctx.fillText(`d = ${Number(userVal).toFixed(1)} m`, (midX + rightX) / 2, baseY + 15);
       triHandle = null;
       return;
     }
 
     if (currentLevel.isTwoStep === 'twinAngle') {
-      const baseY = h - 26;
-      const leftX = w * 0.14;
-      const rightX = w * 0.78;
-      const roofY = baseY - 56;
-      const tipY = 24;
+      const baseY = h - 24;
+      const leftX = w * 0.12;
+      const rightX = w * 0.74;
+      const roofY = baseY - 52;
+      const tipY = 22;
 
       ctx.strokeStyle = '#0284c7';
       ctx.lineWidth = 2.5;
@@ -1247,16 +1319,18 @@
       ctx.textAlign = 'center';
       ctx.fillStyle = '#0284c7';
       ctx.fillText('Adj = 15 m', (leftX + rightX) / 2, baseY + 15);
-      ctx.fillStyle = '#7c3aed';
-      ctx.fillText('32° / 48°', leftX + 42, baseY - 8);
-      ctx.fillStyle = '#e11d48';
+      ctx.fillStyle = '#64748b';
       ctx.textAlign = 'left';
+      ctx.fillText('32°', leftX + 44, baseY - 5);
+      ctx.fillStyle = '#d97706';
+      ctx.fillText('48°', leftX + 20, baseY - 26);
+      ctx.fillStyle = '#e11d48';
       ctx.fillText(`x = ${Number(userVal).toFixed(1)} m`, rightX + 8, (roofY + tipY) / 2 + 4);
       triHandle = null;
       return;
     }
 
-    // Standard single right-triangle diagram (dynamically reflects userVal!)
+    // Standard single right-triangle diagram with FIXED stable scale per level (zero drag jitter!)
     let dispOpp = tr.opp, dispAdj = tr.adj, dispTheta = tr.theta;
     const v = Math.max(0.5, Number(userVal) || 1);
     if (currentLevel.solveFor === 'opp') dispOpp = v;
@@ -1270,35 +1344,33 @@
       dispAdj = v * cosD(tr.theta);
     }
 
-    // Fit nicely inside triCanvas
+    // Compute fixed reference bounding box from level limits so scale NEVER jumps during drag!
     const maxW = w * 0.56;
-    const maxH = h * 0.62;
-    const sc = Math.min(maxW / Math.max(dispAdj, 4), maxH / Math.max(dispOpp, 4));
-    const drawW = Math.max(60, Math.min(maxW, dispAdj * sc));
-    const drawH = Math.max(40, Math.min(maxH, dispOpp * sc));
+    const maxH = h * 0.64;
+    const refMaxAdj = Math.max(tr.adj * 1.45, currentLevel.solveFor === 'adj' ? currentLevel.maxVal : tr.adj, 12);
+    const refMaxOpp = Math.max(tr.opp * 1.45, currentLevel.solveFor === 'opp' ? currentLevel.maxVal : tr.opp, 12);
+    const sc = Math.min(maxW / refMaxAdj, maxH / refMaxOpp);
+    const drawW = Math.max(40, Math.min(maxW, dispAdj * sc));
+    const drawH = Math.max(24, Math.min(maxH, dispOpp * sc));
 
     const x0 = w * 0.18;
-    const y0 = h - 26;
+    const y0 = h - 24;
     const x1 = x0 + drawW;
     const y1 = y0 - drawH;
 
-    // Highlight active sides for selected ratio
     const hlOpp = selectedRatio === 'sin' || selectedRatio === 'tan';
     const hlAdj = selectedRatio === 'cos' || selectedRatio === 'tan';
     const hlHyp = selectedRatio === 'sin' || selectedRatio === 'cos';
 
-    // Fill soft triangle tint
     ctx.fillStyle = 'rgba(2, 132, 199, 0.06)';
     ctx.beginPath();
     ctx.moveTo(x0, y0); ctx.lineTo(x1, y0); ctx.lineTo(x1, y1); ctx.closePath();
     ctx.fill();
 
-    // Right angle square
     ctx.strokeStyle = '#64748b';
     ctx.lineWidth = 1.6;
     ctx.strokeRect(x1 - 11, y0 - 11, 11, 11);
 
-    // Angle arc at (x0, y0)
     const angRad = Math.atan2(drawH, drawW);
     ctx.strokeStyle = '#7c3aed';
     ctx.lineWidth = 2.2;
@@ -1306,22 +1378,18 @@
     ctx.arc(x0, y0, 22, -angRad, 0);
     ctx.stroke();
 
-    // Adjacent side (bottom)
     ctx.strokeStyle = hlAdj ? '#0284c7' : '#94a3b8';
     ctx.lineWidth = hlAdj ? 4 : 2.2;
     ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y0); ctx.stroke();
 
-    // Opposite side (right vertical)
     ctx.strokeStyle = hlOpp ? '#e11d48' : '#94a3b8';
     ctx.lineWidth = hlOpp ? 4 : 2.2;
     ctx.beginPath(); ctx.moveTo(x1, y0); ctx.lineTo(x1, y1); ctx.stroke();
 
-    // Hypotenuse (slanted)
     ctx.strokeStyle = hlHyp ? '#d97706' : '#94a3b8';
     ctx.lineWidth = hlHyp ? 4 : 2.2;
     ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
 
-    // Side & Angle Labels
     ctx.font = '800 11px system-ui, sans-serif';
     const oppTxt = currentLevel.solveFor === 'opp' ? `O = ${v.toFixed(1)} m ?` : g.opp !== undefined ? `O = ${g.opp} m` : 'Opp';
     const adjTxt = currentLevel.solveFor === 'adj' ? `A = ${v.toFixed(1)} m ?` : g.adj !== undefined ? `A = ${g.adj} m` : 'Adj';
@@ -1347,9 +1415,9 @@
     // Draggable handle at top-right vertex (x1, y1)
     triHandle = { x: x1, y: y1, x0, y0, sc };
     ctx.fillStyle = 'rgba(37, 99, 235, 0.22)';
-    ctx.beginPath(); ctx.arc(x1, y1, 13, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(x1, y1, 14, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#2563eb';
-    ctx.beginPath(); ctx.arc(x1, y1, 7, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(x1, y1, 7.5, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#ffffff';
     ctx.lineWidth = 2;
     ctx.stroke();
@@ -1361,16 +1429,16 @@
     updateReadouts();
   }
 
-  // Drag handle on Triangle Canvas to visually adjust userVal
+  // Smooth, jitter-free drag on Triangle Canvas
   let draggingTri = false;
   triCanvas.addEventListener('pointerdown', e => {
     if (sim.running || !triHandle) return;
     const rect = triCanvas.getBoundingClientRect();
     const px = e.clientX - rect.left;
     const py = e.clientY - rect.top;
-    if (Math.hypot(px - triHandle.x, py - triHandle.y) < 28) {
+    if (Math.hypot(px - triHandle.x, py - triHandle.y) < 38) {
       draggingTri = true;
-      triCanvas.setPointerCapture(e.pointerId);
+      try { triCanvas.setPointerCapture(e.pointerId); } catch {}
       clearRunState();
     }
   });
@@ -1380,8 +1448,8 @@
     const rect = triCanvas.getBoundingClientRect();
     const px = e.clientX - rect.left;
     const py = e.clientY - rect.top;
-    const dx = Math.max(15, px - triHandle.x0);
-    const dy = Math.max(10, triHandle.y0 - py);
+    const dx = Math.max(12, px - triHandle.x0);
+    const dy = Math.max(8, triHandle.y0 - py);
 
     let next = userVal;
     if (currentLevel.solveFor === 'theta') {
@@ -1936,11 +2004,41 @@
     requestAnimationFrame(idleLoop);
   }
 
-  // Boot
+  // Keyboard shortcuts: Enter in answerInput runs GO!, Enter in calcInput applies result
+  ansInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); startSimulation(); }
+  });
+  calcInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      document.getElementById('calcUseBtn').click();
+    }
+  });
+
+  // Google Sites / iframe compatibility: open Hub in a new tab pointing to live site
+  try {
+    if (window.self !== window.top) {
+      const hub = document.getElementById('hubLink');
+      if (hub) {
+        hub.href = 'https://jnganhh.github.io/teachingmath/';
+        hub.target = '_blank';
+        hub.rel = 'noopener noreferrer';
+      }
+    }
+  } catch {}
+
+  // Boot with ResizeObserver so Google Sites iframes & Tailwind CSS reflows never distort canvases
   window.addEventListener('resize', resizeCanvases);
+  window.addEventListener('load', resizeCanvases);
+  if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(() => resizeCanvases());
+    ro.observe(worldCanvas.parentElement);
+    ro.observe(triCanvas.parentElement);
+  }
   initFirebase();
   loadLevel(currentLevelIdx);
   resizeCanvases();
+  setTimeout(resizeCanvases, 180);
   requestAnimationFrame(idleLoop);
 })();
 </script>

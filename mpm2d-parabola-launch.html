@@ -103,7 +103,7 @@
     .step-btn:hover:not(:disabled) { background: #dbeafe; border-color: #3b82f6; color: #1d4ed8; }
     .step-btn:active:not(:disabled) { transform: scale(0.92); }
     .step-btn:disabled { opacity: 0.35; cursor: not-allowed; }
-    canvas { display: block; width: 100%; }
+    canvas { display: block; width: 100%; height: 100%; }
     #graphCanvas { touch-action: none; cursor: crosshair; }
     .hud-pill {
       background: rgba(15, 23, 42, 0.78);
@@ -128,7 +128,7 @@
     <header class="px-3 pt-2.5 pb-2 border-b border-slate-200 bg-white sticky top-0 z-20">
       <div class="flex items-center justify-between gap-2 mb-1.5">
         <div class="flex items-center gap-2 min-w-0">
-          <a href="index.html" class="pill-btn no-underline text-slate-700">🏠 Hub</a>
+          <a id="hubLink" href="index.html" class="pill-btn no-underline text-slate-700">🏠 Hub</a>
           <h1 class="text-base sm:text-lg font-black tracking-tight text-slate-900 truncate">🚀 Parabola Launch</h1>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
@@ -703,13 +703,39 @@
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch {}
   }
 
+  // Polyfill CanvasRenderingContext2D.roundRect for older iPad/Safari browsers
+  if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
+    CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+      const rad = Math.min(Number(r) || 0, Math.abs(w) / 2, Math.abs(h) / 2);
+      this.moveTo(x + rad, y);
+      this.arcTo(x + w, y, x + w, y + h, rad);
+      this.arcTo(x + w, y + h, x, y + h, rad);
+      this.arcTo(x, y + h, x, y, rad);
+      this.arcTo(x, y, x + w, y, rad);
+      this.closePath();
+      return this;
+    };
+  }
+
+  // Inline Firebase config fallback so the file works even when pasted directly into Google Sites
+  const FALLBACK_FB_CONFIG = {
+    apiKey: "AIzaSyCRaUzNdJR7r5QL_v65kSIkch7IedxarSk",
+    authDomain: "mathpractice-9a4cc.firebaseapp.com",
+    projectId: "mathpractice-9a4cc",
+    storageBucket: "mathpractice-9a4cc.firebasestorage.app",
+    messagingSenderId: "128215048205",
+    appId: "1:128215048205:web:4f368a6255467fb1b3f544",
+    measurementId: "G-VVJ9ZXQS9Q"
+  };
+
   // Firebase setup (matching teachingmath/firestore.rules)
   let db = null;
   let fbUid = null;
   async function initFirebase() {
     try {
-      if (typeof firebase === 'undefined' || !window.MATHPRACTICE_FIREBASE_CONFIG) return;
-      if (!firebase.apps.length) firebase.initializeApp(window.MATHPRACTICE_FIREBASE_CONFIG);
+      const cfg = window.MATHPRACTICE_FIREBASE_CONFIG || FALLBACK_FB_CONFIG;
+      if (typeof firebase === 'undefined' || !cfg) return;
+      if (!firebase.apps.length) firebase.initializeApp(cfg);
       db = firebase.firestore();
       const auth = firebase.auth();
       const cred = auth.currentUser ? { user: auth.currentUser } : await auth.signInAnonymously();
@@ -1020,11 +1046,11 @@
       ctx.fillRect(Math.max(0, sPt.px - cliffW), sPt.py, cliffW + 10, groundY - sPt.py);
       ctx.fillStyle = '#334155';
       ctx.fillRect(Math.max(0, sPt.px - cliffW), sPt.py, cliffW + 10, 6);
-      // Height label
-      ctx.fillStyle = '#0f172a';
+      // Height label cleanly inside/below cliff top so it never collides with START badge
+      ctx.fillStyle = '#ffffff';
       ctx.font = '800 10px system-ui, sans-serif';
-      ctx.textAlign = 'left';
-      ctx.fillText(`(${currentLevel.start.x}, ${currentLevel.start.y})`, sPt.px + 6, sPt.py - 6);
+      ctx.textAlign = 'center';
+      ctx.fillText(`(${currentLevel.start.x}, ${currentLevel.start.y})`, sPt.px - 9, sPt.py + 19);
     }
 
     // Draw Obstacles (Walls & Ceilings with Go Crash hazard stripes!)
@@ -1072,10 +1098,10 @@
 
       if (obs.label) {
         const lx = (tl.px + br.px) / 2;
-        const ly = obs.type === 'wall' ? tl.py - 5 : br.py + 12;
+        const ly = obs.type === 'wall' ? tl.py - 5 : (tl.py + br.py) / 2 + 2;
         ctx.font = '800 10px system-ui, sans-serif';
         const tw = ctx.measureText(obs.label).width + 8;
-        ctx.fillStyle = 'rgba(15,23,42,0.82)';
+        ctx.fillStyle = 'rgba(15,23,42,0.88)';
         ctx.beginPath();
         ctx.roundRect(lx - tw / 2, ly - 9, tw, 13, 4);
         ctx.fill();
@@ -1197,7 +1223,7 @@
 
     // Draw Rocket / Projectile
     const projX = sim.running || sim.finished ? sim.x : ls.x;
-    const projY = sim.running || sim.finished ? sim.y : evalY(ls.x);
+    const projY = sim.running || sim.finished ? sim.y : (currentLevel.fixedStart && currentLevel.start ? currentLevel.start.y : Math.max(0, evalY(ls.x)));
     const pPt = worldToPx(projX, Math.max(0, projY), worldCanvas, PAD.topW, PAD.botW);
     const slope = (evalY(projX + 0.05) - evalY(projX - 0.05)) / 0.1;
     const angle = Math.atan2(-slope, 1);
@@ -1442,11 +1468,14 @@
         handles.push({ id: 'vertex', x: pt.px, y: pt.py, color: '#2563eb', label: `V(${fmtNum(params.h)}, ${fmtNum(params.k)})` });
       }
       if (!currentLevel.locked.a) {
-        const sx = Math.min(xMax - 0.5, params.h + 2);
+        let sx = Math.min(xMax - 0.5, params.h + 2);
+        if (currentLevel.blindAfterX !== undefined && sx > currentLevel.blindAfterX) {
+          sx = Math.max(xMin + 0.5, params.h - 2);
+        }
         const sy = evalY(sx);
-        if (sy >= yMin && sy <= yMax && (currentLevel.blindAfterX === undefined || sx <= currentLevel.blindAfterX)) {
+        if (sy >= yMin && sy <= yMax && Math.abs(sx - params.h) >= 0.5 && (currentLevel.blindAfterX === undefined || sx <= currentLevel.blindAfterX)) {
           const pt = worldToPx(sx, sy, graphCanvas, PAD.topG, PAD.botG);
-          handles.push({ id: 'stretchA', x: pt.px, y: pt.py, color: '#9333ea', label: `a = ${fmtNum(params.a)}` });
+          handles.push({ id: 'stretchA', x: pt.px, y: pt.py, dx: sx - params.h, color: '#9333ea', label: `a = ${fmtNum(params.a)}` });
         }
       }
     } else if (currentLevel.form === 'factored') {
@@ -1522,24 +1551,33 @@
   // 6. DRAG INTERACTION ON GRAPH CANVAS
   // =========================================================================
   let activeDrag = null;
+  let activeDragMeta = null;
 
   function getCanvasPos(e) {
     const rect = graphCanvas.getBoundingClientRect();
     return { px: e.clientX - rect.left, py: e.clientY - rect.top };
   }
 
+  function syncParamDisplayValues() {
+    document.querySelectorAll('[data-param-val]').forEach(el => {
+      const k = el.dataset.paramVal;
+      if (params[k] !== undefined) el.textContent = fmtNum(params[k]);
+    });
+  }
+
   graphCanvas.addEventListener('pointerdown', e => {
     if (sim.running) return;
     const { px, py } = getCanvasPos(e);
     let best = null;
-    let bestDist = 28;
+    let bestDist = 36;
     handles.forEach(hd => {
       const d = Math.hypot(hd.x - px, hd.y - py);
       if (d < bestDist) { bestDist = d; best = hd; }
     });
     if (best) {
       activeDrag = best.id;
-      graphCanvas.setPointerCapture(e.pointerId);
+      activeDragMeta = best;
+      try { graphCanvas.setPointerCapture(e.pointerId); } catch {}
       clearRunState();
     }
   });
@@ -1554,7 +1592,8 @@
       if (!currentLevel.locked.h) params.h = roundStep(clamp(x, currentLevel.xMin, currentLevel.xMax), 0.5);
       if (!currentLevel.locked.k) params.k = roundStep(clamp(y, 0.5, currentLevel.yMax), 0.5);
     } else if (activeDrag === 'stretchA') {
-      const rawA = (y - params.k) / 4;
+      const dx = activeDragMeta && activeDragMeta.dx ? activeDragMeta.dx : 2;
+      const rawA = (y - params.k) / (dx * dx);
       params.a = roundStep(clamp(rawA, -2, -0.05), 0.05);
     } else if (activeDrag === 'zeroR') {
       params.r = roundStep(clamp(x, currentLevel.xMin, params.s - 1), 0.5);
@@ -1572,12 +1611,12 @@
       const targetH = clamp(x, 0.5, currentLevel.xMax - 0.5);
       params.b = roundStep(clamp(-2 * params.a * targetH, -2, 12), 0.25);
     }
-    buildParamControls();
+    syncParamDisplayValues();
     renderAll();
   });
 
-  graphCanvas.addEventListener('pointerup', () => { activeDrag = null; });
-  graphCanvas.addEventListener('pointercancel', () => { activeDrag = null; });
+  graphCanvas.addEventListener('pointerup', () => { activeDrag = null; activeDragMeta = null; });
+  graphCanvas.addEventListener('pointercancel', () => { activeDrag = null; activeDragMeta = null; });
 
   // =========================================================================
   // 7. SIMULATION & DIAGNOSTIC ENGINE (▶ GO!)
@@ -1873,7 +1912,7 @@
         <button class="step-btn" data-dir="-1" ${isLocked ? 'disabled' : ''}>−</button>
         <div class="text-center min-w-0">
           <div class="text-[10px] font-black uppercase text-slate-400 leading-none">${d.label}${isLocked ? ' 🔒' : ''}</div>
-          <div class="font-mono font-black text-sm ${d.color} leading-tight">${fmtNum(params[d.key])}</div>
+          <div data-param-val="${d.key}" class="font-mono font-black text-sm ${d.color} leading-tight">${fmtNum(params[d.key])}</div>
         </div>
         <button class="step-btn" data-dir="1" ${isLocked ? 'disabled' : ''}>+</button>
       `;
@@ -2123,11 +2162,40 @@
     requestAnimationFrame(idleLoop);
   }
 
-  // Boot
+  // Google Sites / iframe compatibility: open Hub in a new tab pointing to live site
+  try {
+    if (window.self !== window.top) {
+      const hub = document.getElementById('hubLink');
+      if (hub) {
+        hub.href = 'https://jnganhh.github.io/teachingmath/';
+        hub.target = '_blank';
+        hub.rel = 'noopener noreferrer';
+      }
+    }
+  } catch {}
+
+  // Keyboard shortcut: Enter runs GO! when no modal or text input is focused
+  window.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && document.activeElement.tagName !== 'INPUT') {
+      const anyModal = ['levelModal', 'hintModal', 'winModal', 'studentModal'].some(
+        id => !document.getElementById(id).classList.contains('hidden')
+      );
+      if (!anyModal) startSimulation();
+    }
+  });
+
+  // Boot with ResizeObserver so Google Sites iframes & Tailwind CSS reflows never distort canvases
   window.addEventListener('resize', resizeCanvases);
+  window.addEventListener('load', resizeCanvases);
+  if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(() => resizeCanvases());
+    ro.observe(worldCanvas.parentElement);
+    ro.observe(graphCanvas.parentElement);
+  }
   initFirebase();
   loadLevel(currentLevelIdx);
   resizeCanvases();
+  setTimeout(resizeCanvases, 180);
   requestAnimationFrame(idleLoop);
 })();
 </script>
