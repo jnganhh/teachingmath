@@ -618,7 +618,7 @@
         showEye: false,
         showBuilding: false,
         showDepressionLine: false,
-        // Oblique triangle (SAS or SSS)
+        // Oblique triangle (Sine Law / Cosine Law: SSS, SAS, ASA, AAS, SSA)
         obSideA: 7,
         obSideB: 6,
         obAngleC: 65,
@@ -628,6 +628,10 @@
         obAngLabelA: '',
         obAngLabelB: '',
         obAngLabelC: '65°',
+        obRotation: 0,
+        obFlipX: false,
+        obSsaCase: 'acute', // 'acute' | 'obtuse' (for ambiguous SSA)
+        obShowAngleArcs: true,
         tickA: false,
         tickB: false,
         tickC: false,
@@ -1023,26 +1027,53 @@
           </div>
         `;
       } else if (t.mode === 'oblique') {
+        const vA = t.vA || 'A';
+        const vB = t.vB || 'B';
+        const vC = t.vC || 'C';
         html += `
-          <div class="form-grid-3">
-            <div class="field"><label>Bottom Label (a)</label><input type="text" value="${esc(t.obLabelA)}" placeholder="e.g. 7 cm" oninput="state.tri.obLabelA=this.value; render()"></div>
-            <div class="field"><label>Left Label (b)</label><input type="text" value="${esc(t.obLabelB)}" placeholder="e.g. 6 cm" oninput="state.tri.obLabelB=this.value; render()"></div>
-            <div class="field"><label>Right Label (c)</label><input type="text" value="${esc(t.obLabelC)}" placeholder="e.g. 8 cm or c" oninput="state.tri.obLabelC=this.value; render()"></div>
+          <div class="preset-row">
+            <button type="button" class="preset-chip" onclick="applyObliquePreset('sine_side')">Sine Law (Find Side)</button>
+            <button type="button" class="preset-chip" onclick="applyObliquePreset('sine_angle')">Sine Law (Find ∠)</button>
+            <button type="button" class="preset-chip" onclick="applyObliquePreset('cosine_side')">Cosine Law (Find Side)</button>
+            <button type="button" class="preset-chip" onclick="applyObliquePreset('cosine_angle')">Cosine Law (Find ∠)</button>
+            <button type="button" class="preset-chip" onclick="applyObliquePreset('obtuse')">Obtuse △</button>
+            <button type="button" class="preset-chip" onclick="applyObliquePreset('ssa_ambig')">SSA (2 Cases)</button>
+            <button type="button" class="preset-chip" style="border-color:var(--accent);color:var(--accent);background:var(--accent-soft);" onclick="generateRandomOblique()">🎲 Random Problem</button>
+          </div>
+          <div id="obliqueInfoBox" class="info-box" style="line-height:1.45;">Solving...</div>
+          <div id="obliqueSsaToggle" style="display:none;">
+            <div class="submode-pills">
+              <button type="button" id="obSsaAcuteBtn" class="pill-btn ${t.obSsaCase==='acute'?'active':''}" onclick="state.tri.obSsaCase='acute'; buildControls(); render();">SSA Case 1 (Acute)</button>
+              <button type="button" id="obSsaObtuseBtn" class="pill-btn ${t.obSsaCase==='obtuse'?'active':''}" onclick="state.tri.obSsaCase='obtuse'; buildControls(); render();">SSA Case 2 (Obtuse)</button>
+            </div>
           </div>
           <div class="form-grid-3">
-            <div class="field"><label>Angle Top (${esc(t.vA || 'A')})</label><input type="text" value="${esc(t.obAngLabelA)}" placeholder="e.g. 50°" oninput="state.tri.obAngLabelA=this.value; render()"></div>
-            <div class="field"><label>Angle Left (${esc(t.vC || 'C')})</label><input type="text" value="${esc(t.obAngLabelC)}" placeholder="e.g. 65°" oninput="state.tri.obAngLabelC=this.value; render()"></div>
-            <div class="field"><label>Angle Right (${esc(t.vB || 'B')})</label><input type="text" value="${esc(t.obAngLabelB)}" placeholder="e.g. 65°" oninput="state.tri.obAngLabelB=this.value; render()"></div>
+            <div class="field"><label>Side ${esc(vC+vB)} (opp ${esc(vA)})</label><input type="text" value="${esc(t.obLabelA)}" placeholder="e.g. 12 cm" oninput="state.tri.obLabelA=this.value; render()"></div>
+            <div class="field"><label>Side ${esc(vC+vA)} (opp ${esc(vB)})</label><input type="text" value="${esc(t.obLabelB)}" placeholder="e.g. 8 cm or x" oninput="state.tri.obLabelB=this.value; render()"></div>
+            <div class="field"><label>Side ${esc(vA+vB)} (opp ${esc(vC)})</label><input type="text" value="${esc(t.obLabelC)}" placeholder="e.g. 10 cm or c" oninput="state.tri.obLabelC=this.value; render()"></div>
+          </div>
+          <div class="form-grid-3">
+            <div class="field"><label>Angle at ${esc(vA)}</label><input type="text" value="${esc(t.obAngLabelA)}" placeholder="e.g. 52° or θ" oninput="state.tri.obAngLabelA=this.value; render()"></div>
+            <div class="field"><label>Angle at ${esc(vC)}</label><input type="text" value="${esc(t.obAngLabelC)}" placeholder="e.g. 65°" oninput="state.tri.obAngLabelC=this.value; render()"></div>
+            <div class="field"><label>Angle at ${esc(vB)}</label><input type="text" value="${esc(t.obAngLabelB)}" placeholder="e.g. 68°" oninput="state.tri.obAngLabelB=this.value; render()"></div>
           </div>
           <div class="form-grid-3">
             <div class="field"><label>Vertex Top</label><input type="text" value="${esc(t.vA)}" oninput="state.tri.vA=this.value; render()"></div>
             <div class="field"><label>Vertex Left</label><input type="text" value="${esc(t.vC)}" oninput="state.tri.vC=this.value; render()"></div>
             <div class="field"><label>Vertex Right</label><input type="text" value="${esc(t.vB)}" oninput="state.tri.vB=this.value; render()"></div>
           </div>
+          <div class="form-grid">
+            <div class="field full"><label>Rotation (${t.obRotation}°)</label><input type="range" min="0" max="345" step="15" value="${t.obRotation}" oninput="state.tri.obRotation=+this.value; this.previousElementSibling.textContent='Rotation ('+this.value+'°)'; render()"></div>
+          </div>
+          <div class="submode-pills">
+            <button type="button" class="pill-btn ${t.obFlipX?'active':''}" onclick="state.tri.obFlipX=!state.tri.obFlipX; buildControls(); render();">⇄ Flip Horizontal</button>
+            <button type="button" class="pill-btn" onclick="state.tri.obRotation=0; state.tri.obFlipX=false; buildControls(); render();">Reset Orientation</button>
+          </div>
           <div class="check-row">
-            <label class="check-label"><input type="checkbox" ${t.tickA?'checked':''} onchange="state.tri.tickA=this.checked; render()"> Tick bottom</label>
-            <label class="check-label"><input type="checkbox" ${t.tickB?'checked':''} onchange="state.tri.tickB=this.checked; render()"> Tick left</label>
-            <label class="check-label"><input type="checkbox" ${t.tickC?'checked':''} onchange="state.tri.tickC=this.checked; render()"> Tick right</label>
+            <label class="check-label"><input type="checkbox" ${t.obShowAngleArcs?'checked':''} onchange="state.tri.obShowAngleArcs=this.checked; render()"> Angle arcs</label>
+            <label class="check-label"><input type="checkbox" ${t.tickA?'checked':''} onchange="state.tri.tickA=this.checked; render()"> Tick ${esc(vC+vB)}</label>
+            <label class="check-label"><input type="checkbox" ${t.tickB?'checked':''} onchange="state.tri.tickB=this.checked; render()"> Tick ${esc(vC+vA)}</label>
+            <label class="check-label"><input type="checkbox" ${t.tickC?'checked':''} onchange="state.tri.tickC=this.checked; render()"> Tick ${esc(vA+vB)}</label>
           </div>
         `;
       } else if (t.mode === 'similar') {
@@ -1206,6 +1237,316 @@
       }
       buildControls();
       render();
+    }
+
+    function applyObliquePreset(name) {
+      const t = state.tri;
+      t.vA = 'A'; t.vB = 'B'; t.vC = 'C';
+      t.obRotation = 0; t.obFlipX = false; t.obSsaCase = 'acute';
+      t.obShowAngleArcs = true;
+      t.tickA = false; t.tickB = false; t.tickC = false;
+      if (name === 'sine_side') {
+        t.obLabelA = '12 cm'; t.obLabelB = 'x'; t.obLabelC = '';
+        t.obAngLabelA = '52°'; t.obAngLabelB = '68°'; t.obAngLabelC = '';
+      } else if (name === 'sine_angle') {
+        t.obLabelA = '11 cm'; t.obLabelB = '8 cm'; t.obLabelC = '';
+        t.obAngLabelA = '62°'; t.obAngLabelB = 'θ'; t.obAngLabelC = '';
+      } else if (name === 'cosine_side') {
+        t.obLabelA = '10 m'; t.obLabelB = '8 m'; t.obLabelC = 'x';
+        t.obAngLabelA = ''; t.obAngLabelB = ''; t.obAngLabelC = '58°';
+      } else if (name === 'cosine_angle') {
+        t.obLabelA = '9 cm'; t.obLabelB = '7 cm'; t.obLabelC = '11 cm';
+        t.obAngLabelA = ''; t.obAngLabelB = ''; t.obAngLabelC = 'θ';
+      } else if (name === 'obtuse') {
+        t.obLabelA = '14 m'; t.obLabelB = '9 m'; t.obLabelC = 'x';
+        t.obAngLabelA = ''; t.obAngLabelB = ''; t.obAngLabelC = '115°';
+      } else if (name === 'ssa_ambig') {
+        t.obLabelA = '10 cm'; t.obLabelB = '14 cm'; t.obLabelC = '';
+        t.obAngLabelA = '38°'; t.obAngLabelB = 'θ'; t.obAngLabelC = '';
+      }
+      buildControls();
+      render();
+    }
+
+    function generateRandomOblique() {
+      const t = state.tri;
+      const randInt = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+      const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+      const vertSets = [['A', 'B', 'C'], ['D', 'E', 'F'], ['P', 'Q', 'R'], ['X', 'Y', 'Z']];
+      const [vA, vB, vC] = pick(vertSets);
+      const unit = pick(['cm', 'm']);
+      const types = ['sine_side', 'sine_angle', 'cosine_side', 'cosine_angle'];
+      const chosen = pick(types);
+
+      t.vA = vA; t.vB = vB; t.vC = vC;
+      t.obSsaCase = 'acute';
+      t.obShowAngleArcs = true;
+      t.tickA = false; t.tickB = false; t.tickC = false;
+      t.obRotation = pick([0, 0, 15, 345, 30, 330]);
+      t.obFlipX = Math.random() < 0.5;
+      t.obLabelA = ''; t.obLabelB = ''; t.obLabelC = '';
+      t.obAngLabelA = ''; t.obAngLabelB = ''; t.obAngLabelC = '';
+
+      if (chosen === 'sine_side') {
+        // AAS or ASA with clean angles and side
+        const ang1 = randInt(34, 76);
+        const ang2 = randInt(34, Math.min(78, 142 - ang1));
+        const s1 = randInt(7, 18);
+        const isASA = Math.random() < 0.5;
+        if (isASA) {
+          t.obLabelA = `${s1} ${unit}`;
+          t.obLabelB = 'x';
+          t.obAngLabelB = `${ang1}°`;
+          t.obAngLabelC = `${ang2}°`;
+        } else {
+          t.obLabelA = `${s1} ${unit}`;
+          t.obLabelB = 'x';
+          t.obAngLabelA = `${ang1}°`;
+          t.obAngLabelB = `${ang2}°`;
+        }
+      } else if (chosen === 'sine_angle') {
+        // SSA guaranteed unique acute triangle (s1 > s2)
+        const s1 = randInt(11, 18);
+        const s2 = randInt(6, s1 - 2);
+        const deg1 = randInt(44, 84);
+        t.obLabelA = `${s1} ${unit}`;
+        t.obLabelB = `${s2} ${unit}`;
+        t.obAngLabelA = `${deg1}°`;
+        t.obAngLabelB = 'θ';
+      } else if (chosen === 'cosine_side') {
+        // SAS (mix of acute and obtuse included angles)
+        const s1 = randInt(7, 16);
+        const s2 = randInt(6, 15);
+        const degC = Math.random() < 0.35 ? randInt(100, 128) : randInt(38, 82);
+        t.obLabelA = `${s1} ${unit}`;
+        t.obLabelB = `${s2} ${unit}`;
+        t.obLabelC = 'x';
+        t.obAngLabelC = `${degC}°`;
+      } else {
+        // SSS with well-proportioned angles (25° to 130°)
+        let a = 9, b = 7, c = 11;
+        for (let tries = 0; tries < 40; tries++) {
+          const ta = randInt(6, 17), tb = randInt(6, 17);
+          const minC = Math.abs(ta - tb) + 2;
+          const maxC = ta + tb - 2;
+          if (minC > maxC) continue;
+          const tc = randInt(minC, maxC);
+          const sol = solveObliqueTriangle(ta, tb, tc, null, null, null, 'acute');
+          if (sol.valid && Math.min(sol.A, sol.B, sol.C) >= 26 && Math.max(sol.A, sol.B, sol.C) <= 128) {
+            a = ta; b = tb; c = tc; break;
+          }
+        }
+        t.obLabelA = `${a} ${unit}`;
+        t.obLabelB = `${b} ${unit}`;
+        t.obLabelC = `${c} ${unit}`;
+        const target = pick(['A', 'B', 'C']);
+        if (target === 'A') t.obAngLabelA = 'θ';
+        else if (target === 'B') t.obAngLabelB = 'θ';
+        else t.obAngLabelC = 'θ';
+      }
+      buildControls();
+      render();
+    }
+
+    function solveObliqueTriangle(a, b, c, angA, angB, angC, ssaCase = 'acute') {
+      const DEG = Math.PI / 180;
+      const RAD = 180 / Math.PI;
+      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+      const fallback = (err) => {
+        const aDef = a || 7, bDef = b || 6;
+        const Cdeg = (angC && angC > 5 && angC < 175) ? angC : 65;
+        const cDef = Math.sqrt(aDef * aDef + bDef * bDef - 2 * aDef * bDef * Math.cos(Cdeg * DEG));
+        const Adeg = Math.acos(clamp((bDef * bDef + cDef * cDef - aDef * aDef) / (2 * bDef * cDef), -1, 1)) * RAD;
+        const Bdeg = 180 - Cdeg - Adeg;
+        return {
+          valid: !err, a: aDef, b: bDef, c: cDef, A: Adeg, B: Bdeg, C: Cdeg,
+          caseType: 'DEFAULT',
+          lawText: 'Enter 3 values (SSS, SAS, ASA/AAS, or SSA)',
+          ambiguous: false, altSolution: null, warning: null, error: err || null
+        };
+      };
+
+      // Validate individual angles
+      for (const deg of [angA, angB, angC]) {
+        if (deg !== null && (deg <= 0.5 || deg >= 179.5)) {
+          return fallback('Each angle must be between 1° and 179°.');
+        }
+      }
+      const givenAngs = [angA, angB, angC].filter(v => v !== null);
+      if (givenAngs.length === 2 && givenAngs[0] + givenAngs[1] >= 179.5) {
+        return fallback('Invalid triangle: sum of two angles must be less than 180°.');
+      }
+      if (givenAngs.length === 3 && Math.abs(angA + angB + angC - 180) > 0.5) {
+        return fallback(`Invalid triangle: angles sum to ${fmtNum(angA + angB + angC)}° (must be 180°).`);
+      }
+
+      // 1. SSS
+      if (a && b && c) {
+        if (a + b <= c || a + c <= b || b + c <= a) {
+          return fallback('Invalid triangle: sum of any two sides must exceed the third side.');
+        }
+        const A = Math.acos(clamp((b * b + c * c - a * a) / (2 * b * c), -1, 1)) * RAD;
+        const B = Math.acos(clamp((a * a + c * c - b * b) / (2 * a * c), -1, 1)) * RAD;
+        const C = 180 - A - B;
+        let warning = null;
+        if ((angA && Math.abs(angA - A) > 1.5) || (angB && Math.abs(angB - B) > 1.5) || (angC && Math.abs(angC - C) > 1.5)) {
+          warning = `Note: Entered angle(s) don't match the 3 sides (SSS gives ∠A=${A.toFixed(1)}°, ∠B=${B.toFixed(1)}°, ∠C=${C.toFixed(1)}°).`;
+        }
+        return {
+          valid: true, a, b, c, A, B, C,
+          caseType: 'SSS', lawText: 'Cosine Law (Find Angle)',
+          ambiguous: false, altSolution: null, warning, error: null
+        };
+      }
+
+      // 2. SAS (2 sides + included angle)
+      if ((a && b && angC) || (a && c && angB) || (b && c && angA)) {
+        let sa = a, sb = b, sc = c, A, B, C;
+        if (a && b && angC) {
+          C = angC;
+          sc = Math.sqrt(sa * sa + sb * sb - 2 * sa * sb * Math.cos(C * DEG));
+          A = Math.acos(clamp((sb * sb + sc * sc - sa * sa) / (2 * sb * sc), -1, 1)) * RAD;
+          B = 180 - C - A;
+        } else if (a && c && angB) {
+          B = angB;
+          sb = Math.sqrt(sa * sa + sc * sc - 2 * sa * sc * Math.cos(B * DEG));
+          A = Math.acos(clamp((sb * sb + sc * sc - sa * sa) / (2 * sb * sc), -1, 1)) * RAD;
+          C = 180 - B - A;
+        } else {
+          A = angA;
+          sa = Math.sqrt(sb * sb + sc * sc - 2 * sb * sc * Math.cos(A * DEG));
+          B = Math.acos(clamp((sa * sa + sc * sc - sb * sb) / (2 * sa * sc), -1, 1)) * RAD;
+          C = 180 - A - B;
+        }
+        let warning = null;
+        if ((angA && Math.abs(angA - A) > 1.5) || (angB && Math.abs(angB - B) > 1.5) || (angC && Math.abs(angC - C) > 1.5)) {
+          warning = 'Note: Extra entered angle does not match the SAS triangle.';
+        }
+        return {
+          valid: true, a: sa, b: sb, c: sc, A, B, C,
+          caseType: 'SAS', lawText: 'Cosine Law (Find Side)',
+          ambiguous: false, altSolution: null, warning, error: null
+        };
+      }
+
+      // 3. ASA / AAS / AAA (2 or 3 angles known)
+      if (givenAngs.length >= 2) {
+        let A = angA, B = angB, C = angC;
+        if (A && B && !C) C = 180 - A - B;
+        else if (A && C && !B) B = 180 - A - C;
+        else if (B && C && !A) A = 180 - B - C;
+        if (A <= 0.5 || B <= 0.5 || C <= 0.5) {
+          return fallback('Invalid triangle: angles must sum to 180°.');
+        }
+        const hasSide = !!(a || b || c);
+        let k = 10 / Math.sin(A * DEG);
+        if (a) k = a / Math.sin(A * DEG);
+        else if (b) k = b / Math.sin(B * DEG);
+        else if (c) k = c / Math.sin(C * DEG);
+        const sa = k * Math.sin(A * DEG);
+        const sb = k * Math.sin(B * DEG);
+        const sc = k * Math.sin(C * DEG);
+        let warning = null;
+        if (a && b && Math.abs(b - sb) / Math.max(b, sb) > 0.03) warning = 'Note: Side lengths are inconsistent with the given angles.';
+        if (a && c && Math.abs(c - sc) / Math.max(c, sc) > 0.03) warning = 'Note: Side lengths are inconsistent with the given angles.';
+        if (b && c && Math.abs(c - sc) / Math.max(c, sc) > 0.03) warning = 'Note: Side lengths are inconsistent with the given angles.';
+        let caseType = 'AAA';
+        let lawText = 'Angles Only (Enter 1 side for Sine Law)';
+        if (hasSide) {
+          const isASA = (a && angB && angC) || (b && angA && angC) || (c && angA && angB);
+          caseType = isASA ? 'ASA' : 'AAS';
+          lawText = 'Sine Law (Find Side)';
+        }
+        return {
+          valid: true, a: sa, b: sb, c: sc, A, B, C,
+          caseType, lawText, ambiguous: false, altSolution: null, warning, error: null
+        };
+      }
+
+      // 4. SSA (2 sides + 1 non-included angle -> Sine Law Find Angle)
+      const ssaConfigs = [
+        { ok: a && b && angA, s1: a, d1: angA, s2: b, build: (d2, d3, s3) => ({ a, b, c: s3, A: angA, B: d2, C: d3 }) },
+        { ok: a && c && angA, s1: a, d1: angA, s2: c, build: (d2, d3, s3) => ({ a, b: s3, c, A: angA, B: d3, C: d2 }) },
+        { ok: b && a && angB, s1: b, d1: angB, s2: a, build: (d2, d3, s3) => ({ a, b, c: s3, A: d2, B: angB, C: d3 }) },
+        { ok: b && c && angB, s1: b, d1: angB, s2: c, build: (d2, d3, s3) => ({ a: s3, b, c, A: d3, B: angB, C: d2 }) },
+        { ok: c && a && angC, s1: c, d1: angC, s2: a, build: (d2, d3, s3) => ({ a, b: s3, c, A: d2, B: d3, C: angC }) },
+        { ok: c && b && angC, s1: c, d1: angC, s2: b, build: (d2, d3, s3) => ({ a: s3, b, c, A: d3, B: d2, C: angC }) },
+      ];
+      const match = ssaConfigs.find(cfg => cfg.ok);
+      if (match) {
+        const sin2 = (match.s2 * Math.sin(match.d1 * DEG)) / match.s1;
+        if (sin2 > 1 + 1e-6) {
+          return fallback(`No valid triangle (SSA): opposite side (${fmtNum(match.s1)}) is too short for ${fmtNum(match.d1)}° and adjacent side ${fmtNum(match.s2)}.`);
+        }
+        const acute2 = Math.asin(clamp(sin2, -1, 1)) * RAD;
+        const obtuse2 = 180 - acute2;
+        const acuteValid = (match.d1 + acute2) < 179.5 && acute2 > 0.5;
+        const obtuseValid = (match.d1 + obtuse2) < 179.5 && Math.abs(obtuse2 - acute2) > 0.5;
+        if (!acuteValid && !obtuseValid) {
+          return fallback('No valid triangle (SSA): angles would exceed 180°.');
+        }
+        const makeSol = (d2) => {
+          const d3 = 180 - match.d1 - d2;
+          const s3 = match.s1 * Math.sin(d3 * DEG) / Math.sin(match.d1 * DEG);
+          return match.build(d2, d3, s3);
+        };
+        const ambiguous = acuteValid && obtuseValid;
+        const useObtuse = (ambiguous && ssaCase === 'obtuse') || (!acuteValid && obtuseValid);
+        const primary = makeSol(useObtuse ? obtuse2 : acute2);
+        const altSolution = ambiguous ? makeSol(useObtuse ? acute2 : obtuse2) : null;
+        return {
+          valid: true, ...primary,
+          caseType: 'SSA',
+          lawText: ambiguous ? 'Sine Law (Find ∠ — Ambiguous 2 △s)' : 'Sine Law (Find Angle)',
+          ambiguous, altSolution, warning: null, error: null
+        };
+      }
+
+      return fallback(null);
+    }
+
+    function extractSideUnit(...labels) {
+      for (const lbl of labels) {
+        const m = String(lbl || '').trim().match(/^[+-]?\d+(?:\.\d+)?(?:\s*\/\s*[+-]?\d+(?:\.\d+)?)?\s*(cm|mm|km|m|in|ft|yd|units?)$/i);
+        if (m) return ' ' + m[1];
+      }
+      return '';
+    }
+
+    function updateObliqueInfoBox(sol) {
+      const box = document.getElementById('obliqueInfoBox');
+      const ssaToggle = document.getElementById('obliqueSsaToggle');
+      if (ssaToggle) {
+        ssaToggle.style.display = sol.ambiguous ? 'block' : 'none';
+      }
+      if (!box) return;
+      const t = state.tri;
+      const vA = t.vA || 'A', vB = t.vB || 'B', vC = t.vC || 'C';
+      const unit = extractSideUnit(t.obLabelA, t.obLabelB, t.obLabelC);
+      const fmtS = (val, lbl, name) => {
+        const txt = `${name}=${val.toFixed(1)}${unit}`;
+        return isUnknownLabel(lbl) ? `<strong style="color:#dc2626;">${esc(lbl.trim())}=${val.toFixed(1)}${esc(unit)}</strong>` : esc(txt);
+      };
+      const fmtA = (val, lbl, v) => {
+        const txt = `∠${v}=${val.toFixed(1)}°`;
+        return isUnknownLabel(lbl) ? `<strong style="color:#dc2626;">${esc(lbl.trim())}=${val.toFixed(1)}°</strong>` : esc(txt);
+      };
+      if (!sol.valid) {
+        box.innerHTML = `<strong style="color:#b45309;">Invalid Triangle</strong> — check side lengths / angles.`;
+        return;
+      }
+      const badge = sol.caseType === 'DEFAULT'
+        ? esc(sol.lawText)
+        : `<strong>${esc(sol.caseType)}</strong> → ${esc(sol.lawText)}`;
+      const sidesRow = `${fmtS(sol.a, t.obLabelA, vC + vB)} &nbsp;|&nbsp; ${fmtS(sol.b, t.obLabelB, vC + vA)} &nbsp;|&nbsp; ${fmtS(sol.c, t.obLabelC, vA + vB)}`;
+      const angsRow = `${fmtA(sol.A, t.obAngLabelA, vA)} &nbsp;|&nbsp; ${fmtA(sol.B, t.obAngLabelB, vB)} &nbsp;|&nbsp; ${fmtA(sol.C, t.obAngLabelC, vC)}`;
+      let extra = '';
+      if (sol.ambiguous && sol.altSolution) {
+        const alt = sol.altSolution;
+        const otherLabel = state.tri.obSsaCase === 'obtuse' ? 'Acute' : 'Obtuse';
+        extra = `<br><span style="color:#475569;">Alt (${otherLabel}): ∠${esc(vA)}=${alt.A.toFixed(1)}°, ∠${esc(vB)}=${alt.B.toFixed(1)}°, ∠${esc(vC)}=${alt.C.toFixed(1)}°</span>`;
+      }
+      box.innerHTML = `${badge}<br>${sidesRow}<br>${angsRow}${extra}`;
     }
 
     function fmtInputNum(n) {
@@ -2039,70 +2380,46 @@
         }
 
       } else if (t.mode === 'oblique') {
-        // Auto-derive oblique triangle from numeric labels (SSS, SAS, or ASA/AAS)
-        let a = extractNum(t.obLabelA); // bottom CB
-        let b = extractNum(t.obLabelB); // left CA
-        let c = extractNum(t.obLabelC); // right AB
-        let angA = extractNum(t.obAngLabelA); // top
-        let angB = extractNum(t.obAngLabelB); // right
-        let angC = extractNum(t.obAngLabelC); // left
+        // Auto-derive oblique triangle from numeric labels (SSS, SAS, ASA, AAS, or SSA)
+        const a = extractNum(t.obLabelA); // side CB (opp A)
+        const b = extractNum(t.obLabelB); // side CA (opp B)
+        const c = extractNum(t.obLabelC); // side AB (opp C)
+        const angA = extractNum(t.obAngLabelA); // angle at A
+        const angB = extractNum(t.obAngLabelB); // angle at B
+        const angC = extractNum(t.obAngLabelC); // angle at C
 
-        let pA = { x: 3.5, y: -5.2 }, pB = { x: 7, y: 0 }, pC = { x: 0, y: 0 };
+        const sol = solveObliqueTriangle(a, b, c, angA, angB, angC, t.obSsaCase);
+        if (sol.error) setAlert(sol.error);
+        else if (sol.warning) setAlert(sol.warning);
+        updateObliqueInfoBox(sol);
 
-        if (a && b && c) {
-          if (a + b <= c || a + c <= b || b + c <= a) {
-            setAlert('Invalid triangle: sum of any two sides must exceed the third side.');
-          } else {
-            const cosC = (a * a + b * b - c * c) / (2 * a * b);
-            const radC = Math.acos(Math.max(-1, Math.min(1, cosC)));
-            pA = { x: b * Math.cos(radC), y: -b * Math.sin(radC) };
-            pB = { x: a, y: 0 };
-          }
-        } else if (a && b && angC && angC > 5 && angC < 170) {
-          const radC = (angC * Math.PI) / 180;
-          pA = { x: b * Math.cos(radC), y: -b * Math.sin(radC) };
-          pB = { x: a, y: 0 };
-        } else if (a && c && angB && angB > 5 && angB < 170) {
-          const radB = (angB * Math.PI) / 180;
-          pA = { x: a - c * Math.cos(radB), y: -c * Math.sin(radB) };
-          pB = { x: a, y: 0 };
-        } else if (b && c && angA && angA > 5 && angA < 170) {
-          const radA = (angA * Math.PI) / 180;
-          const aComp = Math.sqrt(b * b + c * c - 2 * b * c * Math.cos(radA));
-          const cosC = (aComp * aComp + b * b - c * c) / (2 * aComp * b);
-          const radC = Math.acos(Math.max(-1, Math.min(1, cosC)));
-          pA = { x: b * Math.cos(radC), y: -b * Math.sin(radC) };
-          pB = { x: aComp, y: 0 };
-        } else {
-          // Check if 2 angles are known (ASA/AAS)
-          let Adeg = angA, Bdeg = angB, Cdeg = angC;
-          if (Adeg && Bdeg && !Cdeg) Cdeg = 180 - Adeg - Bdeg;
-          else if (Adeg && Cdeg && !Bdeg) Bdeg = 180 - Adeg - Cdeg;
-          else if (Bdeg && Cdeg && !Adeg) Adeg = 180 - Bdeg - Cdeg;
+        const radC = (sol.C * Math.PI) / 180;
+        const pC = { x: 0, y: 0 };
+        const pB = { x: sol.a, y: 0 };
+        const pA = { x: sol.b * Math.cos(radC), y: -sol.b * Math.sin(radC) };
 
-          if (Adeg > 2 && Bdeg > 2 && Cdeg > 2 && Adeg + Bdeg + Cdeg < 180.5) {
-            const rA = (Adeg * Math.PI) / 180, rB = (Bdeg * Math.PI) / 180, rC = (Cdeg * Math.PI) / 180;
-            let kRatio = 10 / Math.sin(rA);
-            if (a) kRatio = a / Math.sin(rA);
-            else if (b) kRatio = b / Math.sin(rB);
-            else if (c) kRatio = c / Math.sin(rC);
-            const aSide = kRatio * Math.sin(rA);
-            const bSide = kRatio * Math.sin(rB);
-            pA = { x: bSide * Math.cos(rC), y: -bSide * Math.sin(rC) };
-            pB = { x: aSide, y: 0 };
-          } else {
-            const aDef = a || 7, bDef = b || 6;
-            const radC = ((angC || 65) * Math.PI) / 180;
-            pA = { x: bDef * Math.cos(radC), y: -bDef * Math.sin(radC) };
-            pB = { x: aDef, y: 0 };
-          }
+        let rawPts = [
+          { x: pA.x, y: pA.y, lbl: t.vA }, // Vertex A
+          { x: pB.x, y: pB.y, lbl: t.vB }, // Vertex B
+          { x: pC.x, y: pC.y, lbl: t.vC }  // Vertex C
+        ];
+
+        // Optional horizontal flip
+        if (t.obFlipX) {
+          rawPts = rawPts.map(p => ({ x: -p.x, y: p.y, lbl: p.lbl }));
         }
 
-        const rawPts = [
-          { x: pA.x, y: pA.y, lbl: t.vA }, // Top A
-          { x: pB.x, y: pB.y, lbl: t.vB }, // Right B
-          { x: pC.x, y: pC.y, lbl: t.vC }  // Left C
-        ];
+        // Optional rotation
+        if (t.obRotation) {
+          const rad = (t.obRotation * Math.PI) / 180;
+          const cosR = Math.cos(rad), sinR = Math.sin(rad);
+          rawPts = rawPts.map(p => ({
+            x: p.x * cosR - p.y * sinR,
+            y: p.x * sinR + p.y * cosR,
+            lbl: p.lbl
+          }));
+        }
+
         const { pts, cx, cy } = fitPolygonToCanvas(rawPts, cfg.w, cfg.h, 54);
         const [A, B, C] = pts;
 
@@ -2111,9 +2428,11 @@
         inner += drawUnknownEdgeOverlay(C, A, t.obLabelB, cfg);
         inner += drawUnknownEdgeOverlay(A, B, t.obLabelC, cfg);
 
-        if (t.obAngLabelA) inner += drawAngleArcAndLabel(A, C, B, t.obAngLabelA, cfg);
-        if (t.obAngLabelB) inner += drawAngleArcAndLabel(B, A, C, t.obAngLabelB, cfg);
-        if (t.obAngLabelC) inner += drawAngleArcAndLabel(C, B, A, t.obAngLabelC, cfg);
+        if (t.obShowAngleArcs) {
+          if (t.obAngLabelA) inner += drawAngleArcAndLabel(A, C, B, t.obAngLabelA, cfg);
+          if (t.obAngLabelB) inner += drawAngleArcAndLabel(B, A, C, t.obAngLabelB, cfg);
+          if (t.obAngLabelC) inner += drawAngleArcAndLabel(C, B, A, t.obAngLabelC, cfg);
+        }
 
         if (t.obLabelA) inner += drawEdgeLabel(C, B, { x: cx, y: cy }, t.obLabelA, cfg, cfg.primary);
         if (t.obLabelB) inner += drawEdgeLabel(C, A, { x: cx, y: cy }, t.obLabelB, cfg, cfg.primary);
