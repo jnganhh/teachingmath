@@ -1,0 +1,1354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Finite Differences Lab — MPM2D Leading Coefficient &amp; Table of Values Simulator</title>
+  <meta name="description" content="Interactive MPM2D Finite Differences simulator: explore tables of values, 1st and 2nd differences, live parabola step graphs, and discover the relationship Δ²y = 2a(Δx)² between the leading coefficient and second differences.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f6f4ee;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --ink: #0f172a;
+      --ink-muted: #475569;
+      --ink-subtle: #64748b;
+      --border: #cbd5e1;
+      --border-strong: #1e293b;
+      --primary: #d97706;
+      --primary-soft: #fef3c7;
+      --primary-ink: #92400e;
+      --cobalt: #2563eb;
+      --cobalt-soft: #dbeafe;
+      --teal: #0f766e;
+      --teal-soft: #ccfbf1;
+      --coral: #e11d48;
+      --coral-soft: #ffe4e6;
+      --emerald: #059669;
+      --emerald-soft: #d1fae5;
+      --violet: #7c3aed;
+      --violet-soft: #ede9fe;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    code, .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+    .hidden { display: none !important; }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 2px solid var(--border-strong);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .topbar-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border: 2px solid var(--border-strong);
+      border-radius: 10px;
+      background: #fffbeb;
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 0.84rem;
+      text-decoration: none;
+      box-shadow: 2px 2px 0 var(--border-strong);
+    }
+    .back-link:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--border-strong); }
+
+    .brand-title h1 { margin: 0; font-size: 1.15rem; font-weight: 800; letter-spacing: -0.02em; }
+    .brand-title p { margin: 0; font-size: 0.78rem; font-weight: 600; color: var(--ink-muted); }
+
+    .topbar-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .mode-switch {
+      display: inline-flex;
+      background: var(--surface-soft);
+      border: 2px solid var(--border-strong);
+      border-radius: 11px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 13px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      cursor: pointer;
+    }
+    .mode-btn.active { background: var(--primary); color: #fff; }
+
+    .student-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border: 2px solid var(--border-strong);
+      border-radius: 10px;
+      background: var(--surface);
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .sync-dot { width: 9px; height: 9px; border-radius: 50%; background: #94a3b8; }
+    .sync-dot.synced { background: var(--emerald); box-shadow: 0 0 0 3px var(--emerald-soft); }
+
+    .container { max-width: 1360px; margin: 0 auto; padding: 20px; }
+
+    .card {
+      background: var(--surface);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius);
+      box-shadow: 4px 4px 0 var(--border-strong);
+      padding: 18px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 2px solid var(--border-strong);
+    }
+    .badge-amber { background: var(--primary-soft); color: var(--primary-ink); }
+    .badge-cobalt { background: var(--cobalt-soft); color: #1e40af; }
+    .badge-emerald { background: var(--emerald-soft); color: #065f46; }
+    .badge-violet { background: var(--violet-soft); color: #5b21b6; }
+    .badge-coral { background: var(--coral-soft); color: #9f1239; }
+
+    .sim-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 1020px) {
+      .sim-grid { grid-template-columns: 1fr; }
+    }
+
+    .equation-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #fffbeb;
+      border: 2px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+    }
+    .eq-display {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .eq-a-hl {
+      background: var(--primary-soft);
+      border: 2px solid var(--primary);
+      border-radius: 6px;
+      padding: 1px 6px;
+      color: var(--primary-ink);
+    }
+
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .slider-card {
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .slider-card.highlight-a {
+      background: #fffbeb;
+      border: 2px solid var(--primary);
+    }
+    .slider-card label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 800;
+      margin-bottom: 5px;
+    }
+    .slider-card small {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      margin-top: 3px;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--primary); cursor: pointer; }
+
+    .pill-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pill-btn {
+      border: 2px solid var(--border-strong);
+      background: #fff;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .pill-btn.active { background: var(--ink); color: #fff; }
+
+    .btn {
+      border: 2px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.84rem;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 var(--border-strong);
+    }
+    .btn:hover { transform: translate(-1px, -1px); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-cobalt { background: var(--cobalt); color: #fff; }
+    .btn-emerald { background: var(--emerald); color: #fff; }
+    .btn-secondary { background: #fff; color: var(--ink); }
+
+    /* Table of Values + Finite Differences */
+    table.diff-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    table.diff-table th, table.diff-table td {
+      border: 1.5px solid var(--border);
+      padding: 8px 9px;
+      text-align: center;
+    }
+    table.diff-table th {
+      background: var(--ink);
+      color: #fff;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    table.diff-table th.col-d1 { background: #1d4ed8; }
+    table.diff-table th.col-d2 { background: #047857; }
+
+    .diff-chip {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 7px;
+      font-size: 0.86rem;
+    }
+    .d1-chip { background: var(--cobalt-soft); color: #1e3a8a; border: 1.5px solid #93c5fd; }
+    .d2-chip { background: var(--emerald-soft); color: #065f46; border: 1.5px solid #34d399; }
+    .d2-chip.nonconst { background: var(--coral-soft); color: #9f1239; border-color: #fda4af; }
+    .sub-calc {
+      display: block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--ink-subtle);
+      margin-top: 2px;
+    }
+
+    /* Formula callout */
+    .relation-callout {
+      margin-top: 14px;
+      border: 2px solid var(--emerald);
+      background: var(--emerald-soft);
+      border-radius: 12px;
+      padding: 13px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .relation-callout.linear-mode { border-color: var(--cobalt); background: var(--cobalt-soft); }
+    .relation-callout.exp-mode { border-color: var(--violet); background: var(--violet-soft); }
+
+    /* Graph Container */
+    .graph-wrap {
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      position: relative;
+    }
+    svg#simGraph { width: 100%; height: 370px; display: block; }
+
+    /* Discovery Log */
+    table.log-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      margin-top: 10px;
+    }
+    table.log-table th, table.log-table td {
+      border: 1.5px solid var(--border);
+      padding: 7px 8px;
+      text-align: center;
+    }
+    table.log-table th { background: var(--surface-soft); font-size: 0.74rem; text-transform: uppercase; }
+
+    /* Practice UI */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 700px) { .stats-bar { grid-template-columns: repeat(2, 1fr); } }
+    .stat-box {
+      background: var(--surface);
+      border: 2px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      box-shadow: 3px 3px 0 var(--border-strong);
+    }
+    .stat-val { font-size: 1.45rem; font-weight: 800; color: var(--primary); }
+    .stat-lbl { font-size: 0.74rem; font-weight: 700; color: var(--ink-muted); text-transform: uppercase; }
+
+    .question-box {
+      background: #fffbeb;
+      border: 2px solid var(--primary);
+      border-radius: 14px;
+      padding: 18px;
+      margin: 14px 0;
+    }
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      max-width: 640px;
+      margin: 14px auto;
+    }
+    @media (max-width: 600px) { .choice-grid { grid-template-columns: 1fr; } }
+    .choice-btn {
+      border: 2px solid var(--border-strong);
+      background: #fff;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 var(--border-strong);
+    }
+    .choice-btn:hover { background: var(--primary-soft); }
+    .choice-btn.correct { background: var(--emerald-soft); border-color: var(--emerald); color: #065f46; }
+    .choice-btn.wrong { background: var(--coral-soft); border-color: var(--coral); color: #9f1239; }
+
+    .feedback-box {
+      border-radius: 10px;
+      padding: 12px 15px;
+      margin-top: 12px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      border: 2px solid transparent;
+    }
+    .feedback-ok { background: var(--emerald-soft); border-color: var(--emerald); color: #065f46; }
+    .feedback-err { background: var(--coral-soft); border-color: var(--coral); color: #9f1239; }
+    .feedback-hint { background: var(--primary-soft); border-color: var(--primary); color: var(--primary-ink); }
+
+    .solution-box {
+      margin-top: 12px;
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 0.9rem;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .modal-card {
+      background: #fff;
+      border: 3px solid var(--border-strong);
+      border-radius: 16px;
+      box-shadow: 6px 6px 0 var(--border-strong);
+      padding: 22px;
+      width: 100%;
+      max-width: 420px;
+    }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.82rem; font-weight: 800; margin-bottom: 4px; }
+    .field input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 2px solid var(--border-strong);
+      border-radius: 9px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <a href="index.html" class="back-link">← Learning Hub</a>
+        <div class="brand-title">
+          <h1>Finite Differences &amp; Leading Coefficient Lab</h1>
+          <p>MPM2D Quadratic Relations · Table of Values, Step Simulation &amp; Δ²y = 2a(Δx)²</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="mode-switch" role="tablist">
+          <button id="btnModeSim" class="mode-btn active" onclick="setAppMode('sim')">Table &amp; Graph Simulator</button>
+          <button id="btnModePractice" class="mode-btn" onclick="setAppMode('practice')">Practice Lab</button>
+        </div>
+        <button class="student-pill" onclick="openStudentModal()" title="Sign in to sync progress with your teacher">
+          <span id="syncDot" class="sync-dot"></span>
+          <span id="studentLabel">Sign in (Optional)</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== SIMULATOR MODE ==================== -->
+    <section id="simSection">
+      <div class="card" style="margin-bottom:18px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+          <div>
+            <span class="badge badge-amber">MPM2D · Discovery Simulation</span>
+            <h2 style="margin:6px 0 2px; font-size:1.25rem;">How does the Leading Coefficient <span class="mono">a</span> control the Second Difference?</h2>
+            <p style="margin:0; font-size:0.86rem; color:var(--ink-muted);">
+              Slide <strong>a</strong>, <strong>b</strong>, and <strong>c</strong> below and watch the Table of Values and Graph update live. Record trials to discover the exact formula!
+            </p>
+          </div>
+          <div class="pill-group" id="presetPills">
+            <button class="pill-btn active" onclick="applyPreset('quad1')">y = x²</button>
+            <button class="pill-btn" onclick="applyPreset('quad2')">y = 2x² &minus; 3x + 1</button>
+            <button class="pill-btn" onclick="applyPreset('quadNeg')">y = &minus;3x² + 4</button>
+            <button class="pill-btn" onclick="applyPreset('quadHalf')">y = 0.5x² + 2x &minus; 1</button>
+            <button class="pill-btn" onclick="applyPreset('linear')">Linear (a = 0)</button>
+            <button class="pill-btn" onclick="applyPreset('exp')">Exponential (2ˣ)</button>
+          </div>
+        </div>
+
+        <div class="equation-banner">
+          <div class="eq-display" id="eqDisplay">y = <span class="eq-a-hl">1</span>x²</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <span style="font-size:0.8rem; font-weight:800;">Step Δx:</span>
+            <div class="pill-group" id="dxPills">
+              <button class="pill-btn active" onclick="setDx(1)">Δx = 1</button>
+              <button class="pill-btn" onclick="setDx(2)">Δx = 2</button>
+              <button class="pill-btn" onclick="setDx(3)">Δx = 3</button>
+            </div>
+            <button class="btn btn-cobalt" onclick="animateDifferences()">▶ Animate Steps</button>
+            <button class="btn btn-emerald" onclick="recordTrial()">+ Record Trial</button>
+          </div>
+        </div>
+
+        <div class="sliders-grid" id="quadSliders">
+          <div class="slider-card highlight-a">
+            <label><span>Leading Coeff (a)</span> <span class="mono" id="valA">a = 1</span></label>
+            <input type="range" id="sliderA" min="-4" max="4" step="0.5" value="1" oninput="onSliderChange()">
+            <small>Controls parabola width/direction &amp; <strong>2nd differences!</strong></small>
+          </div>
+          <div class="slider-card">
+            <label><span>Linear Term (b)</span> <span class="mono" id="valB">b = 0</span></label>
+            <input type="range" id="sliderB" min="-6" max="6" step="1" value="0" oninput="onSliderChange()">
+            <small>Try moving b — does Δ²y change?</small>
+          </div>
+          <div class="slider-card">
+            <label><span>Constant (c)</span> <span class="mono" id="valC">c = 0</span></label>
+            <input type="range" id="sliderC" min="-6" max="6" step="1" value="0" oninput="onSliderChange()">
+            <small>Try moving c — does Δy or Δ²y change?</small>
+          </div>
+        </div>
+
+        <div class="sim-grid">
+          <!-- LEFT: TABLE OF VALUES -->
+          <div>
+            <div style="overflow-x:auto;">
+              <table class="diff-table">
+                <thead>
+                  <tr>
+                    <th>x</th>
+                    <th>y</th>
+                    <th class="col-d1">1st Difference (Δy)</th>
+                    <th class="col-d2">2nd Difference (Δ²y)</th>
+                  </tr>
+                </thead>
+                <tbody id="diffTableBody"></tbody>
+              </table>
+            </div>
+
+            <div class="relation-callout" id="relationCallout"></div>
+          </div>
+
+          <!-- RIGHT: SYNCHRONIZED GRAPH -->
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <strong style="font-size:0.92rem;">Live Graph &amp; Vertical Step Pattern (Δy)</strong>
+              <label style="font-size:0.8rem; font-weight:700; cursor:pointer;">
+                <input type="checkbox" id="chkSteps" checked onchange="renderAll()"> Show Δy Step Arrows
+              </label>
+            </div>
+            <div class="graph-wrap">
+              <svg id="simGraph" viewBox="0 0 520 370" aria-label="Interactive graph of relation and finite differences"></svg>
+            </div>
+            <p style="margin:8px 0 0; font-size:0.8rem; color:var(--ink-muted);">
+              Blue vertical arrows show each <strong>1st difference (Δy)</strong> as x increases by Δx. For a quadratic, each arrow grows by the exact same amount: <strong>Δ²y = 2a(Δx)²</strong>!
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- DISCOVERY LOG + HYPOTHESIS CHECK -->
+      <div class="sim-grid">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <div>
+              <span class="badge badge-emerald">Experiment Log</span>
+              <h3 style="margin:6px 0 2px;">Compare Your Recorded Trials</h3>
+              <p style="margin:0; font-size:0.83rem; color:var(--ink-muted);">Change <strong>a</strong>, <strong>b</strong>, and <strong>c</strong>, then click <em>+ Record Trial</em> to spot the exact link between <strong>a</strong> and <strong>Δ²y</strong>.</p>
+            </div>
+            <button class="btn btn-secondary" onclick="clearLog()">Clear Log</button>
+          </div>
+
+          <div style="overflow-x:auto;">
+            <table class="log-table">
+              <thead>
+                <tr>
+                  <th>Equation</th>
+                  <th>a</th>
+                  <th>b</th>
+                  <th>c</th>
+                  <th>Δx</th>
+                  <th>2nd Diff (Δ²y)</th>
+                  <th>Δ²y ÷ a</th>
+                </tr>
+              </thead>
+              <tbody id="logBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <span class="badge badge-cobalt">Check Your Discovery</span>
+          <h3 style="margin:6px 0 6px;">What is the rule linking <span class="mono">a</span> and <span class="mono">Δ²y</span>?</h3>
+          <p style="margin:0 0 10px; font-size:0.86rem; color:var(--ink-muted);">When <strong>Δx = 1</strong> for a quadratic <span class="mono">y = ax² + bx + c</span>:</p>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <button class="btn btn-secondary" style="text-align:left;" onclick="checkHypothesis('a')">A) &nbsp; Δ²y = a &nbsp;&nbsp;(2nd difference equals a)</button>
+            <button class="btn btn-secondary" style="text-align:left;" onclick="checkHypothesis('2a')">B) &nbsp; Δ²y = 2a &nbsp;&nbsp;(2nd difference is double a, so a = Δ²y ÷ 2)</button>
+            <button class="btn btn-secondary" style="text-align:left;" onclick="checkHypothesis('a2')">C) &nbsp; Δ²y = a² &nbsp;&nbsp;(2nd difference is a squared)</button>
+            <button class="btn btn-secondary" style="text-align:left;" onclick="checkHypothesis('2ab')">D) &nbsp; Δ²y = 2a + b &nbsp;&nbsp;(depends on both a and b)</button>
+          </div>
+          <div id="hypFeedback" class="feedback-box hidden"></div>
+
+          <div style="margin-top:14px; background:var(--surface-soft); border:1.5px solid var(--border); border-radius:10px; padding:12px; font-size:0.84rem;">
+            <strong>Why does Δ²y = 2a(Δx)²? (Quick Algebraic Proof)</strong><br>
+            For <span class="mono">y = ax² + bx + c</span> with step <span class="mono">Δx = 1</span>:<br>
+            • <span class="mono">Δy = [a(x+1)² + b(x+1) + c] &minus; [ax² + bx + c] = <strong>2ax + a + b</strong></span><br>
+            • <span class="mono">Δ²y = [2a(x+1) + a + b] &minus; [2ax + a + b] = <strong>2a</strong></span>!<br>
+            Both <strong>b</strong> and <strong>c</strong> cancel out completely. For general step <span class="mono">Δx</span>, <span class="mono"><strong>Δ²y = 2a(Δx)²</strong></span>.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PRACTICE MODE ==================== -->
+    <section id="practiceSection" class="hidden">
+      <div class="stats-bar">
+        <div class="stat-box"><div class="stat-val" id="statCorrect">0</div><div class="stat-lbl">Correct</div></div>
+        <div class="stat-box"><div class="stat-val" id="statAttempts">0</div><div class="stat-lbl">Attempts</div></div>
+        <div class="stat-box"><div class="stat-val" id="statStreak">0</div><div class="stat-lbl">Streak 🔥</div></div>
+        <div class="stat-box"><div class="stat-val" id="statTime">0 min</div><div class="stat-lbl">Active Time</div></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+          <div>
+            <span class="badge badge-amber">MPM2D · Quadratic Relations</span>
+            <h2 style="margin:6px 0 0; font-size:1.25rem;">Finite Differences Practice Lab</h2>
+          </div>
+          <button class="btn btn-emerald" onclick="submitTeacherReport()">Submit Report to Teacher</button>
+        </div>
+
+        <div class="pill-group" id="pracTopicPills" style="margin-bottom:14px;">
+          <button class="pill-btn active" data-topic="all" onclick="setPracTopic('all')">All Topics (Mixed)</button>
+          <button class="pill-btn" data-topic="classify" onclick="setPracTopic('classify')">Linear / Quadratic / Neither</button>
+          <button class="pill-btn" data-topic="findA" onclick="setPracTopic('findA')">Find Leading Coeff a (Δx = 1)</button>
+          <button class="pill-btn" data-topic="predictD2" onclick="setPracTopic('predictD2')">Predict Δ²y from Equation</button>
+          <button class="pill-btn" data-topic="stepChallenge" onclick="setPracTopic('stepChallenge')">Challenge: Δx = 2 or 3</button>
+        </div>
+
+        <div class="question-box" id="pracBox">
+          <div style="font-weight:800; color:var(--primary-ink); margin-bottom:10px;" id="pracPrompt">Loading...</div>
+          <div id="pracTableWrap"></div>
+        </div>
+
+        <div id="pracChoices" class="choice-grid"></div>
+
+        <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:10px;">
+          <button class="btn btn-secondary" onclick="showHint()">💡 Show Hint</button>
+          <button class="btn btn-secondary" onclick="showSolution()">📖 Worked Solution</button>
+          <button class="btn btn-primary" onclick="nextQuestion()">Next Question →</button>
+        </div>
+
+        <div id="pracFeedback" class="feedback-box hidden"></div>
+        <div id="pracSolution" class="solution-box hidden"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Student Sign-In Modal -->
+  <div id="studentModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3 style="margin:0 0 6px;">Student Sign-In</h3>
+      <p style="margin:0 0 14px; font-size:0.86rem; color:var(--ink-muted);">Enter your name and class to sync your MPM2D Finite Differences practice with Mr. Ngan's dashboard.</p>
+      <div class="field">
+        <label for="stuName">Your Name</label>
+        <input type="text" id="stuName" placeholder="e.g. Alex Chen" maxlength="60">
+      </div>
+      <div class="field">
+        <label for="stuCls">Class / Period</label>
+        <input type="text" id="stuCls" placeholder="e.g. MPM2D-01" maxlength="35">
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:16px;">
+        <button class="btn btn-secondary" onclick="closeStudentModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveStudentInfo()">Save &amp; Sync</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="./firebase-config.js"></script>
+
+  <script>
+    // =========================================================================
+    // 1. SIMULATOR STATE
+    // =========================================================================
+    let simType = 'quad'; // 'quad' | 'exp'
+    let coefA = 1, coefB = 0, coefC = 0, stepDx = 1;
+    let revealStage = 3; // 1 = x,y only; 2 = +1st diff; 3 = +2nd diff
+    let animTimer = null;
+    let trialLog = [
+      { eq: 'y = x²', a: 1, b: 0, c: 0, dx: 1, d2: 2 },
+      { eq: 'y = 2x² − 3x + 1', a: 2, b: -3, c: 1, dx: 1, d2: 4 },
+      { eq: 'y = −3x² + 4', a: -3, b: 0, c: 4, dx: 1, d2: -6 }
+    ];
+
+    function fmtNum(v) {
+      if (Math.abs(v) < 1e-9) return '0';
+      const r = Math.round(v * 1000) / 1000;
+      return r < 0 ? `−${Math.abs(r)}` : `${r}`;
+    }
+
+    function fmtSigned(v) {
+      const r = Math.round(v * 1000) / 1000;
+      if (r > 0) return `+${r}`;
+      if (r < 0) return `−${Math.abs(r)}`;
+      return '0';
+    }
+
+    function formatQuadEq(a, b, c, highlightA = false) {
+      if (simType === 'exp') return 'y = 2<sup>x</sup>';
+      const parts = [];
+      if (a !== 0) {
+        const aTxt = highlightA ? `<span class="eq-a-hl">${fmtNum(a)}</span>` : (a === 1 ? '' : (a === -1 ? '−' : fmtNum(a)));
+        parts.push(`${aTxt}x²`);
+      }
+      if (b !== 0) {
+        const sign = b > 0 ? (parts.length ? ' + ' : '') : (parts.length ? ' − ' : '−');
+        const mag = Math.abs(b) === 1 ? '' : `${Math.abs(b)}`;
+        parts.push(`${sign}${mag}x`);
+      }
+      if (c !== 0 || parts.length === 0) {
+        const sign = c >= 0 ? (parts.length ? ' + ' : '') : (parts.length ? ' − ' : '−');
+        parts.push(`${sign}${Math.abs(c)}`);
+      }
+      return `y = ${parts.join('')}`;
+    }
+
+    function evalY(x) {
+      if (simType === 'exp') return Math.pow(2, x);
+      return coefA * x * x + coefB * x + coefC;
+    }
+
+    function applyPreset(name) {
+      if (animTimer) { clearTimeout(animTimer); animTimer = null; }
+      revealStage = 3;
+      simType = (name === 'exp') ? 'exp' : 'quad';
+      if (name === 'quad1') { coefA = 1; coefB = 0; coefC = 0; }
+      else if (name === 'quad2') { coefA = 2; coefB = -3; coefC = 1; }
+      else if (name === 'quadNeg') { coefA = -3; coefB = 0; coefC = 4; }
+      else if (name === 'quadHalf') { coefA = 0.5; coefB = 2; coefC = -1; }
+      else if (name === 'linear') { coefA = 0; coefB = 3; coefC = -2; }
+
+      document.getElementById('sliderA').value = coefA;
+      document.getElementById('sliderB').value = coefB;
+      document.getElementById('sliderC').value = coefC;
+      document.getElementById('quadSliders').style.opacity = simType === 'exp' ? '0.45' : '1';
+      document.getElementById('quadSliders').style.pointerEvents = simType === 'exp' ? 'none' : 'auto';
+
+      const map = { quad1: 0, quad2: 1, quadNeg: 2, quadHalf: 3, linear: 4, exp: 5 };
+      document.querySelectorAll('#presetPills .pill-btn').forEach((b, i) => b.classList.toggle('active', i === map[name]));
+      renderAll();
+    }
+
+    function onSliderChange() {
+      simType = 'quad';
+      revealStage = 3;
+      coefA = parseFloat(document.getElementById('sliderA').value);
+      coefB = parseFloat(document.getElementById('sliderB').value);
+      coefC = parseFloat(document.getElementById('sliderC').value);
+      document.querySelectorAll('#presetPills .pill-btn').forEach(b => b.classList.remove('active'));
+      renderAll();
+    }
+
+    function setDx(dx) {
+      stepDx = dx;
+      revealStage = 3;
+      document.querySelectorAll('#dxPills .pill-btn').forEach(b => {
+        b.classList.toggle('active', b.textContent.includes(`= ${dx}`));
+      });
+      renderAll();
+    }
+
+    function animateDifferences() {
+      if (animTimer) clearTimeout(animTimer);
+      revealStage = 1;
+      renderAll();
+      animTimer = setTimeout(() => {
+        revealStage = 2;
+        renderAll();
+        animTimer = setTimeout(() => {
+          revealStage = 3;
+          renderAll();
+          animTimer = null;
+        }, 900);
+      }, 900);
+    }
+
+    function getTableRows() {
+      const xs = [];
+      const startX = simType === 'exp' ? -1 : -2 * stepDx;
+      for (let i = 0; i < 6; i++) xs.push(startX + i * stepDx);
+      const ys = xs.map(evalY);
+      const d1 = [];
+      for (let i = 1; i < ys.length; i++) d1.push(ys[i] - ys[i - 1]);
+      const d2 = [];
+      for (let i = 1; i < d1.length; i++) d2.push(d1[i] - d1[i - 1]);
+      return { xs, ys, d1, d2 };
+    }
+
+    function renderTable(data) {
+      const { xs, ys, d1, d2 } = data;
+      const tbody = document.getElementById('diffTableBody');
+      const isExp = simType === 'exp';
+      let html = '';
+
+      for (let i = 0; i < xs.length; i++) {
+        let d1Cell = '<span style="color:#cbd5e1;">—</span>';
+        let d2Cell = '<span style="color:#cbd5e1;">—</span>';
+
+        if (i >= 1 && revealStage >= 2) {
+          const val = d1[i - 1];
+          d1Cell = `<span class="diff-chip d1-chip">${fmtSigned(val)}</span>
+                    <span class="sub-calc">${fmtNum(ys[i])} − (${fmtNum(ys[i - 1])})</span>`;
+        }
+        if (i >= 2 && revealStage >= 3) {
+          const val = d2[i - 2];
+          d2Cell = `<span class="diff-chip d2-chip ${isExp ? 'nonconst' : ''}">${fmtSigned(val)}</span>
+                    <span class="sub-calc">${fmtNum(d1[i - 1])} − (${fmtNum(d1[i - 2])})</span>`;
+        }
+
+        html += `
+          <tr>
+            <td class="mono" style="font-weight:700;">${fmtNum(xs[i])}</td>
+            <td class="mono" style="font-weight:700;">${fmtNum(ys[i])}</td>
+            <td>${d1Cell}</td>
+            <td>${d2Cell}</td>
+          </tr>
+        `;
+      }
+      tbody.innerHTML = html;
+
+      // Callout
+      const callout = document.getElementById('relationCallout');
+      if (isExp) {
+        callout.className = 'relation-callout exp-mode';
+        callout.innerHTML = `
+          <div>
+            <strong>Exponential Relation (y = 2ˣ):</strong> Neither 1st nor 2nd differences are constant!
+            Instead, consecutive y-values have a <strong>constant ratio (× ${Math.pow(2, stepDx)})</strong>.
+          </div>
+        `;
+      } else if (coefA === 0) {
+        const slopeStep = coefB * stepDx;
+        callout.className = 'relation-callout linear-mode';
+        callout.innerHTML = `
+          <div>
+            <strong>Linear Relation (a = 0):</strong> 1st Differences are constant (<strong>Δy = ${fmtNum(slopeStep)}</strong>) and 2nd Differences are <strong>0</strong>!
+          </div>
+          <div class="mono" style="font-weight:800;">m = Δy / Δx = ${fmtNum(coefB)}</div>
+        `;
+      } else {
+        const d2Val = 2 * coefA * stepDx * stepDx;
+        callout.className = 'relation-callout';
+        const formulaTxt = stepDx === 1
+          ? `Δ²y = 2a = 2(${fmtNum(coefA)}) = <strong>${fmtNum(d2Val)}</strong> &nbsp;⇔&nbsp; a = Δ²y ÷ 2 = <strong>${fmtNum(coefA)}</strong>`
+          : `Δ²y = 2a(Δx)² = 2(${fmtNum(coefA)})(${stepDx}²) = <strong>${fmtNum(d2Val)}</strong>`;
+        callout.innerHTML = `
+          <div>
+            <strong>Quadratic Relation!</strong> Constant 2nd Difference = <strong>${fmtNum(d2Val)}</strong> (${coefA > 0 ? 'opens UP ∪' : 'opens DOWN ∩'}).
+          </div>
+          <div class="mono" style="font-size:0.9rem;">${formulaTxt}</div>
+        `;
+      }
+    }
+
+    function renderGraph(data) {
+      const svg = document.getElementById('simGraph');
+      const W = 520, H = 370, pad = 42;
+      const { xs, ys, d1 } = data;
+      const showSteps = document.getElementById('chkSteps').checked;
+
+      const minX = xs[0] - stepDx * 0.6;
+      const maxX = xs[xs.length - 1] + stepDx * 0.6;
+      let minY = Math.min(...ys, -2);
+      let maxY = Math.max(...ys, 2);
+      const ySpan = Math.max(maxY - minY, 6);
+      minY -= ySpan * 0.14;
+      maxY += ySpan * 0.14;
+
+      const sx = x => pad + ((x - minX) / (maxX - minX)) * (W - 2 * pad);
+      const sy = y => H - pad - ((y - minY) / (maxY - minY)) * (H - 2 * pad);
+
+      let out = `<rect x="0" y="0" width="${W}" height="${H}" fill="#ffffff"/>`;
+
+      // Grid lines
+      const xStepGrid = stepDx;
+      for (let gx = Math.ceil(minX); gx <= Math.floor(maxX); gx += xStepGrid) {
+        const px = sx(gx);
+        out += `<line x1="${px}" y1="${pad}" x2="${px}" y2="${H - pad}" stroke="#e2e8f0" stroke-width="1"/>`;
+      }
+      const yStepGrid = ySpan > 30 ? 10 : (ySpan > 15 ? 5 : 2);
+      for (let gy = Math.ceil(minY / yStepGrid) * yStepGrid; gy <= maxY; gy += yStepGrid) {
+        const py = sy(gy);
+        out += `<line x1="${pad}" y1="${py}" x2="${W - pad}" y2="${py}" stroke="#e2e8f0" stroke-width="1"/>`;
+        out += `<text x="${pad - 6}" y="${py + 4}" text-anchor="end" font-size="10" fill="#64748b" font-family="JetBrains Mono">${gy}</text>`;
+      }
+
+      // Axes
+      if (minY <= 0 && maxY >= 0) {
+        const y0 = sy(0);
+        out += `<line x1="${pad}" y1="${y0}" x2="${W - pad}" y2="${y0}" stroke="#334155" stroke-width="2"/>`;
+      }
+      if (minX <= 0 && maxX >= 0) {
+        const x0 = sx(0);
+        out += `<line x1="${x0}" y1="${pad}" x2="${x0}" y2="${H - pad}" stroke="#334155" stroke-width="2"/>`;
+      }
+
+      // Smooth curve
+      let pathD = '';
+      const N = 120;
+      for (let i = 0; i <= N; i++) {
+        const x = minX + (i / N) * (maxX - minX);
+        const y = evalY(x);
+        if (y < minY - ySpan || y > maxY + ySpan) continue;
+        const cmd = pathD === '' ? 'M' : 'L';
+        pathD += `${cmd}${sx(x).toFixed(1)},${sy(y).toFixed(1)} `;
+      }
+      const curveColor = simType === 'exp' ? '#7c3aed' : (coefA === 0 ? '#2563eb' : '#d97706');
+      out += `<path d="${pathD}" fill="none" stroke="${curveColor}" stroke-width="3" stroke-linecap="round"/>`;
+
+      // Step arrows (Δx horizontal dashed + Δy vertical blue arrow)
+      if (showSteps && revealStage >= 2) {
+        for (let i = 0; i < xs.length - 1; i++) {
+          const x1 = sx(xs[i]), y1 = sy(ys[i]);
+          const x2 = sx(xs[i + 1]), y2 = sy(ys[i + 1]);
+          out += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y1}" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+          out += `<line x1="${x2}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#2563eb" stroke-width="2.6"/>`;
+          const midY = (y1 + y2) / 2;
+          const label = fmtSigned(d1[i]);
+          out += `<rect x="${x2 + 4}" y="${midY - 9}" width="34" height="18" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1"/>`;
+          out += `<text x="${x2 + 21}" y="${midY + 4}" text-anchor="middle" font-size="10" font-weight="700" fill="#1e3a8a" font-family="JetBrains Mono">${label}</text>`;
+        }
+      }
+
+      // Table points & x labels
+      for (let i = 0; i < xs.length; i++) {
+        const px = sx(xs[i]), py = sy(ys[i]);
+        out += `<circle cx="${px}" cy="${py}" r="5.5" fill="#fff" stroke="#0f172a" stroke-width="2.5"/>`;
+        out += `<text x="${px}" y="${H - pad + 16}" text-anchor="middle" font-size="10" font-weight="700" fill="#334155" font-family="JetBrains Mono">${fmtNum(xs[i])}</text>`;
+      }
+
+      svg.innerHTML = out;
+    }
+
+    function renderAll() {
+      document.getElementById('valA').textContent = `a = ${fmtNum(coefA)}`;
+      document.getElementById('valB').textContent = `b = ${fmtNum(coefB)}`;
+      document.getElementById('valC').textContent = `c = ${fmtNum(coefC)}`;
+      document.getElementById('eqDisplay').innerHTML = formatQuadEq(coefA, coefB, coefC, true);
+
+      const data = getTableRows();
+      renderTable(data);
+      renderGraph(data);
+    }
+
+    function renderLog() {
+      const tbody = document.getElementById('logBody');
+      if (!trialLog.length) {
+        tbody.innerHTML = '<tr><td colspan="7" style="color:var(--ink-subtle);">No trials yet — adjust the sliders and click "+ Record Trial"!</td></tr>';
+        return;
+      }
+      tbody.innerHTML = trialLog.map(t => {
+        const ratio = t.a === 0 ? '—' : fmtNum(t.d2 / t.a);
+        return `
+          <tr>
+            <td class="mono" style="font-weight:700;">${t.eq}</td>
+            <td class="mono" style="background:var(--primary-soft); font-weight:800;">${fmtNum(t.a)}</td>
+            <td class="mono">${fmtNum(t.b)}</td>
+            <td class="mono">${fmtNum(t.c)}</td>
+            <td class="mono">${t.dx}</td>
+            <td class="mono" style="background:var(--emerald-soft); font-weight:800;">${fmtNum(t.d2)}</td>
+            <td class="mono" style="font-weight:700;">${ratio}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function recordTrial() {
+      if (simType === 'exp') return;
+      const d2 = 2 * coefA * stepDx * stepDx;
+      trialLog.unshift({
+        eq: formatQuadEq(coefA, coefB, coefC, false),
+        a: coefA,
+        b: coefB,
+        c: coefC,
+        dx: stepDx,
+        d2: d2
+      });
+      if (trialLog.length > 8) trialLog.pop();
+      renderLog();
+    }
+
+    function clearLog() {
+      trialLog = [];
+      renderLog();
+    }
+
+    function checkHypothesis(choice) {
+      const fb = document.getElementById('hypFeedback');
+      fb.classList.remove('hidden');
+      if (choice === '2a') {
+        fb.className = 'feedback-box feedback-ok';
+        fb.innerHTML = 'Spot on! When Δx = 1, the constant 2nd difference is ALWAYS <strong>Δ²y = 2a</strong> (so <strong>a = Δ²y ÷ 2</strong>), regardless of b or c! And if Δx changes, Δ²y = 2a(Δx)².';
+      } else {
+        fb.className = 'feedback-box feedback-err';
+        fb.innerHTML = 'Look closely at the <strong>Δ²y ÷ a</strong> column in the Experiment Log (with Δx = 1). Even when you change b and c, Δ²y ÷ a is always the exact same constant!';
+      }
+    }
+
+    // =========================================================================
+    // 2. PRACTICE LAB GENERATOR
+    // =========================================================================
+    let pracTopic = 'all';
+    let currentQ = null;
+    let answeredCurrent = false;
+    let autoReportSent = false;
+
+    function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+    function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function miniTableHTML(xs, ys) {
+      return `
+        <table class="diff-table" style="max-width:460px; margin:0 auto; background:#fff;">
+          <thead><tr><th>x</th>${xs.map(x => `<th>${fmtNum(x)}</th>`).join('')}</tr></thead>
+          <tbody><tr><td style="font-weight:800; background:var(--surface-soft);">y</td>${ys.map(y => `<td class="mono" style="font-weight:700;">${fmtNum(y)}</td>`).join('')}</tr></tbody>
+        </table>
+      `;
+    }
+
+    function genQuestion(topic) {
+      const pool = topic === 'all' ? ['classify', 'findA', 'predictD2', 'stepChallenge'] : [topic];
+      const kind = pick(pool);
+
+      if (kind === 'classify') {
+        const rel = pick(['Linear', 'Quadratic', 'Neither (Exponential)']);
+        const xs = [0, 1, 2, 3, 4];
+        let ys, sol, hint;
+        if (rel === 'Linear') {
+          const m = pick([-4, -3, -2, 2, 3, 4, 5]), b = randInt(-3, 5);
+          ys = xs.map(x => m * x + b);
+          hint = 'Compute the 1st differences (Δy) first. Are they already constant?';
+          sol = `1st differences are all constant (${fmtSigned(m)}), so the relation is <strong>Linear</strong> (y = ${m}x ${b >= 0 ? '+ ' + b : '− ' + (-b)}).`;
+        } else if (rel === 'Quadratic') {
+          const a = pick([-3, -2, -1, 1, 2, 3]), b = randInt(-2, 3), c = randInt(-3, 4);
+          ys = xs.map(x => a * x * x + b * x + c);
+          const d1 = [1, 2, 3, 4].map(i => ys[i] - ys[i - 1]);
+          hint = '1st differences are not constant — check the 2nd differences (Δ²y)!';
+          sol = `1st differences: ${d1.map(fmtSigned).join(', ')} (not constant). 2nd differences are constant (${fmtSigned(2 * a)}), so it is <strong>Quadratic</strong> with a = ${a}.`;
+        } else {
+          const base = pick([2, 3]);
+          ys = xs.map(x => Math.pow(base, x));
+          hint = 'Check 1st differences and 2nd differences. Are either constant?';
+          sol = `1st differences keep multiplying by ${base}, so 2nd differences are NOT constant either. This is <strong>Neither (Exponential)</strong>: y = ${base}ˣ.`;
+        }
+        return {
+          type: 'classify',
+          prompt: 'Use finite differences to classify this relation:',
+          tableHTML: miniTableHTML(xs, ys),
+          answer: rel,
+          choices: ['Linear', 'Quadratic', 'Neither (Exponential)'],
+          hint,
+          solution: sol
+        };
+      }
+
+      if (kind === 'findA') {
+        const a = pick([-4, -3, -2, -1, 0.5, 1, 1.5, 2, 3, 4]);
+        const b = randInt(-3, 3), c = randInt(-4, 4);
+        const xs = [-1, 0, 1, 2, 3];
+        const ys = xs.map(x => a * x * x + b * x + c);
+        const d1 = [1, 2, 3, 4].map(i => ys[i] - ys[i - 1]);
+        const d2 = 2 * a;
+        const ans = `a = ${fmtNum(a)}`;
+        const distractors = new Set([ans]);
+        [d2, -a, a / 2, d2 * 2, a + 1].forEach(v => {
+          if (distractors.size < 4 && v !== 0 && `a = ${fmtNum(v)}` !== ans) distractors.add(`a = ${fmtNum(v)}`);
+        });
+        return {
+          type: 'findA',
+          prompt: 'This table represents a quadratic relation (Δx = 1). Find the leading coefficient a:',
+          tableHTML: miniTableHTML(xs, ys),
+          answer: ans,
+          choices: shuffle(Array.from(distractors)),
+          hint: 'Find the constant 2nd difference Δ²y, then divide by 2 since Δ²y = 2a when Δx = 1.',
+          solution: `1st differences: ${d1.map(fmtSigned).join(', ')}. Constant 2nd difference Δ²y = ${fmtNum(d2)}. Since Δx = 1, a = Δ²y ÷ 2 = ${fmtNum(d2)} ÷ 2 = <strong>${fmtNum(a)}</strong>.`
+        };
+      }
+
+      if (kind === 'predictD2') {
+        const a = pick([-5, -3, -2, -0.5, 0.5, 1, 2, 3, 4]);
+        const b = pick([-6, -4, -1, 2, 5, 7]);
+        const c = pick([-8, -3, 1, 4, 9]);
+        const d2 = 2 * a;
+        const eqStr = `y = ${a === 1 ? '' : (a === -1 ? '−' : fmtNum(a))}x² ${b > 0 ? '+ ' + b : '− ' + Math.abs(b)}x ${c > 0 ? '+ ' + c : '− ' + Math.abs(c)}`;
+        const ans = `Δ²y = ${fmtNum(d2)}`;
+        const distractors = new Set([ans]);
+        [a, 2 * a + b, -d2, a * a, b].forEach(v => {
+          if (distractors.size < 4 && `Δ²y = ${fmtNum(v)}` !== ans) distractors.add(`Δ²y = ${fmtNum(v)}`);
+        });
+        return {
+          type: 'predictD2',
+          prompt: 'Without building the full table, what is the constant 2nd difference (for Δx = 1)?',
+          tableHTML: `<div class="mono" style="font-size:1.45rem; font-weight:800; text-align:center; padding:8px 0;">${eqStr}</div>`,
+          answer: ans,
+          choices: shuffle(Array.from(distractors)),
+          hint: 'Only the leading coefficient a affects Δ²y! The terms b and c cancel out.',
+          solution: `The leading coefficient is a = ${fmtNum(a)}. With Δx = 1, Δ²y = 2a = 2(${fmtNum(a)}) = <strong>${fmtNum(d2)}</strong> (b = ${b} and c = ${c} do not affect Δ²y).`
+        };
+      }
+
+      // stepChallenge: Δx = 2 or 3
+      const dx = pick([2, 3]);
+      const a = pick([-2, -1, 1, 2, 3]);
+      const b = randInt(-2, 2), c = randInt(-3, 3);
+      const xs = [0, dx, 2 * dx, 3 * dx, 4 * dx];
+      const ys = xs.map(x => a * x * x + b * x + c);
+      const d1 = [1, 2, 3, 4].map(i => ys[i] - ys[i - 1]);
+      const d2 = 2 * a * dx * dx;
+      const ans = `a = ${fmtNum(a)}`;
+      const distractors = new Set([ans]);
+      [d2 / 2, d2 / dx, -a, a * dx].forEach(v => {
+        if (distractors.size < 4 && `a = ${fmtNum(v)}` !== ans) distractors.add(`a = ${fmtNum(v)}`);
+      });
+      return {
+        type: 'stepChallenge',
+        prompt: `Careful! Here Δx = ${dx} (NOT 1). Find the leading coefficient a of this quadratic:`,
+        tableHTML: miniTableHTML(xs, ys),
+        answer: ans,
+        choices: shuffle(Array.from(distractors)),
+        hint: `Use the general formula Δ²y = 2a(Δx)² with Δx = ${dx}, so a = Δ²y ÷ (2 · ${dx}²) = Δ²y ÷ ${2 * dx * dx}.`,
+        solution: `1st differences: ${d1.map(fmtSigned).join(', ')}. Constant 2nd difference Δ²y = ${fmtNum(d2)}. Since Δx = ${dx}, Δ²y = 2a(${dx}²) = ${2 * dx * dx}a → a = ${fmtNum(d2)} ÷ ${2 * dx * dx} = <strong>${fmtNum(a)}</strong>.`
+      };
+    }
+
+    function setPracTopic(t) {
+      pracTopic = t;
+      document.querySelectorAll('#pracTopicPills .pill-btn').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-topic') === t);
+      });
+      nextQuestion();
+    }
+
+    function nextQuestion() {
+      currentQ = genQuestion(pracTopic);
+      answeredCurrent = false;
+      document.getElementById('pracPrompt').textContent = currentQ.prompt;
+      document.getElementById('pracTableWrap').innerHTML = currentQ.tableHTML;
+      document.getElementById('pracFeedback').classList.add('hidden');
+      document.getElementById('pracSolution').classList.add('hidden');
+
+      document.getElementById('pracChoices').innerHTML = currentQ.choices.map((ch, idx) =>
+        `<button class="choice-btn" id="choice-${idx}" onclick="selectChoice(${idx})">${ch}</button>`
+      ).join('');
+    }
+
+    function selectChoice(idx) {
+      if (answeredCurrent) return;
+      const chosen = currentQ.choices[idx];
+      const isRight = chosen === currentQ.answer;
+      answeredCurrent = true;
+      store.attempts++;
+
+      if (!store.modesPracticed.includes(currentQ.type)) store.modesPracticed.push(currentQ.type);
+      store.skills[currentQ.type] = store.skills[currentQ.type] || { correct: 0, attempts: 0 };
+      store.skills[currentQ.type].attempts++;
+
+      currentQ.choices.forEach((ch, i) => {
+        const btn = document.getElementById(`choice-${i}`);
+        if (ch === currentQ.answer) btn.classList.add('correct');
+        else if (i === idx && !isRight) btn.classList.add('wrong');
+      });
+
+      const fb = document.getElementById('pracFeedback');
+      fb.classList.remove('hidden');
+      if (isRight) {
+        store.correct++;
+        store.streak++;
+        store.bestStreak = Math.max(store.bestStreak, store.streak);
+        store.skills[currentQ.type].correct++;
+        fb.className = 'feedback-box feedback-ok';
+        fb.innerHTML = `Correct! ${currentQ.solution}`;
+        if (store.correct === 20 && !autoReportSent) {
+          autoReportSent = true;
+          syncToFirestore('milestone_20');
+        } else if (store.correct % 5 === 0) {
+          syncToFirestore('progress_checkpoint');
+        }
+      } else {
+        store.streak = 0;
+        fb.className = 'feedback-box feedback-err';
+        fb.innerHTML = `Not quite — the correct answer is <strong>${currentQ.answer}</strong>. Review the worked solution below.`;
+        showSolution();
+      }
+
+      saveStore();
+      updatePracticeStats();
+    }
+
+    function showHint() {
+      if (!currentQ) return;
+      const fb = document.getElementById('pracFeedback');
+      fb.classList.remove('hidden');
+      fb.className = 'feedback-box feedback-hint';
+      fb.textContent = `Hint: ${currentQ.hint}`;
+    }
+
+    function showSolution() {
+      if (!currentQ) return;
+      const sol = document.getElementById('pracSolution');
+      sol.classList.remove('hidden');
+      sol.innerHTML = `<strong>Worked Solution:</strong><br>${currentQ.solution}`;
+    }
+
+    function setAppMode(mode) {
+      document.getElementById('btnModeSim').classList.toggle('active', mode === 'sim');
+      document.getElementById('btnModePractice').classList.toggle('active', mode === 'practice');
+      document.getElementById('simSection').classList.toggle('hidden', mode !== 'sim');
+      document.getElementById('practiceSection').classList.toggle('hidden', mode !== 'practice');
+      if (mode === 'practice' && !currentQ) nextQuestion();
+    }
+
+    // =========================================================================
+    // 3. STUDENT STORAGE, ACTIVE TIMER & FIREBASE SYNC (mpm2d_students)
+    // =========================================================================
+    const STORE_KEY = 'mpm2d_finite_diff_v1';
+    let store = {
+      student: { name: '', cls: '' },
+      correct: 0,
+      attempts: 0,
+      streak: 0,
+      bestStreak: 0,
+      activeSec: 0,
+      modesPracticed: [],
+      skills: {}
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+      if (saved) store = Object.assign(store, saved);
+    } catch (_) {}
+
+    function saveStore() {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (_) {}
+    }
+
+    function updatePracticeStats() {
+      document.getElementById('statCorrect').textContent = store.correct;
+      document.getElementById('statAttempts').textContent = store.attempts;
+      document.getElementById('statStreak').textContent = store.streak;
+      document.getElementById('statTime').textContent = Math.floor(store.activeSec / 60) + ' min';
+      const label = document.getElementById('studentLabel');
+      label.textContent = store.student.name ? `${store.student.name} (${store.student.cls || 'MPM2D'})` : 'Sign in (Optional)';
+    }
+
+    function openStudentModal() {
+      document.getElementById('stuName').value = store.student.name || '';
+      document.getElementById('stuCls').value = store.student.cls || '';
+      document.getElementById('studentModal').classList.remove('hidden');
+    }
+    function closeStudentModal() {
+      document.getElementById('studentModal').classList.add('hidden');
+    }
+    function saveStudentInfo() {
+      store.student.name = document.getElementById('stuName').value.trim();
+      store.student.cls = document.getElementById('stuCls').value.trim() || 'MPM2D';
+      saveStore();
+      updatePracticeStats();
+      closeStudentModal();
+      syncToFirestore('signin');
+    }
+
+    let db = null, fbUid = null;
+    (function initFirebase() {
+      try {
+        if (window.firebase && window.MATHPRACTICE_FIREBASE_CONFIG) {
+          if (!firebase.apps.length) firebase.initializeApp(window.MATHPRACTICE_FIREBASE_CONFIG);
+          db = firebase.firestore();
+          firebase.auth().signInAnonymously().then(cred => {
+            fbUid = cred.user ? cred.user.uid : null;
+          }).catch(() => {});
+        }
+      } catch (_) {}
+    })();
+
+    function sanitizeDocId(name, cls) {
+      return `${name}_${cls}`.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 60) || 'student';
+    }
+
+    async function syncToFirestore(reason) {
+      if (!db || !fbUid || !store.student.name) return false;
+      try {
+        const key = `${sanitizeDocId(store.student.name, store.student.cls)}_finitediff_${fbUid.slice(0, 8)}`;
+        const payload = {
+          ownerUid: fbUid,
+          name: store.student.name.trim().slice(0, 80),
+          cls: (store.student.cls || 'MPM2D').trim().slice(0, 40),
+          course: 'MPM2D',
+          practiceType: 'MPM2D Finite Differences Lab',
+          lastMode: currentQ ? currentQ.type : pracTopic,
+          modesPracticed: store.modesPracticed.length ? store.modesPracticed : [pracTopic],
+          totalCorrect: Math.floor(store.correct),
+          totalAttempts: Math.floor(Math.max(store.attempts, store.correct)),
+          bestStreak: Math.floor(store.bestStreak),
+          activeMin: Math.floor(store.activeSec / 60),
+          levelled: { trialsLogged: trialLog.length },
+          skills: store.skills,
+          lastReason: reason,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        };
+        await db.collection('mpm2d_students').doc(key).set(payload, { merge: true });
+        document.getElementById('syncDot').classList.add('synced');
+        return true;
+      } catch (err) {
+        console.warn('Firestore sync skipped:', err);
+        return false;
+      }
+    }
+
+    async function submitTeacherReport() {
+      if (!store.student.name) {
+        openStudentModal();
+        return;
+      }
+      const ok = await syncToFirestore('manual_report');
+      const fb = document.getElementById('pracFeedback');
+      fb.classList.remove('hidden');
+      fb.className = 'feedback-box ' + (ok ? 'feedback-ok' : 'feedback-hint');
+      fb.textContent = ok
+        ? `Progress synced to teacher dashboard for ${store.student.name} (${store.correct}/${store.attempts} solved).`
+        : 'Progress saved locally on this device.';
+    }
+
+    let lastActivity = Date.now(), breakReminded = false;
+    ['pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, () => { lastActivity = Date.now(); }, { passive: true }));
+    setInterval(() => {
+      if (Date.now() - lastActivity < 60000) {
+        store.activeSec += 5;
+        saveStore();
+        updatePracticeStats();
+        if (!breakReminded && store.activeSec >= 900) {
+          breakReminded = true;
+          alert('Great focus! You have been practicing Finite Differences for 15 minutes — take a quick 1-minute eye & stretch break.');
+        }
+      }
+    }, 5000);
+
+    // Bootstrap
+    renderAll();
+    renderLog();
+    updatePracticeStats();
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('mode') === 'practice') setAppMode('practice');
+  </script>
+</body>
+</html>

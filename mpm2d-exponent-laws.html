@@ -1,0 +1,1798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exponent Laws Studio — MTH1W &amp; MPM2D (Zero, Negative &amp; Power Rules)</title>
+  <meta name="description" content="Interactive Exponent Laws explorer and practice lab for Ontario MTH1W and MPM2D: Product, Quotient, Power of a Power, Power of a Product/Quotient, Zero Exponent, and Negative Exponents.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f6f4ee;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --ink: #0f172a;
+      --ink-muted: #475569;
+      --ink-subtle: #64748b;
+      --border: #cbd5e1;
+      --border-strong: #1e293b;
+      --primary: #7c3aed;
+      --primary-soft: #ede9fe;
+      --primary-ink: #5b21b6;
+      --teal: #0f766e;
+      --teal-soft: #ccfbf1;
+      --cobalt: #2563eb;
+      --cobalt-soft: #dbeafe;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --coral: #e11d48;
+      --coral-soft: #ffe4e6;
+      --emerald: #059669;
+      --emerald-soft: #d1fae5;
+      --radius: 14px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    code, .mono {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 2px solid var(--border-strong);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .topbar-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border: 2px solid var(--border-strong);
+      border-radius: 10px;
+      background: #fffbeb;
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 0.84rem;
+      text-decoration: none;
+      box-shadow: 2px 2px 0 var(--border-strong);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .back-link:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 3px 3px 0 var(--border-strong);
+    }
+
+    .brand-title h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .brand-title p {
+      margin: 0;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: var(--surface-soft);
+      border: 2px solid var(--border-strong);
+      border-radius: 11px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 13px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .mode-btn.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(124, 58, 237, 0.28);
+    }
+
+    .student-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border: 2px solid var(--border-strong);
+      border-radius: 10px;
+      background: var(--surface);
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .sync-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #94a3b8;
+    }
+    .sync-dot.synced {
+      background: var(--emerald);
+      box-shadow: 0 0 0 3px var(--emerald-soft);
+    }
+
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius);
+      box-shadow: 4px 4px 0 var(--border-strong);
+      padding: 20px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 2px solid var(--border-strong);
+    }
+    .badge-mth1w { background: var(--cobalt-soft); color: #1e40af; }
+    .badge-mpm2d { background: var(--primary-soft); color: var(--primary-ink); }
+    .badge-amber { background: var(--amber-soft); color: #92400e; }
+    .badge-teal { background: var(--teal-soft); color: #115e59; }
+    .badge-coral { background: var(--coral-soft); color: #9f1239; }
+
+    .hidden { display: none !important; }
+
+    /* Sub-tabs inside Explore */
+    .subtabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .subtab {
+      border: 2px solid var(--border-strong);
+      background: var(--surface);
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.86rem;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 var(--border-strong);
+      transition: all 0.12s ease;
+    }
+    .subtab:hover { transform: translate(-1px, -1px); }
+    .subtab.active {
+      background: var(--ink);
+      color: #fff;
+    }
+
+    /* Layout grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .rules-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+    }
+
+    .rule-card {
+      background: var(--surface);
+      border: 2px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 3px 3px 0 var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: transform 0.12s ease;
+      cursor: pointer;
+    }
+    .rule-card:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 5px 5px 0 var(--border-strong);
+    }
+    .rule-card.selected {
+      background: #faf5ff;
+      border-color: var(--primary);
+      box-shadow: 4px 4px 0 var(--primary);
+    }
+    .rule-formula {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.15rem;
+      font-weight: 700;
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      text-align: center;
+      color: var(--ink);
+    }
+    .rule-example {
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    /* Math fraction styling */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 2px;
+      line-height: 1.1;
+      font-size: 0.92em;
+    }
+    .frac > span:first-child {
+      border-bottom: 1.8px solid currentColor;
+      padding: 0 4px 2px;
+    }
+    .frac > span:last-child {
+      padding: 2px 4px 0;
+    }
+
+    /* Controls */
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .slider-group {
+      flex: 1;
+      min-width: 170px;
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .slider-group label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .pill-btn {
+      border: 2px solid var(--border-strong);
+      background: var(--surface);
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .pill-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* Pattern Ladder Table */
+    table.ladder {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+    table.ladder th, table.ladder td {
+      border: 1.5px solid var(--border);
+      padding: 9px 10px;
+      text-align: center;
+    }
+    table.ladder th {
+      background: var(--ink);
+      color: #fff;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    table.ladder tr.row-zero {
+      background: var(--amber-soft);
+      font-weight: 800;
+    }
+    table.ladder tr.row-neg {
+      background: var(--primary-soft);
+    }
+    table.ladder tr.row-active {
+      outline: 3px solid var(--primary);
+      outline-offset: -2px;
+    }
+    .step-arrow {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--teal);
+      background: var(--teal-soft);
+      border: 1px solid #5eead4;
+      border-radius: 6px;
+      padding: 2px 6px;
+    }
+
+    /* Visual Factor Box */
+    .visual-stage {
+      background: var(--surface-soft);
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      min-height: 140px;
+    }
+    .factor-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 34px;
+      height: 34px;
+      padding: 0 8px;
+      border-radius: 8px;
+      border: 2px solid var(--border-strong);
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 0.95rem;
+      margin: 3px;
+      background: #fff;
+    }
+    .factor-chip.group-a { background: var(--cobalt-soft); border-color: #1d4ed8; color: #1e3a8a; }
+    .factor-chip.group-b { background: var(--amber-soft); border-color: #b45309; color: #78350f; }
+    .factor-chip.cancelled {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+      color: #94a3b8;
+      text-decoration: line-through;
+      opacity: 0.65;
+    }
+    .factor-chip.result { background: var(--emerald-soft); border-color: #047857; color: #065f46; }
+
+    /* Trap Comparison Cards */
+    .trap-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .trap-card {
+      border: 2px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 14px;
+      background: #fff;
+    }
+    .trap-vs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .trap-side {
+      padding: 10px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      text-align: center;
+    }
+    .trap-side.good { background: var(--emerald-soft); border-color: var(--emerald); }
+    .trap-side.warn { background: var(--coral-soft); border-color: var(--coral); }
+
+    /* Practice UI */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 700px) {
+      .stats-bar { grid-template-columns: repeat(2, 1fr); }
+    }
+    .stat-box {
+      background: var(--surface);
+      border: 2px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      box-shadow: 3px 3px 0 var(--border-strong);
+    }
+    .stat-val {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .stat-lbl {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+    }
+
+    .question-box {
+      background: #faf5ff;
+      border: 2px solid var(--primary);
+      border-radius: 14px;
+      padding: 22px;
+      text-align: center;
+      margin: 14px 0;
+    }
+    .question-prompt {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--primary-ink);
+      margin-bottom: 8px;
+    }
+    .question-math {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.7rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .answer-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin: 14px 0;
+    }
+    .answer-input {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.1rem;
+      font-weight: 700;
+      padding: 11px 14px;
+      border: 2px solid var(--border-strong);
+      border-radius: 10px;
+      min-width: 240px;
+      text-align: center;
+    }
+    .answer-input:focus {
+      outline: none;
+      box-shadow: 0 0 0 4px var(--primary-soft);
+      border-color: var(--primary);
+    }
+
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      max-width: 620px;
+      margin: 14px auto;
+    }
+    @media (max-width: 600px) {
+      .choice-grid { grid-template-columns: 1fr; }
+    }
+    .choice-btn {
+      border: 2px solid var(--border-strong);
+      background: #fff;
+      border-radius: 10px;
+      padding: 13px 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 var(--border-strong);
+      transition: all 0.12s ease;
+    }
+    .choice-btn:hover { background: var(--primary-soft); transform: translate(-1px, -1px); }
+    .choice-btn.correct { background: var(--emerald-soft); border-color: var(--emerald); color: #065f46; }
+    .choice-btn.wrong { background: var(--coral-soft); border-color: var(--coral); color: #9f1239; }
+
+    .btn {
+      border: 2px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 var(--border-strong);
+      transition: transform 0.1s ease;
+    }
+    .btn:hover { transform: translate(-1px, -1px); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-secondary { background: #fff; color: var(--ink); }
+    .btn-amber { background: var(--amber-soft); color: #78350f; }
+    .btn-emerald { background: var(--emerald); color: #fff; }
+
+    .feedback-box {
+      border-radius: 10px;
+      padding: 12px 15px;
+      margin-top: 12px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      border: 2px solid transparent;
+    }
+    .feedback-ok { background: var(--emerald-soft); border-color: var(--emerald); color: #065f46; }
+    .feedback-err { background: var(--coral-soft); border-color: var(--coral); color: #9f1239; }
+    .feedback-hint { background: var(--amber-soft); border-color: var(--amber); color: #78350f; }
+
+    .solution-box {
+      margin-top: 12px;
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      text-align: left;
+      font-size: 0.9rem;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .modal-card {
+      background: #fff;
+      border: 3px solid var(--border-strong);
+      border-radius: 16px;
+      box-shadow: 6px 6px 0 var(--border-strong);
+      padding: 22px;
+      width: 100%;
+      max-width: 420px;
+    }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.82rem; font-weight: 800; margin-bottom: 4px; }
+    .field input, .field select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 2px solid var(--border-strong);
+      border-radius: 9px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <a href="index.html" class="back-link">← Learning Hub</a>
+        <div class="brand-title">
+          <h1>Exponent Laws Studio</h1>
+          <p>MTH1W Core Exponent Rules · MPM2D Zero &amp; Negative Exponents</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="mode-switch" role="tablist">
+          <button id="btnModeExplore" class="mode-btn active" onclick="setAppMode('explore')">Explore &amp; Simulate</button>
+          <button id="btnModePractice" class="mode-btn" onclick="setAppMode('practice')">Practice Lab</button>
+        </div>
+        <button class="student-pill" onclick="openStudentModal()" title="Sign in to sync progress with your teacher">
+          <span id="syncDot" class="sync-dot"></span>
+          <span id="studentLabel">Sign in (Optional)</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== EXPLORE MODE ==================== -->
+    <section id="exploreSection">
+      <div class="subtabs">
+        <button class="subtab active" data-subtab="ladder" onclick="setExploreTab('ladder')">1. Zero &amp; Negative Exponent Pattern Lab</button>
+        <button class="subtab" data-subtab="rules" onclick="setExploreTab('rules')">2. MTH1W &amp; MPM2D Exponent Laws Workbench</button>
+        <button class="subtab" data-subtab="traps" onclick="setExploreTab('traps')">3. Classic Sign &amp; Bracket Traps</button>
+      </div>
+
+      <!-- SUBTAB 1: ZERO & NEGATIVE EXPONENT PATTERN LADDER -->
+      <div id="tab-ladder" class="explore-panel">
+        <div class="grid-2">
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+              <div>
+                <span class="badge badge-mpm2d">MPM2D · MTH1W Discovery</span>
+                <h2 style="margin:6px 0 2px; font-size:1.3rem;">Why does b<sup>0</sup> = 1 and b<sup>&minus;n</sup> = 1/b<sup>n</sup>?</h2>
+                <p style="margin:0; font-size:0.88rem; color:var(--ink-muted);">
+                  Every time the exponent decreases by 1, we <strong>divide by the base b</strong>. Watch what happens as you step past 1 into 0 and negative exponents!
+                </p>
+              </div>
+            </div>
+
+            <div class="control-row">
+              <div class="slider-group">
+                <label><span>Choose Base (b)</span> <span class="mono" id="lblBaseVal">b = 2</span></label>
+                <div class="pill-group" id="basePills">
+                  <button class="pill-btn active" onclick="setLadderBase(2)">2</button>
+                  <button class="pill-btn" onclick="setLadderBase(3)">3</button>
+                  <button class="pill-btn" onclick="setLadderBase(5)">5</button>
+                  <button class="pill-btn" onclick="setLadderBase(10)">10</button>
+                  <button class="pill-btn" onclick="setLadderBase(-2)">&minus;2</button>
+                  <button class="pill-btn" onclick="setLadderBase(0.5)">1/2</button>
+                </div>
+              </div>
+              <div class="slider-group">
+                <label><span>Highlight Exponent (n)</span> <span class="mono" id="lblExpVal">n = 0</span></label>
+                <input type="range" id="expSlider" min="-4" max="4" step="1" value="0" oninput="updateLadderHighlight(this.value)">
+              </div>
+            </div>
+
+            <div style="overflow-x:auto;">
+              <table class="ladder" id="ladderTable">
+                <thead>
+                  <tr>
+                    <th>Power</th>
+                    <th>Step from Above</th>
+                    <th>Exact Value</th>
+                    <th>Decimal</th>
+                    <th>Meaning</th>
+                  </tr>
+                </thead>
+                <tbody id="ladderBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card" style="display:flex; flex-direction:column; gap:14px;">
+            <div>
+              <span class="badge badge-amber">Live Explanation</span>
+              <h3 style="margin:8px 0 4px;" id="ladderSpotlightTitle">Zero Exponent: 2<sup>0</sup> = 1</h3>
+              <div id="ladderSpotlightMath" class="rule-formula" style="font-size:1.35rem; margin:10px 0;"></div>
+              <p id="ladderSpotlightDesc" style="margin:0; font-size:0.9rem; color:var(--ink-muted);"></p>
+            </div>
+
+            <div style="border-top:2px solid var(--border); padding-top:14px;">
+              <span class="badge badge-teal">Algebraic Proof (Quotient Law)</span>
+              <div id="ladderProofBox" style="margin-top:10px; background:var(--surface-soft); border:1.5px solid var(--border); border-radius:10px; padding:12px; font-size:0.9rem;"></div>
+            </div>
+
+            <div style="border-top:2px solid var(--border); padding-top:14px;">
+              <span class="badge badge-mpm2d">Reciprocal Flip Simulator</span>
+              <p style="margin:6px 0 10px; font-size:0.85rem; color:var(--ink-muted);">
+                A negative exponent flips the base to its <strong>reciprocal</strong> and makes the exponent positive. Try a fraction base!
+              </p>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:10px;">
+                <label style="font-size:0.8rem; font-weight:800;">Numerator: <input type="number" id="flipNum" value="2" min="1" max="9" style="width:52px; padding:4px; border:2px solid var(--border-strong); border-radius:6px; font-weight:700;" oninput="renderFlipSim()"></label>
+                <label style="font-size:0.8rem; font-weight:800;">Denominator: <input type="number" id="flipDen" value="3" min="1" max="9" style="width:52px; padding:4px; border:2px solid var(--border-strong); border-radius:6px; font-weight:700;" oninput="renderFlipSim()"></label>
+                <label style="font-size:0.8rem; font-weight:800;">Exponent: <input type="number" id="flipExp" value="-2" min="-4" max="3" style="width:58px; padding:4px; border:2px solid var(--border-strong); border-radius:6px; font-weight:700;" oninput="renderFlipSim()"></label>
+              </div>
+              <div id="flipSimOutput" class="rule-formula" style="font-size:1.05rem;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUBTAB 2: ALL MTH1W + MPM2D EXPONENT LAWS WORKBENCH -->
+      <div id="tab-rules" class="explore-panel hidden">
+        <div class="card" style="margin-bottom:18px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+            <div>
+              <span class="badge badge-mth1w">MTH1W · Grade 9</span>
+              <span class="badge badge-mpm2d" style="margin-left:4px;">MPM2D · Grade 10</span>
+              <h2 style="margin:6px 0 2px; font-size:1.28rem;">Complete Exponent Laws Reference &amp; Factor Workbench</h2>
+              <p style="margin:0; font-size:0.88rem; color:var(--ink-muted);">Click any law below to test it live with custom exponents and see the expanded factors!</p>
+            </div>
+          </div>
+
+          <div class="rules-grid" id="rulesGrid"></div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+            <div>
+              <span class="badge badge-teal">Interactive Factor Visualizer</span>
+              <h3 style="margin:6px 0 0;" id="wbTitle">Product Law: x<sup>m</sup> · x<sup>n</sup> = x<sup>m+n</sup></h3>
+            </div>
+            <div class="mono" style="font-weight:700; font-size:1.15rem; background:var(--primary-soft); padding:6px 12px; border-radius:8px; border:2px solid var(--primary);" id="wbSummary"></div>
+          </div>
+
+          <div class="control-row">
+            <div class="slider-group">
+              <label><span>First Exponent (m)</span> <span class="mono" id="wbMVal">m = 3</span></label>
+              <input type="range" id="wbM" min="-3" max="5" step="1" value="3" oninput="renderWorkbench()">
+            </div>
+            <div class="slider-group" id="wbNWrap">
+              <label><span>Second Exponent (n)</span> <span class="mono" id="wbNVal">n = 2</span></label>
+              <input type="range" id="wbN" min="-3" max="5" step="1" value="2" oninput="renderWorkbench()">
+            </div>
+            <div class="slider-group">
+              <label><span>Base Symbol</span></label>
+              <div class="pill-group" id="wbBasePills">
+                <button class="pill-btn active" onclick="setWbBase('x')">x</button>
+                <button class="pill-btn" onclick="setWbBase('2')">2</button>
+                <button class="pill-btn" onclick="setWbBase('a')">a</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="visual-stage" id="wbVisual"></div>
+          <p id="wbNote" style="margin:12px 0 0; font-size:0.9rem; font-weight:600; color:var(--ink-muted);"></p>
+        </div>
+      </div>
+
+      <!-- SUBTAB 3: CLASSIC TRAPS -->
+      <div id="tab-traps" class="explore-panel hidden">
+        <div class="card">
+          <span class="badge badge-coral">Watch Out! Common Test Mistakes</span>
+          <h2 style="margin:8px 0 4px; font-size:1.3rem;">Four Classic Exponent Traps in MTH1W &amp; MPM2D</h2>
+          <p style="margin:0; font-size:0.9rem; color:var(--ink-muted);">Understanding these four pairs prevents 80% of quiz errors on zero and negative exponents.</p>
+
+          <div class="trap-grid">
+            <div class="trap-card">
+              <h3 style="margin:0; font-size:1rem;">1. Negative Base vs. Negative in Front</h3>
+              <div class="trap-vs">
+                <div class="trap-side good">
+                  <div class="mono" style="font-size:1.15rem; font-weight:800;">(&minus;5)<sup>0</sup> = 1</div>
+                  <div style="font-size:0.8rem; margin-top:4px;">Brackets include the minus sign: base is &minus;5.</div>
+                </div>
+                <div class="trap-side warn">
+                  <div class="mono" style="font-size:1.15rem; font-weight:800;">&minus;5<sup>0</sup> = &minus;1</div>
+                  <div style="font-size:0.8rem; margin-top:4px;">BEDMAS: do 5<sup>0</sup> = 1 first, then apply the minus!</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="trap-card">
+              <h3 style="margin:0; font-size:1rem;">2. Negative Exponent ≠ Negative Number!</h3>
+              <div class="trap-vs">
+                <div class="trap-side good">
+                  <div class="mono" style="font-size:1.15rem; font-weight:800;">2<sup>&minus;3</sup> = 1/8</div>
+                  <div style="font-size:0.8rem; margin-top:4px;">Reciprocal! Still positive, just smaller than 1.</div>
+                </div>
+                <div class="trap-side warn">
+                  <div class="mono" style="font-size:1.15rem; font-weight:800;">NOT &minus;8 or &minus;6</div>
+                  <div style="font-size:0.8rem; margin-top:4px;">A negative exponent means divide, never multiply by &minus;1.</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="trap-card">
+              <h3 style="margin:0; font-size:1rem;">3. Coefficient Attached to a Negative Exponent</h3>
+              <div class="trap-vs">
+                <div class="trap-side good">
+                  <div class="mono" style="font-size:1.15rem; font-weight:800;">3x<sup>&minus;2</sup> = 3/x<sup>2</sup></div>
+                  <div style="font-size:0.8rem; margin-top:4px;">Exponent &minus;2 applies ONLY to x, so 3 stays on top!</div>
+                </div>
+                <div class="trap-side warn">
+                  <div class="mono" style="font-size:1.15rem; font-weight:800;">(3x)<sup>&minus;2</sup> = 1/(9x<sup>2</sup>)</div>
+                  <div style="font-size:0.8rem; margin-top:4px;">With brackets, BOTH 3 and x move to the denominator.</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="trap-card">
+              <h3 style="margin:0; font-size:1rem;">4. Subtracting a Negative Exponent</h3>
+              <div class="trap-vs">
+                <div class="trap-side good">
+                  <div class="mono" style="font-size:1.15rem; font-weight:800;">x<sup>3</sup> / x<sup>&minus;2</sup> = x<sup>5</sup></div>
+                  <div style="font-size:0.8rem; margin-top:4px;">3 &minus; (&minus;2) = 3 + 2 = 5!</div>
+                </div>
+                <div class="trap-side warn">
+                  <div class="mono" style="font-size:1.15rem; font-weight:800;">NOT x<sup>1</sup></div>
+                  <div style="font-size:0.8rem; margin-top:4px;">Dividing by x<sup>&minus;2</sup> is multiplying by x<sup>2</sup>.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PRACTICE MODE ==================== -->
+    <section id="practiceSection" class="hidden">
+      <div class="stats-bar">
+        <div class="stat-box"><div class="stat-val" id="statCorrect">0</div><div class="stat-lbl">Correct</div></div>
+        <div class="stat-box"><div class="stat-val" id="statAttempts">0</div><div class="stat-lbl">Attempts</div></div>
+        <div class="stat-box"><div class="stat-val" id="statStreak">0</div><div class="stat-lbl">Streak 🔥</div></div>
+        <div class="stat-box"><div class="stat-val" id="statTime">0 min</div><div class="stat-lbl">Active Time</div></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+          <div>
+            <span class="badge badge-mth1w">MTH1W</span>
+            <span class="badge badge-mpm2d">MPM2D</span>
+            <h2 style="margin:6px 0 0; font-size:1.25rem;">Adaptive Exponent Laws Practice</h2>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-emerald" onclick="submitTeacherReport()">Submit Report to Teacher</button>
+          </div>
+        </div>
+
+        <div class="pill-group" id="topicPills" style="margin-bottom:14px;">
+          <button class="pill-btn active" data-topic="all" onclick="setPracticeTopic('all')">All Topics (Mixed)</button>
+          <button class="pill-btn" data-topic="mth1w" onclick="setPracticeTopic('mth1w')">MTH1W Core Laws</button>
+          <button class="pill-btn" data-topic="zero" onclick="setPracticeTopic('zero')">Zero Exponent &amp; Sign Traps</button>
+          <button class="pill-btn" data-topic="negative" onclick="setPracticeTopic('negative')">Negative Exponents</button>
+          <button class="pill-btn" data-topic="combined" onclick="setPracticeTopic('combined')">MPM2D Multi-Step Algebraic</button>
+        </div>
+
+        <div class="question-box">
+          <div class="question-prompt" id="pracPrompt">Evaluate or simplify:</div>
+          <div class="question-math" id="pracMath">Loading...</div>
+        </div>
+
+        <div id="pracChoices" class="choice-grid"></div>
+
+        <div id="pracInputWrap" class="answer-row hidden">
+          <input type="text" id="pracInput" class="answer-input" placeholder="e.g. 1/8 or -1" onkeydown="if(event.key==='Enter') checkInputAnswer()">
+          <button class="btn btn-primary" onclick="checkInputAnswer()">Check Answer</button>
+        </div>
+
+        <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:10px;">
+          <button class="btn btn-amber" onclick="showHint()">💡 Show Hint</button>
+          <button class="btn btn-secondary" onclick="showSolution()">📖 Worked Solution</button>
+          <button class="btn btn-primary" onclick="nextQuestion()">Next Question →</button>
+        </div>
+
+        <div id="pracFeedback" class="feedback-box hidden"></div>
+        <div id="pracSolution" class="solution-box hidden"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Student Sign-In Modal -->
+  <div id="studentModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3 style="margin:0 0 6px;">Student Sign-In</h3>
+      <p style="margin:0 0 14px; font-size:0.86rem; color:var(--ink-muted);">Enter your name and class to sync your practice report with Mr. Ngan's dashboard.</p>
+      <div class="field">
+        <label for="stuName">Your Name</label>
+        <input type="text" id="stuName" placeholder="e.g. Alex Chen" maxlength="60">
+      </div>
+      <div class="field">
+        <label for="stuCourse">Course</label>
+        <select id="stuCourse">
+          <option value="MPM2D">MPM2D (Grade 10)</option>
+          <option value="MTH1W">MTH1W (Grade 9)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="stuCls">Class / Period</label>
+        <input type="text" id="stuCls" placeholder="e.g. MPM2D-01 or MTH1W-02" maxlength="35">
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:16px;">
+        <button class="btn btn-secondary" onclick="closeStudentModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveStudentInfo()">Save &amp; Sync</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="./firebase-config.js"></script>
+
+  <script>
+    // =========================================================================
+    // 1. STATE & URL PARAMS
+    // =========================================================================
+    const params = new URLSearchParams(window.location.search);
+    const defaultCourse = (params.get('course') || 'MPM2D').toUpperCase() === 'MTH1W' ? 'MTH1W' : 'MPM2D';
+    let appMode = 'explore';
+    let ladderBase = 2;
+    let ladderExp = 0;
+    let selectedRuleId = 'product';
+    let wbBase = 'x';
+    let practiceTopic = params.get('topic') || 'all';
+    let currentQ = null;
+    let answeredCurrent = false;
+    let autoReportSent = false;
+
+    // =========================================================================
+    // 2. PATTERN LADDER SIMULATOR (ZERO & NEGATIVE EXPONENTS)
+    // =========================================================================
+    function formatBaseHTML(b) {
+      if (b === 0.5) return '(<span class="frac"><span>1</span><span>2</span></span>)';
+      if (b < 0) return `(${b})`;
+      return `${b}`;
+    }
+
+    function exactPowerHTML(b, n) {
+      if (n === 0) return '1';
+      if (b === 0.5) {
+        if (n > 0) return `<span class="frac"><span>1</span><span>${Math.pow(2, n)}</span></span>`;
+        return `${Math.pow(2, -n)}`;
+      }
+      if (n > 0) return `${Math.pow(b, n)}`;
+      const denom = Math.pow(Math.abs(b), -n);
+      const sign = (b < 0 && (-n) % 2 === 1) ? '&minus;' : '';
+      return `${sign}<span class="frac"><span>1</span><span>${denom}</span></span>`;
+    }
+
+    function setLadderBase(b) {
+      ladderBase = b;
+      const label = b === 0.5 ? '1/2' : (b < 0 ? `&minus;${Math.abs(b)}` : `${b}`);
+      document.getElementById('lblBaseVal').innerHTML = `b = ${label}`;
+      document.querySelectorAll('#basePills .pill-btn').forEach(btn => {
+        const txt = btn.textContent.replace('−', '-');
+        const match = (b === 0.5 && txt === '1/2') || (Number(txt) === b);
+        btn.classList.toggle('active', match);
+      });
+      renderLadder();
+    }
+
+    function updateLadderHighlight(val) {
+      ladderExp = parseInt(val, 10);
+      document.getElementById('lblExpVal').textContent = `n = ${ladderExp}`;
+      renderLadder();
+    }
+
+    function renderLadder() {
+      const tbody = document.getElementById('ladderBody');
+      const bDisp = formatBaseHTML(ladderBase);
+      const divLabel = ladderBase === 0.5 ? '÷ (1/2) = × 2' : `÷ ${ladderBase < 0 ? `(${ladderBase})` : ladderBase}`;
+      let html = '';
+
+      for (let n = 4; n >= -4; n--) {
+        const dec = Math.pow(ladderBase, n);
+        const decStr = Number.isInteger(dec) ? String(dec) : Number(dec.toFixed(4)).toString();
+        let rowCls = '';
+        if (n === 0) rowCls += ' row-zero';
+        else if (n < 0) rowCls += ' row-neg';
+        if (n === ladderExp) rowCls += ' row-active';
+
+        let meaning = '';
+        if (n > 1) meaning = `Multiply ${bDisp} by itself ${n} times`;
+        else if (n === 1) meaning = `Single factor of ${bDisp}`;
+        else if (n === 0) meaning = `Zero Exponent Law: always 1 (b ≠ 0)`;
+        else meaning = `Reciprocal: 1 ÷ ${bDisp}<sup>${-n}</sup>`;
+
+        html += `
+          <tr class="${rowCls}" onclick="document.getElementById('expSlider').value=${n}; updateLadderHighlight(${n});" style="cursor:pointer;">
+            <td class="mono" style="font-weight:700;">${bDisp}<sup>${n < 0 ? '&minus;' + (-n) : n}</sup></td>
+            <td>${n === 4 ? '<span style="color:var(--ink-subtle); font-size:0.78rem;">Start</span>' : `<span class="step-arrow">${divLabel}</span>`}</td>
+            <td class="mono" style="font-weight:700;">${exactPowerHTML(ladderBase, n)}</td>
+            <td class="mono" style="color:var(--ink-muted);">${decStr}</td>
+            <td style="font-size:0.82rem; text-align:left;">${meaning}</td>
+          </tr>
+        `;
+      }
+      tbody.innerHTML = html;
+
+      // Update Spotlight
+      const titleEl = document.getElementById('ladderSpotlightTitle');
+      const mathEl = document.getElementById('ladderSpotlightMath');
+      const descEl = document.getElementById('ladderSpotlightDesc');
+      const proofEl = document.getElementById('ladderProofBox');
+
+      const expStr = ladderExp < 0 ? `&minus;${-ladderExp}` : `${ladderExp}`;
+      mathEl.innerHTML = `${bDisp}<sup>${expStr}</sup> = ${exactPowerHTML(ladderBase, ladderExp)}`;
+
+      if (ladderExp === 0) {
+        titleEl.innerHTML = `Zero Exponent Law: ${bDisp}<sup>0</sup> = 1`;
+        descEl.innerHTML = `Stepping down from ${bDisp}<sup>1</sup> to ${bDisp}<sup>0</sup> divides ${bDisp} by itself: ${bDisp} ÷ ${bDisp} = <strong>1</strong>. Every nonzero base raised to 0 equals 1!`;
+        proofEl.innerHTML = `Using the Quotient Law:<br>
+          <span class="mono"><strong>${bDisp}<sup>3</sup> ÷ ${bDisp}<sup>3</sup> = ${bDisp}<sup>3&minus;3</sup> = ${bDisp}<sup>0</sup></strong></span><br>
+          And anything nonzero divided by itself is <strong>1</strong>, so <span class="mono">${bDisp}<sup>0</sup> = 1</span>.`;
+      } else if (ladderExp < 0) {
+        const pos = -ladderExp;
+        titleEl.innerHTML = `Negative Exponent Law: ${bDisp}<sup>&minus;${pos}</sup>`;
+        descEl.innerHTML = `A negative exponent means <strong>repeated division</strong> (take the reciprocal and make the exponent positive). Notice the sign of the base does <em>not</em> flip just because the exponent is negative!`;
+        proofEl.innerHTML = `Using the Quotient Law:<br>
+          <span class="mono"><strong>${bDisp}<sup>2</sup> ÷ ${bDisp}<sup>${2 + pos}</sup> = ${bDisp}<sup>2&minus;${2 + pos}</sup> = ${bDisp}<sup>&minus;${pos}</sup></strong></span><br>
+          Cancelling common factors leaves <span class="mono"><span class="frac"><span>1</span><span>${bDisp}<sup>${pos}</sup></span></span> = ${exactPowerHTML(ladderBase, ladderExp)}</span>.`;
+      } else {
+        titleEl.innerHTML = `Positive Exponent: ${bDisp}<sup>${ladderExp}</sup>`;
+        descEl.innerHTML = `Repeated multiplication of the base ${bDisp}, ${ladderExp} time${ladderExp > 1 ? 's' : ''}. Drag the slider down to 0 and negative values to see the pattern continue smoothly!`;
+        proofEl.innerHTML = `Each step down reduces the exponent by 1 and divides the value by <strong>${bDisp}</strong>. That single consistent rule builds both the Zero Exponent and Negative Exponent laws.`;
+      }
+    }
+
+    function renderFlipSim() {
+      const num = Math.max(1, parseInt(document.getElementById('flipNum').value, 10) || 2);
+      const den = Math.max(1, parseInt(document.getElementById('flipDen').value, 10) || 3);
+      const exp = parseInt(document.getElementById('flipExp').value, 10) || 0;
+      const out = document.getElementById('flipSimOutput');
+
+      const orig = `(<span class="frac"><span>${num}</span><span>${den}</span></span>)<sup>${exp < 0 ? '&minus;' + (-exp) : exp}</sup>`;
+      if (exp === 0) {
+        out.innerHTML = `${orig} = <strong>1</strong>`;
+      } else if (exp > 0) {
+        out.innerHTML = `${orig} = <span class="frac"><span>${num}<sup>${exp}</sup></span><span>${den}<sup>${exp}</sup></span></span> = <strong><span class="frac"><span>${Math.pow(num, exp)}</span><span>${Math.pow(den, exp)}</span></span></strong>`;
+      } else {
+        const p = -exp;
+        out.innerHTML = `${orig} = (<span class="frac"><span>${den}</span><span>${num}</span></span>)<sup>${p}</sup> = <strong><span class="frac"><span>${Math.pow(den, p)}</span><span>${Math.pow(num, p)}</span></span></strong>`;
+      }
+    }
+
+    // =========================================================================
+    // 3. COMPLETE EXPONENT LAWS WORKBENCH (MTH1W + MPM2D)
+    // =========================================================================
+    const RULES = [
+      {
+        id: 'product',
+        tag: 'MTH1W',
+        name: 'Product Law',
+        formula: 'a<sup>m</sup> · a<sup>n</sup> = a<sup>m + n</sup>',
+        desc: 'Same base multiplied → keep the base and ADD the exponents.',
+        example: 'x<sup>3</sup> · x<sup>4</sup> = x<sup>7</sup> &nbsp;|&nbsp; 2<sup>5</sup> · 2<sup>&minus;2</sup> = 2<sup>3</sup> = 8',
+        twoExps: true
+      },
+      {
+        id: 'quotient',
+        tag: 'MTH1W',
+        name: 'Quotient Law',
+        formula: '<span class="frac"><span>a<sup>m</sup></span><span>a<sup>n</sup></span></span> = a<sup>m &minus; n</sup>',
+        desc: 'Same base divided → keep the base and SUBTRACT exponents (a ≠ 0).',
+        example: 'x<sup>5</sup> ÷ x<sup>2</sup> = x<sup>3</sup> &nbsp;|&nbsp; x<sup>2</sup> ÷ x<sup>5</sup> = x<sup>&minus;3</sup> = 1/x<sup>3</sup>',
+        twoExps: true
+      },
+      {
+        id: 'power',
+        tag: 'MTH1W',
+        name: 'Power of a Power',
+        formula: '(a<sup>m</sup>)<sup>n</sup> = a<sup>m · n</sup>',
+        desc: 'A power raised to another exponent → MULTIPLY the exponents.',
+        example: '(x<sup>3</sup>)<sup>2</sup> = x<sup>6</sup> &nbsp;|&nbsp; (2<sup>&minus;2</sup>)<sup>3</sup> = 2<sup>&minus;6</sup> = 1/64',
+        twoExps: true
+      },
+      {
+        id: 'prodPower',
+        tag: 'MTH1W',
+        name: 'Power of a Product',
+        formula: '(ab)<sup>m</sup> = a<sup>m</sup>b<sup>m</sup>',
+        desc: 'Apply the outer exponent to EVERY factor inside the brackets.',
+        example: '(3x<sup>2</sup>)<sup>3</sup> = 3<sup>3</sup>x<sup>6</sup> = 27x<sup>6</sup>',
+        twoExps: false
+      },
+      {
+        id: 'quotPower',
+        tag: 'MTH1W',
+        name: 'Power of a Quotient',
+        formula: '(<span class="frac"><span>a</span><span>b</span></span>)<sup>m</sup> = <span class="frac"><span>a<sup>m</sup></span><span>b<sup>m</sup></span></span>',
+        desc: 'Apply the exponent to both numerator and denominator (b ≠ 0).',
+        example: '(2/3)<sup>3</sup> = 8/27 &nbsp;|&nbsp; (x/y)<sup>&minus;2</sup> = y<sup>2</sup>/x<sup>2</sup>',
+        twoExps: false
+      },
+      {
+        id: 'zero',
+        tag: 'MTH1W · MPM2D',
+        name: 'Zero Exponent Law',
+        formula: 'a<sup>0</sup> = 1 &nbsp; (a ≠ 0)',
+        desc: 'Any nonzero base to the power 0 equals 1. Watch out for &minus;a<sup>0</sup> = &minus;1!',
+        example: '(7x<sup>3</sup>y)<sup>0</sup> = 1 &nbsp;|&nbsp; 4x<sup>0</sup> = 4(1) = 4',
+        twoExps: false
+      },
+      {
+        id: 'negative',
+        tag: 'MTH1W · MPM2D',
+        name: 'Negative Exponent Law',
+        formula: 'a<sup>&minus;m</sup> = <span class="frac"><span>1</span><span>a<sup>m</sup></span></span>',
+        desc: 'Move the power across the fraction bar and flip the sign of the exponent.',
+        example: '5<sup>&minus;2</sup> = 1/25 &nbsp;|&nbsp; 1/x<sup>&minus;3</sup> = x<sup>3</sup>',
+        twoExps: false
+      }
+    ];
+
+    function renderRulesGrid() {
+      const grid = document.getElementById('rulesGrid');
+      grid.innerHTML = RULES.map(r => `
+        <div class="rule-card ${r.id === selectedRuleId ? 'selected' : ''}" onclick="selectRule('${r.id}')">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong style="font-size:1rem;">${r.name}</strong>
+            <span class="badge ${r.tag.includes('MPM2D') ? 'badge-mpm2d' : 'badge-mth1w'}">${r.tag}</span>
+          </div>
+          <div class="rule-formula">${r.formula}</div>
+          <div style="font-size:0.84rem; color:var(--ink);">${r.desc}</div>
+          <div class="rule-example">${r.example}</div>
+        </div>
+      `).join('');
+    }
+
+    function selectRule(id) {
+      selectedRuleId = id;
+      renderRulesGrid();
+      const r = RULES.find(x => x.id === id);
+      document.getElementById('wbNWrap').style.display = r.twoExps ? 'block' : 'none';
+      if (id === 'negative' && parseInt(document.getElementById('wbM').value, 10) > 0) {
+        document.getElementById('wbM').value = -3;
+      } else if (id === 'zero') {
+        document.getElementById('wbM').value = 0;
+      }
+      renderWorkbench();
+    }
+
+    function setWbBase(b) {
+      wbBase = b;
+      document.querySelectorAll('#wbBasePills .pill-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.textContent === b);
+      });
+      renderWorkbench();
+    }
+
+    function fmtExp(n) { return n < 0 ? `&minus;${-n}` : `${n}`; }
+    function chips(sym, count, cls) {
+      let s = '';
+      for (let i = 0; i < count; i++) s += `<span class="factor-chip ${cls}">${sym}</span>`;
+      return s;
+    }
+
+    function renderWorkbench() {
+      const m = parseInt(document.getElementById('wbM').value, 10);
+      const n = parseInt(document.getElementById('wbN').value, 10);
+      document.getElementById('wbMVal').textContent = `m = ${m}`;
+      document.getElementById('wbNVal').textContent = `n = ${n}`;
+
+      const b = wbBase;
+      const title = document.getElementById('wbTitle');
+      const summary = document.getElementById('wbSummary');
+      const vis = document.getElementById('wbVisual');
+      const note = document.getElementById('wbNote');
+
+      if (selectedRuleId === 'product') {
+        const sum = m + n;
+        title.innerHTML = `Product Law: ${b}<sup>m</sup> · ${b}<sup>n</sup> = ${b}<sup>m + n</sup>`;
+        const finalForm = sum < 0 ? `<span class="frac"><span>1</span><span>${b}<sup>${-sum}</sup></span></span>` : (sum === 0 ? '1' : `${b}<sup>${sum}</sup>`);
+        summary.innerHTML = `${b}<sup>${fmtExp(m)}</sup> · ${b}<sup>${fmtExp(n)}</sup> = ${b}<sup>${fmtExp(sum)}</sup> = ${finalForm}`;
+        if (m >= 0 && n >= 0) {
+          vis.innerHTML = `<div style="margin-bottom:8px; font-weight:700; font-size:0.86rem;">Count the total factors of ${b}:</div>
+            <div>${m > 0 ? chips(b, m, 'group-a') : '<span class="factor-chip">1</span>'} <strong style="margin:0 6px;">×</strong> ${n > 0 ? chips(b, n, 'group-b') : '<span class="factor-chip">1</span>'}</div>
+            <div style="margin-top:10px; font-weight:800; color:var(--emerald);">Total: ${m} + ${n} = ${sum} factor${sum === 1 ? '' : 's'} → ${finalForm}</div>`;
+        } else {
+          vis.innerHTML = `<div style="font-weight:700; margin-bottom:8px;">With negative exponents, positive powers sit in the numerator and negative powers sit in the denominator:</div>
+            <div class="mono" style="font-size:1.1rem;">${b}<sup>${fmtExp(m)}</sup> · ${b}<sup>${fmtExp(n)}</sup> = ${b}<sup>${fmtExp(m)} + (${fmtExp(n)})</sup> = <strong>${b}<sup>${fmtExp(sum)}</sup></strong> = ${finalForm}</div>`;
+        }
+        note.innerHTML = `Notice: Adding exponents (${m} + ${n} = ${sum}) works even when exponents are zero or negative!`;
+      } else if (selectedRuleId === 'quotient') {
+        const diff = m - n;
+        title.innerHTML = `Quotient Law: ${b}<sup>m</sup> ÷ ${b}<sup>n</sup> = ${b}<sup>m &minus; n</sup>`;
+        const finalForm = diff < 0 ? `<span class="frac"><span>1</span><span>${b}<sup>${-diff}</sup></span></span>` : (diff === 0 ? '1' : `${b}<sup>${diff}</sup>`);
+        summary.innerHTML = `${b}<sup>${fmtExp(m)}</sup> ÷ ${b}<sup>${fmtExp(n)}</sup> = ${b}<sup>${fmtExp(diff)}</sup> = ${finalForm}`;
+        if (m >= 0 && n >= 0) {
+          const cancel = Math.min(m, n);
+          const topLeft = m - cancel;
+          const botLeft = n - cancel;
+          vis.innerHTML = `<div style="font-weight:700; font-size:0.86rem; margin-bottom:8px;">Cancel ${cancel} matching pair${cancel === 1 ? '' : 's'} of ${b}:</div>
+            <div style="border-bottom:2px solid var(--ink); padding-bottom:6px; margin-bottom:6px;">
+              ${chips(b, cancel, 'cancelled')}${chips(b, topLeft, 'result')}${m === 0 ? '<span class="factor-chip">1</span>' : ''}
+            </div>
+            <div>
+              ${chips(b, cancel, 'cancelled')}${chips(b, botLeft, 'group-b')}${n === 0 ? '<span class="factor-chip">1</span>' : ''}
+            </div>`;
+        } else {
+          vis.innerHTML = `<div style="font-weight:700; margin-bottom:8px;">Careful with subtracting negatives: ${m} &minus; (${n}) = ${m} ${n < 0 ? '+ ' + (-n) : '&minus; ' + n} = ${diff}</div>
+            <div class="mono" style="font-size:1.15rem;">${b}<sup>${fmtExp(m)} &minus; (${fmtExp(n)})</sup> = ${b}<sup>${fmtExp(diff)}</sup> = <strong>${finalForm}</strong></div>`;
+        }
+        note.innerHTML = diff === 0 ? 'All factors cancelled! That is why a<sup>0</sup> = 1.' : (diff < 0 ? `More factors survived in the denominator, giving a negative exponent ${b}<sup>${fmtExp(diff)}</sup> = 1/${b}<sup>${-diff}</sup>.` : `${diff} factor(s) remain in the numerator.`);
+      } else if (selectedRuleId === 'power') {
+        const prod = m * n;
+        title.innerHTML = `Power of a Power: (${b}<sup>m</sup>)<sup>n</sup> = ${b}<sup>m · n</sup>`;
+        const finalForm = prod < 0 ? `<span class="frac"><span>1</span><span>${b}<sup>${-prod}</sup></span></span>` : (prod === 0 ? '1' : `${b}<sup>${prod}</sup>`);
+        summary.innerHTML = `(${b}<sup>${fmtExp(m)}</sup>)<sup>${fmtExp(n)}</sup> = ${b}<sup>${fmtExp(prod)}</sup> = ${finalForm}`;
+        if (m >= 0 && n > 0 && n <= 4 && m * n <= 12) {
+          let groups = '';
+          for (let g = 0; g < n; g++) {
+            groups += `<span style="display:inline-block; border:2px solid var(--primary); border-radius:10px; padding:4px; margin:4px; background:#fff;">${m === 0 ? '<span class="factor-chip">1</span>' : chips(b, m, 'group-a')}</span>`;
+          }
+          vis.innerHTML = `<div style="font-weight:700; font-size:0.86rem; margin-bottom:6px;">${n} groups of ${b}<sup>${m}</sup>:</div><div>${groups}</div>`;
+        } else {
+          vis.innerHTML = `<div class="mono" style="font-size:1.15rem;">Multiply exponents: (${m}) × (${n}) = <strong>${prod}</strong> → ${b}<sup>${fmtExp(prod)}</sup> = ${finalForm}</div>`;
+        }
+        note.innerHTML = `Multiply the exponents: (${m}) × (${n}) = ${prod}. Do NOT add them!`;
+      } else if (selectedRuleId === 'prodPower') {
+        title.innerHTML = `Power of a Product: (3${b})<sup>m</sup> = 3<sup>m</sup>${b}<sup>m</sup>`;
+        const res = m === 0 ? '1' : (m > 0 ? `${Math.pow(3, m)}${b}<sup>${m}</sup>` : `<span class="frac"><span>1</span><span>${Math.pow(3, -m)}${b}<sup>${-m}</sup></span></span>`);
+        summary.innerHTML = `(3${b})<sup>${fmtExp(m)}</sup> = 3<sup>${fmtExp(m)}</sup> · ${b}<sup>${fmtExp(m)}</sup> = ${res}`;
+        vis.innerHTML = `<div class="mono" style="font-size:1.1rem;">Distribute exponent <strong>${m}</strong> to BOTH the coefficient <strong>3</strong> and the variable <strong>${b}</strong>:<br><br>(3${b})<sup>${fmtExp(m)}</sup> = 3<sup>${fmtExp(m)}</sup> · ${b}<sup>${fmtExp(m)}</sup> = <strong>${res}</strong></div>`;
+        note.innerHTML = 'Remember: the outer exponent applies to the numerical coefficient too (3 gets the exponent, not just the variable!).';
+      } else if (selectedRuleId === 'quotPower') {
+        title.innerHTML = `Power of a Quotient: (${b}/3)<sup>m</sup> = ${b}<sup>m</sup> / 3<sup>m</sup>`;
+        const res = m === 0 ? '1' : (m > 0 ? `<span class="frac"><span>${b}<sup>${m}</sup></span><span>${Math.pow(3, m)}</span></span>` : `<span class="frac"><span>${Math.pow(3, -m)}</span><span>${b}<sup>${-m}</sup></span></span>`);
+        summary.innerHTML = `(<span class="frac"><span>${b}</span><span>3</span></span>)<sup>${fmtExp(m)}</sup> = ${res}`;
+        vis.innerHTML = `<div class="mono" style="font-size:1.1rem;">${m < 0 ? `Negative exponent flips the fraction first: (3/${b})<sup>${-m}</sup> = ` : ''}<strong>${res}</strong></div>`;
+        note.innerHTML = 'When the exponent is negative, flip the entire fraction first, then apply the positive exponent to top and bottom.';
+      } else if (selectedRuleId === 'zero') {
+        title.innerHTML = `Zero Exponent Law: ${b}<sup>0</sup> = 1`;
+        summary.innerHTML = `${b}<sup>0</sup> = 1 &nbsp;|&nbsp; &minus;${b}<sup>0</sup> = &minus;1 &nbsp;|&nbsp; (&minus;${b})<sup>0</sup> = 1`;
+        vis.innerHTML = `<div class="mono" style="font-size:1.08rem;">
+          (${b}<sup>${Math.abs(m) || 2}</sup>) ÷ (${b}<sup>${Math.abs(m) || 2}</sup>) = ${b}<sup>${(Math.abs(m) || 2)}&minus;${(Math.abs(m) || 2)}</sup> = ${b}<sup>0</sup> = <strong>1</strong>
+        </div>`;
+        note.innerHTML = 'Zero exponent turns the base into 1 (as long as the base is not 0).';
+      } else if (selectedRuleId === 'negative') {
+        const eff = m >= 0 ? -2 : m;
+        const pos = -eff;
+        title.innerHTML = `Negative Exponent Law: ${b}<sup>&minus;n</sup> = 1 / ${b}<sup>n</sup>`;
+        summary.innerHTML = `${b}<sup>&minus;${pos}</sup> = <span class="frac"><span>1</span><span>${b}<sup>${pos}</sup></span></span>`;
+        vis.innerHTML = `<div style="margin-bottom:8px; font-weight:700;">Move ${b}<sup>&minus;${pos}</sup> to the denominator and flip &minus;${pos} to +${pos}:</div>
+          <div style="display:inline-flex; flex-direction:column; align-items:center;">
+            <div style="border-bottom:2px solid var(--ink); padding:4px 18px; font-weight:800;">1</div>
+            <div style="padding-top:6px;">${chips(b, pos, 'group-b')}</div>
+          </div>`;
+        note.innerHTML = `Drag m to negative values (−1, −2, −3) to see the denominator grow by factors of ${b}.`;
+      }
+    }
+
+    // =========================================================================
+    // 4. ADAPTIVE PRACTICE GENERATOR (MTH1W + MPM2D)
+    // =========================================================================
+    function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+    function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function fmtPow(base, exp) {
+      if (exp === 0) return '1';
+      if (exp === 1) return base;
+      if (exp < 0) return `1/${base}^${-exp}`;
+      return `${base}^${exp}`;
+    }
+
+    function genQuestion(topic) {
+      const pool = topic === 'all' ? ['mth1w', 'zero', 'negative', 'combined'] : [topic];
+      const kind = pick(pool);
+
+      if (kind === 'zero') {
+        const variant = randInt(1, 5);
+        const b = pick([2, 3, 4, 5, 7, 9]);
+        if (variant === 1) {
+          return {
+            type: 'zero',
+            prompt: 'Evaluate (watch the brackets!):',
+            math: `-${b}⁰`,
+            mode: 'mc',
+            answer: '-1',
+            choices: shuffle(['-1', '1', '0', `-${b}`]),
+            hint: `BEDMAS applies exponents before the negative sign: -(${b}⁰).`,
+            solution: `First evaluate ${b}⁰ = 1. Then apply the negative sign in front: -(1) = -1.`,
+            trapMsg: { '1': 'Careful! There are no brackets around the minus sign, so -(b⁰) = -1, not +1.' }
+          };
+        } else if (variant === 2) {
+          return {
+            type: 'zero',
+            prompt: 'Evaluate:',
+            math: `(-${b})⁰`,
+            mode: 'mc',
+            answer: '1',
+            choices: shuffle(['1', '-1', '0', `-${b}`]),
+            hint: 'The brackets include the negative sign, so the entire base is nonzero.',
+            solution: `Any nonzero base inside brackets raised to 0 equals 1: (-${b})⁰ = 1.`,
+            trapMsg: { '-1': 'Because the minus sign is INSIDE the brackets, (-b)⁰ = +1.' }
+          };
+        } else if (variant === 3) {
+          const c = pick([3, 4, 5, 6]);
+          return {
+            type: 'zero',
+            prompt: 'Evaluate:',
+            math: `${c}x⁰  (x ≠ 0)`,
+            mode: 'mc',
+            answer: `${c}`,
+            choices: shuffle([`${c}`, '1', '0', `${c}x`]),
+            hint: 'The exponent 0 applies ONLY to x, not to the coefficient.',
+            solution: `Since x⁰ = 1, we get ${c} × 1 = ${c}.`,
+            trapMsg: { '1': `The 0 only applies to x, not ${c}. It would only equal 1 if written (${c}x)⁰.` }
+          };
+        } else if (variant === 4) {
+          const a = pick([2, 3, 5]);
+          return {
+            type: 'zero',
+            prompt: 'Evaluate:',
+            math: `-${a}⁰ + (-${b})⁰`,
+            mode: 'mc',
+            answer: '0',
+            choices: shuffle(['0', '2', '-2', '1']),
+            hint: `Compute -${a}⁰ and (-${b})⁰ separately first.`,
+            solution: `-${a}⁰ = -1 and (-${b})⁰ = +1. Adding them: -1 + 1 = 0.`
+          };
+        } else {
+          return {
+            type: 'zero',
+            prompt: 'Simplify (assume variables ≠ 0):',
+            math: `(5x³y²)⁰`,
+            mode: 'mc',
+            answer: '1',
+            choices: shuffle(['1', '5', '0', '5xy']),
+            hint: 'The entire expression is inside brackets raised to 0.',
+            solution: `Everything inside the brackets is raised to the power 0, so (5x³y²)⁰ = 1.`
+          };
+        }
+      }
+
+      if (kind === 'negative') {
+        const variant = randInt(1, 5);
+        if (variant === 1) {
+          const b = pick([2, 3, 4, 5]);
+          const e = b <= 3 ? pick([2, 3]) : 2;
+          const val = Math.pow(b, e);
+          return {
+            type: 'negative',
+            prompt: 'Evaluate as a fraction:',
+            math: `${b}⁻${e === 2 ? '²' : '³'}`,
+            mode: 'mc',
+            answer: `1/${val}`,
+            choices: shuffle([`1/${val}`, `-${val}`, `-1/${val}`, `1/${b * e}`]),
+            hint: `Use a⁻ⁿ = 1 / aⁿ. A negative exponent does NOT make the answer negative!`,
+            solution: `${b}⁻${e === 2 ? '²' : '³'} = 1 / ${b}${e === 2 ? '²' : '³'} = 1/${val}.`,
+            trapMsg: { [`-${val}`]: 'A negative exponent means reciprocal (1 / power), NOT a negative number!' }
+          };
+        } else if (variant === 2) {
+          const num = pick([2, 3, 4]);
+          let den = pick([3, 5, 7]);
+          if (num === den) den = 5;
+          const e = 2;
+          return {
+            type: 'negative',
+            prompt: 'Evaluate as a fraction:',
+            math: `(${num}/${den})⁻²`,
+            mode: 'mc',
+            answer: `${den * den}/${num * num}`,
+            choices: shuffle([`${den * den}/${num * num}`, `${num * num}/${den * den}`, `-${num * num}/${den * den}`, `${den * 2}/${num * 2}`]),
+            hint: 'Flip the fraction to make the exponent positive: (a/b)⁻ⁿ = (b/a)ⁿ.',
+            solution: `(${num}/${den})⁻² = (${den}/${num})² = ${den}²/${num}² = ${den * den}/${num * num}.`
+          };
+        } else if (variant === 3) {
+          const c = pick([2, 3, 5, 7]);
+          const e = pick([2, 3, 4]);
+          return {
+            type: 'negative',
+            prompt: 'Rewrite with positive exponents only:',
+            math: `${c}x⁻${e === 2 ? '²' : e === 3 ? '³' : '⁴'}`,
+            mode: 'mc',
+            answer: `${c}/x^${e}`,
+            choices: shuffle([`${c}/x^${e}`, `1/(${c}x^${e})`, `-${c}x^${e}`, `1/(${c * c}x^${e})`]),
+            hint: `Only x has the negative exponent; ${c} has exponent +1 so it stays in the numerator.`,
+            solution: `${c} · x⁻${e} = ${c} · (1/x^${e}) = ${c}/x^${e}.`,
+            trapMsg: { [`1/(${c}x^${e})`]: `No brackets around ${c}x, so ${c} stays in the numerator!` }
+          };
+        } else if (variant === 4) {
+          const e = pick([2, 3, 4]);
+          return {
+            type: 'negative',
+            prompt: 'Rewrite with positive exponents only:',
+            math: `1 / x⁻${e === 2 ? '²' : e === 3 ? '³' : '⁴'}`,
+            mode: 'mc',
+            answer: `x^${e}`,
+            choices: shuffle([`x^${e}`, `1/x^${e}`, `-x^${e}`, `x/${e}`]),
+            hint: 'A negative exponent in the denominator moves to the numerator as a positive exponent.',
+            solution: `1 / x⁻${e} = 1 ÷ (1/x^${e}) = x^${e}.`
+          };
+        } else {
+          const b = pick([2, 3]);
+          return {
+            type: 'negative',
+            prompt: 'Evaluate:',
+            math: `(-${b})⁻²`,
+            mode: 'mc',
+            answer: `1/${b * b}`,
+            choices: shuffle([`1/${b * b}`, `-1/${b * b}`, `-${b * b}`, `${b * b}`]),
+            hint: `First flip: 1 / (-${b})². Then square (-${b}).`,
+            solution: `(-${b})⁻² = 1 / (-${b})² = 1 / ${b * b}.`
+          };
+        }
+      }
+
+      if (kind === 'mth1w') {
+        const variant = randInt(1, 4);
+        if (variant === 1) {
+          const m = randInt(2, 6), n = randInt(2, 5);
+          return {
+            type: 'mth1w',
+            prompt: 'Simplify using the Product Law (MTH1W):',
+            math: `x^${m} · x^${n}`,
+            mode: 'mc',
+            answer: `x^${m + n}`,
+            choices: shuffle([`x^${m + n}`, `x^${m * n}`, `2x^${m + n}`, `x^${Math.abs(m - n) || 1}`]),
+            hint: 'Same base multiplied → ADD the exponents.',
+            solution: `x^${m} · x^${n} = x^(${m}+${n}) = x^${m + n}.`
+          };
+        } else if (variant === 2) {
+          const m = randInt(5, 9), n = randInt(2, 4);
+          return {
+            type: 'mth1w',
+            prompt: 'Simplify using the Quotient Law (MTH1W):',
+            math: `a^${m} ÷ a^${n}`,
+            mode: 'mc',
+            answer: `a^${m - n}`,
+            choices: shuffle([`a^${m - n}`, `a^${m + n}`, `a^${Math.round(m / n) || 1}`, `1/a^${m - n}`]),
+            hint: 'Same base divided → SUBTRACT the exponents.',
+            solution: `a^${m} ÷ a^${n} = a^(${m}-${n}) = a^${m - n}.`
+          };
+        } else if (variant === 3) {
+          const m = randInt(2, 5), n = randInt(2, 4);
+          return {
+            type: 'mth1w',
+            prompt: 'Simplify using Power of a Power (MTH1W):',
+            math: `(y^${m})^${n}`,
+            mode: 'mc',
+            answer: `y^${m * n}`,
+            choices: shuffle([`y^${m * n}`, `y^${m + n}`, `${n}y^${m}`, `y^${m * n + 1}`]),
+            hint: 'Power raised to a power → MULTIPLY the exponents.',
+            solution: `(y^${m})^${n} = y^(${m}×${n}) = y^${m * n}.`
+          };
+        } else {
+          const c = pick([2, 3, 4]), m = pick([2, 3]), n = pick([2, 3]);
+          const cn = Math.pow(c, n);
+          return {
+            type: 'mth1w',
+            prompt: 'Simplify using Power of a Product (MTH1W):',
+            math: `(${c}x^${m})^${n}`,
+            mode: 'mc',
+            answer: `${cn}x^${m * n}`,
+            choices: shuffle([`${cn}x^${m * n}`, `${c * n}x^${m * n}`, `${c}x^${m * n}`, `${cn}x^${m + n}`]),
+            hint: `Apply exponent ${n} to BOTH ${c} and x^${m}.`,
+            solution: `(${c}x^${m})^${n} = ${c}^${n} · (x^${m})^${n} = ${cn}x^${m * n}.`
+          };
+        }
+      }
+
+      // Combined MPM2D multi-step
+      const variant = randInt(1, 4);
+      if (variant === 1) {
+        const m = randInt(2, 4), n = -randInt(2, 4);
+        const diff = m - n;
+        return {
+          type: 'combined',
+          prompt: 'Simplify with positive exponents only (MPM2D):',
+          math: `x^${m} ÷ x^(${n})`,
+          mode: 'mc',
+          answer: `x^${diff}`,
+          choices: shuffle([`x^${diff}`, `x^${m + n}`, `1/x^${diff}`, `x^${Math.abs(m + n) || 1}`]),
+          hint: `Subtract the exponents: ${m} - (${n}) = ${m} + ${-n}.`,
+          solution: `x^${m} ÷ x^(${n}) = x^(${m} - (${n})) = x^(${m} + ${-n}) = x^${diff}.`
+        };
+      } else if (variant === 2) {
+        const m = randInt(2, 4), n = randInt(5, 7);
+        const pos = n - m;
+        return {
+          type: 'combined',
+          prompt: 'Simplify with positive exponents only (MPM2D):',
+          math: `x^${m} / x^${n}`,
+          mode: 'mc',
+          answer: `1/x^${pos}`,
+          choices: shuffle([`1/x^${pos}`, `x^${pos}`, `-x^${pos}`, `1/x^${m + n}`]),
+          hint: `Quotient law gives x^(${m} - ${n}) = x^(-${pos}), then rewrite with positive exponent.`,
+          solution: `x^${m} / x^${n} = x^(${m}-${n}) = x^(-${pos}) = 1/x^${pos}.`
+        };
+      } else if (variant === 3) {
+        const c = pick([2, 3]), m = pick([2, 3]);
+        return {
+          type: 'combined',
+          prompt: 'Simplify with positive exponents only (MPM2D):',
+          math: `(${c}x^${m})⁻²`,
+          mode: 'mc',
+          answer: `1/(${c * c}x^${2 * m})`,
+          choices: shuffle([`1/(${c * c}x^${2 * m})`, `${c}/x^${2 * m}`, `1/(${c}x^${2 * m})`, `-${c * c}x^${2 * m}`]),
+          hint: `Apply -2 to both ${c} and x^${m}: ${c}⁻² · x^(-${2 * m}).`,
+          solution: `(${c}x^${m})⁻² = 1 / (${c}x^${m})² = 1 / (${c * c}x^${2 * m}).`
+        };
+      } else {
+        const m = randInt(2, 4), k = randInt(2, 4);
+        const net = m - k;
+        const ans = net === 0 ? '2' : (net > 0 ? `2x^${net}` : `2/x^${-net}`);
+        const d1 = net === 0 ? '2x' : `2x^${m + k}`;
+        const d2 = net > 0 ? `2/x^${net}` : `2x^${Math.abs(net) || 2}`;
+        const d3 = `4x^${Math.abs(net) || 1}`;
+        return {
+          type: 'combined',
+          prompt: 'Simplify with positive exponents only (MPM2D):',
+          math: `(6x^${m}) / (3x^${k})`,
+          mode: 'mc',
+          answer: ans,
+          choices: shuffle([ans, d1, d2, d3]),
+          hint: `Divide coefficients (6 ÷ 3 = 2) and subtract exponents (${m} - ${k}).`,
+          solution: `(6/3) · x^(${m} - ${k}) = 2x^(${net}) = ${ans}.`
+        };
+      }
+    }
+
+    function setPracticeTopic(t) {
+      practiceTopic = t;
+      document.querySelectorAll('#topicPills .pill-btn').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-topic') === t);
+      });
+      nextQuestion();
+    }
+
+    function nextQuestion() {
+      currentQ = genQuestion(practiceTopic);
+      answeredCurrent = false;
+      document.getElementById('pracPrompt').textContent = currentQ.prompt;
+      document.getElementById('pracMath').textContent = currentQ.math;
+      document.getElementById('pracFeedback').classList.add('hidden');
+      document.getElementById('pracSolution').classList.add('hidden');
+
+      const choicesEl = document.getElementById('pracChoices');
+      choicesEl.innerHTML = currentQ.choices.map((ch, idx) =>
+        `<button class="choice-btn" id="choice-${idx}" onclick="selectChoice(${idx})">${ch}</button>`
+      ).join('');
+    }
+
+    function selectChoice(idx) {
+      if (answeredCurrent) return;
+      const chosen = currentQ.choices[idx];
+      const isRight = chosen === currentQ.answer;
+      answeredCurrent = true;
+      store.attempts++;
+
+      if (!store.modesPracticed.includes(currentQ.type)) {
+        store.modesPracticed.push(currentQ.type);
+      }
+      store.skills[currentQ.type] = store.skills[currentQ.type] || { correct: 0, attempts: 0 };
+      store.skills[currentQ.type].attempts++;
+
+      const fb = document.getElementById('pracFeedback');
+      fb.classList.remove('hidden');
+
+      currentQ.choices.forEach((ch, i) => {
+        const btn = document.getElementById(`choice-${i}`);
+        if (ch === currentQ.answer) btn.classList.add('correct');
+        else if (i === idx && !isRight) btn.classList.add('wrong');
+      });
+
+      if (isRight) {
+        store.correct++;
+        store.streak++;
+        store.bestStreak = Math.max(store.bestStreak, store.streak);
+        store.skills[currentQ.type].correct++;
+        fb.className = 'feedback-box feedback-ok';
+        fb.textContent = `Correct! ${currentQ.solution}`;
+        if (store.correct === 20 && !autoReportSent) {
+          autoReportSent = true;
+          syncToFirestore('milestone_20');
+        } else if (store.correct % 5 === 0) {
+          syncToFirestore('progress_checkpoint');
+        }
+      } else {
+        store.streak = 0;
+        const customTrap = currentQ.trapMsg && currentQ.trapMsg[chosen];
+        fb.className = 'feedback-box feedback-err';
+        fb.textContent = customTrap ? `Not quite — ${customTrap}` : `Not quite. The correct answer is ${currentQ.answer}. Check the worked solution below!`;
+        showSolution();
+      }
+
+      saveStore();
+      updatePracticeStats();
+    }
+
+    function showHint() {
+      if (!currentQ) return;
+      const fb = document.getElementById('pracFeedback');
+      fb.classList.remove('hidden');
+      fb.className = 'feedback-box feedback-hint';
+      fb.textContent = `Hint: ${currentQ.hint}`;
+    }
+
+    function showSolution() {
+      if (!currentQ) return;
+      const sol = document.getElementById('pracSolution');
+      sol.classList.remove('hidden');
+      sol.innerHTML = `<strong>Worked Solution:</strong><br>${currentQ.solution}`;
+    }
+
+    // =========================================================================
+    // 5. NAVIGATION & TABS
+    // =========================================================================
+    function setAppMode(mode) {
+      appMode = mode;
+      document.getElementById('btnModeExplore').classList.toggle('active', mode === 'explore');
+      document.getElementById('btnModePractice').classList.toggle('active', mode === 'practice');
+      document.getElementById('exploreSection').classList.toggle('hidden', mode !== 'explore');
+      document.getElementById('practiceSection').classList.toggle('hidden', mode !== 'practice');
+      if (mode === 'practice' && !currentQ) nextQuestion();
+    }
+
+    function setExploreTab(tab) {
+      document.querySelectorAll('.subtab').forEach(b => b.classList.toggle('active', b.getAttribute('data-subtab') === tab));
+      document.querySelectorAll('.explore-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${tab}`).classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 6. STUDENT STORAGE, ACTIVE TIMER & FIREBASE SYNC (mpm2d_students)
+    // =========================================================================
+    const STORE_KEY = 'mpm2d_exponent_laws_v1';
+    let store = {
+      student: { name: '', cls: '', course: defaultCourse },
+      correct: 0,
+      attempts: 0,
+      streak: 0,
+      bestStreak: 0,
+      activeSec: 0,
+      modesPracticed: [],
+      skills: {}
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+      if (saved) store = Object.assign(store, saved);
+    } catch (_) {}
+
+    function saveStore() {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (_) {}
+    }
+
+    function updatePracticeStats() {
+      document.getElementById('statCorrect').textContent = store.correct;
+      document.getElementById('statAttempts').textContent = store.attempts;
+      document.getElementById('statStreak').textContent = store.streak;
+      document.getElementById('statTime').textContent = Math.floor(store.activeSec / 60) + ' min';
+      const label = document.getElementById('studentLabel');
+      label.textContent = store.student.name
+        ? `${store.student.name} (${store.student.cls || store.student.course || defaultCourse})`
+        : 'Sign in (Optional)';
+    }
+
+    function openStudentModal() {
+      document.getElementById('stuName').value = store.student.name || '';
+      document.getElementById('stuCourse').value = store.student.course || defaultCourse;
+      document.getElementById('stuCls').value = store.student.cls || '';
+      document.getElementById('studentModal').classList.remove('hidden');
+    }
+    function closeStudentModal() {
+      document.getElementById('studentModal').classList.add('hidden');
+    }
+    function saveStudentInfo() {
+      store.student.name = document.getElementById('stuName').value.trim();
+      store.student.course = document.getElementById('stuCourse').value || defaultCourse;
+      store.student.cls = document.getElementById('stuCls').value.trim() || store.student.course;
+      saveStore();
+      updatePracticeStats();
+      closeStudentModal();
+      syncToFirestore('signin');
+    }
+
+    let db = null, fbUid = null;
+    (function initFirebase() {
+      try {
+        if (window.firebase && window.MATHPRACTICE_FIREBASE_CONFIG) {
+          if (!firebase.apps.length) firebase.initializeApp(window.MATHPRACTICE_FIREBASE_CONFIG);
+          db = firebase.firestore();
+          firebase.auth().signInAnonymously().then(cred => {
+            fbUid = cred.user ? cred.user.uid : null;
+          }).catch(() => {});
+        }
+      } catch (_) {}
+    })();
+
+    function sanitizeDocId(name, cls) {
+      return `${name}_${cls}`.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 60) || 'student';
+    }
+
+    async function syncToFirestore(reason) {
+      if (!db || !fbUid || !store.student.name) return false;
+      try {
+        const course = store.student.course || defaultCourse;
+        const key = `${sanitizeDocId(store.student.name, store.student.cls)}_explaws_${fbUid.slice(0, 8)}`;
+        const payload = {
+          ownerUid: fbUid,
+          name: store.student.name.trim().slice(0, 80),
+          cls: (store.student.cls || course).trim().slice(0, 40),
+          course: course,
+          practiceType: `${course} Exponent Laws Studio (Zero & Negative)`,
+          lastMode: currentQ ? currentQ.type : practiceTopic,
+          modesPracticed: store.modesPracticed.length ? store.modesPracticed : [practiceTopic],
+          totalCorrect: Math.floor(store.correct),
+          totalAttempts: Math.floor(Math.max(store.attempts, store.correct)),
+          bestStreak: Math.floor(store.bestStreak),
+          activeMin: Math.floor(store.activeSec / 60),
+          levelled: { rulesCovered: RULES.length },
+          skills: store.skills,
+          lastReason: reason,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        };
+        await db.collection('mpm2d_students').doc(key).set(payload, { merge: true });
+        document.getElementById('syncDot').classList.add('synced');
+        return true;
+      } catch (err) {
+        console.warn('Firestore sync skipped:', err);
+        return false;
+      }
+    }
+
+    async function submitTeacherReport() {
+      if (!store.student.name) {
+        openStudentModal();
+        return;
+      }
+      const ok = await syncToFirestore('manual_report');
+      const fb = document.getElementById('pracFeedback');
+      fb.classList.remove('hidden');
+      fb.className = 'feedback-box ' + (ok ? 'feedback-ok' : 'feedback-hint');
+      fb.textContent = ok
+        ? `Progress synced to teacher dashboard for ${store.student.name} (${store.correct}/${store.attempts} solved).`
+        : 'Progress saved locally on this device.';
+    }
+
+    // Active work timer (15-min stretch reminder)
+    let lastActivity = Date.now(), breakReminded = false;
+    ['pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, () => { lastActivity = Date.now(); }, { passive: true }));
+    setInterval(() => {
+      if (Date.now() - lastActivity < 60000) {
+        store.activeSec += 5;
+        saveStore();
+        updatePracticeStats();
+        if (!breakReminded && store.activeSec >= 900) {
+          breakReminded = true;
+          alert('Great focus! You have been practicing Exponent Laws for 15 minutes — take a quick 1-minute eye & stretch break.');
+        }
+      }
+    }, 5000);
+
+    // Bootstrap
+    renderLadder();
+    renderFlipSim();
+    renderRulesGrid();
+    renderWorkbench();
+    updatePracticeStats();
+    if (params.get('tab') === 'rules') setExploreTab('rules');
+    else if (params.get('tab') === 'traps') setExploreTab('traps');
+    if (params.get('mode') === 'practice') setAppMode('practice');
+  </script>
+</body>
+</html>
