@@ -1,0 +1,2327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MPM2D Quadrilateral Proofs Studio — Properties &amp; Coordinate Proofs</title>
+  <meta name="description" content="Interactive MPM2D Analytic Geometry visualizer for proving quadrilaterals: explore geometric properties, proof blueprints, and live coordinate proofs using slope, distance, and midpoint formulas.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f6f4ee;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --surface-warm: #fffbeb;
+      --ink: #0f172a;
+      --ink-muted: #475569;
+      --ink-subtle: #64748b;
+      --border: #cbd5e1;
+      --border-strong: #1e293b;
+      --rose: #e11d48;
+      --rose-soft: #ffe4e6;
+      --rose-ink: #9f1239;
+      --cobalt: #2563eb;
+      --cobalt-soft: #dbeafe;
+      --cobalt-ink: #1e40af;
+      --teal: #0f766e;
+      --teal-soft: #ccfbf1;
+      --teal-ink: #115e59;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --amber-ink: #92400e;
+      --emerald: #059669;
+      --emerald-soft: #d1fae5;
+      --emerald-ink: #065f46;
+      --violet: #7c3aed;
+      --violet-soft: #ede9fe;
+      --violet-ink: #5b21b6;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    code, .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+    .hidden { display: none !important; }
+
+    /* Topbar */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 2px solid var(--border-strong);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .topbar-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border: 2px solid var(--border-strong);
+      border-radius: 10px;
+      background: var(--rose-soft);
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 0.84rem;
+      text-decoration: none;
+      box-shadow: 2px 2px 0 var(--border-strong);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .back-link:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--border-strong); }
+
+    .brand-title h1 { margin: 0; font-size: 1.15rem; font-weight: 800; letter-spacing: -0.02em; }
+    .brand-title p { margin: 0; font-size: 0.78rem; font-weight: 600; color: var(--ink-muted); }
+
+    .section-switch {
+      display: inline-flex;
+      background: var(--surface-soft);
+      border: 2px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 4px;
+      gap: 4px;
+    }
+    .section-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.14s ease;
+    }
+    .section-btn:hover { color: var(--ink); background: #e2e8f0; }
+    .section-btn.active {
+      background: var(--border-strong);
+      color: #ffffff;
+    }
+    .section-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      background: rgba(255,255,255,0.18);
+    }
+    .section-btn:not(.active) .section-num {
+      background: #e2e8f0;
+      color: var(--ink);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 22px 20px 48px;
+    }
+
+    /* Section Header */
+    .section-hero {
+      background: var(--surface);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      box-shadow: 4px 4px 0 var(--border-strong);
+      margin-bottom: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    .hero-copy h2 {
+      margin: 0 0 4px;
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+    }
+    .hero-copy p {
+      margin: 0;
+      color: var(--ink-muted);
+      font-size: 0.94rem;
+      font-weight: 500;
+      max-width: 780px;
+    }
+
+    .formula-strip {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .formula-chip {
+      background: var(--surface-soft);
+      border: 2px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .formula-chip .f-label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-subtle);
+      font-weight: 800;
+    }
+    .formula-chip .f-math {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius);
+      box-shadow: 4px 4px 0 var(--border-strong);
+      overflow: hidden;
+    }
+    .card-header {
+      padding: 14px 18px;
+      border-bottom: 2px solid var(--border-strong);
+      background: var(--surface-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .card-header h3 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+    }
+    .card-body { padding: 18px; }
+
+    /* Shape Selector Pills */
+    .shape-selector {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .shape-pill {
+      border: 2px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.86rem;
+      padding: 9px 15px;
+      border-radius: 11px;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 var(--border-strong);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.12s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .shape-pill:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 3px 3px 0 var(--border-strong);
+      background: var(--surface-warm);
+    }
+    .shape-pill.active {
+      background: var(--rose);
+      color: #ffffff;
+      transform: translate(1px, 1px);
+      box-shadow: 1px 1px 0 var(--border-strong);
+    }
+    .shape-pill .mini-icon {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    /* Section 1: Description Grid */
+    .desc-grid {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 980px) {
+      .desc-grid { grid-template-columns: 1fr; }
+    }
+
+    .diagram-stage {
+      background: #fdfcf9;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .diagram-stage svg {
+      width: 100%;
+      max-width: 320px;
+      height: auto;
+      display: block;
+    }
+    .diagram-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 8px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+    .legend-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .prop-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .prop-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink);
+      background: var(--surface-soft);
+      border: 1.5px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+    .prop-badge {
+      flex-shrink: 0;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 6px;
+      border: 1.5px solid var(--border-strong);
+    }
+    .badge-slope { background: var(--cobalt-soft); color: var(--cobalt-ink); }
+    .badge-length { background: var(--emerald-soft); color: var(--emerald-ink); }
+    .badge-mid { background: var(--violet-soft); color: var(--violet-ink); }
+    .badge-angle { background: var(--amber-soft); color: var(--amber-ink); }
+
+    /* Proof Blueprint Pathways */
+    .pathway-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .pathway-tab {
+      border: 2px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 7px 13px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+    .pathway-tab.active {
+      background: var(--cobalt);
+      color: #ffffff;
+    }
+
+    .blueprint-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .bp-step {
+      display: grid;
+      grid-template-columns: 34px 1fr;
+      gap: 12px;
+      align-items: start;
+      background: var(--surface-soft);
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 13px 14px;
+    }
+    .bp-num {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--border-strong);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .bp-content h4 {
+      margin: 0 0 3px;
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .bp-content p {
+      margin: 0 0 6px;
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+    .bp-formula {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: #ffffff;
+      border: 1.5px solid var(--border-strong);
+      padding: 4px 10px;
+      border-radius: 7px;
+      color: var(--ink);
+    }
+
+    .pitfall-box {
+      background: var(--amber-soft);
+      border: 2px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 13px 15px;
+      margin-bottom: 16px;
+    }
+    .pitfall-box strong {
+      display: block;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--amber-ink);
+      margin-bottom: 4px;
+    }
+    .pitfall-box p {
+      margin: 0;
+      font-size: 0.87rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 2px solid var(--border-strong);
+      background: var(--rose);
+      color: #ffffff;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.88rem;
+      padding: 10px 18px;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: 3px 3px 0 var(--border-strong);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .cta-btn:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--border-strong); }
+    .cta-btn.secondary {
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    /* Hierarchy Card */
+    .hierarchy-card {
+      margin-top: 22px;
+    }
+    .hierarchy-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 20px;
+      align-items: center;
+    }
+    @media (max-width: 900px) {
+      .hierarchy-grid { grid-template-columns: 1fr; }
+    }
+    .tree-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .tree-node {
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+    .tree-node:hover rect {
+      filter: brightness(0.95);
+    }
+    .summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+    .summary-table th, .summary-table td {
+      border: 1.5px solid var(--border-strong);
+      padding: 7px 9px;
+      text-align: center;
+    }
+    .summary-table th {
+      background: var(--surface-soft);
+      font-weight: 800;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .summary-table td:first-child {
+      text-align: left;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .summary-table tr.active-row td {
+      background: var(--rose-soft);
+    }
+    .check-yes { color: var(--emerald); font-weight: 800; }
+    .check-no { color: #94a3b8; font-weight: 700; }
+    .check-one { color: var(--amber-ink); font-weight: 800; }
+
+    /* Section 2: Coordinate Proof Visualizer */
+    .coord-layout {
+      display: grid;
+      grid-template-columns: 1.12fr 0.88fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 1080px) {
+      .coord-layout { grid-template-columns: 1fr; }
+    }
+
+    .preset-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+    .preset-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      margin-right: 4px;
+    }
+    .preset-btn {
+      border: 2px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: 6px 11px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .preset-btn:hover { background: var(--surface-warm); }
+    .preset-btn.active {
+      background: var(--border-strong);
+      color: #ffffff;
+    }
+
+    /* Graph Canvas */
+    .plane-wrap {
+      position: relative;
+      background: #ffffff;
+      border: 2px solid var(--border-strong);
+      border-radius: 12px;
+      overflow: hidden;
+      user-select: none;
+      touch-action: none;
+    }
+    #coord-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      cursor: default;
+    }
+    .vertex-handle {
+      cursor: grab;
+    }
+    .vertex-handle:active {
+      cursor: grabbing;
+    }
+
+    .plane-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px 14px;
+      background: var(--surface-soft);
+      border-top: 2px solid var(--border-strong);
+      align-items: center;
+      justify-content: space-between;
+    }
+    .layer-toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .toggle-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 2px solid var(--border-strong);
+      background: #ffffff;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      user-select: none;
+    }
+    .toggle-chip input { accent-color: var(--rose); margin: 0; cursor: pointer; }
+    .toggle-chip.active-slope { background: var(--cobalt-soft); border-color: var(--cobalt); color: var(--cobalt-ink); }
+    .toggle-chip.active-length { background: var(--emerald-soft); border-color: var(--emerald); color: var(--emerald-ink); }
+    .toggle-chip.active-diag { background: var(--violet-soft); border-color: var(--violet); color: var(--violet-ink); }
+    .toggle-chip.active-angle { background: var(--amber-soft); border-color: var(--amber); color: var(--amber-ink); }
+
+    /* Vertex Coordinate Inputs */
+    .vertex-inputs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+    @media (max-width: 640px) {
+      .vertex-inputs { grid-template-columns: repeat(2, 1fr); }
+    }
+    .v-input-card {
+      background: var(--surface-soft);
+      border: 2px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 9px 10px;
+    }
+    .v-input-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 800;
+      font-size: 0.82rem;
+      margin-bottom: 6px;
+    }
+    .v-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-strong);
+    }
+    .xy-pair {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .xy-pair label {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--ink-muted);
+    }
+    .xy-pair input {
+      width: 100%;
+      min-width: 0;
+      padding: 5px 6px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 7px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-align: center;
+      background: #ffffff;
+      color: var(--ink);
+    }
+    .xy-pair input:focus {
+      outline: none;
+      border-color: var(--rose);
+      box-shadow: 0 0 0 2px var(--rose-soft);
+    }
+
+    /* Live Classification Banner */
+    .verdict-banner {
+      border: 2px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      background: var(--emerald-soft);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .verdict-banner.warn { background: var(--amber-soft); }
+    .verdict-banner.invalid { background: var(--rose-soft); }
+    .verdict-eyebrow {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--emerald-ink);
+    }
+    .verdict-banner.warn .verdict-eyebrow { color: var(--amber-ink); }
+    .verdict-banner.invalid .verdict-eyebrow { color: var(--rose-ink); }
+    .verdict-title {
+      margin: 2px 0 3px;
+      font-size: 1.28rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .verdict-sub {
+      margin: 0;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    /* Proof Stepper */
+    .stepper-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .step-pills {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .step-pill {
+      border: 2px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.76rem;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .step-pill.active {
+      background: var(--border-strong);
+      color: #ffffff;
+    }
+
+    /* Proof Calculation Cards */
+    .proof-step-card {
+      border: 2px solid var(--border-strong);
+      border-radius: 12px;
+      background: var(--surface);
+      margin-bottom: 12px;
+      overflow: hidden;
+      transition: opacity 0.16s ease;
+    }
+    .proof-step-card.dimmed {
+      opacity: 0.35;
+    }
+    .proof-step-head {
+      padding: 9px 14px;
+      background: var(--surface-soft);
+      border-bottom: 1.5px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .proof-step-head h4 {
+      margin: 0;
+      font-size: 0.88rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .proof-step-body {
+      padding: 12px 14px;
+      font-size: 0.83rem;
+    }
+    .calc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    @media (max-width: 560px) {
+      .calc-grid { grid-template-columns: 1fr; }
+    }
+    .calc-row {
+      background: var(--surface-soft);
+      border: 1.5px solid #e2e8f0;
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      line-height: 1.45;
+    }
+    .calc-row .seg-name {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: 0.78rem;
+      display: block;
+      margin-bottom: 2px;
+    }
+    .calc-row .calc-res {
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .finding-line {
+      background: #f8fafc;
+      border-left: 4px solid var(--cobalt);
+      padding: 7px 10px;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-top: 6px;
+    }
+    .finding-line.emerald { border-left-color: var(--emerald); background: #f0fdf4; }
+    .finding-line.violet { border-left-color: var(--violet); background: #f5f3ff; }
+    .finding-line.amber { border-left-color: var(--amber); background: #fffbeb; }
+
+    .therefore-box {
+      background: #0f172a;
+      color: #f8fafc;
+      border: 2px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 0.88rem;
+      line-height: 1.55;
+    }
+    .therefore-box .th-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #fda4af;
+      display: block;
+      margin-bottom: 5px;
+    }
+    .therefore-box p {
+      margin: 0;
+      font-weight: 600;
+    }
+
+    .drag-hint {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <a href="index.html" class="back-link">← Learning Hub</a>
+        <div class="brand-title">
+          <h1>MPM2D Quadrilateral Proofs Studio</h1>
+          <p>Analytic Geometry · Visual Properties &amp; Step-by-Step Coordinate Proofs</p>
+        </div>
+      </div>
+
+      <nav class="section-switch" aria-label="Studio Sections">
+        <button id="tab-btn-guide" class="section-btn active" type="button" data-tab="guide">
+          <span class="section-num">1</span> Description &amp; Proof Guide
+        </button>
+        <button id="tab-btn-coord" class="section-btn" type="button" data-tab="coordinate">
+          <span class="section-num">2</span> Coordinate Proof Visualizer
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ===================================================== -->
+    <!-- SECTION 1: DESCRIPTION & PROOF GUIDE                  -->
+    <!-- ===================================================== -->
+    <section id="section-guide">
+      <div class="section-hero">
+        <div class="hero-copy">
+          <h2>1. How to Prove Each Quadrilateral (Description &amp; Strategy)</h2>
+          <p>Choose a quadrilateral below to see its defining geometric properties, which analytic geometry formulas to use, and the exact step-by-step proof blueprint expected in MPM2D.</p>
+        </div>
+        <div class="formula-strip" aria-label="Analytic Geometry Formulas">
+          <div class="formula-chip">
+            <span class="f-label">Slope (Parallel / 90°)</span>
+            <span class="f-math">m = (y₂ − y₁) / (x₂ − x₁)</span>
+          </div>
+          <div class="formula-chip">
+            <span class="f-label">Length (Distance)</span>
+            <span class="f-math">d = √((x₂ − x₁)² + (y₂ − y₁)²)</span>
+          </div>
+          <div class="formula-chip">
+            <span class="f-label">Midpoint (Bisectors)</span>
+            <span class="f-math">M = ((x₁+x₂)/2, (y₁+y₂)/2)</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="guide-shape-selector" class="shape-selector" role="tablist" aria-label="Select Quadrilateral"></div>
+
+      <div class="desc-grid">
+        <!-- Left: Visual Diagram + Properties -->
+        <div class="card">
+          <div class="card-header">
+            <h3 id="guide-shape-title">Parallelogram</h3>
+            <span id="guide-shape-tag" class="prop-badge badge-slope">2 Parallel Pairs</span>
+          </div>
+          <div class="card-body">
+            <div class="diagram-stage">
+              <svg id="guide-diagram-svg" viewBox="0 0 320 220" role="img" aria-label="Quadrilateral geometric diagram"></svg>
+              <div id="guide-diagram-legend" class="diagram-legend"></div>
+            </div>
+            <p id="guide-definition" style="margin: 0 0 12px; font-size: 0.9rem; font-weight: 600; color: var(--ink-muted);"></p>
+            <ul id="guide-properties-list" class="prop-list"></ul>
+          </div>
+        </div>
+
+        <!-- Right: Proof Blueprint -->
+        <div class="card">
+          <div class="card-header">
+            <h3>How to Prove It Using Coordinates</h3>
+            <span style="font-size: 0.78rem; font-weight: 700; color: var(--ink-muted);">Choose a valid MPM2D proof path</span>
+          </div>
+          <div class="card-body">
+            <div id="guide-pathway-tabs" class="pathway-tabs"></div>
+            <div id="guide-blueprint-steps" class="blueprint-steps"></div>
+            <div id="guide-pitfall-box" class="pitfall-box">
+              <strong>Watch Out — Common MPM2D Mistake</strong>
+              <p id="guide-pitfall-text"></p>
+            </div>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+              <button id="try-in-coord-btn" class="cta-btn" type="button">
+                Open This Shape in Coordinate Visualizer →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quadrilateral Hierarchy & Quick Comparison -->
+      <div class="card hierarchy-card">
+        <div class="card-header">
+          <h3>Quadrilateral Family Tree &amp; Quick Proof Checklist</h3>
+          <span style="font-size: 0.78rem; font-weight: 700; color: var(--ink-muted);">Click any shape in the tree or table to inspect its proof</span>
+        </div>
+        <div class="card-body">
+          <div class="hierarchy-grid">
+            <div>
+              <svg id="hierarchy-svg" class="tree-svg" viewBox="0 0 560 280" role="img" aria-label="Quadrilateral family hierarchy"></svg>
+            </div>
+            <div style="overflow-x: auto;">
+              <table class="summary-table" id="summary-table">
+                <thead>
+                  <tr>
+                    <th>Shape</th>
+                    <th>Parallel Pairs</th>
+                    <th>Equal Sides</th>
+                    <th>90° Corners</th>
+                    <th>Diagonals</th>
+                  </tr>
+                </thead>
+                <tbody id="summary-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- SECTION 2: COORDINATE PROOF VISUALIZER                -->
+    <!-- ===================================================== -->
+    <section id="section-coordinate" class="hidden">
+      <div class="section-hero">
+        <div class="hero-copy">
+          <h2>2. Use Coordinates — Interactive Proof Visualizer</h2>
+          <p>Load a classic tilted MPM2D example, drag vertices <strong>A, B, C, D</strong> on the Cartesian grid, or enter your own coordinates. Watch the slope triangles, side lengths, diagonals, and full coordinate proof update live.</p>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button id="btn-back-to-guide" class="cta-btn secondary" type="button">← Review Shape Description</button>
+        </div>
+      </div>
+
+      <div class="preset-bar">
+        <span class="preset-label">Load MPM2D Preset:</span>
+        <div id="coord-preset-buttons" style="display: flex; flex-wrap: wrap; gap: 7px;"></div>
+      </div>
+
+      <div class="coord-layout">
+        <!-- Left Column: Interactive Cartesian Plane + Vertex Controls -->
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <h3>Cartesian Plane (Drag A, B, C, D)</h3>
+              <span class="drag-hint">Snap to integer grid · (−8 to 8)</span>
+            </div>
+            <div class="plane-wrap">
+              <svg id="coord-svg" viewBox="0 0 560 560" role="img" aria-label="Interactive Cartesian plane with quadrilateral ABCD"></svg>
+              <div class="plane-toolbar">
+                <div class="layer-toggles">
+                  <label class="toggle-chip active-slope" id="chip-slopes">
+                    <input type="checkbox" id="toggle-slopes" checked> Slopes (Δy/Δx)
+                  </label>
+                  <label class="toggle-chip active-length" id="chip-lengths">
+                    <input type="checkbox" id="toggle-lengths" checked> Side Lengths
+                  </label>
+                  <label class="toggle-chip active-diag" id="chip-diagonals">
+                    <input type="checkbox" id="toggle-diagonals" checked> Diagonals &amp; Midpoints
+                  </label>
+                  <label class="toggle-chip active-angle" id="chip-angles">
+                    <input type="checkbox" id="toggle-angles" checked> 90° Markers
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Coordinate Inputs -->
+          <div class="vertex-inputs" aria-label="Vertex Coordinates">
+            <div class="v-input-card">
+              <div class="v-input-head"><span class="v-dot" style="background:#e11d48;"></span> Vertex A</div>
+              <div class="xy-pair">
+                <label for="ax">x</label><input id="ax" type="number" min="-8" max="8" step="1">
+                <label for="ay">y</label><input id="ay" type="number" min="-8" max="8" step="1">
+              </div>
+            </div>
+            <div class="v-input-card">
+              <div class="v-input-head"><span class="v-dot" style="background:#2563eb;"></span> Vertex B</div>
+              <div class="xy-pair">
+                <label for="bx">x</label><input id="bx" type="number" min="-8" max="8" step="1">
+                <label for="by">y</label><input id="by" type="number" min="-8" max="8" step="1">
+              </div>
+            </div>
+            <div class="v-input-card">
+              <div class="v-input-head"><span class="v-dot" style="background:#059669;"></span> Vertex C</div>
+              <div class="xy-pair">
+                <label for="cx">x</label><input id="cx" type="number" min="-8" max="8" step="1">
+                <label for="cy">y</label><input id="cy" type="number" min="-8" max="8" step="1">
+              </div>
+            </div>
+            <div class="v-input-card">
+              <div class="v-input-head"><span class="v-dot" style="background:#d97706;"></span> Vertex D</div>
+              <div class="xy-pair">
+                <label for="dx">x</label><input id="dx" type="number" min="-8" max="8" step="1">
+                <label for="dy">y</label><input id="dy" type="number" min="-8" max="8" step="1">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Live Classification & Step-by-Step Coordinate Proof -->
+        <div>
+          <div id="verdict-banner" class="verdict-banner">
+            <div>
+              <span class="verdict-eyebrow" id="verdict-eyebrow">Proven Classification</span>
+              <h3 class="verdict-title" id="verdict-title">Square</h3>
+              <p class="verdict-sub" id="verdict-sub">All 4 sides are equal and adjacent sides are perpendicular.</p>
+            </div>
+          </div>
+
+          <div class="stepper-controls">
+            <span style="font-size: 0.78rem; font-weight: 800; text-transform: uppercase; color: var(--ink-muted);">Focus Proof Step:</span>
+            <div class="step-pills" id="proof-step-pills">
+              <button class="step-pill active" type="button" data-step="all">All Steps</button>
+              <button class="step-pill" type="button" data-step="1">1. Slopes</button>
+              <button class="step-pill" type="button" data-step="2">2. Lengths</button>
+              <button class="step-pill" type="button" data-step="3">3. Diagonals</button>
+              <button class="step-pill" type="button" data-step="4">4. Therefore</button>
+            </div>
+          </div>
+
+          <!-- Step 1: Slopes -->
+          <div class="proof-step-card" id="proof-card-1">
+            <div class="proof-step-head">
+              <h4><span class="prop-badge badge-slope">Step 1</span> Slopes of Sides (Parallel &amp; Perpendicular)</h4>
+            </div>
+            <div class="proof-step-body" id="proof-slopes-body"></div>
+          </div>
+
+          <!-- Step 2: Lengths -->
+          <div class="proof-step-card" id="proof-card-2">
+            <div class="proof-step-head">
+              <h4><span class="prop-badge badge-length">Step 2</span> Lengths of Sides (Distance Formula)</h4>
+            </div>
+            <div class="proof-step-body" id="proof-lengths-body"></div>
+          </div>
+
+          <!-- Step 3: Diagonals -->
+          <div class="proof-step-card" id="proof-card-3">
+            <div class="proof-step-head">
+              <h4><span class="prop-badge badge-mid">Step 3</span> Diagonals AC &amp; BD (Midpoints, Lengths &amp; Slopes)</h4>
+            </div>
+            <div class="proof-step-body" id="proof-diagonals-body"></div>
+          </div>
+
+          <!-- Step 4: Concluding Statement -->
+          <div class="therefore-box" id="proof-card-4">
+            <span class="th-label">Step 4 · Formal MPM2D Concluding Statement</span>
+            <p id="proof-therefore-text"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================
+    // 1. QUADRILATERAL CURRICULUM DATA (MPM2D ANALYTIC GEOMETRY)
+    // =========================================================
+    const SHAPES = [
+      {
+        id: 'parallelogram',
+        name: 'Parallelogram',
+        tag: '2 Parallel Pairs',
+        badgeClass: 'badge-slope',
+        definition: 'A quadrilateral with both pairs of opposite sides parallel. Opposite sides are equal in length, and the diagonals bisect each other.',
+        properties: [
+          { badge: 'Slope', cls: 'badge-slope', text: 'Opposite sides are parallel: m(AB) = m(CD) and m(BC) = m(DA).' },
+          { badge: 'Length', cls: 'badge-length', text: 'Opposite sides are equal in length: AB = CD and BC = DA.' },
+          { badge: 'Midpoint', cls: 'badge-mid', text: 'Diagonals bisect each other: Midpoint(AC) = Midpoint(BD).' }
+        ],
+        pathways: [
+          {
+            label: 'Method A: Slopes (Fastest)',
+            steps: [
+              { title: 'Find slopes of all 4 sides', desc: 'Use the slope formula on AB, BC, CD, and DA.', formula: 'm = (y₂ − y₁) / (x₂ − x₁)' },
+              { title: 'Compare opposite sides', desc: 'Verify both opposite pairs have equal slopes: m(AB) = m(CD) and m(BC) = m(DA).', formula: 'AB ∥ CD  and  BC ∥ DA' },
+              { title: 'Write concluding statement', desc: 'State that since both pairs of opposite sides are parallel, ABCD is a parallelogram.', formula: '∴ ABCD is a parallelogram.' }
+            ]
+          },
+          {
+            label: 'Method B: Midpoints of Diagonals',
+            steps: [
+              { title: 'Find midpoint of diagonal AC', desc: 'Average the x-coordinates and y-coordinates of A and C.', formula: 'M_AC = ((x_A + x_C)/2, (y_A + y_C)/2)' },
+              { title: 'Find midpoint of diagonal BD', desc: 'Average the x-coordinates and y-coordinates of B and D.', formula: 'M_BD = ((x_B + x_D)/2, (y_B + y_D)/2)' },
+              { title: 'Compare midpoints', desc: 'If M_AC = M_BD, the diagonals bisect each other, which proves ABCD is a parallelogram!', formula: 'M_AC = M_BD ⇒ Parallelogram' }
+            ]
+          },
+          {
+            label: 'Method C: Side Lengths',
+            steps: [
+              { title: 'Calculate all 4 side lengths', desc: 'Use the distance formula for AB, BC, CD, and DA (keep exact radicals).', formula: 'd = √((x₂ − x₁)² + (y₂ − y₁)²)' },
+              { title: 'Compare opposite sides', desc: 'Verify AB = CD and BC = DA.', formula: 'AB = CD  and  BC = DA' },
+              { title: 'Conclude', desc: 'A quadrilateral with both pairs of opposite sides equal is a parallelogram.', formula: '∴ ABCD is a parallelogram.' }
+            ]
+          }
+        ],
+        pitfall: 'Showing only ONE pair of opposite sides is parallel only proves it is at least a trapezoid — you must check BOTH pairs of opposite sides (or show both diagonals share the same midpoint).',
+        tableRow: { parallel: '2 pairs', sides: 'Opp. equal', angles: 'No*', diags: 'Bisect' },
+        preset: { A: [-5, -2], B: [1, -3], C: [5, 2], D: [-1, 3] },
+        diagram: {
+          pts: [[75, 165], [220, 165], [255, 65], [110, 65]],
+          parallelPairs: [[0, 2], [1, 3]],
+          equalPairs: [[0, 2], [1, 3]],
+          rightAngles: [],
+          diagonals: true,
+          diagBisect: true,
+          diagPerp: false
+        }
+      },
+      {
+        id: 'rectangle',
+        name: 'Rectangle',
+        tag: 'Parallelogram + 90°',
+        badgeClass: 'badge-angle',
+        definition: 'A parallelogram with four 90° right angles. Opposite sides are parallel and equal, adjacent sides are perpendicular, and diagonals are equal in length.',
+        properties: [
+          { badge: 'Slope', cls: 'badge-slope', text: 'Opposite sides are parallel: m(AB) = m(CD) and m(BC) = m(DA).' },
+          { badge: '90° Angle', cls: 'badge-angle', text: 'Adjacent sides are perpendicular (negative reciprocals): m(AB) × m(BC) = −1.' },
+          { badge: 'Diagonals', cls: 'badge-mid', text: 'Diagonals bisect each other AND have equal length: M(AC) = M(BD) and AC = BD.' }
+        ],
+        pathways: [
+          {
+            label: 'Method A: Slopes Only (Recommended)',
+            steps: [
+              { title: 'Find slopes of all 4 sides', desc: 'Compute m(AB), m(BC), m(CD), and m(DA) as simplified fractions.', formula: 'm = (y₂ − y₁) / (x₂ − x₁)' },
+              { title: 'Prove it is a parallelogram', desc: 'Show opposite sides have equal slopes: m(AB) = m(CD) and m(BC) = m(DA).', formula: 'AB ∥ CD  and  BC ∥ DA' },
+              { title: 'Prove 90° corner', desc: 'Show adjacent slopes are negative reciprocals (product = −1, or horizontal ⊥ vertical).', formula: 'm(AB) × m(BC) = −1 ⇒ ∠B = 90°' },
+              { title: 'Check it is not a square (if needed)', desc: 'If asked to show it is a non-square rectangle, show adjacent side lengths are unequal (AB ≠ BC).', formula: '∴ ABCD is a rectangle.' }
+            ]
+          },
+          {
+            label: 'Method B: Diagonals (Midpoints + Length)',
+            steps: [
+              { title: 'Show diagonals bisect each other', desc: 'Calculate M(AC) and M(BD) and show they are identical (proves parallelogram).', formula: 'M_AC = M_BD' },
+              { title: 'Show diagonals are equal in length', desc: 'Use the distance formula to verify AC = BD.', formula: 'AC = BD ⇒ Rectangle' },
+              { title: 'Conclude', desc: 'A parallelogram whose diagonals are equal in length must be a rectangle.', formula: '∴ ABCD is a rectangle.' }
+            ]
+          }
+        ],
+        pitfall: 'Checking only ONE right angle is NOT enough — you must also prove the shape is a parallelogram (opposite sides parallel, or diagonals bisect each other).',
+        tableRow: { parallel: '2 pairs', sides: 'Opp. equal', angles: 'All 90°', diags: 'Bisect & =' },
+        preset: { A: [-5, -1], B: [1, -4], C: [3, 0], D: [-3, 3] },
+        diagram: {
+          pts: [[65, 165], [255, 165], [255, 65], [65, 65]],
+          parallelPairs: [[0, 2], [1, 3]],
+          equalPairs: [[0, 2], [1, 3]],
+          rightAngles: [0, 1, 2, 3],
+          diagonals: true,
+          diagBisect: true,
+          diagPerp: false
+        }
+      },
+      {
+        id: 'rhombus',
+        name: 'Rhombus',
+        tag: '4 Equal Sides',
+        badgeClass: 'badge-length',
+        definition: 'A parallelogram with all four sides equal in length. Its diagonals bisect each other at 90° (perpendicular bisectors).',
+        properties: [
+          { badge: 'Length', cls: 'badge-length', text: 'All 4 sides have the exact same length: AB = BC = CD = DA.' },
+          { badge: 'Slope', cls: 'badge-slope', text: 'Opposite sides are parallel: m(AB) = m(CD) and m(BC) = m(DA).' },
+          { badge: 'Diagonals', cls: 'badge-mid', text: 'Diagonals bisect each other at 90°: M(AC) = M(BD) and m(AC) × m(BD) = −1.' }
+        ],
+        pathways: [
+          {
+            label: 'Method A: 4 Equal Lengths (Fastest)',
+            steps: [
+              { title: 'Calculate all 4 side lengths', desc: 'Use the distance formula on AB, BC, CD, and DA. Keep answers as exact square roots.', formula: 'd = √((x₂ − x₁)² + (y₂ − y₁)²)' },
+              { title: 'Show all 4 lengths are equal', desc: 'Verify AB = BC = CD = DA. Four equal sides automatically guarantee a rhombus!', formula: 'AB = BC = CD = DA' },
+              { title: 'Optional: Verify not a square', desc: 'Check adjacent slopes m(AB) × m(BC) ≠ −1 to confirm the corners are not 90°.', formula: '∴ ABCD is a rhombus.' }
+            ]
+          },
+          {
+            label: 'Method B: Perpendicular Bisecting Diagonals',
+            steps: [
+              { title: 'Show diagonals share a midpoint', desc: 'Compute M(AC) and M(BD) and show M(AC) = M(BD) (proves parallelogram).', formula: 'M_AC = M_BD' },
+              { title: 'Show diagonals are perpendicular', desc: 'Compute m(AC) and m(BD) and show their product is −1 (or vertical ⊥ horizontal).', formula: 'm(AC) × m(BD) = −1 ⇒ AC ⊥ BD' },
+              { title: 'Conclude', desc: 'A parallelogram with perpendicular diagonals is a rhombus.', formula: '∴ ABCD is a rhombus.' }
+            ]
+          }
+        ],
+        pitfall: 'Do NOT just show the diagonals are perpendicular — a kite also has perpendicular diagonals! You must ALSO show they bisect each other (same midpoint), or simply show all 4 side lengths are equal.',
+        tableRow: { parallel: '2 pairs', sides: 'All 4 equal', angles: 'No*', diags: 'Bisect & ⊥' },
+        preset: { A: [-5, 0], B: [-1, -3], C: [3, 0], D: [-1, 3] },
+        diagram: {
+          pts: [[65, 115], [160, 175], [255, 115], [160, 55]],
+          parallelPairs: [[0, 2], [1, 3]],
+          equalAll: true,
+          rightAngles: [],
+          diagonals: true,
+          diagBisect: true,
+          diagPerp: true
+        }
+      },
+      {
+        id: 'square',
+        name: 'Square',
+        tag: '4 Equal Sides + 90°',
+        badgeClass: 'badge-mid',
+        definition: 'Both a rectangle AND a rhombus: all four sides are equal in length AND all four angles are 90°. Its diagonals bisect each other, are equal, and are perpendicular.',
+        properties: [
+          { badge: 'Length', cls: 'badge-length', text: 'All 4 sides are equal: AB = BC = CD = DA (proves Rhombus).' },
+          { badge: '90° Angle', cls: 'badge-angle', text: 'Adjacent sides are perpendicular: m(AB) × m(BC) = −1 (proves Rectangle).' },
+          { badge: 'Diagonals', cls: 'badge-mid', text: 'Diagonals share the same midpoint, are equal (AC = BD), and perpendicular (AC ⊥ BD).' }
+        ],
+        pathways: [
+          {
+            label: 'Method A: 4 Equal Sides + One 90° Angle',
+            steps: [
+              { title: 'Calculate all 4 side lengths', desc: 'Use the distance formula to prove AB = BC = CD = DA (this proves it is a rhombus).', formula: 'AB = BC = CD = DA' },
+              { title: 'Check one pair of adjacent slopes', desc: 'Find m(AB) and m(BC) and show they are negative reciprocals (m₁ × m₂ = −1).', formula: 'm(AB) × m(BC) = −1 ⇒ ∠B = 90°' },
+              { title: 'Conclude', desc: 'A rhombus with a 90° angle has four 90° angles, so it is a square!', formula: '∴ ABCD is a square.' }
+            ]
+          },
+          {
+            label: 'Method B: Diagonals (3 Checks)',
+            steps: [
+              { title: 'Same Midpoint', desc: 'Show M(AC) = M(BD) → diagonals bisect each other (Parallelogram).', formula: 'M_AC = M_BD' },
+              { title: 'Equal Lengths', desc: 'Show AC = BD → diagonals are equal (Rectangle).', formula: 'AC = BD' },
+              { title: 'Perpendicular Slopes', desc: 'Show m(AC) × m(BD) = −1 → diagonals meet at 90° (Rhombus).', formula: 'AC ⊥ BD ⇒ Square!' }
+            ]
+          }
+        ],
+        pitfall: 'Showing 4 equal sides only proves a rhombus; showing 4 right angles only proves a rectangle. To prove a SQUARE, you must combine BOTH properties (length + 90° angle, or all 3 diagonal checks).',
+        tableRow: { parallel: '2 pairs', sides: 'All 4 equal', angles: 'All 90°', diags: 'Bisect, =, ⊥' },
+        preset: { A: [-3, -1], B: [1, -4], C: [4, 0], D: [0, 3] },
+        diagram: {
+          pts: [[95, 175], [225, 175], [225, 45], [95, 45]],
+          parallelPairs: [[0, 2], [1, 3]],
+          equalAll: true,
+          rightAngles: [0, 1, 2, 3],
+          diagonals: true,
+          diagBisect: true,
+          diagPerp: true
+        }
+      },
+      {
+        id: 'trapezoid',
+        name: 'Trapezoid',
+        tag: 'Exactly 1 Parallel Pair',
+        badgeClass: 'badge-slope',
+        definition: 'A quadrilateral with exactly ONE pair of opposite sides parallel (called the bases). The other two sides (the legs) are NOT parallel.',
+        properties: [
+          { badge: 'Slope', cls: 'badge-slope', text: 'One pair of opposite sides has equal slopes (parallel): e.g. m(AB) = m(CD).' },
+          { badge: 'Slope', cls: 'badge-slope', text: 'The other pair has DIFFERENT slopes (not parallel): m(BC) ≠ m(DA).' }
+        ],
+        pathways: [
+          {
+            label: 'Standard Method: Slopes of All 4 Sides',
+            steps: [
+              { title: 'Calculate all 4 side slopes', desc: 'Find m(AB), m(BC), m(CD), and m(DA).', formula: 'm = (y₂ − y₁) / (x₂ − x₁)' },
+              { title: 'Confirm ONE parallel pair', desc: 'Show one pair of opposite sides has equal slopes.', formula: 'm(AB) = m(CD) ⇒ AB ∥ CD' },
+              { title: 'Confirm the other pair is NOT parallel', desc: 'Show the remaining opposite pair has unequal slopes so it is not a parallelogram.', formula: 'm(BC) ≠ m(DA) ⇒ BC ∦ DA' }
+            ]
+          }
+        ],
+        pitfall: 'Students often stop after finding ONE pair of parallel sides! You must ALSO check the other pair of opposite sides to confirm their slopes are NOT equal (otherwise it could be a parallelogram).',
+        tableRow: { parallel: '1 pair', sides: 'Varies', angles: 'No', diags: 'None' },
+        preset: { A: [-5, -2], B: [4, -2], C: [2, 3], D: [-2, 3] },
+        diagram: {
+          pts: [[55, 165], [265, 165], [220, 65], [105, 65]],
+          parallelPairs: [[0, 2]],
+          equalPairs: [],
+          rightAngles: [],
+          diagonals: false,
+          diagBisect: false,
+          diagPerp: false
+        }
+      },
+      {
+        id: 'iso-trapezoid',
+        name: 'Isosceles Trapezoid',
+        tag: '1 Parallel Pair + Equal Legs',
+        badgeClass: 'badge-length',
+        definition: 'A trapezoid whose two non-parallel legs are equal in length. Its diagonals are also equal in length.',
+        properties: [
+          { badge: 'Slope', cls: 'badge-slope', text: 'Exactly one pair of opposite sides is parallel (equal slopes), and the other pair is not.' },
+          { badge: 'Length', cls: 'badge-length', text: 'The two non-parallel legs have equal length: BC = DA.' },
+          { badge: 'Diagonals', cls: 'badge-mid', text: 'Diagonals are equal in length (AC = BD), though they do not bisect each other.' }
+        ],
+        pathways: [
+          {
+            label: 'Standard Method: Slopes + Leg Lengths',
+            steps: [
+              { title: 'Prove it is a trapezoid (Slopes)', desc: 'Show one pair of opposite sides is parallel and the other pair is NOT parallel.', formula: 'm(AB) = m(CD),  m(BC) ≠ m(DA)' },
+              { title: 'Compare the non-parallel legs (Length)', desc: 'Use the distance formula on the two non-parallel legs and show they are equal.', formula: 'BC = DA' },
+              { title: 'Conclude', desc: 'State both results clearly in your therefore statement.', formula: '∴ ABCD is an isosceles trapezoid.' }
+            ]
+          }
+        ],
+        pitfall: 'Make sure you compare the lengths of the NON-PARALLEL legs, not the parallel bases!',
+        tableRow: { parallel: '1 pair', sides: 'Legs equal', angles: 'No', diags: 'Equal' },
+        preset: { A: [-5, -2], B: [5, -2], C: [3, 3], D: [-3, 3] },
+        diagram: {
+          pts: [[60, 165], [260, 165], [220, 65], [100, 65]],
+          parallelPairs: [[0, 2]],
+          equalPairs: [[1, 3]],
+          rightAngles: [],
+          diagonals: true,
+          diagBisect: false,
+          diagPerp: false
+        }
+      },
+      {
+        id: 'kite',
+        name: 'Kite',
+        tag: '2 Adjacent Equal Pairs',
+        badgeClass: 'badge-length',
+        definition: 'A quadrilateral with two distinct pairs of adjacent sides equal in length. Its diagonals are perpendicular, and one diagonal bisects the other.',
+        properties: [
+          { badge: 'Length', cls: 'badge-length', text: 'Two pairs of ADJACENT sides are equal: e.g. AB = AD and BC = CD (with AB ≠ BC).' },
+          { badge: 'Diagonals', cls: 'badge-mid', text: 'Diagonals are perpendicular: m(AC) × m(BD) = −1.' }
+        ],
+        pathways: [
+          {
+            label: 'Standard Method: Side Lengths',
+            steps: [
+              { title: 'Calculate all 4 side lengths', desc: 'Use the distance formula on AB, BC, CD, and DA.', formula: 'd = √((x₂ − x₁)² + (y₂ − y₁)²)' },
+              { title: 'Identify 2 adjacent equal pairs', desc: 'Show two pairs of touching (adjacent) sides are equal, e.g. AB = DA and BC = CD.', formula: 'AB = DA  and  BC = CD' },
+              { title: 'Bonus check: Perpendicular diagonals', desc: 'Verify m(AC) × m(BD) = −1 to confirm the diagonals cross at 90°.', formula: '∴ ABCD is a kite.' }
+            ]
+          }
+        ],
+        pitfall: 'Opposite sides equal gives a parallelogram, whereas ADJACENT (touching) sides equal gives a kite. Always check which vertices are shared!',
+        tableRow: { parallel: '0 pairs', sides: '2 adj. pairs', angles: 'No', diags: 'Perp. (⊥)' },
+        preset: { A: [0, 5], B: [3, 1], C: [0, -5], D: [-3, 1] },
+        diagram: {
+          pts: [[160, 35], [235, 95], [160, 190], [85, 95]],
+          parallelPairs: [],
+          equalPairs: [[0, 3], [1, 2]],
+          rightAngles: [],
+          diagonals: true,
+          diagBisect: false,
+          diagPerp: true
+        }
+      }
+    ];
+
+    // =========================================================
+    // 2. EXACT ARITHMETIC & GEOMETRY HELPERS
+    // =========================================================
+    function gcd(a, b) {
+      a = Math.abs(Math.round(a));
+      b = Math.abs(Math.round(b));
+      while (b !== 0) { const t = b; b = a % b; a = t; }
+      return a || 1;
+    }
+
+    function simplifyFrac(num, den) {
+      if (den === 0) return { undef: true, num: 1, den: 0, text: 'undefined' };
+      if (num === 0) return { undef: false, num: 0, den: 1, text: '0' };
+      const sign = (num * den < 0) ? -1 : 1;
+      const g = gcd(num, den);
+      const n = sign * Math.abs(num) / g;
+      const d = Math.abs(den) / g;
+      return { undef: false, num: n, den: d, text: d === 1 ? `${n}` : `${n}/${d}` };
+    }
+
+    function slopesEqual(s1, s2) {
+      if (s1.undef && s2.undef) return true;
+      if (s1.undef || s2.undef) return false;
+      return s1.num * s2.den === s2.num * s1.den;
+    }
+
+    function slopesPerp(s1, s2) {
+      if (s1.undef && !s2.undef && s2.num === 0) return true;
+      if (s2.undef && !s1.undef && s1.num === 0) return true;
+      if (s1.undef || s2.undef) return false;
+      return (s1.num * s2.num) === -(s1.den * s2.den);
+    }
+
+    function simplifyRadical(n) {
+      if (n === 0) return { exact: '0', dec: '0', raw: '√0' };
+      let outside = 1;
+      let inside = n;
+      for (let f = 2; f * f <= inside; f++) {
+        while (inside % (f * f) === 0) {
+          outside *= f;
+          inside /= (f * f);
+        }
+      }
+      const dec = Math.sqrt(n).toFixed(2);
+      if (inside === 1) return { exact: `${outside}`, dec: `${outside}`, raw: `√${n}` };
+      if (outside === 1) return { exact: `√${inside}`, dec, raw: `√${n}` };
+      return { exact: `${outside}√${inside}`, dec, raw: `√${n}` };
+    }
+
+    function formatHalf(sum) {
+      if (sum % 2 === 0) return `${sum / 2}`;
+      return `${sum}/2`;
+    }
+
+    function midpointInfo(p1, p2) {
+      const sx = p1[0] + p2[0];
+      const sy = p1[1] + p2[1];
+      return {
+        sx, sy,
+        x: sx / 2, y: sy / 2,
+        text: `(${formatHalf(sx)}, ${formatHalf(sy)})`
+      };
+    }
+
+    function segInfo(p1, p2, name) {
+      const dx = p2[0] - p1[0];
+      const dy = p2[1] - p1[1];
+      const d2 = dx * dx + dy * dy;
+      const slope = simplifyFrac(dy, dx);
+      const rad = simplifyRadical(d2);
+      return { name, p1, p2, dx, dy, d2, slope, rad };
+    }
+
+    function cross(o, a, b) {
+      return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+    }
+
+    function segmentsIntersectStrict(p1, p2, p3, p4) {
+      const d1 = cross(p3, p4, p1);
+      const d2 = cross(p3, p4, p2);
+      const d3 = cross(p1, p2, p3);
+      const d4 = cross(p1, p2, p4);
+      if (((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0))) {
+        return true;
+      }
+      return false;
+    }
+
+    function analyzeQuad(pts) {
+      const [A, B, C, D] = pts;
+      const AB = segInfo(A, B, 'AB');
+      const BC = segInfo(B, C, 'BC');
+      const CD = segInfo(C, D, 'CD');
+      const DA = segInfo(D, A, 'DA');
+      const AC = segInfo(A, C, 'AC');
+      const BD = segInfo(B, D, 'BD');
+      const mAC = midpointInfo(A, C);
+      const mBD = midpointInfo(B, D);
+
+      const zeroSide = [AB, BC, CD, DA].some(s => s.d2 === 0);
+      const cA = cross(D, A, B);
+      const cB = cross(A, B, C);
+      const cC = cross(B, C, D);
+      const cD = cross(C, D, A);
+      const hasCollinear = (cA === 0 || cB === 0 || cC === 0 || cD === 0);
+      const selfIntersects = segmentsIntersectStrict(A, B, C, D) || segmentsIntersectStrict(B, C, D, A);
+      const invalid = zeroSide || hasCollinear || selfIntersects;
+
+      const abParCd = slopesEqual(AB.slope, CD.slope);
+      const bcParDa = slopesEqual(BC.slope, DA.slope);
+      const parallelCount = (abParCd ? 1 : 0) + (bcParDa ? 1 : 0);
+
+      const rA = slopesPerp(DA.slope, AB.slope);
+      const rB = slopesPerp(AB.slope, BC.slope);
+      const rC = slopesPerp(BC.slope, CD.slope);
+      const rD = slopesPerp(CD.slope, DA.slope);
+      const rightAngles = [rA, rB, rC, rD];
+      const allRight = rA && rB && rC && rD;
+
+      const allSidesEqual = (AB.d2 === BC.d2 && BC.d2 === CD.d2 && CD.d2 === DA.d2);
+      const oppSidesEqual = (AB.d2 === CD.d2 && BC.d2 === DA.d2);
+      const kitePair1 = (AB.d2 === DA.d2 && BC.d2 === CD.d2 && AB.d2 !== BC.d2);
+      const kitePair2 = (AB.d2 === BC.d2 && CD.d2 === DA.d2 && AB.d2 !== CD.d2);
+      const isKite = kitePair1 || kitePair2;
+
+      const diagBisect = (mAC.sx === mBD.sx && mAC.sy === mBD.sy);
+      const diagEqual = (AC.d2 === BD.d2);
+      const diagPerp = slopesPerp(AC.slope, BD.slope);
+
+      let typeId = 'general';
+      let title = 'General Quadrilateral';
+      let subtitle = 'No special parallel or symmetry classification holds for these coordinates.';
+      let tone = 'warn';
+      let therefore = '';
+
+      if (invalid) {
+        typeId = 'invalid';
+        tone = 'invalid';
+        if (zeroSide) {
+          title = 'Degenerate (Overlapping Vertices)';
+          subtitle = 'Two vertices are at the same point. Drag a vertex to form 4 distinct corners.';
+          therefore = 'Cannot form a quadrilateral because two or more vertices coincide.';
+        } else if (selfIntersects) {
+          title = 'Self-Intersecting (Bowtie) Polygon';
+          subtitle = 'Opposite edges cross each other. Vertices must be ordered clockwise or counter-clockwise around the perimeter (A → B → C → D).';
+          therefore = 'ABCD is self-intersecting (sides cross), so it is not a simple quadrilateral. Reorder or drag vertices so A → B → C → D goes around the boundary.';
+        } else {
+          title = 'Degenerate (3 Collinear Vertices)';
+          subtitle = 'Three vertices lie on the same straight line, forming a triangle instead of a quadrilateral.';
+          therefore = 'Three vertices are collinear (equal slopes on consecutive sides), so ABCD does not form a valid quadrilateral.';
+        }
+      } else if (parallelCount === 2 && allSidesEqual && allRight) {
+        typeId = 'square';
+        title = 'Square';
+        subtitle = 'All 4 sides are equal AND adjacent sides are perpendicular (90°).';
+        tone = 'ok';
+        therefore = `Since AB = BC = CD = DA = ${AB.rad.exact} (all four sides are equal) and m(AB) × m(BC) proves AB ⊥ BC (90° interior angles), therefore quadrilateral ABCD is a square. (Also confirmed by diagonals: M_AC = M_BD = ${mAC.text}, AC = BD = ${AC.rad.exact}, and AC ⊥ BD.)`;
+      } else if (parallelCount === 2 && allRight) {
+        typeId = 'rectangle';
+        title = 'Rectangle';
+        subtitle = 'Both pairs of opposite sides are parallel AND adjacent sides meet at 90° (with unequal adjacent sides).';
+        tone = 'ok';
+        therefore = `Since m(AB) = m(CD) = ${AB.slope.text} and m(BC) = m(DA) = ${BC.slope.text}, both pairs of opposite sides are parallel (parallelogram). Furthermore, AB ⊥ BC creates 90° angles, and AB (${AB.rad.exact}) ≠ BC (${BC.rad.exact}), therefore quadrilateral ABCD is a rectangle.`;
+      } else if (parallelCount === 2 && allSidesEqual) {
+        typeId = 'rhombus';
+        title = 'Rhombus';
+        subtitle = 'All 4 sides have equal length (and diagonals bisect each other at 90°), with non-90° corners.';
+        tone = 'ok';
+        therefore = `Since AB = BC = CD = DA = ${AB.rad.exact}, all four sides are equal in length (and diagonals bisect each other at M = ${mAC.text} with AC ⊥ BD). Because adjacent sides are not perpendicular, therefore quadrilateral ABCD is a rhombus.`;
+      } else if (parallelCount === 2) {
+        typeId = 'parallelogram';
+        title = 'Parallelogram';
+        subtitle = 'Both pairs of opposite sides are parallel and equal in length, and diagonals share the same midpoint.';
+        tone = 'ok';
+        therefore = `Since m(AB) = m(CD) = ${AB.slope.text} and m(BC) = m(DA) = ${BC.slope.text}, both pairs of opposite sides are parallel (also M_AC = M_BD = ${mAC.text}). Since adjacent sides are neither equal nor perpendicular, therefore quadrilateral ABCD is a parallelogram.`;
+      } else if (parallelCount === 1) {
+        const legsEqual = abParCd ? (BC.d2 === DA.d2) : (AB.d2 === CD.d2);
+        const parText = abParCd ? `AB ∥ CD (slope ${AB.slope.text}) while BC ∦ DA` : `BC ∥ DA (slope ${BC.slope.text}) while AB ∦ CD`;
+        if (legsEqual) {
+          typeId = 'iso-trapezoid';
+          title = 'Isosceles Trapezoid';
+          subtitle = 'Exactly one pair of opposite sides is parallel AND the non-parallel legs have equal length.';
+          tone = 'ok';
+          const legText = abParCd ? `BC = DA = ${BC.rad.exact}` : `AB = CD = ${AB.rad.exact}`;
+          therefore = `Since ${parText}, ABCD has exactly one pair of parallel sides (trapezoid). Because the non-parallel legs are equal (${legText}), therefore quadrilateral ABCD is an isosceles trapezoid.`;
+        } else {
+          typeId = 'trapezoid';
+          title = 'Trapezoid';
+          subtitle = 'Exactly one pair of opposite sides is parallel; the other pair is not parallel and has unequal leg lengths.';
+          tone = 'ok';
+          therefore = `Since ${parText}, ABCD has exactly one pair of parallel opposite sides (and unequal non-parallel legs), therefore quadrilateral ABCD is a trapezoid.`;
+        }
+      } else if (isKite) {
+        typeId = 'kite';
+        title = 'Kite';
+        subtitle = 'Two distinct pairs of adjacent sides are equal in length, and the diagonals are perpendicular.';
+        tone = 'ok';
+        const pairText = kitePair1
+          ? `AB = DA = ${AB.rad.exact} and BC = CD = ${BC.rad.exact}`
+          : `AB = BC = ${AB.rad.exact} and CD = DA = ${CD.rad.exact}`;
+        therefore = `Since ${pairText} (two distinct pairs of adjacent equal sides, and diagonals AC ⊥ BD), therefore quadrilateral ABCD is a kite.`;
+      } else {
+        therefore = `Opposite sides are not parallel (m(AB)=${AB.slope.text}, m(CD)=${CD.slope.text}; m(BC)=${BC.slope.text}, m(DA)=${DA.slope.text}) and side lengths (${AB.rad.exact}, ${BC.rad.exact}, ${CD.rad.exact}, ${DA.rad.exact}) do not form equal adjacent pairs, therefore ABCD is a general (irregular) quadrilateral.`;
+      }
+
+      return {
+        sides: [AB, BC, CD, DA],
+        AB, BC, CD, DA, AC, BD, mAC, mBD,
+        abParCd, bcParDa, parallelCount,
+        rightAngles, allRight, allSidesEqual, oppSidesEqual, isKite, kitePair1, kitePair2,
+        diagBisect, diagEqual, diagPerp,
+        invalid, typeId, title, subtitle, tone, therefore
+      };
+    }
+
+    // =========================================================
+    // 3. APP STATE & NAVIGATION
+    // =========================================================
+    let currentTab = 'guide';
+    let selectedGuideShape = 'parallelogram';
+    let selectedPathwayIdx = 0;
+    let currentPresetId = 'square';
+    let vertices = [[-3, -1], [1, -4], [4, 0], [0, 3]]; // A, B, C, D
+    let focusedStep = 'all';
+    let draggingIdx = null;
+
+    const layers = {
+      slopes: true,
+      lengths: true,
+      diagonals: true,
+      angles: true
+    };
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.getElementById('section-guide').classList.toggle('hidden', tab !== 'guide');
+      document.getElementById('section-coordinate').classList.toggle('hidden', tab !== 'coordinate');
+      document.getElementById('tab-btn-guide').classList.toggle('active', tab === 'guide');
+      document.getElementById('tab-btn-coord').classList.toggle('active', tab === 'coordinate');
+      if (tab === 'coordinate') {
+        renderCoordinateSection();
+      }
+    }
+
+    document.getElementById('tab-btn-guide').addEventListener('click', () => switchTab('guide'));
+    document.getElementById('tab-btn-coord').addEventListener('click', () => switchTab('coordinate'));
+    document.getElementById('btn-back-to-guide').addEventListener('click', () => {
+      const analysis = analyzeQuad(vertices);
+      if (SHAPES.some(s => s.id === analysis.typeId)) {
+        selectGuideShape(analysis.typeId);
+      }
+      switchTab('guide');
+    });
+
+    document.getElementById('try-in-coord-btn').addEventListener('click', () => {
+      loadPreset(selectedGuideShape);
+      switchTab('coordinate');
+    });
+
+    // =========================================================
+    // 4. SECTION 1: DESCRIPTION & PROOF GUIDE RENDERING
+    // =========================================================
+    function miniShapeSVG(id) {
+      const paths = {
+        parallelogram: 'M4 14 L13 14 L16 4 L7 4 Z',
+        rectangle: 'M2 14 L16 14 L16 4 L2 4 Z',
+        rhombus: 'M9 2 L16 9 L9 16 L2 9 Z',
+        square: 'M4 14 L14 14 L14 4 L4 4 Z',
+        trapezoid: 'M2 14 L16 14 L13 4 L6 4 Z',
+        'iso-trapezoid': 'M2 14 L16 14 L13 4 L5 4 Z',
+        kite: 'M9 2 L15 7 L9 16 L3 7 Z'
+      };
+      return `<svg class="mini-icon" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="${paths[id]}"/></svg>`;
+    }
+
+    function renderGuideSelector() {
+      const wrap = document.getElementById('guide-shape-selector');
+      wrap.innerHTML = SHAPES.map(s => `
+        <button class="shape-pill ${s.id === selectedGuideShape ? 'active' : ''}" type="button" data-shape="${s.id}" role="tab" aria-selected="${s.id === selectedGuideShape}">
+          ${miniShapeSVG(s.id)} ${s.name}
+        </button>
+      `).join('');
+      wrap.querySelectorAll('.shape-pill').forEach(btn => {
+        btn.addEventListener('click', () => selectGuideShape(btn.dataset.shape));
+      });
+    }
+
+    function selectGuideShape(id) {
+      selectedGuideShape = id;
+      selectedPathwayIdx = 0;
+      renderGuideSelector();
+      renderGuideContent();
+      renderHierarchyTree();
+      renderSummaryTable();
+    }
+
+    function drawGuideDiagram(shape) {
+      const svg = document.getElementById('guide-diagram-svg');
+      const d = shape.diagram;
+      const pts = d.pts;
+      const labels = ['A', 'B', 'C', 'D'];
+      let html = '';
+
+      // Soft polygon fill
+      const polyStr = pts.map(p => p.join(',')).join(' ');
+      html += `<polygon points="${polyStr}" fill="#fff1f2" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>`;
+
+      // Diagonals
+      if (d.diagonals) {
+        html += `<line x1="${pts[0][0]}" y1="${pts[0][1]}" x2="${pts[2][0]}" y2="${pts[2][1]}" stroke="#7c3aed" stroke-width="2" stroke-dasharray="6,5"/>`;
+        html += `<line x1="${pts[1][0]}" y1="${pts[1][1]}" x2="${pts[3][0]}" y2="${pts[3][1]}" stroke="#7c3aed" stroke-width="2" stroke-dasharray="6,5"/>`;
+        // Intersection point for diagBisect or diagPerp
+        const ix = (pts[0][0] + pts[2][0]) / 2;
+        const iy = (pts[0][1] + pts[2][1]) / 2;
+        if (d.diagPerp) {
+          // Calculate exact intersection for kite or rhombus/square
+          const p0 = pts[0], p2 = pts[2], p1 = pts[1], p3 = pts[3];
+          const denom = (p0[0]-p2[0])*(p1[1]-p3[1]) - (p0[1]-p2[1])*(p1[0]-p3[0]);
+          let cx = ix, cy = iy;
+          if (Math.abs(denom) > 0.01) {
+            cx = ((p0[0]*p2[1]-p0[1]*p2[0])*(p1[0]-p3[0]) - (p0[0]-p2[0])*(p1[0]*p3[1]-p1[1]*p3[0])) / denom;
+            cy = ((p0[0]*p2[1]-p0[1]*p2[0])*(p1[1]-p3[1]) - (p0[1]-p2[1])*(p1[0]*p3[1]-p1[1]*p3[0])) / denom;
+          }
+          // Right angle square at diagonal intersection
+          const v1x = p2[0] - cx, v1y = p2[1] - cy;
+          const l1 = Math.hypot(v1x, v1y) || 1;
+          const u1x = (v1x / l1) * 11, u1y = (v1y / l1) * 11;
+          const v2x = p1[0] - cx, v2y = p1[1] - cy;
+          const l2 = Math.hypot(v2x, v2y) || 1;
+          const u2x = (v2x / l2) * 11, u2y = (v2y / l2) * 11;
+          html += `<path d="M ${cx+u1x} ${cy+u1y} L ${cx+u1x+u2x} ${cy+u1y+u2y} L ${cx+u2x} ${cy+u2y}" fill="none" stroke="#7c3aed" stroke-width="2"/>`;
+        }
+        if (d.diagBisect) {
+          html += `<circle cx="${ix}" cy="${iy}" r="4.5" fill="#7c3aed" stroke="#ffffff" stroke-width="1.5"/>`;
+        }
+      }
+
+      // Right angle markers at vertices
+      d.rightAngles.forEach(idx => {
+        const prev = pts[(idx + 3) % 4];
+        const curr = pts[idx];
+        const next = pts[(idx + 1) % 4];
+        const u1x = (prev[0] - curr[0]) / Math.hypot(prev[0] - curr[0], prev[1] - curr[1]) * 14;
+        const u1y = (prev[1] - curr[1]) / Math.hypot(prev[0] - curr[0], prev[1] - curr[1]) * 14;
+        const u2x = (next[0] - curr[0]) / Math.hypot(next[0] - curr[0], next[1] - curr[1]) * 14;
+        const u2y = (next[1] - curr[1]) / Math.hypot(next[0] - curr[0], next[1] - curr[1]) * 14;
+        html += `<path d="M ${curr[0]+u1x} ${curr[1]+u1y} L ${curr[0]+u1x+u2x} ${curr[1]+u1y+u2y} L ${curr[0]+u2x} ${curr[1]+u2y}" fill="none" stroke="#d97706" stroke-width="2.4"/>`;
+      });
+
+      // Helper to draw parallel chevrons & equal tick marks on sides
+      function drawTicks(sideIdx, count, color) {
+        const a = pts[sideIdx], b = pts[(sideIdx + 1) % 4];
+        const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+        const dx = b[0] - a[0], dy = b[1] - a[1];
+        const len = Math.hypot(dx, dy) || 1;
+        const ux = dx / len, uy = dy / len;
+        const nx = -uy, ny = ux;
+        const offsets = count === 1 ? [0] : [-4, 4];
+        offsets.forEach(off => {
+          const cx = mx + ux * off, cy = my + uy * off;
+          html += `<line x1="${cx - nx*7}" y1="${cy - ny*7}" x2="${cx + nx*7}" y2="${cy + ny*7}" stroke="${color}" stroke-width="2.6" stroke-linecap="round"/>`;
+        });
+      }
+
+      function drawParallelArrow(sideIdx, count, color) {
+        const a = pts[sideIdx], b = pts[(sideIdx + 1) % 4];
+        // Ensure consistent visual direction for opposite sides
+        let p1 = a, p2 = b;
+        if (sideIdx === 2 || sideIdx === 3) { p1 = b; p2 = a; }
+        const dx = p2[0] - p1[0], dy = p2[1] - p1[1];
+        const len = Math.hypot(dx, dy) || 1;
+        const ux = dx / len, uy = dy / len;
+        const nx = -uy, ny = ux;
+        const baseT = 0.32;
+        const offsets = count === 1 ? [0] : [-5, 5];
+        offsets.forEach(off => {
+          const cx = p1[0] + dx * baseT + ux * off;
+          const cy = p1[1] + dy * baseT + uy * off;
+          const tipX = cx + ux * 4, tipY = cy + uy * 4;
+          const lX = cx - ux * 5 + nx * 6, lY = cy - uy * 5 + ny * 6;
+          const rX = cx - ux * 5 - nx * 6, rY = cy - uy * 5 - ny * 6;
+          html += `<path d="M ${lX} ${lY} L ${tipX} ${tipY} L ${rX} ${rY}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+        });
+      }
+
+      if (d.equalAll) {
+        [0, 1, 2, 3].forEach(i => drawTicks(i, 1, '#059669'));
+      } else if (d.equalPairs) {
+        d.equalPairs.forEach((pair, idx) => {
+          pair.forEach(s => drawTicks(s, idx + 1, '#059669'));
+        });
+      }
+
+      if (d.parallelPairs) {
+        d.parallelPairs.forEach((pair, idx) => {
+          pair.forEach(s => drawParallelArrow(s, idx + 1, '#2563eb'));
+        });
+      }
+
+      // Vertices and labels
+      const cx = pts.reduce((a, p) => a + p[0], 0) / 4;
+      const cy = pts.reduce((a, p) => a + p[1], 0) / 4;
+      pts.forEach((p, idx) => {
+        const vx = p[0] - cx, vy = p[1] - cy;
+        const l = Math.hypot(vx, vy) || 1;
+        const lx = p[0] + (vx / l) * 18;
+        const ly = p[1] + (vy / l) * 18 + 5;
+        html += `<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="#0f172a"/>`;
+        html += `<text x="${lx}" y="${ly}" text-anchor="middle" font-size="14" font-weight="800" fill="#0f172a">${labels[idx]}</text>`;
+      });
+
+      svg.innerHTML = html;
+
+      // Legend
+      const legendItems = [];
+      if (d.parallelPairs && d.parallelPairs.length) legendItems.push({ color: '#2563eb', text: 'Parallel (Equal Slopes)' });
+      if (d.equalAll || (d.equalPairs && d.equalPairs.length)) legendItems.push({ color: '#059669', text: 'Equal Lengths' });
+      if (d.rightAngles.length) legendItems.push({ color: '#d97706', text: '90° Angle' });
+      if (d.diagonals) legendItems.push({ color: '#7c3aed', text: d.diagPerp ? 'Diagonals (⊥)' : 'Diagonals' });
+
+      document.getElementById('guide-diagram-legend').innerHTML = legendItems.map(item => `
+        <span class="legend-item"><span class="legend-swatch" style="background:${item.color}"></span>${item.text}</span>
+      `).join('');
+    }
+
+    function renderGuideContent() {
+      const shape = SHAPES.find(s => s.id === selectedGuideShape);
+      document.getElementById('guide-shape-title').textContent = shape.name;
+      const tagEl = document.getElementById('guide-shape-tag');
+      tagEl.textContent = shape.tag;
+      tagEl.className = `prop-badge ${shape.badgeClass}`;
+      document.getElementById('guide-definition').textContent = shape.definition;
+
+      drawGuideDiagram(shape);
+
+      document.getElementById('guide-properties-list').innerHTML = shape.properties.map(p => `
+        <li>
+          <span class="prop-badge ${p.cls}">${p.badge}</span>
+          <span>${p.text}</span>
+        </li>
+      `).join('');
+
+      // Pathway tabs
+      const tabsWrap = document.getElementById('guide-pathway-tabs');
+      tabsWrap.innerHTML = shape.pathways.map((pw, idx) => `
+        <button class="pathway-tab ${idx === selectedPathwayIdx ? 'active' : ''}" type="button" data-pw="${idx}">
+          ${pw.label}
+        </button>
+      `).join('');
+      tabsWrap.querySelectorAll('.pathway-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedPathwayIdx = Number(btn.dataset.pw);
+          renderGuideContent();
+        });
+      });
+
+      // Blueprint steps
+      const pathway = shape.pathways[selectedPathwayIdx] || shape.pathways[0];
+      document.getElementById('guide-blueprint-steps').innerHTML = pathway.steps.map((st, idx) => `
+        <div class="bp-step">
+          <div class="bp-num">${idx + 1}</div>
+          <div class="bp-content">
+            <h4>${st.title}</h4>
+            <p>${st.desc}</p>
+            <span class="bp-formula">${st.formula}</span>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('guide-pitfall-text').textContent = shape.pitfall;
+    }
+
+    function renderHierarchyTree() {
+      const svg = document.getElementById('hierarchy-svg');
+      const nodes = [
+        { id: null, label: 'Quadrilateral (4 sides)', x: 205, y: 12, w: 150, h: 34, fill: '#f1f5f9' },
+        { id: 'trapezoid', label: 'Trapezoid', x: 20, y: 84, w: 120, h: 34 },
+        { id: 'parallelogram', label: 'Parallelogram', x: 215, y: 84, w: 130, h: 34 },
+        { id: 'kite', label: 'Kite', x: 420, y: 84, w: 110, h: 34 },
+        { id: 'iso-trapezoid', label: 'Isosceles Trap.', x: 12, y: 162, w: 136, h: 34 },
+        { id: 'rectangle', label: 'Rectangle', x: 168, y: 162, w: 108, h: 34 },
+        { id: 'rhombus', label: 'Rhombus', x: 294, y: 162, w: 108, h: 34 },
+        { id: 'square', label: 'Square', x: 230, y: 232, w: 110, h: 34 }
+      ];
+
+      const edges = [
+        [280, 46, 80, 84],
+        [280, 46, 280, 84],
+        [280, 46, 475, 84],
+        [80, 118, 80, 162],
+        [280, 118, 222, 162],
+        [280, 118, 348, 162],
+        [222, 196, 285, 232],
+        [348, 196, 285, 232]
+      ];
+
+      let html = '';
+      edges.forEach(([x1, y1, x2, y2]) => {
+        html += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#64748b" stroke-width="2"/>`;
+      });
+
+      nodes.forEach(n => {
+        const isActive = n.id && n.id === selectedGuideShape;
+        const fill = isActive ? '#e11d48' : (n.fill || '#ffffff');
+        const textFill = isActive ? '#ffffff' : '#0f172a';
+        const cls = n.id ? 'tree-node' : '';
+        html += `
+          <g class="${cls}" ${n.id ? `data-shape="${n.id}"` : ''}>
+            <rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="9" fill="${fill}" stroke="#1e293b" stroke-width="2"/>
+            <text x="${n.x + n.w/2}" y="${n.y + 21}" text-anchor="middle" font-size="12.5" font-weight="800" fill="${textFill}">${n.label}</text>
+          </g>
+        `;
+      });
+
+      svg.innerHTML = html;
+      svg.querySelectorAll('.tree-node').forEach(node => {
+        node.addEventListener('click', () => selectGuideShape(node.dataset.shape));
+      });
+    }
+
+    function renderSummaryTable() {
+      const tbody = document.getElementById('summary-table-body');
+      tbody.innerHTML = SHAPES.map(s => `
+        <tr class="${s.id === selectedGuideShape ? 'active-row' : ''}" data-shape="${s.id}">
+          <td>${s.name}</td>
+          <td>${s.tableRow.parallel}</td>
+          <td>${s.tableRow.sides}</td>
+          <td>${s.tableRow.angles}</td>
+          <td>${s.tableRow.diags}</td>
+        </tr>
+      `).join('');
+      tbody.querySelectorAll('tr').forEach(tr => {
+        tr.addEventListener('click', () => selectGuideShape(tr.dataset.shape));
+      });
+    }
+
+    // =========================================================
+    // 5. SECTION 2: COORDINATE PROOF VISUALIZER
+    // =========================================================
+    const GRID_MIN = -8;
+    const GRID_MAX = 8;
+    const SVG_SIZE = 560;
+    const PAD = 36;
+    const PLOT_SIZE = SVG_SIZE - PAD * 2;
+    const STEP = PLOT_SIZE / (GRID_MAX - GRID_MIN);
+
+    function toSvgX(x) { return PAD + (x - GRID_MIN) * STEP; }
+    function toSvgY(y) { return PAD + (GRID_MAX - y) * STEP; }
+    function toGridX(sx) { return Math.max(GRID_MIN, Math.min(GRID_MAX, Math.round((sx - PAD) / STEP + GRID_MIN))); }
+    function toGridY(sy) { return Math.max(GRID_MIN, Math.min(GRID_MAX, Math.round(GRID_MAX - (sy - PAD) / STEP))); }
+
+    function renderPresetButtons() {
+      const wrap = document.getElementById('coord-preset-buttons');
+      wrap.innerHTML = SHAPES.map(s => `
+        <button class="preset-btn ${currentPresetId === s.id ? 'active' : ''}" type="button" data-preset="${s.id}">
+          ${s.name}
+        </button>
+      `).join('');
+      wrap.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => loadPreset(btn.dataset.preset));
+      });
+    }
+
+    function loadPreset(shapeId) {
+      const shape = SHAPES.find(s => s.id === shapeId);
+      if (!shape) return;
+      currentPresetId = shapeId;
+      vertices = [
+        [...shape.preset.A],
+        [...shape.preset.B],
+        [...shape.preset.C],
+        [...shape.preset.D]
+      ];
+      renderPresetButtons();
+      syncInputsFromVertices();
+      renderCoordinateSection();
+    }
+
+    function syncInputsFromVertices() {
+      const ids = [['ax','ay'], ['bx','by'], ['cx','cy'], ['dx','dy']];
+      ids.forEach(([ix, iy], idx) => {
+        document.getElementById(ix).value = vertices[idx][0];
+        document.getElementById(iy).value = vertices[idx][1];
+      });
+    }
+
+    function bindInputListeners() {
+      const ids = [['ax','ay'], ['bx','by'], ['cx','cy'], ['dx','dy']];
+      ids.forEach(([ix, iy], idx) => {
+        const elX = document.getElementById(ix);
+        const elY = document.getElementById(iy);
+        const handler = () => {
+          const vx = Math.max(GRID_MIN, Math.min(GRID_MAX, parseInt(elX.value, 10) || 0));
+          const vy = Math.max(GRID_MIN, Math.min(GRID_MAX, parseInt(elY.value, 10) || 0));
+          vertices[idx] = [vx, vy];
+          currentPresetId = null;
+          renderPresetButtons();
+          renderCoordinateSection();
+        };
+        elX.addEventListener('input', handler);
+        elY.addEventListener('input', handler);
+      });
+    }
+
+    function renderCartesianPlane(analysis) {
+      const svg = document.getElementById('coord-svg');
+      let html = '';
+
+      // Background
+      html += `<rect x="0" y="0" width="${SVG_SIZE}" height="${SVG_SIZE}" fill="#ffffff"/>`;
+
+      // Gridlines
+      for (let g = GRID_MIN; g <= GRID_MAX; g++) {
+        const px = toSvgX(g);
+        const py = toSvgY(g);
+        const isAxis = g === 0;
+        html += `<line x1="${px}" y1="${PAD}" x2="${px}" y2="${SVG_SIZE - PAD}" stroke="${isAxis ? '#0f172a' : '#e2e8f0'}" stroke-width="${isAxis ? 2 : 1}"/>`;
+        html += `<line x1="${PAD}" y1="${py}" x2="${SVG_SIZE - PAD}" y2="${py}" stroke="${isAxis ? '#0f172a' : '#e2e8f0'}" stroke-width="${isAxis ? 2 : 1}"/>`;
+
+        if (g !== 0 && g % 2 === 0) {
+          html += `<text x="${px}" y="${toSvgY(0) + 15}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#64748b">${g}</text>`;
+          html += `<text x="${toSvgX(0) - 10}" y="${py + 4}" text-anchor="end" font-size="10.5" font-weight="700" fill="#64748b">${g}</text>`;
+        }
+      }
+      // Axis labels
+      html += `<text x="${SVG_SIZE - PAD + 14}" y="${toSvgY(0) + 4}" font-size="12" font-weight="800" fill="#0f172a">x</text>`;
+      html += `<text x="${toSvgX(0)}" y="${PAD - 12}" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">y</text>`;
+
+      const svgPts = vertices.map(([x, y]) => [toSvgX(x), toSvgY(y)]);
+      const polyStr = svgPts.map(p => p.join(',')).join(' ');
+      const fillCol = analysis.invalid ? 'rgba(225,29,72,0.12)' : 'rgba(37,99,235,0.09)';
+      const strokeCol = analysis.invalid ? '#e11d48' : '#0f172a';
+
+      // Quadrilateral polygon
+      html += `<polygon points="${polyStr}" fill="${fillCol}" stroke="${strokeCol}" stroke-width="2.8" stroke-linejoin="round"/>`;
+
+      // Diagonals & Midpoints layer
+      if (layers.diagonals && !analysis.invalid) {
+        html += `<line x1="${svgPts[0][0]}" y1="${svgPts[0][1]}" x2="${svgPts[2][0]}" y2="${svgPts[2][1]}" stroke="#7c3aed" stroke-width="2" stroke-dasharray="6,4"/>`;
+        html += `<line x1="${svgPts[1][0]}" y1="${svgPts[1][1]}" x2="${svgPts[3][0]}" y2="${svgPts[3][1]}" stroke="#7c3aed" stroke-width="2" stroke-dasharray="6,4"/>`;
+
+        const mx1 = toSvgX(analysis.mAC.x), my1 = toSvgY(analysis.mAC.y);
+        const mx2 = toSvgX(analysis.mBD.x), my2 = toSvgY(analysis.mBD.y);
+        if (analysis.diagBisect) {
+          html += `<circle cx="${mx1}" cy="${my1}" r="5.5" fill="#7c3aed" stroke="#ffffff" stroke-width="2"/>`;
+          html += `<rect x="${mx1 + 7}" y="${my1 - 12}" width="64" height="18" rx="5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.2"/>`;
+          html += `<text x="${mx1 + 39}" y="${my1 + 1}" text-anchor="middle" font-size="10" font-weight="800" fill="#5b21b6">M ${analysis.mAC.text}</text>`;
+        } else {
+          html += `<circle cx="${mx1}" cy="${my1}" r="4.5" fill="#7c3aed" stroke="#ffffff" stroke-width="1.5"/>`;
+          html += `<circle cx="${mx2}" cy="${my2}" r="4.5" fill="#a855f7" stroke="#ffffff" stroke-width="1.5"/>`;
+        }
+      }
+
+      // 90° Right-angle markers at vertices
+      if (layers.angles && !analysis.invalid) {
+        analysis.rightAngles.forEach((isRight, idx) => {
+          if (!isRight) return;
+          const prev = svgPts[(idx + 3) % 4];
+          const curr = svgPts[idx];
+          const next = svgPts[(idx + 1) % 4];
+          const l1 = Math.hypot(prev[0] - curr[0], prev[1] - curr[1]) || 1;
+          const l2 = Math.hypot(next[0] - curr[0], next[1] - curr[1]) || 1;
+          const u1x = (prev[0] - curr[0]) / l1 * 13;
+          const u1y = (prev[1] - curr[1]) / l1 * 13;
+          const u2x = (next[0] - curr[0]) / l2 * 13;
+          const u2y = (next[1] - curr[1]) / l2 * 13;
+          html += `<path d="M ${curr[0]+u1x} ${curr[1]+u1y} L ${curr[0]+u1x+u2x} ${curr[1]+u1y+u2y} L ${curr[0]+u2x} ${curr[1]+u2y}" fill="rgba(217,119,6,0.18)" stroke="#d97706" stroke-width="2.2"/>`;
+        });
+      }
+
+      // Slope rise/run triangles & side labels (Slopes + Lengths)
+      const cxPoly = svgPts.reduce((acc, p) => acc + p[0], 0) / 4;
+      const cyPoly = svgPts.reduce((acc, p) => acc + p[1], 0) / 4;
+
+      analysis.sides.forEach((s, idx) => {
+        const p1 = svgPts[idx];
+        const p2 = svgPts[(idx + 1) % 4];
+
+        // Subtle rise/run legs when slopes layer is on
+        if (layers.slopes && s.dx !== 0 && s.dy !== 0 && !analysis.invalid) {
+          html += `<line x1="${p1[0]}" y1="${p1[1]}" x2="${p2[0]}" y2="${p1[1]}" stroke="#2563eb" stroke-width="1.3" stroke-dasharray="3,3" opacity="0.55"/>`;
+          html += `<line x1="${p2[0]}" y1="${p1[1]}" x2="${p2[0]}" y2="${p2[1]}" stroke="#2563eb" stroke-width="1.3" stroke-dasharray="3,3" opacity="0.55"/>`;
+        }
+
+        // Pill label outside midpoint of each side
+        if ((layers.slopes || layers.lengths) && s.d2 > 0) {
+          const mx = (p1[0] + p2[0]) / 2;
+          const my = (p1[1] + p2[1]) / 2;
+          let ox = mx - cxPoly, oy = my - cyPoly;
+          const ol = Math.hypot(ox, oy) || 1;
+          ox = (ox / ol) * 24;
+          oy = (oy / ol) * 24;
+          const lx = Math.max(46, Math.min(SVG_SIZE - 46, mx + ox));
+          const ly = Math.max(24, Math.min(SVG_SIZE - 24, my + oy));
+
+          const parts = [];
+          if (layers.slopes) parts.push(`m=${s.slope.text}`);
+          if (layers.lengths) parts.push(`d=${s.rad.exact}`);
+          const labelText = parts.join(' · ');
+          const boxW = Math.max(54, labelText.length * 6.4 + 12);
+
+          html += `<rect x="${lx - boxW/2}" y="${ly - 10}" width="${boxW}" height="19" rx="6" fill="#ffffff" stroke="#1e293b" stroke-width="1.3" opacity="0.95"/>`;
+          html += `<text x="${lx}" y="${ly + 3}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" fill="#0f172a">${labelText}</text>`;
+        }
+      });
+
+      // Draggable Vertex Handles
+      const vColors = ['#e11d48', '#2563eb', '#059669', '#d97706'];
+      const vNames = ['A', 'B', 'C', 'D'];
+      svgPts.forEach((p, idx) => {
+        const [gx, gy] = vertices[idx];
+        let ox = p[0] - cxPoly, oy = p[1] - cyPoly;
+        const ol = Math.hypot(ox, oy) || 1;
+        const tx = Math.max(36, Math.min(SVG_SIZE - 36, p[0] + (ox / ol) * 20));
+        const ty = Math.max(18, Math.min(SVG_SIZE - 14, p[1] + (oy / ol) * 20 + 4));
+
+        html += `
+          <g class="vertex-handle" data-vidx="${idx}">
+            <circle cx="${p[0]}" cy="${p[1]}" r="14" fill="transparent"/>
+            <circle cx="${p[0]}" cy="${p[1]}" r="7.5" fill="${vColors[idx]}" stroke="#ffffff" stroke-width="2.2"/>
+            <circle cx="${p[0]}" cy="${p[1]}" r="8.5" fill="none" stroke="#0f172a" stroke-width="1.5"/>
+            <text x="${tx}" y="${ty}" text-anchor="middle" font-size="12" font-weight="800" fill="${vColors[idx]}" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">${vNames[idx]}(${gx},${gy})</text>
+          </g>
+        `;
+      });
+
+      svg.innerHTML = html;
+    }
+
+    function fmtNum(n) { return n < 0 ? `(${n})` : `${n}`; }
+
+    function renderProofPanel(analysis) {
+      // Verdict Banner
+      const banner = document.getElementById('verdict-banner');
+      banner.className = 'verdict-banner' + (analysis.tone === 'warn' ? ' warn' : analysis.tone === 'invalid' ? ' invalid' : '');
+      document.getElementById('verdict-eyebrow').textContent = analysis.invalid ? 'Check Vertices' : 'Proven Classification';
+      document.getElementById('verdict-title').textContent = analysis.title;
+      document.getElementById('verdict-sub').textContent = analysis.subtitle;
+
+      // Step 1: Slopes
+      const sHtml = `
+        <div class="calc-grid">
+          ${analysis.sides.map(s => `
+            <div class="calc-row">
+              <span class="seg-name">m(${s.name})</span>
+              = (${s.p2[1]} − ${fmtNum(s.p1[1])}) / (${s.p2[0]} − ${fmtNum(s.p1[0])})<br>
+              = ${s.dy} / ${s.dx} = <span class="calc-res">${s.slope.text}</span>
+            </div>
+          `).join('')}
+        </div>
+        <div class="finding-line">
+          Opposite slopes: AB &amp; CD are <strong>${analysis.abParCd ? 'PARALLEL (equal slopes)' : 'not parallel'}</strong>; BC &amp; DA are <strong>${analysis.bcParDa ? 'PARALLEL (equal slopes)' : 'not parallel'}</strong>.
+        </div>
+        <div class="finding-line amber">
+          90° Corners: ${analysis.allRight ? '<strong>All 4 corners are 90°</strong> (adjacent slopes are negative reciprocals).' : analysis.rightAngles.some(Boolean) ? `Right angle(s) at <strong>${['A','B','C','D'].filter((_,i)=>analysis.rightAngles[i]).join(', ')}</strong>.` : 'No 90° corners (no adjacent slopes multiply to −1).'}
+        </div>
+      `;
+      document.getElementById('proof-slopes-body').innerHTML = sHtml;
+
+      // Step 2: Lengths
+      const lHtml = `
+        <div class="calc-grid">
+          ${analysis.sides.map(s => `
+            <div class="calc-row">
+              <span class="seg-name">${s.name}</span>
+              = √((${s.dx})² + (${s.dy})²)<br>
+              = ${s.rad.raw} = <span class="calc-res">${s.rad.exact}</span> ${s.rad.exact !== s.rad.dec ? `(≈ ${s.rad.dec})` : ''}
+            </div>
+          `).join('')}
+        </div>
+        <div class="finding-line emerald">
+          Length Summary: ${
+            analysis.allSidesEqual ? `<strong>All 4 sides are equal</strong> (${analysis.AB.rad.exact}).` :
+            analysis.oppSidesEqual ? `<strong>Both pairs of opposite sides are equal</strong> (AB = CD = ${analysis.AB.rad.exact}, BC = DA = ${analysis.BC.rad.exact}).` :
+            analysis.isKite ? `<strong>Two distinct pairs of adjacent sides are equal</strong> (${analysis.kitePair1 ? `AB = DA = ${analysis.AB.rad.exact}, BC = CD = ${analysis.BC.rad.exact}` : `AB = BC = ${analysis.AB.rad.exact}, CD = DA = ${analysis.CD.rad.exact}`}).` :
+            (analysis.abParCd && analysis.BC.d2 === analysis.DA.d2) ? `<strong>Non-parallel legs are equal</strong> (BC = DA = ${analysis.BC.rad.exact}).` :
+            (analysis.bcParDa && analysis.AB.d2 === analysis.CD.d2) ? `<strong>Non-parallel legs are equal</strong> (AB = CD = ${analysis.AB.rad.exact}).` :
+            'Side lengths do not form equal opposite or kite pairs.'
+          }
+        </div>
+      `;
+      document.getElementById('proof-lengths-body').innerHTML = lHtml;
+
+      // Step 3: Diagonals
+      const dHtml = `
+        <div class="calc-grid">
+          <div class="calc-row">
+            <span class="seg-name">Diagonal AC</span>
+            Midpoint: <span class="calc-res">${analysis.mAC.text}</span><br>
+            Length: <span class="calc-res">${analysis.AC.rad.exact}</span> (${analysis.AC.rad.raw})<br>
+            Slope: <span class="calc-res">${analysis.AC.slope.text}</span>
+          </div>
+          <div class="calc-row">
+            <span class="seg-name">Diagonal BD</span>
+            Midpoint: <span class="calc-res">${analysis.mBD.text}</span><br>
+            Length: <span class="calc-res">${analysis.BD.rad.exact}</span> (${analysis.BD.rad.raw})<br>
+            Slope: <span class="calc-res">${analysis.BD.slope.text}</span>
+          </div>
+        </div>
+        <div class="finding-line violet">
+          Diagonals:
+          <strong>${analysis.diagBisect ? 'Bisect each other (same midpoint)' : 'Do not bisect each other'}</strong> ·
+          <strong>${analysis.diagEqual ? 'Equal length (AC = BD)' : 'Unequal length'}</strong> ·
+          <strong>${analysis.diagPerp ? 'Perpendicular (AC ⊥ BD)' : 'Not perpendicular'}</strong>.
+        </div>
+      `;
+      document.getElementById('proof-diagonals-body').innerHTML = dHtml;
+
+      // Step 4: Therefore
+      document.getElementById('proof-therefore-text').textContent = analysis.therefore;
+
+      // Focus Dimming
+      [1, 2, 3, 4].forEach(n => {
+        const el = document.getElementById(`proof-card-${n}`);
+        el.classList.toggle('dimmed', focusedStep !== 'all' && String(focusedStep) !== String(n));
+      });
+    }
+
+    function renderCoordinateSection() {
+      const analysis = analyzeQuad(vertices);
+      renderCartesianPlane(analysis);
+      renderProofPanel(analysis);
+    }
+
+    // Dragging on SVG Cartesian Plane
+    const coordSvg = document.getElementById('coord-svg');
+
+    function getSvgPoint(evt) {
+      const rect = coordSvg.getBoundingClientRect();
+      const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+      const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+      return {
+        x: ((clientX - rect.left) / rect.width) * SVG_SIZE,
+        y: ((clientY - rect.top) / rect.height) * SVG_SIZE
+      };
+    }
+
+    function startDrag(evt) {
+      const handle = evt.target.closest('.vertex-handle');
+      if (!handle) return;
+      evt.preventDefault();
+      draggingIdx = Number(handle.dataset.vidx);
+    }
+
+    function moveDrag(evt) {
+      if (draggingIdx === null) return;
+      evt.preventDefault();
+      const pt = getSvgPoint(evt);
+      const gx = toGridX(pt.x);
+      const gy = toGridY(pt.y);
+      if (vertices[draggingIdx][0] !== gx || vertices[draggingIdx][1] !== gy) {
+        vertices[draggingIdx] = [gx, gy];
+        currentPresetId = null;
+        renderPresetButtons();
+        syncInputsFromVertices();
+        renderCoordinateSection();
+      }
+    }
+
+    function endDrag() {
+      draggingIdx = null;
+    }
+
+    coordSvg.addEventListener('mousedown', startDrag);
+    window.addEventListener('mousemove', moveDrag);
+    window.addEventListener('mouseup', endDrag);
+
+    coordSvg.addEventListener('touchstart', startDrag, { passive: false });
+    window.addEventListener('touchmove', moveDrag, { passive: false });
+    window.addEventListener('touchend', endDrag);
+
+    // Layer Toggle Listeners
+    function bindLayerToggle(checkboxId, chipId, activeClass, key) {
+      const cb = document.getElementById(checkboxId);
+      const chip = document.getElementById(chipId);
+      cb.addEventListener('change', () => {
+        layers[key] = cb.checked;
+        chip.classList.toggle(activeClass, cb.checked);
+        renderCoordinateSection();
+      });
+    }
+    bindLayerToggle('toggle-slopes', 'chip-slopes', 'active-slope', 'slopes');
+    bindLayerToggle('toggle-lengths', 'chip-lengths', 'active-length', 'lengths');
+    bindLayerToggle('toggle-diagonals', 'chip-diagonals', 'active-diag', 'diagonals');
+    bindLayerToggle('toggle-angles', 'chip-angles', 'active-angle', 'angles');
+
+    // Step Focus Pills
+    document.querySelectorAll('#proof-step-pills .step-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        focusedStep = btn.dataset.step;
+        document.querySelectorAll('#proof-step-pills .step-pill').forEach(b => b.classList.toggle('active', b === btn));
+        renderCoordinateSection();
+      });
+    });
+
+    // =========================================================
+    // 6. INITIALIZATION & URL PARAMS
+    // =========================================================
+    bindInputListeners();
+    renderGuideSelector();
+    renderGuideContent();
+    renderHierarchyTree();
+    renderSummaryTable();
+    renderPresetButtons();
+    syncInputsFromVertices();
+    renderCoordinateSection();
+
+    const params = new URLSearchParams(window.location.search);
+    const paramShape = params.get('shape');
+    const paramTab = params.get('tab');
+    if (paramShape && SHAPES.some(s => s.id === paramShape)) {
+      selectGuideShape(paramShape);
+      loadPreset(paramShape);
+    }
+    if (paramTab === 'coordinate') {
+      switchTab('coordinate');
+    }
+  </script>
+</body>
+</html>
