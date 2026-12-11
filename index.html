@@ -329,6 +329,7 @@
         // 1. SINGLE SOURCE OF TRUTH: TOOLS_REGISTRY
         // =========================================================================
         const STRAND_ORDER = [
+            "Functions & Transformations (MCR3U)",
             "Quadratic Relations (QR)",
             "Exponent Laws",
             "Linear Systems (LS)",
@@ -339,6 +340,12 @@
         ];
 
         const STRAND_META = {
+            "Functions & Transformations (MCR3U)": {
+                subtitle: "Parent Functions, Mapping Notation, Asymptotes, Domain & Range",
+                accentBg: "bg-emerald-50",
+                accentText: "text-emerald-900",
+                accentBorder: "border-emerald-200"
+            },
             "Quadratic Relations (QR)": {
                 subtitle: "Finite Differences, Expansion, Factoring & Vertex Form",
                 accentBg: "bg-amber-50",
@@ -419,6 +426,28 @@
                     "math", "mpm2d", "drill", "drill master", "factoring", "expansion", "expand",
                     "solve", "quadratic", "quadratics", "transform", "linear systems",
                     "analytic geometry", "trigonometry", "trig", "practice", "grade 10"
+                ]
+            },
+
+            // --- Functions & Transformations (MCR3U) ---
+            {
+                id: "mcr3u-transformlab",
+                title: "TransformLab: MCR3U Universal Transformations Studio",
+                subtitle: "Interactive Grade 11 studio for g(x) = a·f[k(x − d)] + c across all 6 MCR3U parent functions (x², √x, 1/x, |x|, 2ˣ, sin x), with SRT step-by-step animation, k-factoring trap, mapping table hover sync, asymptotes, domain/range, and Practice Mode.",
+                badge: "MCR3U · Universal Transformations",
+                emoji: "🌿",
+                url: "transformlab.html",
+                courses: ["MCR3U"],
+                strand: "Functions & Transformations (MCR3U)",
+                role: "workbench",
+                audience: "student",
+                order: 1,
+                keywords: [
+                    "math", "mcr3u", "transformlab", "transformations", "transformation",
+                    "parent functions", "quadratic", "square root", "reciprocal", "absolute value",
+                    "exponential", "sinusoidal", "sin", "a k d c", "mapping notation", "mapping table",
+                    "factored form", "asymptote", "asymptotes", "domain", "range", "invariant points",
+                    "srt", "reflection", "stretch", "compression", "translation", "grade 11"
                 ]
             },
 
