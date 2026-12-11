@@ -1,0 +1,3102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3D Trig Studio — MPM2D Hidden Triangles, Sine Law &amp; Cosine Law</title>
+  <meta name="description" content="Interactive 3D trigonometry visualizer and practice lab for Ontario MPM2D students: uncover hidden right and oblique triangles inside prisms, cubes, buildings, angles of elevation &amp; depression, and folding paper.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f6f4ee;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --ink: #0f172a;
+      --ink-muted: #475569;
+      --ink-subtle: #64748b;
+      --border: #cbd5e1;
+      --border-strong: #1e293b;
+      --primary: #0f766e;
+      --primary-soft: #ccfbf1;
+      --primary-ink: #115e59;
+      --cobalt: #2563eb;
+      --cobalt-soft: #dbeafe;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --coral: #e11d48;
+      --coral-soft: #ffe4e6;
+      --emerald: #059669;
+      --emerald-soft: #d1fae5;
+      --radius: 14px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    code, .mono {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+    }
+
+    /* Top Header */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 2px solid var(--border-strong);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .topbar-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border: 2px solid var(--border-strong);
+      border-radius: 10px;
+      background: #fffbeb;
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 0.84rem;
+      text-decoration: none;
+      box-shadow: 2px 2px 0 var(--border-strong);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .back-link:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 3px 3px 0 var(--border-strong);
+    }
+
+    .brand-title h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+    .brand-title p {
+      margin: 0;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 11px;
+      border: 2px solid var(--border-strong);
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      padding: 7px 14px;
+      border-radius: 7px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .mode-btn.active {
+      background: var(--border-strong);
+      color: #ffffff;
+    }
+
+    .student-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      background: var(--surface-soft);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .student-chip:hover { border-color: var(--border-strong); }
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #94a3b8;
+    }
+    .sync-dot.synced { background: var(--emerald); }
+
+    /* Main Container */
+    .container {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    /* Scenario Selector Strip */
+    .scenario-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 960px) {
+      .scenario-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .scenario-btn {
+      text-align: left;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      box-shadow: var(--shadow-sm);
+    }
+    .scenario-btn:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+    .scenario-btn.active {
+      border-color: var(--border-strong);
+      background: #0f172a;
+      color: #ffffff;
+      box-shadow: 3px 3px 0 var(--primary);
+    }
+    .scenario-btn .sc-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--primary);
+    }
+    .scenario-btn.active .sc-top { color: #5eead4; }
+    .scenario-btn .sc-name {
+      font-size: 0.92rem;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+    .scenario-btn .sc-law {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--ink-subtle);
+    }
+    .scenario-btn.active .sc-law { color: #cbd5e1; }
+
+    /* Main Split Workspace */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.38fr) minmax(350px, 0.92fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 1020px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius);
+      box-shadow: 4px 4px 0 rgba(15, 23, 42, 0.12);
+      overflow: hidden;
+    }
+
+    /* 3D Stage Card */
+    .stage-header {
+      padding: 12px 16px;
+      border-bottom: 1.5px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: #fafaf9;
+    }
+
+    .stage-title-group h2 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+    .stage-title-group p {
+      margin: 2px 0 0;
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    .cam-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+    .pill-btn:hover { border-color: var(--border-strong); background: #f8fafc; }
+    .pill-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .viewport-wrap {
+      position: relative;
+      width: 100%;
+      height: 500px;
+      background: radial-gradient(circle at 50% 42%, #ffffff 0%, #f1f5f9 100%);
+      touch-action: none;
+      cursor: grab;
+      user-select: none;
+    }
+    .viewport-wrap:active { cursor: grabbing; }
+
+    @media (max-width: 700px) {
+      .viewport-wrap { height: 380px; }
+    }
+
+    #canvas3d, #canvas3dPrac {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .viewport-hint {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(6px);
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      pointer-events: none;
+    }
+
+    .xray-bar {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(6px);
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 6px 11px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .xray-bar input[type="range"] {
+      width: 80px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .triangle-bar {
+      padding: 12px 16px;
+      border-top: 1.5px solid #e2e8f0;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tri-label-head {
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-subtle);
+      margin-right: 4px;
+    }
+
+    .tri-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: 2px solid var(--border);
+      background: #ffffff;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .tri-pill:hover { border-color: var(--border-strong); }
+    .tri-pill.active {
+      border-color: var(--border-strong);
+      background: #0f172a;
+      color: #ffffff;
+    }
+    .tri-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* Sliders Row inside Left Column below 3D card */
+    .params-card {
+      margin-top: 16px;
+      padding: 16px;
+    }
+
+    .params-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .params-head h3 {
+      margin: 0;
+      font-size: 0.9rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+    }
+
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+    }
+
+    .slider-item {
+      background: var(--surface-soft);
+      border: 1.5px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .slider-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 6px;
+    }
+    .slider-top label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .slider-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--primary-ink);
+    }
+    .slider-item input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* Right Column: Extracted 2D Triangle & Solver */
+    .right-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .extractor-head {
+      padding: 12px 16px;
+      border-bottom: 1.5px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #fafaf9;
+    }
+    .extractor-head h3 {
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 800;
+    }
+
+    .law-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      border: 1.5px solid currentColor;
+    }
+    .badge-right { background: var(--cobalt-soft); color: #1d4ed8; }
+    .badge-cosine { background: var(--coral-soft); color: #be123c; }
+    .badge-sine { background: var(--amber-soft); color: #b45309; }
+
+    .canvas2d-wrap {
+      padding: 10px 14px 6px;
+      background: #ffffff;
+    }
+    #canvas2d {
+      width: 100%;
+      height: 220px;
+      display: block;
+    }
+
+    .tri-summary {
+      padding: 0 16px 14px;
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+    }
+
+    /* Step-by-step Solution Card */
+    .solver-body {
+      padding: 14px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .step-box {
+      border: 1.5px solid #e2e8f0;
+      border-left: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 11px 13px;
+      background: #fcfcfd;
+    }
+    .step-box.step-active {
+      border-color: var(--border-strong);
+      border-left-width: 5px;
+      background: #f0fdfa;
+    }
+    .step-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--ink);
+      margin-bottom: 5px;
+    }
+    .step-formula {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 7px;
+      padding: 7px 10px;
+      margin: 6px 0;
+      color: #0f172a;
+      overflow-x: auto;
+      white-space: pre-wrap;
+    }
+    .step-note {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      margin: 0;
+    }
+
+    .cheat-bar {
+      background: #fffbeb;
+      border: 1.5px solid #fcd34d;
+      border-radius: 10px;
+      padding: 10px 13px;
+      font-size: 0.8rem;
+      color: #78350f;
+    }
+    .cheat-bar strong { color: #92400e; }
+
+    /* Practice Mode Panel */
+    .hidden { display: none !important; }
+
+    .practice-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(340px, 0.95fr);
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 980px) {
+      .practice-grid { grid-template-columns: 1fr; }
+    }
+
+    .practice-stats {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .stat-group {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .stat-pill {
+      background: var(--surface);
+      border: 2px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .practice-box {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .problem-prompt {
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: var(--ink);
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 11px;
+      padding: 14px;
+      margin: 0;
+    }
+
+    .law-choice-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .law-choice {
+      padding: 9px 10px;
+      border: 2px solid var(--border);
+      border-radius: 9px;
+      background: #ffffff;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.12s;
+      text-align: center;
+    }
+    .law-choice:hover { border-color: var(--border-strong); }
+    .law-choice.selected {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+
+    .answer-row {
+      display: flex;
+      gap: 10px;
+      align-items: stretch;
+    }
+    .answer-input {
+      flex: 1;
+      padding: 10px 14px;
+      border: 2px solid var(--border-strong);
+      border-radius: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+    .answer-input:focus {
+      outline: 3px solid #99f6e4;
+      border-color: var(--primary);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border: 2px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 var(--border-strong);
+      transition: transform 0.1s;
+    }
+    .btn-primary:hover { transform: translate(-1px, -1px); }
+    .btn-secondary {
+      background: #ffffff;
+      color: var(--ink);
+      border: 2px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .btn-secondary:hover { background: #f1f5f9; }
+
+    .feedback-box {
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      border: 2px solid transparent;
+    }
+    .feedback-ok {
+      background: var(--emerald-soft);
+      border-color: var(--emerald);
+      color: #065f46;
+    }
+    .feedback-err {
+      background: var(--coral-soft);
+      border-color: var(--coral);
+      color: #9f1239;
+    }
+    .feedback-hint {
+      background: var(--amber-soft);
+      border-color: var(--amber);
+      color: #78350f;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+    .modal-card {
+      background: #ffffff;
+      border: 3px solid var(--border-strong);
+      border-radius: 16px;
+      max-width: 420px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: 6px 6px 0 var(--border-strong);
+    }
+    .modal-card h3 { margin: 0 0 8px; font-size: 1.1rem; font-weight: 800; }
+    .modal-card p { margin: 0 0 14px; font-size: 0.86rem; color: var(--ink-muted); }
+    .field-group { margin-bottom: 12px; }
+    .field-group label { display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 4px; }
+    .field-group input {
+      width: 100%;
+      padding: 9px 12px;
+      border: 2px solid var(--border-strong);
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <a href="index.html" class="back-link" aria-label="Back to Learning Hub">&larr; Hub</a>
+        <div class="brand-title">
+          <h1>3D Trig Studio: Hidden Triangles</h1>
+          <p>MPM2D &middot; Sine Law, Cosine Law &amp; Right-Triangle Decomposition in 3D</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="mode-switch" role="tablist" aria-label="Studio mode">
+          <button type="button" id="btnModeExplore" class="mode-btn active" onclick="setAppMode('explore')">Explore 3D Models</button>
+          <button type="button" id="btnModePractice" class="mode-btn" onclick="setAppMode('practice')">Practice Challenge</button>
+        </div>
+        <button type="button" id="studentChip" class="student-chip" onclick="openStudentModal()">
+          <span id="syncDot" class="sync-dot"></span>
+          <span id="studentLabel">Sign in (Optional)</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 6 Interactive 3D Scenario Tabs -->
+    <nav class="scenario-strip" id="scenarioStrip" aria-label="3D Trigonometry Scenarios"></nav>
+
+    <!-- EXPLORE MODE -->
+    <section id="exploreSection" class="workspace">
+      <div>
+        <div class="card">
+          <div class="stage-header">
+            <div class="stage-title-group">
+              <h2 id="sceneTitle">Rectangular Prism</h2>
+              <p id="sceneSubtitle">Drag to orbit in 3D &middot; Select a hidden triangle below to isolate it</p>
+            </div>
+            <div class="cam-controls">
+              <button type="button" class="pill-btn" onclick="setCameraPreset('iso')">3D Iso</button>
+              <button type="button" class="pill-btn" onclick="setCameraPreset('top')">Top Plan</button>
+              <button type="button" class="pill-btn" onclick="setCameraPreset('front')">Front</button>
+              <button type="button" class="pill-btn" onclick="setCameraPreset('side')">Side</button>
+              <button type="button" class="pill-btn" id="btnAutoSpin" onclick="toggleAutoSpin()">Spin</button>
+            </div>
+          </div>
+
+          <div class="viewport-wrap" id="viewportWrap">
+            <canvas id="canvas3d"></canvas>
+            <div class="viewport-hint">Drag to rotate &middot; Scroll to zoom</div>
+            <div class="xray-bar">
+              <label for="xraySlider">X-Ray</label>
+              <input type="range" id="xraySlider" min="5" max="95" value="28">
+            </div>
+          </div>
+
+          <div class="triangle-bar" id="triangleBar"></div>
+        </div>
+
+        <div class="card params-card">
+          <div class="params-head">
+            <h3>Adjust 3D Dimensions &amp; Angles</h3>
+            <button type="button" class="pill-btn" onclick="resetCurrentParams()">Reset Defaults</button>
+          </div>
+          <div class="sliders-grid" id="slidersGrid"></div>
+        </div>
+      </div>
+
+      <aside class="right-stack">
+        <!-- Extracted 2D Triangle Card -->
+        <div class="card">
+          <div class="extractor-head">
+            <h3 id="tri2dTitle">Extracted 2D Hidden Triangle</h3>
+            <span id="tri2dBadge" class="law-badge badge-right">Right Triangle</span>
+          </div>
+          <div class="canvas2d-wrap">
+            <canvas id="canvas2d"></canvas>
+          </div>
+          <div class="tri-summary" id="tri2dSummary"></div>
+        </div>
+
+        <!-- Step-by-Step Law Derivation Card -->
+        <div class="card">
+          <div class="extractor-head">
+            <h3>Step-by-Step 3D Trig Strategy</h3>
+            <span class="mono" style="font-size:0.76rem;font-weight:700;color:var(--primary-ink);">MPM2D</span>
+          </div>
+          <div class="solver-body" id="solverBody"></div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- PRACTICE MODE -->
+    <section id="practiceSection" class="hidden">
+      <div class="practice-stats">
+        <div class="stat-group">
+          <div class="stat-pill">Solved: <span id="statCorrect">0</span> / <span id="statAttempts">0</span></div>
+          <div class="stat-pill">Streak: <span id="statStreak">0</span></div>
+          <div class="stat-pill">Active: <span id="statTime">0 min</span></div>
+        </div>
+        <div class="stat-group">
+          <select id="practiceFilter" class="pill-btn" style="padding:7px 12px;font-size:0.82rem;" onchange="generatePracticeProblem()">
+            <option value="all">All 8 Scenarios</option>
+            <option value="prism">Rectangular Prism</option>
+            <option value="cube">Cube</option>
+            <option value="buildings">Buildings / Tower</option>
+            <option value="elevation">Angle of Elevation (Sine Law)</option>
+            <option value="depression">Angle of Depression (Cosine Law)</option>
+            <option value="paper">Folding Paper</option>
+            <option value="pyramid">Square Pyramid</option>
+            <option value="tent">A-Frame Tent</option>
+          </select>
+          <button type="button" class="btn-secondary" onclick="submitTeacherReport()">Submit Report to Teacher</button>
+        </div>
+      </div>
+
+      <div class="practice-grid">
+        <div class="card">
+          <div class="stage-header">
+            <div class="stage-title-group">
+              <h2 id="pracSceneTitle">3D Problem Diagram</h2>
+              <p>Rotate the 3D diagram to spot the hidden triangles</p>
+            </div>
+            <div class="cam-controls">
+              <button type="button" class="pill-btn" onclick="setCameraPreset('iso')">3D Iso</button>
+              <button type="button" class="pill-btn" onclick="setCameraPreset('top')">Top Plan</button>
+              <button type="button" class="pill-btn" id="btnPeekTri" onclick="togglePracticePeek()">Peek Hidden Triangles</button>
+            </div>
+          </div>
+          <div class="viewport-wrap" id="pracViewportWrap">
+            <canvas id="canvas3dPrac"></canvas>
+            <div class="viewport-hint">Drag to rotate &middot; Scroll to zoom</div>
+          </div>
+        </div>
+
+        <div class="card practice-box">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <span id="pracBadge" class="law-badge badge-cosine">3D Challenge</span>
+            <button type="button" class="pill-btn" onclick="generatePracticeProblem()">New Problem &rarr;</button>
+          </div>
+
+          <p class="problem-prompt" id="pracPrompt"></p>
+
+          <div>
+            <div style="font-size:0.8rem;font-weight:800;margin-bottom:6px;color:var(--ink-muted);">
+              Step 1: Which main law unlocks the target value?
+            </div>
+            <div class="law-choice-grid" id="lawChoiceGrid">
+              <button type="button" class="law-choice" data-law="sohcahtoa" onclick="selectPracticeLaw('sohcahtoa')">SOH-CAH-TOA</button>
+              <button type="button" class="law-choice" data-law="pythag" onclick="selectPracticeLaw('pythag')">Pythagorean Theorem</button>
+              <button type="button" class="law-choice" data-law="sine" onclick="selectPracticeLaw('sine')">Sine Law</button>
+              <button type="button" class="law-choice" data-law="cosine" onclick="selectPracticeLaw('cosine')">Cosine Law</button>
+            </div>
+          </div>
+
+          <div>
+            <div style="font-size:0.8rem;font-weight:800;margin-bottom:6px;color:var(--ink-muted);" id="pracAnswerLabel">
+              Step 2: Enter your final answer (rounded to 1 decimal place):
+            </div>
+            <div class="answer-row">
+              <input type="number" step="0.1" id="pracInput" class="answer-input" placeholder="e.g. 24.6" onkeydown="if(event.key==='Enter') checkPracticeAnswer()">
+              <button type="button" class="btn-primary" onclick="checkPracticeAnswer()">Check</button>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn-secondary" onclick="showPracticeHint()">Hint</button>
+            <button type="button" class="btn-secondary" onclick="showPracticeSolution()">Worked Solution</button>
+          </div>
+
+          <div id="pracFeedback" class="feedback-box hidden"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Student Sign-In Modal -->
+  <div id="studentModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <h3 id="modalTitle">Student Sign-In</h3>
+      <p>Enter your name and class to save your 3D Trigonometry practice progress and sync reports to your teacher.</p>
+      <div class="field-group">
+        <label for="stuName">Student Name</label>
+        <input type="text" id="stuName" placeholder="e.g. Alex Chen" maxlength="80">
+      </div>
+      <div class="field-group">
+        <label for="stuCls">Class / Period</label>
+        <input type="text" id="stuCls" placeholder="e.g. MPM2D-01" maxlength="40">
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;">
+        <button type="button" class="btn-secondary" onclick="closeStudentModal()">Cancel</button>
+        <button type="button" class="btn-primary" onclick="saveStudentInfo()">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase SDKs (Spark free tier, optional silent sync) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="./firebase-config.js"></script>
+
+  <script>
+    // =========================================================================
+    // 1. MATH & 3D VECTOR UTILITIES
+    // =========================================================================
+    const DEG = Math.PI / 180;
+    const RAD = 180 / Math.PI;
+    const r1 = n => Number(n).toFixed(1);
+    const r2 = n => Number(n).toFixed(2);
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+    function vSub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
+    function vAdd(a, b) { return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; }
+    function vScale(a, s) { return [a[0] * s, a[1] * s, a[2] * s]; }
+    function vDot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+    function vLen(a) { return Math.hypot(a[0], a[1], a[2]); }
+    function vDist(a, b) { return vLen(vSub(a, b)); }
+    function vNorm(a) {
+      const l = vLen(a) || 1;
+      return [a[0] / l, a[1] / l, a[2] / l];
+    }
+    function vMid(a, b) { return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]; }
+    function angleDegAt(p1, vertex, p2) {
+      const u = vNorm(vSub(p1, vertex));
+      const v = vNorm(vSub(p2, vertex));
+      return Math.acos(clamp(vDot(u, v), -1, 1)) * RAD;
+    }
+
+    // =========================================================================
+    // 2. SIX MPM2D 3D SCENARIO DEFINITIONS
+    // =========================================================================
+    const SCENARIOS = {
+      prism: {
+        id: 'prism',
+        short: 'Prism',
+        title: 'Rectangular Prism',
+        lawTag: 'Pythagoras + Cosine Law',
+        subtitle: 'Find the space diagonal or the hidden oblique triangle formed by three face diagonals.',
+        defaultCam: { yaw: -0.68, pitch: 0.44, zoom: 1.02 },
+        params: [
+          { key: 'l', label: 'Length (AB)', unit: 'cm', min: 6, max: 18, step: 1, def: 12 },
+          { key: 'w', label: 'Width (BC)', unit: 'cm', min: 5, max: 14, step: 1, def: 8 },
+          { key: 'h', label: 'Height (CG)', unit: 'cm', min: 4, max: 14, step: 1, def: 6 }
+        ],
+        build(p) {
+          const { l, w, h } = p;
+          const x = l / 2, y = h / 2, z = w / 2;
+          const V = {
+            A: [-x, -y,  z], B: [ x, -y,  z], C: [ x, -y, -z], D: [-x, -y, -z],
+            E: [-x,  y,  z], F: [ x,  y,  z], G: [ x,  y, -z], H: [-x,  y, -z]
+          };
+          const ac = Math.hypot(l, w);
+          const ag = Math.hypot(ac, h);
+          const elev = Math.atan2(h, ac) * RAD;
+          const bd = Math.hypot(l, w);
+          const bg = Math.hypot(w, h);
+          const dg = Math.hypot(l, h);
+          const angDBG = Math.acos(clamp((bd * bd + bg * bg - dg * dg) / (2 * bd * bg), -1, 1)) * RAD;
+
+          return {
+            scale: 150 / Math.max(l, w, h, 10),
+            verts: V,
+            faces: [
+              { pts: [V.A, V.B, V.C, V.D], color: 'rgba(148, 163, 184, 0.22)' },
+              { pts: [V.E, V.F, V.G, V.H], color: 'rgba(203, 213, 225, 0.18)' },
+              { pts: [V.A, V.B, V.F, V.E], color: 'rgba(148, 163, 184, 0.14)' },
+              { pts: [V.B, V.C, V.G, V.F], color: 'rgba(100, 116, 139, 0.16)' },
+              { pts: [V.C, V.D, V.H, V.G], color: 'rgba(148, 163, 184, 0.14)' },
+              { pts: [V.D, V.A, V.E, V.H], color: 'rgba(100, 116, 139, 0.16)' }
+            ],
+            edges: [
+              ['A','B'],['B','C'],['C','D'],['D','A'],
+              ['E','F'],['F','G'],['G','H'],['H','E'],
+              ['A','E'],['B','F'],['C','G'],['D','H']
+            ],
+            edgeLabels: [
+              { a: 'A', b: 'B', text: `${l} cm` },
+              { a: 'B', b: 'C', text: `${w} cm` },
+              { a: 'C', b: 'G', text: `${h} cm` }
+            ],
+            triangles: [
+              {
+                id: 'tri1',
+                name: 'Base Right △ABC',
+                law: 'Right Triangle · Pythagoras',
+                badgeClass: 'badge-right',
+                color: '#2563eb',
+                fill: 'rgba(37, 99, 235, 0.28)',
+                verts: ['A', 'B', 'C'],
+                rightAt: 'B',
+                highlightAngle: null,
+                sideLabels: [`${l} cm`, `${w} cm`, `${r1(ac)} cm`],
+                summary: `Flat on the bottom face. Because ∠B = 90°, use Pythagoras to find the base diagonal AC = ${r1(ac)} cm.`,
+                steps: [
+                  {
+                    title: 'Step 1 — Base Right △ABC (Find Diagonal AC)',
+                    formula: `AC² = AB² + BC² = ${l}² + ${w}² = ${l*l + w*w}\nAC = √${l*l + w*w} ≈ ${r2(ac)} cm`,
+                    note: 'Always start on a flat face where the 90° corner is clear.'
+                  },
+                  {
+                    title: 'Step 2 — Vertical Right △ACG (Space Diagonal AG)',
+                    formula: `AG = √(AC² + CG²) = √(${r2(ac)}² + ${h}²) ≈ ${r1(ag)} cm\ntan(θ) = CG / AC = ${h} / ${r2(ac)}  ⇒  θ ≈ ${r1(elev)}°`,
+                    note: 'The base diagonal AC becomes the bottom leg of the vertical triangle!'
+                  }
+                ]
+              },
+              {
+                id: 'tri2',
+                name: 'Vertical △ACG',
+                law: 'Right Triangle · SOH-CAH-TOA',
+                badgeClass: 'badge-right',
+                color: '#0d9488',
+                fill: 'rgba(13, 148, 136, 0.30)',
+                verts: ['A', 'C', 'G'],
+                rightAt: 'C',
+                highlightAngle: { at: 'A', label: `${r1(elev)}°` },
+                sideLabels: [`${r1(ac)} cm`, `${h} cm`, `${r1(ag)} cm`],
+                summary: `Slices vertically through the prism. ∠ACG = 90°, base AC = ${r1(ac)} cm, height CG = ${h} cm, giving elevation θ = ${r1(elev)}°.`,
+                steps: [
+                  {
+                    title: 'Step 1 — Carry AC from the Base Face',
+                    formula: `AC = √(${l}² + ${w}²) ≈ ${r2(ac)} cm`,
+                    note: 'AC is the shared edge linking the floor triangle to the vertical triangle.'
+                  },
+                  {
+                    title: 'Step 2 — Solve Vertical Right △ACG',
+                    formula: `tan(∠GAC) = Opposite / Adjacent = ${h} / ${r2(ac)}\n∠GAC = tan⁻¹(${r2(h/ac)}) ≈ ${r1(elev)}°\nAG = √(${r2(ac)}² + ${h}²) ≈ ${r1(ag)} cm`,
+                    note: 'Use tan⁻¹ when you know the vertical height and horizontal diagonal.'
+                  }
+                ]
+              },
+              {
+                id: 'tri3',
+                name: 'Oblique △BDG (Cosine Law)',
+                law: 'Oblique · Cosine Law (SSS)',
+                badgeClass: 'badge-cosine',
+                color: '#e11d48',
+                fill: 'rgba(225, 29, 72, 0.28)',
+                verts: ['B', 'D', 'G'],
+                rightAt: null,
+                highlightAngle: { at: 'B', label: `${r1(angDBG)}°` },
+                sideLabels: [`${r1(bd)} cm`, `${r1(dg)} cm`, `${r1(bg)} cm`],
+                summary: `A tilted interior oblique triangle formed by three face diagonals! None of its angles is 90°, so we use Cosine Law (SSS) to find ∠DBG = ${r1(angDBG)}°.`,
+                steps: [
+                  {
+                    title: 'Step 1 — Find the 3 Face Diagonals (Pythagoras)',
+                    formula: `BD = √(${l}² + ${w}²) ≈ ${r2(bd)} cm\nBG = √(${w}² + ${h}²) ≈ ${r2(bg)} cm\nDG = √(${l}² + ${h}²) ≈ ${r2(dg)} cm`,
+                    note: 'Each side of the hidden oblique triangle is a hypotenuse on an outer face.'
+                  },
+                  {
+                    title: 'Step 2 — Apply Cosine Law (SSS) for ∠DBG',
+                    formula: `cos(∠DBG) = (BD² + BG² − DG²) / (2 · BD · BG)\n= (${r1(bd*bd)} + ${r1(bg*bg)} − ${r1(dg*dg)}) / (2 · ${r2(bd)} · ${r2(bg)})\n∠DBG = cos⁻¹(${r2((bd*bd+bg*bg-dg*dg)/(2*bd*bg))}) ≈ ${r1(angDBG)}°`,
+                    note: 'When you know all 3 sides (SSS) of a non-right triangle, Cosine Law unlocks any angle!'
+                  }
+                ]
+              }
+            ],
+            cheatTip: 'In a prism, every interior oblique triangle has edges that are diagonals of the flat faces. Find those edges with Pythagoras first, then use Cosine Law!'
+          };
+        }
+      },
+
+      cube: {
+        id: 'cube',
+        short: 'Cube',
+        title: 'Cube & Interior Diagonal Triangle',
+        lawTag: 'Cosine Law (SSS)',
+        subtitle: 'Slide point M along edge CG to see how the hidden interior oblique triangle △BMD changes.',
+        defaultCam: { yaw: -0.54, pitch: 0.34, zoom: 1.04 },
+        params: [
+          { key: 's', label: 'Cube Edge (s)', unit: 'cm', min: 6, max: 16, step: 1, def: 10 },
+          { key: 't', label: 'Height Ratio CM/s', unit: '', min: 0.3, max: 1.0, step: 0.1, def: 0.5 }
+        ],
+        build(p) {
+          const { s, t } = p;
+          const h = s / 2;
+          const cm = s * t;
+          const V = {
+            A: [-h, -h,  h], B: [ h, -h,  h], C: [ h, -h, -h], D: [-h, -h, -h],
+            E: [-h,  h,  h], F: [ h,  h,  h], G: [ h,  h, -h], H: [-h,  h, -h],
+            M: [ h, -h + cm, -h]
+          };
+          const bd = s * Math.SQRT2;
+          const bm = Math.hypot(s, cm);
+          const dm = Math.hypot(s, cm);
+          const cosM = clamp((bm * bm + dm * dm - bd * bd) / (2 * bm * dm), -1, 1);
+          const angBMD = Math.acos(cosM) * RAD;
+          const angMBD = (180 - angBMD) / 2;
+
+          return {
+            scale: 145 / Math.max(s, 8),
+            verts: V,
+            faces: [
+              { pts: [V.A, V.B, V.C, V.D], color: 'rgba(148, 163, 184, 0.22)' },
+              { pts: [V.E, V.F, V.G, V.H], color: 'rgba(203, 213, 225, 0.16)' },
+              { pts: [V.A, V.B, V.F, V.E], color: 'rgba(148, 163, 184, 0.13)' },
+              { pts: [V.B, V.C, V.G, V.F], color: 'rgba(100, 116, 139, 0.15)' },
+              { pts: [V.C, V.D, V.H, V.G], color: 'rgba(148, 163, 184, 0.13)' },
+              { pts: [V.D, V.A, V.E, V.H], color: 'rgba(100, 116, 139, 0.15)' }
+            ],
+            edges: [
+              ['A','B'],['B','C'],['C','D'],['D','A'],
+              ['E','F'],['F','G'],['G','H'],['H','E'],
+              ['A','E'],['B','F'],['C','G'],['D','H']
+            ],
+            edgeLabels: [
+              { a: 'B', b: 'C', text: `${s} cm` },
+              { a: 'C', b: 'M', text: `${r1(cm)} cm` }
+            ],
+            triangles: [
+              {
+                id: 'tri3',
+                name: 'Interior △BMD (Cosine Law)',
+                law: 'Oblique · Cosine Law (SSS)',
+                badgeClass: 'badge-cosine',
+                color: '#e11d48',
+                fill: 'rgba(225, 29, 72, 0.30)',
+                verts: ['B', 'M', 'D'],
+                rightAt: null,
+                highlightAngle: { at: 'M', label: `${r1(angBMD)}°` },
+                sideLabels: [`${r1(bm)} cm`, `${r1(dm)} cm`, `${r1(bd)} cm`],
+                summary: `Hidden oblique triangle floating inside the cube! When M reaches top corner G (ratio 1.0), △BGD becomes equilateral (60°). Right now ∠BMD = ${r1(angBMD)}°.`,
+                steps: [
+                  {
+                    title: 'Step 1 — Find the 3 Edges on the Cube Faces',
+                    formula: `BD = √(${s}² + ${s}²) = ${r2(bd)} cm  (bottom face)\nBM = DM = √(${s}² + ${r1(cm)}²) = ${r2(bm)} cm  (side faces)`,
+                    note: 'Even though △BMD is tilted in 3D, each of its 3 edges lies flat on a square face.'
+                  },
+                  {
+                    title: 'Step 2 — Cosine Law (SSS) for ∠BMD',
+                    formula: `cos(∠BMD) = (BM² + DM² − BD²) / (2 · BM · DM)\n= (${r1(bm*bm)} + ${r1(dm*dm)} − ${r1(bd*bd)}) / (2 · ${r2(bm)} · ${r2(dm)})\n∠BMD = cos⁻¹(${r2(cosM)}) ≈ ${r1(angBMD)}°`,
+                    note: `Bonus: Since BM = DM, base angles ∠MBD = ∠MDB ≈ ${r1(angMBD)}°.`
+                  }
+                ]
+              },
+              {
+                id: 'tri1',
+                name: 'Right Face △BCM',
+                law: 'Right Triangle · Pythagoras',
+                badgeClass: 'badge-right',
+                color: '#2563eb',
+                fill: 'rgba(37, 99, 235, 0.28)',
+                verts: ['B', 'C', 'M'],
+                rightAt: 'C',
+                highlightAngle: null,
+                sideLabels: [`${s} cm`, `${r1(cm)} cm`, `${r1(bm)} cm`],
+                summary: `Lies flat on the right face of the cube with a 90° corner at C. Gives side BM = ${r1(bm)} cm.`,
+                steps: [
+                  {
+                    title: 'Face Right Triangle △BCM',
+                    formula: `BM = √(BC² + CM²) = √(${s}² + ${r1(cm)}²) ≈ ${r2(bm)} cm`,
+                    note: 'By symmetry on the back face △DCM, DM has the exact same length.'
+                  }
+                ]
+              },
+              {
+                id: 'tri2',
+                name: 'Base Face △BCD',
+                law: 'Right Triangle · Pythagoras',
+                badgeClass: 'badge-right',
+                color: '#0d9488',
+                fill: 'rgba(13, 148, 136, 0.28)',
+                verts: ['B', 'C', 'D'],
+                rightAt: 'C',
+                highlightAngle: null,
+                sideLabels: [`${s} cm`, `${s} cm`, `${r1(bd)} cm`],
+                summary: `Lies flat on the square base with a 90° corner at C. Gives the base diagonal BD = ${r1(bd)} cm.`,
+                steps: [
+                  {
+                    title: 'Base Square Diagonal △BCD',
+                    formula: `BD = √(BC² + CD²) = √(${s}² + ${s}²) = ${s}√2 ≈ ${r2(bd)} cm`,
+                    note: 'This forms the third side of the hidden interior triangle △BMD.'
+                  }
+                ]
+              }
+            ],
+            cheatTip: 'Try dragging the Height Ratio slider all the way to 1.0: point M reaches corner G, all 3 sides become face diagonals (s√2), and ∠BGD snaps to exactly 60°!'
+          };
+        }
+      },
+
+      buildings: {
+        id: 'buildings',
+        short: 'Building',
+        title: 'Building & Two Ground Observers',
+        lawTag: 'SOH-CAH-TOA + Cosine Law',
+        subtitle: 'Two observers A and B measure angles of elevation to the top P of a building. Find distance AB.',
+        defaultCam: { yaw: -0.45, pitch: 0.48, zoom: 0.96 },
+        params: [
+          { key: 'h', label: 'Building Height (TP)', unit: 'm', min: 25, max: 80, step: 5, def: 45 },
+          { key: 'alpha', label: 'Elevation from A (α)', unit: '°', min: 25, max: 65, step: 1, def: 42 },
+          { key: 'beta', label: 'Elevation from B (β)', unit: '°', min: 25, max: 65, step: 1, def: 34 },
+          { key: 'gamma', label: 'Ground Angle ∠ATB', unit: '°', min: 35, max: 135, step: 5, def: 75 }
+        ],
+        build(p) {
+          const { h, alpha, beta, gamma } = p;
+          const dA = h / Math.tan(alpha * DEG);
+          const dB = h / Math.tan(beta * DEG);
+          const ab = Math.sqrt(dA * dA + dB * dB - 2 * dA * dB * Math.cos(gamma * DEG));
+          const halfG = (gamma / 2) * DEG;
+
+          const A = [-dA * Math.sin(halfG), 0, dA * Math.cos(halfG)];
+          const B = [ dB * Math.sin(halfG), 0, dB * Math.cos(halfG)];
+          const T = [0, 0, 0];
+          const P = [0, h, 0];
+
+          // Building footprint behind T so T->P is the crisp front-center vertical edge
+          const bw = Math.max(12, h * 0.28);
+          const bd = Math.max(10, h * 0.24);
+          const V = {
+            T, P, A, B,
+            b1: [-bw/2, 0, 0], b2: [bw/2, 0, 0], b3: [bw/2, 0, -bd], b4: [-bw/2, 0, -bd],
+            t1: [-bw/2, h, 0], t2: [bw/2, h, 0], t3: [bw/2, h, -bd], t4: [-bw/2, h, -bd]
+          };
+          // Center Y slightly downward so tower fits nicely
+          const yOff = -h * 0.35;
+          const zOff = -Math.max(dA, dB) * 0.28;
+          Object.keys(V).forEach(k => { V[k] = [V[k][0], V[k][1] + yOff, V[k][2] + zOff]; });
+
+          const extent = Math.max(h, dA, dB, ab, 40);
+          const pa = Math.hypot(dA, h);
+          const pb = Math.hypot(dB, h);
+
+          return {
+            scale: 185 / extent,
+            groundY: yOff,
+            verts: V,
+            faces: [
+              { pts: [V.b1, V.b2, V.t2, V.t1], color: 'rgba(100, 116, 139, 0.26)' },
+              { pts: [V.b2, V.b3, V.t3, V.t2], color: 'rgba(71, 85, 105, 0.30)' },
+              { pts: [V.b3, V.b4, V.t4, V.t3], color: 'rgba(100, 116, 139, 0.22)' },
+              { pts: [V.b4, V.b1, V.t1, V.t4], color: 'rgba(71, 85, 105, 0.28)' },
+              { pts: [V.t1, V.t2, V.t3, V.t4], color: 'rgba(148, 163, 184, 0.34)' }
+            ],
+            edges: [
+              ['b1','b2'],['b2','b3'],['b3','b4'],['b4','b1'],
+              ['t1','t2'],['t2','t3'],['t3','t4'],['t4','t1'],
+              ['b1','t1'],['b2','t2'],['b3','t3'],['b4','t4'],
+              ['T','P'],['T','A'],['T','B'],['A','B'],['P','A'],['P','B']
+            ],
+            hideLabels: ['b1','b2','b3','b4','t1','t2','t3','t4'],
+            edgeLabels: [
+              { a: 'T', b: 'P', text: `${h} m` },
+              { a: 'A', b: 'B', text: `${r1(ab)} m` }
+            ],
+            triangles: [
+              {
+                id: 'tri3',
+                name: 'Ground △ATB (Cosine Law)',
+                law: 'Oblique · Cosine Law (SAS)',
+                badgeClass: 'badge-cosine',
+                color: '#e11d48',
+                fill: 'rgba(225, 29, 72, 0.28)',
+                verts: ['A', 'T', 'B'],
+                rightAt: null,
+                highlightAngle: { at: 'T', label: `${gamma}°` },
+                sideLabels: [`${r1(dA)} m`, `${r1(dB)} m`, `${r1(ab)} m`],
+                summary: `Flat on the ground! Once you find AT = ${r1(dA)} m and BT = ${r1(dB)} m from the vertical triangles, you have SAS (AT, ∠ATB = ${gamma}°, BT) → Cosine Law gives AB = ${r1(ab)} m.`,
+                steps: [
+                  {
+                    title: 'Step 1 — Vertical Right Triangles △PTA & △PTB',
+                    formula: `AT = ${h} / tan(${alpha}°) ≈ ${r2(dA)} m\nBT = ${h} / tan(${beta}°) ≈ ${r2(dB)} m`,
+                    note: 'Both vertical triangles share the building height TP = ' + h + ' m.'
+                  },
+                  {
+                    title: 'Step 2 — Ground Oblique △ATB (Cosine Law SAS)',
+                    formula: `AB² = AT² + BT² − 2(AT)(BT)cos(${gamma}°)\nAB² = ${r1(dA*dA)} + ${r1(dB*dB)} − 2(${r2(dA)})(${r2(dB)})cos(${gamma}°)\nAB ≈ ${r1(ab)} m`,
+                    note: 'Switch to Top Plan view to see this horizontal triangle flat from above!'
+                  }
+                ]
+              },
+              {
+                id: 'tri1',
+                name: 'Vertical △PTA (Observer A)',
+                law: 'Right Triangle · tan(α)',
+                badgeClass: 'badge-right',
+                color: '#2563eb',
+                fill: 'rgba(37, 99, 235, 0.28)',
+                verts: ['A', 'T', 'P'],
+                rightAt: 'T',
+                highlightAngle: { at: 'A', label: `${alpha}°` },
+                sideLabels: [`${r1(dA)} m`, `${h} m`, `${r1(pa)} m`],
+                summary: `Standing upright between observer A and the building. Right angle at base T, angle of elevation α = ${alpha}°.`,
+                steps: [
+                  {
+                    title: 'Solve Vertical Right △PTA',
+                    formula: `tan(${alpha}°) = TP / AT = ${h} / AT\nAT = ${h} / tan(${alpha}°) ≈ ${r2(dA)} m`,
+                    note: 'AT lies flat on the ground and becomes side 1 of the ground triangle.'
+                  }
+                ]
+              },
+              {
+                id: 'tri2',
+                name: 'Vertical △PTB (Observer B)',
+                law: 'Right Triangle · tan(β)',
+                badgeClass: 'badge-right',
+                color: '#0d9488',
+                fill: 'rgba(13, 148, 136, 0.28)',
+                verts: ['B', 'T', 'P'],
+                rightAt: 'T',
+                highlightAngle: { at: 'B', label: `${beta}°` },
+                sideLabels: [`${r1(dB)} m`, `${h} m`, `${r1(pb)} m`],
+                summary: `Standing upright between observer B and the building. Right angle at base T, angle of elevation β = ${beta}°.`,
+                steps: [
+                  {
+                    title: 'Solve Vertical Right △PTB',
+                    formula: `tan(${beta}°) = TP / BT = ${h} / BT\nBT = ${h} / tan(${beta}°) ≈ ${r2(dB)} m`,
+                    note: 'BT lies flat on the ground and becomes side 2 of the ground triangle.'
+                  }
+                ]
+              }
+            ],
+            cheatTip: 'Classic 3D Building Pattern: Two vertical right triangles give two ground legs (AT and BT). Click "Top Plan" to see the ground triangle △ATB for Cosine Law!'
+          };
+        }
+      },
+
+      elevation: {
+        id: 'elevation',
+        short: 'Elevation',
+        title: 'Angle of Elevation — Cliff & Two Surveyors',
+        lawTag: 'Sine Law (ASA) + tan(α)',
+        subtitle: 'Surveyors A and B stand d metres apart. Use Sine Law on the ground, then angle of elevation to find height h.',
+        defaultCam: { yaw: -0.52, pitch: 0.44, zoom: 0.98 },
+        params: [
+          { key: 'd', label: 'Baseline AB', unit: 'm', min: 60, max: 180, step: 10, def: 120 },
+          { key: 'phiA', label: 'Ground ∠CAB', unit: '°', min: 30, max: 75, step: 1, def: 54 },
+          { key: 'phiB', label: 'Ground ∠CBA', unit: '°', min: 30, max: 75, step: 1, def: 48 },
+          { key: 'alpha', label: 'Elevation from A (α)', unit: '°', min: 20, max: 60, step: 1, def: 32 }
+        ],
+        build(p) {
+          const { d, phiA, phiB, alpha } = p;
+          const phiC = 180 - phiA - phiB;
+          const ac = (d * Math.sin(phiB * DEG)) / Math.sin(phiC * DEG);
+          const bc = (d * Math.sin(phiA * DEG)) / Math.sin(phiC * DEG);
+          const h = ac * Math.tan(alpha * DEG);
+          const pa = Math.hypot(ac, h);
+
+          const zBase = ac * Math.sin(phiA * DEG) * 0.42;
+          const xA = -d / 2, zA = zBase;
+          const xB =  d / 2, zB = zBase;
+          const xC = xA + ac * Math.cos(phiA * DEG);
+          const zC = zA - ac * Math.sin(phiA * DEG);
+          const yOff = -h * 0.35;
+
+          const V = {
+            A: [xA, yOff, zA],
+            B: [xB, yOff, zB],
+            C: [xC, yOff, zC],
+            P: [xC, yOff + h, zC]
+          };
+
+          // Small cliff/tower mast prism behind C for visual anchor
+          const r = d * 0.05;
+          V.m1 = [xC - r, yOff, zC - r];
+          V.m2 = [xC + r, yOff, zC - r];
+          V.m3 = [xC + r, yOff + h, zC - r];
+          V.m4 = [xC - r, yOff + h, zC - r];
+
+          const extent = Math.max(d, ac, bc, h, 80);
+
+          return {
+            scale: 185 / extent,
+            groundY: yOff,
+            verts: V,
+            faces: [
+              { pts: [V.m1, V.m2, V.m3, V.m4], color: 'rgba(100, 116, 139, 0.25)' }
+            ],
+            edges: [
+              ['A','B'],['B','C'],['C','A'],['C','P'],['A','P'],['B','P']
+            ],
+            hideLabels: ['m1','m2','m3','m4'],
+            edgeLabels: [
+              { a: 'A', b: 'B', text: `${d} m` },
+              { a: 'C', b: 'P', text: `h = ${r1(h)} m` }
+            ],
+            triangles: [
+              {
+                id: 'tri1',
+                name: 'Ground △ABC (Sine Law)',
+                law: 'Oblique · Sine Law (ASA)',
+                badgeClass: 'badge-sine',
+                color: '#d97706',
+                fill: 'rgba(217, 119, 6, 0.28)',
+                verts: ['A', 'B', 'C'],
+                rightAt: null,
+                highlightAngle: { at: 'C', label: `${phiC}°` },
+                sideLabels: [`${d} m`, `${r1(bc)} m`, `${r1(ac)} m`],
+                summary: `Horizontal ground triangle! Knowing baseline AB = ${d} m and two angles (${phiA}°, ${phiB}°) gives ∠ACB = ${phiC}°. Use Sine Law to find AC = ${r1(ac)} m.`,
+                steps: [
+                  {
+                    title: 'Step 1 — Ground Oblique △ABC (Sine Law)',
+                    formula: `∠ACB = 180° − ${phiA}° − ${phiB}° = ${phiC}°\nAC / sin(${phiB}°) = ${d} / sin(${phiC}°)\nAC = ${d} · sin(${phiB}°) / sin(${phiC}°) ≈ ${r2(ac)} m`,
+                    note: 'Whenever you know two angles and a side (ASA/AAS), Sine Law is your fastest tool!'
+                  },
+                  {
+                    title: 'Step 2 — Vertical Right △PCA (Angle of Elevation)',
+                    formula: `tan(${alpha}°) = h / AC = h / ${r2(ac)}\nh = ${r2(ac)} · tan(${alpha}°) ≈ ${r1(h)} m`,
+                    note: 'Carry AC from the ground triangle into the vertical right triangle to find the tower height.'
+                  }
+                ]
+              },
+              {
+                id: 'tri2',
+                name: 'Vertical △PCA (Elevation)',
+                law: 'Right Triangle · tan(α)',
+                badgeClass: 'badge-right',
+                color: '#0d9488',
+                fill: 'rgba(13, 148, 136, 0.30)',
+                verts: ['A', 'C', 'P'],
+                rightAt: 'C',
+                highlightAngle: { at: 'A', label: `${alpha}°` },
+                sideLabels: [`${r1(ac)} m`, `${r1(h)} m`, `${r1(pa)} m`],
+                summary: `Vertical right triangle standing from surveyor A to the top P. Angle of elevation α = ${alpha}° measured UP from horizontal AC.`,
+                steps: [
+                  {
+                    title: 'Solve Height h in Vertical △PCA',
+                    formula: `tan(${alpha}°) = CP / AC  ⇒  h = ${r2(ac)} · tan(${alpha}°) ≈ ${r1(h)} m`,
+                    note: 'Angle of elevation is ALWAYS measured UP from the horizontal ground line AC.'
+                  }
+                ]
+              }
+            ],
+            cheatTip: 'Sine Law vs Cosine Law: Here we know 2 angles and 1 side (ASA) on the ground, so we use Sine Law first, then SOH-CAH-TOA vertically!'
+          };
+        }
+      },
+
+      depression: {
+        id: 'depression',
+        short: 'Depression',
+        title: 'Angle of Depression — Lookout Tower',
+        lawTag: 'Alternate Angles + Cosine Law',
+        subtitle: 'From a lookout deck P, measure angles of depression down to boats A and B. Find distance AB.',
+        defaultCam: { yaw: -0.50, pitch: 0.42, zoom: 0.96 },
+        params: [
+          { key: 'h', label: 'Lookout Height (OP)', unit: 'm', min: 25, max: 90, step: 5, def: 50 },
+          { key: 'dep1', label: 'Depression to A (δ₁)', unit: '°', min: 18, max: 58, step: 1, def: 32 },
+          { key: 'dep2', label: 'Depression to B (δ₂)', unit: '°', min: 18, max: 58, step: 1, def: 44 },
+          { key: 'theta', label: 'Horizontal ∠AOB', unit: '°', min: 35, max: 135, step: 5, def: 80 }
+        ],
+        build(p) {
+          const { h, dep1, dep2, theta } = p;
+          const oa = h / Math.tan(dep1 * DEG);
+          const ob = h / Math.tan(dep2 * DEG);
+          const ab = Math.sqrt(oa * oa + ob * ob - 2 * oa * ob * Math.cos(theta * DEG));
+          const halfT = (theta / 2) * DEG;
+
+          const yOff = -h * 0.35;
+          const zOff = -Math.max(oa, ob) * 0.25;
+          const O = [0, yOff, zOff];
+          const P = [0, yOff + h, zOff];
+          const A = [-oa * Math.sin(halfT), yOff, zOff + oa * Math.cos(halfT)];
+          const B = [ ob * Math.sin(halfT), yOff, zOff + ob * Math.cos(halfT)];
+          // Horizontal eye-level reference points directly above A and B (scaled to 92%)
+          const HA = [A[0] * 0.92, yOff + h, zOff + (A[2] - zOff) * 0.92];
+          const HB = [B[0] * 0.92, yOff + h, zOff + (B[2] - zOff) * 0.92];
+
+          const V = { O, P, A, B, HA, HB };
+          const extent = Math.max(h, oa, ob, ab, 60);
+
+          return {
+            scale: 185 / extent,
+            groundY: yOff,
+            verts: V,
+            faces: [
+              { pts: [P, HA, HB], color: 'rgba(14, 165, 233, 0.14)' }
+            ],
+            edges: [
+              ['O','P'],['O','A'],['O','B'],['A','B'],['P','A'],['P','B']
+            ],
+            dashedEdges: [
+              ['P','HA'],['P','HB']
+            ],
+            hideLabels: ['HA', 'HB'],
+            edgeLabels: [
+              { a: 'O', b: 'P', text: `${h} m` },
+              { a: 'A', b: 'B', text: `${r1(ab)} m` }
+            ],
+            extraLabels: [
+              { pt: HA, text: `Eye-level (δ₁=${dep1}°)` },
+              { pt: HB, text: `Eye-level (δ₂=${dep2}°)` }
+            ],
+            triangles: [
+              {
+                id: 'tri3',
+                name: 'Water △OAB (Cosine Law)',
+                law: 'Oblique · Cosine Law (SAS)',
+                badgeClass: 'badge-cosine',
+                color: '#e11d48',
+                fill: 'rgba(225, 29, 72, 0.28)',
+                verts: ['A', 'O', 'B'],
+                rightAt: null,
+                highlightAngle: { at: 'O', label: `${theta}°` },
+                sideLabels: [`${r1(oa)} m`, `${r1(ob)} m`, `${r1(ab)} m`],
+                summary: `Flat on the water! After finding OA = ${r1(oa)} m and OB = ${r1(ob)} m, Cosine Law (SAS) finds distance AB = ${r1(ab)} m.`,
+                steps: [
+                  {
+                    title: 'Step 1 — Use Z-Pattern (Alternate Interior Angles)',
+                    formula: `∠OAP = δ₁ = ${dep1}°  ⇒  OA = ${h} / tan(${dep1}°) ≈ ${r2(oa)} m\n∠OBP = δ₂ = ${dep2}°  ⇒  OB = ${h} / tan(${dep2}°) ≈ ${r2(ob)} m`,
+                    note: 'Common Trap! Angle of depression is measured DOWN from the dashed horizontal line at P — NOT from the vertical tower OP!'
+                  },
+                  {
+                    title: 'Step 2 — Cosine Law on Water △OAB',
+                    formula: `AB² = OA² + OB² − 2(OA)(OB)cos(${theta}°)\nAB = √(${r1(oa*oa)} + ${r1(ob*ob)} − 2(${r2(oa)})(${r2(ob)})cos(${theta}°))\nAB ≈ ${r1(ab)} m`,
+                    note: 'The dashed eye-level plane is parallel to the water, so depression = elevation.'
+                  }
+                ]
+              },
+              {
+                id: 'tri1',
+                name: 'Vertical △POA (Boat A)',
+                law: 'Right Triangle · tan(δ₁)',
+                badgeClass: 'badge-right',
+                color: '#2563eb',
+                fill: 'rgba(37, 99, 235, 0.28)',
+                verts: ['A', 'O', 'P'],
+                rightAt: 'O',
+                highlightAngle: { at: 'A', label: `${dep1}°` },
+                sideLabels: [`${r1(oa)} m`, `${h} m`, `${r1(Math.hypot(oa, h))} m`],
+                summary: `By the parallel-line Z-pattern, depression δ₁ = ${dep1}° at P equals ∠OAP = ${dep1}° at boat A.`,
+                steps: [
+                  {
+                    title: 'Vertical Right △POA',
+                    formula: `tan(${dep1}°) = OP / OA = ${h} / OA\nOA = ${h} / tan(${dep1}°) ≈ ${r2(oa)} m`,
+                    note: 'Alternatively, ∠OPA = 90° − ' + dep1 + '° = ' + (90 - dep1) + '°, so OA = ' + h + ' · tan(' + (90 - dep1) + '°).'
+                  }
+                ]
+              },
+              {
+                id: 'tri2',
+                name: 'Vertical △POB (Boat B)',
+                law: 'Right Triangle · tan(δ₂)',
+                badgeClass: 'badge-right',
+                color: '#0d9488',
+                fill: 'rgba(13, 148, 136, 0.28)',
+                verts: ['B', 'O', 'P'],
+                rightAt: 'O',
+                highlightAngle: { at: 'B', label: `${dep2}°` },
+                sideLabels: [`${r1(ob)} m`, `${h} m`, `${r1(Math.hypot(ob, h))} m`],
+                summary: `By the Z-pattern, depression δ₂ = ${dep2}° at P equals ∠OBP = ${dep2}° at boat B.`,
+                steps: [
+                  {
+                    title: 'Vertical Right △POB',
+                    formula: `tan(${dep2}°) = OP / OB = ${h} / OB\nOB = ${h} / tan(${dep2}°) ≈ ${r2(ob)} m`,
+                    note: 'Now you have both ground distances OA and OB for Cosine Law.'
+                  }
+                ]
+              }
+            ],
+            cheatTip: 'Watch the dashed horizontal eye-level lines at P! Angle of depression is NEVER inside the tower corner ∠OPA — it is outside, between the horizontal and the line of sight.'
+          };
+        }
+      },
+
+      paper: {
+        id: 'paper',
+        short: 'Folding Paper',
+        title: 'Folding Paper — 3D Crease & Dihedral Angle',
+        lawTag: 'Cosine Law (SAS & SSS)',
+        subtitle: 'Drag the Fold Angle slider to fold a sheet of paper in 3D and uncover the hidden triangles across the crease.',
+        defaultCam: { yaw: -0.58, pitch: 0.45, zoom: 1.05 },
+        params: [
+          { key: 'r', label: 'Half-Width (AM = BM)', unit: 'cm', min: 6, max: 14, step: 1, def: 10 },
+          { key: 'L', label: 'Crease Length (MN)', unit: 'cm', min: 8, max: 20, step: 1, def: 14 },
+          { key: 'fold', label: 'Fold Angle (∠AMB)', unit: '°', min: 25, max: 165, step: 5, def: 70 }
+        ],
+        build(p) {
+          const { r, L, fold } = p;
+          const phi = fold * DEG;
+          const halfL = L / 2;
+          const yOff = -r * Math.sin(phi) * 0.22;
+
+          // Left flap flat along -X, right flap folded up so interior angle = fold
+          const M = [0, yOff, halfL];
+          const N = [0, yOff, -halfL];
+          const A = [-r, yOff, halfL];
+          const D = [-r, yOff, -halfL];
+          const B = [-r * Math.cos(phi), yOff + r * Math.sin(phi), halfL];
+          const C = [-r * Math.cos(phi), yOff + r * Math.sin(phi), -halfL];
+
+          const V = { A, B, C, D, M, N };
+          const ab = Math.sqrt(2 * r * r * (1 - Math.cos(phi)));
+          const an = Math.hypot(r, L);
+          const cosANB = clamp((an * an + an * an - ab * ab) / (2 * an * an), -1, 1);
+          const angANB = Math.acos(cosANB) * RAD;
+
+          return {
+            scale: 150 / Math.max(r * 1.4, L, 12),
+            verts: V,
+            faces: [
+              { pts: [A, M, N, D], color: 'rgba(254, 243, 199, 0.72)' },
+              { pts: [M, B, C, N], color: 'rgba(253, 230, 138, 0.78)' }
+            ],
+            edges: [
+              ['A','M'],['M','N'],['N','D'],['D','A'],
+              ['M','B'],['B','C'],['C','N']
+            ],
+            dashedEdges: [['M', 'N']],
+            edgeLabels: [
+              { a: 'A', b: 'M', text: `${r} cm` },
+              { a: 'M', b: 'N', text: `${L} cm` },
+              { a: 'A', b: 'B', text: `${r1(ab)} cm` }
+            ],
+            triangles: [
+              {
+                id: 'tri1',
+                name: 'Fold Cross-Section △AMB',
+                law: 'Oblique · Cosine Law (SAS)',
+                badgeClass: 'badge-cosine',
+                color: '#e11d48',
+                fill: 'rgba(225, 29, 72, 0.30)',
+                verts: ['A', 'M', 'B'],
+                rightAt: null,
+                highlightAngle: { at: 'M', label: `${fold}°` },
+                sideLabels: [`${r} cm`, `${r} cm`, `${r1(ab)} cm`],
+                summary: `Stands perpendicular to the crease MN! Both flap edges AM and BM are ${r} cm with fold angle ${fold}°, so Cosine Law gives the 3D gap AB = ${r1(ab)} cm.`,
+                steps: [
+                  {
+                    title: 'Step 1 — Cross-Section △AMB (Cosine Law SAS)',
+                    formula: `AB² = AM² + BM² − 2(AM)(BM)cos(${fold}°)\nAB² = ${r}² + ${r}² − 2(${r})(${r})cos(${fold}°)\nAB ≈ ${r2(ab)} cm`,
+                    note: 'The fold angle is measured between edges perpendicular to the crease MN.'
+                  },
+                  {
+                    title: 'Step 2 — Interior Corner Triangle △ANB (Cosine Law SSS)',
+                    formula: `AN = BN = √(${r}² + ${L}²) ≈ ${r2(an)} cm\ncos(∠ANB) = (AN² + BN² − AB²) / (2 · AN · BN)\n∠ANB ≈ ${r1(angANB)}°`,
+                    note: 'Once AB is known, you can even find the 3D angle ∠ANB from the back of the crease!'
+                  }
+                ]
+              },
+              {
+                id: 'tri2',
+                name: 'Flat Flap △AMN',
+                law: 'Right Triangle · Pythagoras',
+                badgeClass: 'badge-right',
+                color: '#2563eb',
+                fill: 'rgba(37, 99, 235, 0.28)',
+                verts: ['A', 'M', 'N'],
+                rightAt: 'M',
+                highlightAngle: null,
+                sideLabels: [`${r} cm`, `${L} cm`, `${r1(an)} cm`],
+                summary: `Lies completely flat on the left half of the paper! Because the crease MN meets edge AM at 90°, Pythagoras gives AN = ${r1(an)} cm.`,
+                steps: [
+                  {
+                    title: 'Flat Paper Right Triangle △AMN',
+                    formula: `AN = √(AM² + MN²) = √(${r}² + ${L}²) ≈ ${r2(an)} cm`,
+                    note: 'Folding along MN never bends or stretches lengths inside a flat flap!'
+                  }
+                ]
+              },
+              {
+                id: 'tri3',
+                name: '3D Corner △ANB (Cosine Law)',
+                law: 'Oblique · Cosine Law (SSS)',
+                badgeClass: 'badge-cosine',
+                color: '#0d9488',
+                fill: 'rgba(13, 148, 136, 0.30)',
+                verts: ['A', 'N', 'B'],
+                rightAt: null,
+                highlightAngle: { at: 'N', label: `${r1(angANB)}°` },
+                sideLabels: [`${r1(an)} cm`, `${r1(an)} cm`, `${r1(ab)} cm`],
+                summary: `Spans through the air between opposite corners A, B and back crease point N. Uses AB from △AMB and AN = BN from the flaps.`,
+                steps: [
+                  {
+                    title: 'Solve ∠ANB with Cosine Law (SSS)',
+                    formula: `cos(∠ANB) = (${r2(an)}² + ${r2(an)}² − ${r2(ab)}²) / (2 · ${r2(an)} · ${r2(an)})\n∠ANB = cos⁻¹(${r2(cosANB)}) ≈ ${r1(angANB)}°`,
+                    note: 'Notice how ∠ANB is always smaller than the fold angle ∠AMB!'
+                  }
+                ]
+              }
+            ],
+            cheatTip: 'Key Paper-Folding Insight: Lengths drawn ON a flat flap (like AN and BN) never change when you fold the paper — only the 3D distance AB across the air changes!'
+          };
+        }
+      },
+
+      pyramid: {
+        id: 'pyramid',
+        short: 'Pyramid',
+        title: 'Square Pyramid — Slant Height & Face Angle',
+        lawTag: 'Pythagoras + Cosine Law',
+        subtitle: 'Uncover the interior vertical right triangles (slant height & lateral edge) and the slanted oblique face △APB.',
+        defaultCam: { yaw: -0.56, pitch: 0.38, zoom: 1.04 },
+        params: [
+          { key: 'b', label: 'Square Base (AB)', unit: 'cm', min: 6, max: 18, step: 1, def: 12 },
+          { key: 'h', label: 'Vertical Height (OP)', unit: 'cm', min: 5, max: 16, step: 1, def: 10 }
+        ],
+        build(p) {
+          const { b, h } = p;
+          const hb = b / 2;
+          const yOff = -h * 0.36;
+          const V = {
+            A: [-hb, yOff,  hb],
+            B: [ hb, yOff,  hb],
+            C: [ hb, yOff, -hb],
+            D: [-hb, yOff, -hb],
+            O: [  0, yOff,   0],
+            M: [  0, yOff,  hb],
+            P: [  0, yOff + h, 0] // apex labeled P (or V) — let's use P for peak so V object key doesn't confuse
+          };
+          const om = hb;
+          const slant = Math.hypot(om, h);
+          const ob = hb * Math.SQRT2;
+          const edge = Math.hypot(ob, h);
+          const faceElev = Math.atan2(h, om) * RAD;
+          const cosApex = clamp((edge * edge + edge * edge - b * b) / (2 * edge * edge), -1, 1);
+          const angAPB = Math.acos(cosApex) * RAD;
+
+          return {
+            scale: 155 / Math.max(b, h, 10),
+            verts: V,
+            faces: [
+              { pts: [V.A, V.B, V.C, V.D], color: 'rgba(148, 163, 184, 0.24)' },
+              { pts: [V.A, V.B, V.P], color: 'rgba(203, 213, 225, 0.16)' },
+              { pts: [V.B, V.C, V.P], color: 'rgba(148, 163, 184, 0.20)' },
+              { pts: [V.C, V.D, V.P], color: 'rgba(100, 116, 139, 0.18)' },
+              { pts: [V.D, V.A, V.P], color: 'rgba(148, 163, 184, 0.16)' }
+            ],
+            edges: [
+              ['A','B'],['B','C'],['C','D'],['D','A'],
+              ['A','P'],['B','P'],['C','P'],['D','P']
+            ],
+            dashedEdges: [['O','P'],['O','M'],['O','B']],
+            edgeLabels: [
+              { a: 'A', b: 'B', text: `${b} cm` },
+              { a: 'O', b: 'P', text: `h = ${h} cm` }
+            ],
+            triangles: [
+              {
+                id: 'tri1',
+                name: 'Interior △POM (Slant Height)',
+                law: 'Right Triangle · SOH-CAH-TOA',
+                badgeClass: 'badge-right',
+                color: '#2563eb',
+                fill: 'rgba(37, 99, 235, 0.30)',
+                verts: ['O', 'M', 'P'],
+                rightAt: 'O',
+                highlightAngle: { at: 'M', label: `${r1(faceElev)}°` },
+                sideLabels: [`${r1(om)} cm`, `${r1(slant)} cm`, `${h} cm`],
+                summary: `Stands straight inside the pyramid from base centre O to front midpoint M! OM = ${b}/2 = ${r1(om)} cm, height OP = ${h} cm → slant height PM = ${r1(slant)} cm and face slope ∠PMO = ${r1(faceElev)}°.`,
+                steps: [
+                  {
+                    title: 'Step 1 — Interior Right △POM (Find Slant Height PM)',
+                    formula: `OM = AB / 2 = ${b} / 2 = ${r1(om)} cm\nPM = √(OM² + OP²) = √(${r1(om)}² + ${h}²) ≈ ${r2(slant)} cm`,
+                    note: 'The slant height PM is the height of each triangular face — NOT the vertical height OP!'
+                  },
+                  {
+                    title: 'Step 2 — Face Inclination Angle ∠PMO',
+                    formula: `tan(∠PMO) = OP / OM = ${h} / ${r1(om)}\n∠PMO = tan⁻¹(${r2(h/om)}) ≈ ${r1(faceElev)}°`,
+                    note: 'This is the dihedral angle between the slanted face and the square base.'
+                  }
+                ]
+              },
+              {
+                id: 'tri2',
+                name: 'Diagonal △POB (Lateral Edge)',
+                law: 'Right Triangle · Pythagoras',
+                badgeClass: 'badge-right',
+                color: '#0d9488',
+                fill: 'rgba(13, 148, 136, 0.30)',
+                verts: ['O', 'B', 'P'],
+                rightAt: 'O',
+                highlightAngle: null,
+                sideLabels: [`${r1(ob)} cm`, `${r1(edge)} cm`, `${h} cm`],
+                summary: `Slices diagonally from centre O to corner B! Half-diagonal OB = √(${r1(om)}² + ${r1(om)}²) = ${r1(ob)} cm → lateral edge PB = ${r1(edge)} cm.`,
+                steps: [
+                  {
+                    title: 'Step 1 — Half Base Diagonal OB',
+                    formula: `OB = √(${r1(om)}² + ${r1(om)}²) = ${r1(om)}√2 ≈ ${r2(ob)} cm`,
+                    note: 'OB is half of the square base diagonal BD.'
+                  },
+                  {
+                    title: 'Step 2 — Lateral Edge PB (Pythagoras)',
+                    formula: `PB = √(OB² + OP²) = √(${r2(ob)}² + ${h}²) ≈ ${r2(edge)} cm`,
+                    note: 'All 4 lateral edges PA, PB, PC, PD have this exact length.'
+                  }
+                ]
+              },
+              {
+                id: 'tri3',
+                name: 'Slanted Face △APB (Cosine Law)',
+                law: 'Oblique · Cosine Law (SSS)',
+                badgeClass: 'badge-cosine',
+                color: '#e11d48',
+                fill: 'rgba(225, 29, 72, 0.28)',
+                verts: ['A', 'P', 'B'],
+                rightAt: null,
+                highlightAngle: { at: 'P', label: `${r1(angAPB)}°` },
+                sideLabels: [`${r1(edge)} cm`, `${r1(edge)} cm`, `${b} cm`],
+                summary: `The tilted front triangular face! With PA = PB = ${r1(edge)} cm and base AB = ${b} cm, Cosine Law (SSS) gives the apex face angle ∠APB = ${r1(angAPB)}°.`,
+                steps: [
+                  {
+                    title: 'Step 1 — Get Lateral Edges PA = PB from △POB',
+                    formula: `PA = PB = √((${r1(om)}√2)² + ${h}²) ≈ ${r2(edge)} cm`,
+                    note: 'The lateral edges are longer than the slant height!'
+                  },
+                  {
+                    title: 'Step 2 — Cosine Law (SSS) for Face Angle ∠APB',
+                    formula: `cos(∠APB) = (PA² + PB² − AB²) / (2 · PA · PB)\n= (${r1(edge*edge)} + ${r1(edge*edge)} − ${b*b}) / (2 · ${r2(edge)}²)\n∠APB = cos⁻¹(${r2(cosApex)}) ≈ ${r1(angAPB)}°`,
+                    note: 'You can also check this using two halves of △APB with sin(∠APB/2) = (AB/2) / PB!'
+                  }
+                ]
+              }
+            ],
+            cheatTip: 'Pyramid Super-Rule: Don’t confuse the 3 heights! Vertical height (OP) is inside, Slant height (PM) goes down the middle of a face, and Lateral edge (PB) goes down a corner.'
+          };
+        }
+      },
+
+      tent: {
+        id: 'tent',
+        short: 'Tent',
+        title: 'A-Frame Tent (Triangular Prism)',
+        lawTag: 'SOH-CAH-TOA + Cosine Law',
+        subtitle: 'Explore the front gable triangle, the sloped roof right triangle, and the hidden 3D interior triangle △AFB.',
+        defaultCam: { yaw: -0.64, pitch: 0.38, zoom: 1.02 },
+        params: [
+          { key: 'w', label: 'Tent Width (AB)', unit: 'm', min: 2.0, max: 6.0, step: 0.5, def: 4.0 },
+          { key: 'L', label: 'Tent Length (BC)', unit: 'm', min: 3.0, max: 8.0, step: 0.5, def: 5.0 },
+          { key: 'h', label: 'Ridge Height (ME)', unit: 'm', min: 1.5, max: 4.5, step: 0.5, def: 2.5 }
+        ],
+        build(p) {
+          const { w, L, h } = p;
+          const hw = w / 2, hl = L / 2;
+          const yOff = -h * 0.36;
+          const V = {
+            A: [-hw, yOff,  hl],
+            B: [ hw, yOff,  hl],
+            C: [ hw, yOff, -hl],
+            D: [-hw, yOff, -hl],
+            M: [  0, yOff,  hl],
+            E: [  0, yOff + h,  hl],
+            F: [  0, yOff + h, -hl]
+          };
+          const rafter = Math.hypot(hw, h);
+          const ridgeAng = Math.acos(clamp((2 * rafter * rafter - w * w) / (2 * rafter * rafter), -1, 1)) * RAD;
+          const roofDiag = Math.hypot(rafter, L);
+          const cosAFB = clamp((2 * roofDiag * roofDiag - w * w) / (2 * roofDiag * roofDiag), -1, 1);
+          const angAFB = Math.acos(cosAFB) * RAD;
+
+          return {
+            scale: 155 / Math.max(w, L, h * 1.4, 4.5),
+            verts: V,
+            faces: [
+              { pts: [V.A, V.B, V.C, V.D], color: 'rgba(148, 163, 184, 0.22)' },
+              { pts: [V.A, V.E, V.F, V.D], color: 'rgba(16, 185, 129, 0.18)' },
+              { pts: [V.B, V.C, V.F, V.E], color: 'rgba(5, 150, 105, 0.20)' },
+              { pts: [V.A, V.B, V.E], color: 'rgba(209, 250, 229, 0.22)' },
+              { pts: [V.D, V.C, V.F], color: 'rgba(167, 243, 208, 0.18)' }
+            ],
+            edges: [
+              ['A','B'],['B','C'],['C','D'],['D','A'],
+              ['A','E'],['B','E'],['D','F'],['C','F'],['E','F']
+            ],
+            dashedEdges: [['M','E']],
+            edgeLabels: [
+              { a: 'A', b: 'B', text: `${r1(w)} m` },
+              { a: 'E', b: 'F', text: `${r1(L)} m` },
+              { a: 'M', b: 'E', text: `h = ${r1(h)} m` }
+            ],
+            triangles: [
+              {
+                id: 'tri1',
+                name: 'Front Gable △AEB',
+                law: 'Oblique · Cosine Law (SSS)',
+                badgeClass: 'badge-cosine',
+                color: '#d97706',
+                fill: 'rgba(217, 119, 6, 0.28)',
+                verts: ['A', 'E', 'B'],
+                rightAt: null,
+                highlightAngle: { at: 'E', label: `${r1(ridgeAng)}°` },
+                sideLabels: [`${r1(rafter)} m`, `${r1(rafter)} m`, `${r1(w)} m`],
+                summary: `The front triangular doorway of the tent! Each sloped roof edge AE = BE = √(${r1(hw)}² + ${r1(h)}²) = ${r1(rafter)} m, giving ridge angle ∠AEB = ${r1(ridgeAng)}°.`,
+                steps: [
+                  {
+                    title: 'Step 1 — Sloped Roof Edge AE (Right △AME)',
+                    formula: `AM = AB / 2 = ${r1(hw)} m\nAE = BE = √(${r1(hw)}² + ${r1(h)}²) ≈ ${r2(rafter)} m`,
+                    note: 'The centre tent pole ME splits the front gable into two congruent right triangles.'
+                  },
+                  {
+                    title: 'Step 2 — Ridge Angle ∠AEB (Cosine Law SSS)',
+                    formula: `cos(∠AEB) = (AE² + BE² − AB²) / (2 · AE · BE)\n∠AEB = cos⁻¹(${r2((2*rafter*rafter - w*w)/(2*rafter*rafter))}) ≈ ${r1(ridgeAng)}°`,
+                    note: 'Check: 2 · tan⁻¹(AM / ME) = 2 · tan⁻¹(' + r1(hw) + '/' + r1(h) + ') gives the exact same angle!'
+                  }
+                ]
+              },
+              {
+                id: 'tri2',
+                name: 'Sloped Roof △AEF',
+                law: 'Right Triangle · Pythagoras',
+                badgeClass: 'badge-right',
+                color: '#2563eb',
+                fill: 'rgba(37, 99, 235, 0.28)',
+                verts: ['A', 'E', 'F'],
+                rightAt: 'E',
+                highlightAngle: null,
+                sideLabels: [`${r1(rafter)} m`, `${r1(L)} m`, `${r1(roofDiag)} m`],
+                summary: `Lies completely flat on the tilted left roof panel! Because ridge EF is perpendicular to rafter AE (∠AEF = 90°), Pythagoras gives roof diagonal AF = ${r1(roofDiag)} m.`,
+                steps: [
+                  {
+                    title: 'Tilted Roof Right Triangle △AEF',
+                    formula: `AF = √(AE² + EF²) = √(${r2(rafter)}² + ${r1(L)}²) ≈ ${r2(roofDiag)} m`,
+                    note: 'Even though the roof is sloped in 3D, each rectangular tarp panel still has 90° corners!'
+                  }
+                ]
+              },
+              {
+                id: 'tri3',
+                name: 'Interior 3D △AFB (Cosine Law)',
+                law: 'Oblique · Cosine Law (SSS)',
+                badgeClass: 'badge-cosine',
+                color: '#e11d48',
+                fill: 'rgba(225, 29, 72, 0.30)',
+                verts: ['A', 'F', 'B'],
+                rightAt: null,
+                highlightAngle: { at: 'F', label: `${r1(angAFB)}°` },
+                sideLabels: [`${r1(roofDiag)} m`, `${r1(roofDiag)} m`, `${r1(w)} m`],
+                summary: `Cuts diagonally through the inside of the tent from front corners A & B to the back peak F! Uses roof diagonals AF = BF = ${r1(roofDiag)} m and width AB = ${r1(w)} m → ∠AFB = ${r1(angAFB)}°.`,
+                steps: [
+                  {
+                    title: 'Step 1 — Find Roof Diagonals AF = BF',
+                    formula: `AE = √(${r1(hw)}² + ${r1(h)}²) ≈ ${r2(rafter)} m\nAF = BF = √(AE² + ${r1(L)}²) ≈ ${r2(roofDiag)} m`,
+                    note: 'Each side of the hidden interior triangle runs diagonally across one sloped tarp panel.'
+                  },
+                  {
+                    title: 'Step 2 — Cosine Law (SSS) for Interior Angle ∠AFB',
+                    formula: `cos(∠AFB) = (AF² + BF² − AB²) / (2 · AF · BF)\n= (${r1(roofDiag*roofDiag)} + ${r1(roofDiag*roofDiag)} − ${r1(w*w)}) / (2 · ${r2(roofDiag)}²)\n∠AFB = cos⁻¹(${r2(cosAFB)}) ≈ ${r1(angAFB)}°`,
+                    note: 'Watch how ∠AFB is sharper than the front ridge angle ∠AEB because F is farther back!'
+                  }
+                ]
+              }
+            ],
+            cheatTip: 'In an A-Frame Tent (triangular prism), the sloped tarp panels are still rectangles! Spot the 90° corner at E on the roof panel first, then use Cosine Law inside.'
+          };
+        }
+      }
+    };
+
+    const SCENARIO_ORDER = ['prism', 'cube', 'buildings', 'elevation', 'depression', 'paper', 'pyramid', 'tent'];
+
+    // =========================================================================
+    // 3. STATE MANAGEMENT
+    // =========================================================================
+    let appMode = 'explore';
+    let currentScenarioId = 'prism';
+    let paramValues = {};
+    let selectedTriId = 'all';
+    let xrayOpacity = 0.28;
+    let autoSpin = false;
+
+    const cam = { yaw: -0.68, pitch: 0.44, zoom: 1.02 };
+
+    // Initialize default params
+    SCENARIO_ORDER.forEach(id => {
+      paramValues[id] = {};
+      SCENARIOS[id].params.forEach(pr => { paramValues[id][pr.key] = pr.def; });
+    });
+
+    // =========================================================================
+    // 4. 3D CANVAS PROJECTION & RENDERING ENGINE
+    // =========================================================================
+    function projectPoint(pt, w, h, scale) {
+      const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
+      const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+
+      // Rotate around Y (yaw)
+      const x1 = pt[0] * cy - pt[2] * sy;
+      const z1 = pt[0] * sy + pt[2] * cy;
+      const y1 = pt[1];
+
+      // Rotate around X (pitch)
+      const y2 = y1 * cp - z1 * sp;
+      const z2 = y1 * sp + z1 * cp;
+
+      // Gentle perspective
+      const fov = 920;
+      const s = scale * cam.zoom;
+      const persp = fov / (fov - z2 * s * 0.45);
+
+      return {
+        x: w / 2 + x1 * s * persp,
+        y: h / 2 - y2 * s * persp,
+        z: z2,
+        persp
+      };
+    }
+
+    function drawRightAngle3D(ctx, vA, vCorner, vB, w, h, scale, color) {
+      const u = vNorm(vSub(vA, vCorner));
+      const v = vNorm(vSub(vB, vCorner));
+      const sz = Math.min(vDist(vA, vCorner), vDist(vB, vCorner)) * 0.16;
+      const p1 = vAdd(vCorner, vScale(u, sz));
+      const p2 = vAdd(p1, vScale(v, sz));
+      const p3 = vAdd(vCorner, vScale(v, sz));
+
+      const q1 = projectPoint(p1, w, h, scale);
+      const q2 = projectPoint(p2, w, h, scale);
+      const q3 = projectPoint(p3, w, h, scale);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(q1.x, q1.y);
+      ctx.lineTo(q2.x, q2.y);
+      ctx.lineTo(q3.x, q3.y);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawAngleArc3D(ctx, vA, vCorner, vB, w, h, scale, color, label) {
+      const u = vNorm(vSub(vA, vCorner));
+      const v = vNorm(vSub(vB, vCorner));
+      const rad = Math.min(vDist(vA, vCorner), vDist(vB, vCorner)) * 0.24;
+      const steps = 16;
+
+      ctx.save();
+      ctx.beginPath();
+      let midPt = null;
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const dir = vNorm(vAdd(vScale(u, 1 - t), vScale(v, t)));
+        const pt3 = vAdd(vCorner, vScale(dir, rad));
+        const p2 = projectPoint(pt3, w, h, scale);
+        if (i === 0) ctx.moveTo(p2.x, p2.y);
+        else ctx.lineTo(p2.x, p2.y);
+        if (i === Math.floor(steps / 2)) midPt = vAdd(vCorner, vScale(dir, rad * 1.42));
+      }
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      if (label && midPt) {
+        const lp = projectPoint(midPt, w, h, scale);
+        drawPillLabel(ctx, lp.x, lp.y, label, color, '#ffffff');
+      }
+      ctx.restore();
+    }
+
+    function drawPillLabel(ctx, x, y, text, bg, fg, border) {
+      ctx.save();
+      ctx.font = '700 11.5px "JetBrains Mono", monospace';
+      const padX = 6, padY = 3;
+      const m = ctx.measureText(text);
+      const bw = m.width + padX * 2;
+      const bh = 18;
+      ctx.beginPath();
+      ctx.roundRect(x - bw / 2, y - bh / 2, bw, bh, 5);
+      ctx.fillStyle = bg;
+      ctx.fill();
+      if (border) {
+        ctx.strokeStyle = border;
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+      }
+      ctx.fillStyle = fg;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, x, y + 0.5);
+      ctx.restore();
+    }
+
+    function render3DScene(canvas, scene, activeTriId, solidAlpha, showTriangles = true) {
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const dpr = window.devicePixelRatio || 1;
+      if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const w = rect.width, h = rect.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const scale = scene.scale * Math.min(w, h) / 420;
+      const proj = {};
+      Object.keys(scene.verts).forEach(k => {
+        proj[k] = projectPoint(scene.verts[k], w, h, scale);
+      });
+
+      // Subtle ground reference grid if scene has groundY
+      if (typeof scene.groundY === 'number') {
+        const gSpan = 210 / scene.scale;
+        const step = gSpan / 4;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+        ctx.lineWidth = 1;
+        for (let i = -4; i <= 4; i++) {
+          const p1 = projectPoint([i * step, scene.groundY, -gSpan], w, h, scale);
+          const p2 = projectPoint([i * step, scene.groundY,  gSpan], w, h, scale);
+          ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+
+          const q1 = projectPoint([-gSpan, scene.groundY, i * step], w, h, scale);
+          const q2 = projectPoint([ gSpan, scene.groundY, i * step], w, h, scale);
+          ctx.beginPath(); ctx.moveTo(q1.x, q1.y); ctx.lineTo(q2.x, q2.y); ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Draw translucent solid faces sorted back-to-front
+      const sortedFaces = (scene.faces || []).map(f => {
+        const pts2 = f.pts.map(p => projectPoint(p, w, h, scale));
+        const avgZ = pts2.reduce((a, b) => a + b.z, 0) / pts2.length;
+        return { f, pts2, avgZ };
+      }).sort((a, b) => a.avgZ - b.avgZ);
+
+      sortedFaces.forEach(({ f, pts2 }) => {
+        ctx.save();
+        ctx.beginPath();
+        pts2.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+        ctx.closePath();
+        ctx.globalAlpha = solidAlpha;
+        ctx.fillStyle = f.color;
+        ctx.fill();
+        ctx.restore();
+      });
+
+      // Draw structural wireframe edges
+      ctx.save();
+      ctx.strokeStyle = 'rgba(30, 41, 59, 0.52)';
+      ctx.lineWidth = 1.6;
+      (scene.edges || []).forEach(([a, b]) => {
+        const pa = proj[a], pb = proj[b];
+        if (!pa || !pb) return;
+        ctx.beginPath();
+        ctx.moveTo(pa.x, pa.y);
+        ctx.lineTo(pb.x, pb.y);
+        ctx.stroke();
+      });
+      ctx.restore();
+
+      // Draw dashed helper edges (e.g. eye-level horizontal lines or crease)
+      if (scene.dashedEdges) {
+        ctx.save();
+        ctx.setLineDash([6, 5]);
+        ctx.strokeStyle = '#0284c7';
+        ctx.lineWidth = 2;
+        scene.dashedEdges.forEach(([a, b]) => {
+          const pa = proj[a], pb = proj[b];
+          if (!pa || !pb) return;
+          ctx.beginPath();
+          ctx.moveTo(pa.x, pa.y);
+          ctx.lineTo(pb.x, pb.y);
+          ctx.stroke();
+        });
+        ctx.restore();
+      }
+
+      const placedPills = [];
+      function drawSafePill(x, y, text, bg, fg, border) {
+        ctx.save();
+        ctx.font = '700 11.5px "JetBrains Mono", monospace';
+        const bw = ctx.measureText(text).width + 12;
+        const bh = 18;
+        ctx.restore();
+        let py = y;
+        for (let attempt = 0; attempt < 6; attempt++) {
+          const hit = placedPills.some(b =>
+            Math.abs(x - b.x) < (bw + b.w) / 2 + 4 &&
+            Math.abs(py - b.y) < (bh + b.h) / 2 + 3
+          );
+          if (!hit) break;
+          py += (attempt % 2 === 0 ? -1 : 1) * (Math.floor(attempt / 2) + 1) * 21;
+        }
+        placedPills.push({ x, y: py, w: bw, h: bh });
+        drawPillLabel(ctx, x, py, text, bg, fg, border);
+      }
+
+      // Draw hidden triangles!
+      if (showTriangles) {
+        const trisToDraw = scene.triangles.slice().sort((a, b) => {
+          const isA = a.id === activeTriId ? 1 : 0;
+          const isB = b.id === activeTriId ? 1 : 0;
+          return isA - isB;
+        });
+
+        trisToDraw.forEach(tri => {
+          const isFocused = (activeTriId === 'all' || activeTriId === tri.id);
+          const alphaMul = isFocused ? 1 : 0.14;
+          const pts = tri.verts.map(k => proj[k]);
+
+          ctx.save();
+          ctx.globalAlpha = alphaMul;
+          ctx.beginPath();
+          ctx.moveTo(pts[0].x, pts[0].y);
+          ctx.lineTo(pts[1].x, pts[1].y);
+          ctx.lineTo(pts[2].x, pts[2].y);
+          ctx.closePath();
+          ctx.fillStyle = tri.fill;
+          ctx.fill();
+
+          ctx.strokeStyle = tri.color;
+          ctx.lineWidth = (activeTriId === tri.id) ? 3.2 : 2.3;
+          ctx.stroke();
+          ctx.restore();
+
+          if (isFocused) {
+            if (tri.rightAt) {
+              const others = tri.verts.filter(k => k !== tri.rightAt);
+              drawRightAngle3D(ctx, scene.verts[others[0]], scene.verts[tri.rightAt], scene.verts[others[1]], w, h, scale, tri.color);
+            }
+            if (tri.highlightAngle) {
+              const at = tri.highlightAngle.at;
+              const others = tri.verts.filter(k => k !== at);
+              drawAngleArc3D(ctx, scene.verts[others[0]], scene.verts[at], scene.verts[others[1]], w, h, scale, tri.color, null);
+              if (tri.highlightAngle.label) {
+                const u = vNorm(vSub(scene.verts[others[0]], scene.verts[at]));
+                const v = vNorm(vSub(scene.verts[others[1]], scene.verts[at]));
+                const rad = Math.min(vDist(scene.verts[others[0]], scene.verts[at]), vDist(scene.verts[others[1]], scene.verts[at])) * 0.34;
+                const midPt = vAdd(scene.verts[at], vScale(vNorm(vAdd(u, v)), rad));
+                const lp = projectPoint(midPt, w, h, scale);
+                drawSafePill(lp.x, lp.y, tri.highlightAngle.label, tri.color, '#ffffff');
+              }
+            }
+          }
+        });
+      }
+
+      // Draw edge measurement pills
+      (scene.edgeLabels || []).forEach(el => {
+        const m = projectPoint(vMid(scene.verts[el.a], scene.verts[el.b]), w, h, scale);
+        drawSafePill(m.x, m.y - 10, el.text, 'rgba(255,255,255,0.94)', '#0f172a', '#94a3b8');
+      });
+
+      // Draw extra labels (e.g. Eye-level rays)
+      (scene.extraLabels || []).forEach(ex => {
+        const p = projectPoint(ex.pt, w, h, scale);
+        drawSafePill(p.x, p.y - 10, ex.text, '#e0f2fe', '#0369a1', '#7dd3fc');
+      });
+
+      // Draw vertex dots & letters
+      const hideSet = new Set(scene.hideLabels || []);
+      Object.keys(scene.verts).forEach(k => {
+        if (hideSet.has(k)) return;
+        const p = proj[k];
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 4.2, 0, Math.PI * 2);
+        ctx.fillStyle = '#0f172a';
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        ctx.font = '800 13px "Plus Jakarta Sans", sans-serif';
+        ctx.fillStyle = '#0f172a';
+        ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+        ctx.lineWidth = 3.5;
+        ctx.strokeText(k, p.x + 8, p.y - 7);
+        ctx.fillText(k, p.x + 8, p.y - 7);
+        ctx.restore();
+      });
+    }
+
+    // =========================================================================
+    // 5. EXTRACTED 2D HIDDEN TRIANGLE RENDERER (TRUE PROPORTIONS)
+    // =========================================================================
+    function render2DTriangle(canvas, scene, tri) {
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const w = rect.width, h = rect.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const [k0, k1, k2] = tri.verts;
+      const p0 = scene.verts[k0], p1 = scene.verts[k1], p2 = scene.verts[k2];
+
+      // True 3D side lengths
+      const d01 = vDist(p0, p1); // side k0-k1
+      const d12 = vDist(p1, p2); // side k1-k2
+      const d20 = vDist(p2, p0); // side k2-k0
+
+      // Place k0 at (0,0), k1 at (d01, 0), and k2 above using Law of Cosines
+      const cosA = clamp((d01 * d01 + d20 * d20 - d12 * d12) / (2 * d01 * d20), -1, 1);
+      const sinA = Math.sqrt(Math.max(0, 1 - cosA * cosA));
+      const raw = [
+        { k: k0, x: 0, y: 0 },
+        { k: k1, x: d01, y: 0 },
+        { k: k2, x: d20 * cosA, y: -d20 * sinA }
+      ];
+
+      // Normalize to fit canvas nicely with padding for labels
+      const xs = raw.map(p => p.x), ys = raw.map(p => p.y);
+      const minX = Math.min(...xs), maxX = Math.max(...xs);
+      const minY = Math.min(...ys), maxY = Math.max(...ys);
+      const spanX = (maxX - minX) || 1;
+      const spanY = (maxY - minY) || 1;
+      const padX = 56, padY = 38;
+      const s = Math.min((w - padX * 2) / spanX, (h - padY * 2) / spanY);
+      const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+
+      const pts = raw.map(p => ({
+        k: p.k,
+        x: w / 2 + (p.x - cx) * s,
+        y: h / 2 + (p.y - cy) * s
+      }));
+
+      // Fill & outline
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      ctx.lineTo(pts[1].x, pts[1].y);
+      ctx.lineTo(pts[2].x, pts[2].y);
+      ctx.closePath();
+      ctx.fillStyle = tri.fill;
+      ctx.fill();
+      ctx.strokeStyle = tri.color;
+      ctx.lineWidth = 3;
+      ctx.lineJoin = 'round';
+      ctx.stroke();
+      ctx.restore();
+
+      // Right angle square in 2D
+      if (tri.rightAt) {
+        const idx = pts.findIndex(p => p.k === tri.rightAt);
+        const corner = pts[idx];
+        const o1 = pts[(idx + 1) % 3], o2 = pts[(idx + 2) % 3];
+        const u1x = o1.x - corner.x, u1y = o1.y - corner.y;
+        const l1 = Math.hypot(u1x, u1y) || 1;
+        const u2x = o2.x - corner.x, u2y = o2.y - corner.y;
+        const l2 = Math.hypot(u2x, u2y) || 1;
+        const sz = 14;
+        const q1 = { x: corner.x + (u1x / l1) * sz, y: corner.y + (u1y / l1) * sz };
+        const q3 = { x: corner.x + (u2x / l2) * sz, y: corner.y + (u2y / l2) * sz };
+        const q2 = { x: q1.x + (u2x / l2) * sz, y: q1.y + (u2y / l2) * sz };
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(q1.x, q1.y); ctx.lineTo(q2.x, q2.y); ctx.lineTo(q3.x, q3.y);
+        ctx.strokeStyle = tri.color;
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Highlighted angle arc in 2D
+      if (tri.highlightAngle) {
+        const idx = pts.findIndex(p => p.k === tri.highlightAngle.at);
+        if (idx >= 0) {
+          const c = pts[idx], o1 = pts[(idx + 1) % 3], o2 = pts[(idx + 2) % 3];
+          let a1 = Math.atan2(o1.y - c.y, o1.x - c.x);
+          let a2 = Math.atan2(o2.y - c.y, o2.x - c.x);
+          let diff = a2 - a1;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          while (diff < -Math.PI) diff += Math.PI * 2;
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(c.x, c.y, 24, a1, a1 + diff, diff < 0);
+          ctx.strokeStyle = tri.color;
+          ctx.lineWidth = 2.4;
+          ctx.stroke();
+          const midA = a1 + diff / 2;
+          drawPillLabel(ctx, c.x + Math.cos(midA) * 44, c.y + Math.sin(midA) * 44, tri.highlightAngle.label, tri.color, '#ffffff');
+          ctx.restore();
+        }
+      }
+
+      // Side length labels pushed slightly outward from centroid
+      const centX = (pts[0].x + pts[1].x + pts[2].x) / 3;
+      const centY = (pts[0].y + pts[1].y + pts[2].y) / 3;
+      const pairs = [[0, 1, tri.sideLabels[0]], [1, 2, tri.sideLabels[1]], [2, 0, tri.sideLabels[2]]];
+      pairs.forEach(([i, j, txt]) => {
+        const mx = (pts[i].x + pts[j].x) / 2;
+        const my = (pts[i].y + pts[j].y) / 2;
+        const dx = mx - centX, dy = my - centY;
+        const dl = Math.hypot(dx, dy) || 1;
+        drawPillLabel(ctx, mx + (dx / dl) * 16, my + (dy / dl) * 14, txt, '#ffffff', '#0f172a', '#cbd5e1');
+      });
+
+      // Vertex labels
+      pts.forEach(p => {
+        const dx = p.x - centX, dy = p.y - centY;
+        const dl = Math.hypot(dx, dy) || 1;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#0f172a';
+        ctx.fill();
+        ctx.font = '800 13px "Plus Jakarta Sans", sans-serif';
+        ctx.fillStyle = '#0f172a';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(p.k, p.x + (dx / dl) * 15, p.y + (dy / dl) * 15);
+        ctx.restore();
+      });
+    }
+
+    // =========================================================================
+    // 6. UI RENDERING & INTERACTION
+    // =========================================================================
+    function renderScenarioStrip() {
+      const strip = document.getElementById('scenarioStrip');
+      strip.innerHTML = SCENARIO_ORDER.map((id, idx) => {
+        const sc = SCENARIOS[id];
+        return `
+          <button type="button" class="scenario-btn ${id === currentScenarioId ? 'active' : ''}" onclick="selectScenario('${id}')">
+            <span class="sc-top"><span>0${idx + 1}</span><span>3D</span></span>
+            <span class="sc-name">${sc.short}</span>
+            <span class="sc-law">${sc.lawTag}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderSliders() {
+      const sc = SCENARIOS[currentScenarioId];
+      const grid = document.getElementById('slidersGrid');
+      grid.innerHTML = sc.params.map(pr => {
+        const val = paramValues[currentScenarioId][pr.key];
+        return `
+          <div class="slider-item">
+            <div class="slider-top">
+              <label for="sl_${pr.key}">${pr.label}</label>
+              <span class="slider-val" id="val_${pr.key}">${val}${pr.unit ? ' ' + pr.unit : ''}</span>
+            </div>
+            <input type="range" id="sl_${pr.key}" min="${pr.min}" max="${pr.max}" step="${pr.step}" value="${val}"
+                   oninput="onParamChange('${pr.key}', this.value, '${pr.unit}')">
+          </div>
+        `;
+      }).join('');
+    }
+
+    function onParamChange(key, val, unit) {
+      paramValues[currentScenarioId][key] = parseFloat(val);
+      const el = document.getElementById('val_' + key);
+      if (el) el.textContent = val + (unit ? ' ' + unit : '');
+      refreshExplore();
+    }
+
+    function resetCurrentParams() {
+      SCENARIOS[currentScenarioId].params.forEach(pr => {
+        paramValues[currentScenarioId][pr.key] = pr.def;
+      });
+      renderSliders();
+      refreshExplore();
+    }
+
+    function selectScenario(id) {
+      currentScenarioId = id;
+      const sc = SCENARIOS[id];
+      Object.assign(cam, sc.defaultCam);
+      selectedTriId = sc.triangles ? sc.triangles[0].id : 'all';
+      // Default to first triangle highlighted so 2D blueprint immediately matches!
+      const built = sc.build(paramValues[id]);
+      selectedTriId = built.triangles[0].id;
+      renderScenarioStrip();
+      renderSliders();
+      refreshExplore();
+    }
+
+    function selectTriangle(triId) {
+      selectedTriId = triId;
+      refreshExplore();
+    }
+
+    function refreshExplore() {
+      const sc = SCENARIOS[currentScenarioId];
+      const scene = sc.build(paramValues[currentScenarioId]);
+
+      document.getElementById('sceneTitle').textContent = sc.title;
+      document.getElementById('sceneSubtitle').textContent = sc.subtitle;
+
+      // Render Triangle Selector Pills
+      const bar = document.getElementById('triangleBar');
+      const allBtn = `
+        <span class="tri-label-head">Hidden Triangles:</span>
+        <button type="button" class="tri-pill ${selectedTriId === 'all' ? 'active' : ''}" onclick="selectTriangle('all')">
+          Show All
+        </button>
+      `;
+      const triBtns = scene.triangles.map(t => `
+        <button type="button" class="tri-pill ${selectedTriId === t.id ? 'active' : ''}" onclick="selectTriangle('${t.id}')">
+          <span class="tri-swatch" style="background:${t.color};"></span>
+          ${t.name}
+        </button>
+      `).join('');
+      bar.innerHTML = allBtn + triBtns;
+
+      // Render 3D canvas
+      render3DScene(document.getElementById('canvas3d'), scene, selectedTriId, xrayOpacity, true);
+
+      // Render Extracted 2D Triangle (use selected triangle, or first if 'all')
+      const activeTri = scene.triangles.find(t => t.id === selectedTriId) || scene.triangles[0];
+      document.getElementById('tri2dTitle').textContent = `2D Blueprint: ${activeTri.name}`;
+      const badge = document.getElementById('tri2dBadge');
+      badge.textContent = activeTri.law;
+      badge.className = 'law-badge ' + activeTri.badgeClass;
+      document.getElementById('tri2dSummary').textContent = activeTri.summary;
+      render2DTriangle(document.getElementById('canvas2d'), scene, activeTri);
+
+      // Render Step-by-Step Solution
+      const solver = document.getElementById('solverBody');
+      solver.innerHTML = activeTri.steps.map((st, idx) => `
+        <div class="step-box ${idx === 0 ? 'step-active' : ''}">
+          <div class="step-title"><span>${st.title}</span></div>
+          <div class="step-formula">${st.formula}</div>
+          <p class="step-note">${st.note}</p>
+        </div>
+      `).join('') + `
+        <div class="cheat-bar"><strong>Teacher Tip:</strong> ${scene.cheatTip}</div>
+      `;
+    }
+
+    function setCameraPreset(preset) {
+      autoSpin = false;
+      document.getElementById('btnAutoSpin').classList.remove('active');
+      if (preset === 'iso') {
+        Object.assign(cam, SCENARIOS[currentScenarioId].defaultCam);
+      } else if (preset === 'top') {
+        cam.yaw = 0; cam.pitch = 1.48;
+      } else if (preset === 'front') {
+        cam.yaw = 0; cam.pitch = 0.04;
+      } else if (preset === 'side') {
+        cam.yaw = -Math.PI / 2; cam.pitch = 0.04;
+      }
+      redrawActiveCanvas();
+    }
+
+    function toggleAutoSpin() {
+      autoSpin = !autoSpin;
+      document.getElementById('btnAutoSpin').classList.toggle('active', autoSpin);
+    }
+
+    function redrawActiveCanvas() {
+      if (appMode === 'explore') {
+        const scene = SCENARIOS[currentScenarioId].build(paramValues[currentScenarioId]);
+        render3DScene(document.getElementById('canvas3d'), scene, selectedTriId, xrayOpacity, true);
+      } else if (currentProblem) {
+        render3DScene(document.getElementById('canvas3dPrac'), currentProblem.scene, pracPeek ? currentProblem.highlightTriId : 'none', 0.30, pracPeek);
+      }
+    }
+
+    // Orbit drag + zoom bindings for both 3D viewports
+    function attachOrbit(el) {
+      let dragging = false, lastX = 0, lastY = 0;
+      el.addEventListener('pointerdown', e => {
+        if (e.target.closest('.xray-bar')) return;
+        dragging = true;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        el.setPointerCapture(e.pointerId);
+      });
+      el.addEventListener('pointermove', e => {
+        if (!dragging) return;
+        const dx = e.clientX - lastX;
+        const dy = e.clientY - lastY;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        cam.yaw += dx * 0.009;
+        cam.pitch = clamp(cam.pitch + dy * 0.009, -1.45, 1.52);
+        redrawActiveCanvas();
+      });
+      el.addEventListener('pointerup', () => { dragging = false; });
+      el.addEventListener('pointercancel', () => { dragging = false; });
+      el.addEventListener('wheel', e => {
+        e.preventDefault();
+        cam.zoom = clamp(cam.zoom * (e.deltaY > 0 ? 0.93 : 1.07), 0.55, 1.85);
+        redrawActiveCanvas();
+      }, { passive: false });
+    }
+
+    // =========================================================================
+    // 7. PRACTICE CHALLENGE GENERATOR & CHECKER
+    // =========================================================================
+    let currentProblem = null;
+    let selectedPracticeLaw = null;
+    let pracPeek = false;
+    let pracHintLevel = 0;
+
+    function randInt(lo, hi) { return Math.floor(Math.random() * (hi - lo + 1)) + lo; }
+
+    function buildProblemFor(type) {
+      if (type === 'prism') {
+        const l = randInt(8, 16), w = randInt(6, 12), h = randInt(5, 11);
+        const scene = SCENARIOS.prism.build({ l, w, h });
+        const bd = Math.hypot(l, w), bg = Math.hypot(w, h), dg = Math.hypot(l, h);
+        const ans = Math.acos(clamp((bd*bd + bg*bg - dg*dg) / (2 * bd * bg), -1, 1)) * RAD;
+        return {
+          type,
+          title: 'Rectangular Prism — Interior Oblique Angle',
+          scene,
+          highlightTriId: 'tri3',
+          expectedLaw: 'cosine',
+          answer: ans,
+          unit: '°',
+          prompt: `A rectangular prism has length AB = ${l} cm, width BC = ${w} cm, and height CG = ${h} cm. Find the interior angle ∠DBG (in degrees, to 1 decimal place) formed by the three face diagonals BD, BG, and DG.`,
+          hints: [
+            `Find the 3 face diagonals first using Pythagoras: BD = √(${l}²+${w}²) ≈ ${r2(bd)}, BG = √(${w}²+${h}²) ≈ ${r2(bg)}, DG = √(${l}²+${h}²) ≈ ${r2(dg)}.`,
+            `Now △BDG is an oblique SSS triangle! Use Cosine Law: cos(∠DBG) = (BD² + BG² − DG²) / (2 · BD · BG).`
+          ],
+          solution: `BD ≈ ${r2(bd)} cm, BG ≈ ${r2(bg)} cm, DG ≈ ${r2(dg)} cm.\ncos(∠DBG) = (${l*l+w*w} + ${w*w+h*h} − ${l*l+h*h}) / (2 · ${r2(bd)} · ${r2(bg)}) ⇒ ∠DBG ≈ ${r1(ans)}°.`
+        };
+      }
+      if (type === 'cube') {
+        const s = randInt(6, 14);
+        const t = [0.4, 0.5, 0.6, 0.8][randInt(0, 3)];
+        const cm = +(s * t).toFixed(1);
+        const scene = SCENARIOS.cube.build({ s, t });
+        const bd = s * Math.SQRT2, bm = Math.hypot(s, cm);
+        const ans = Math.acos(clamp((2 * bm * bm - bd * bd) / (2 * bm * bm), -1, 1)) * RAD;
+        return {
+          type,
+          title: 'Cube — Hidden Interior Triangle △BMD',
+          scene,
+          highlightTriId: 'tri3',
+          expectedLaw: 'cosine',
+          answer: ans,
+          unit: '°',
+          prompt: `In a cube of side length ${s} cm, point M lies on vertical edge CG such that CM = ${cm} cm. Find ∠BMD (in degrees, to 1 decimal place).`,
+          hints: [
+            `Use Pythagoras on the square faces: BD = √(${s}²+${s}²) ≈ ${r2(bd)} cm, and BM = DM = √(${s}²+${cm}²) ≈ ${r2(bm)} cm.`,
+            `Apply Cosine Law (SSS) to △BMD: cos(∠BMD) = (BM² + DM² − BD²) / (2 · BM · DM).`
+          ],
+          solution: `BD ≈ ${r2(bd)} cm, BM = DM ≈ ${r2(bm)} cm.\ncos(∠BMD) = (${r1(bm*bm)} + ${r1(bm*bm)} − ${r1(bd*bd)}) / (2 · ${r2(bm)}²) ⇒ ∠BMD ≈ ${r1(ans)}°.`
+        };
+      }
+      if (type === 'buildings') {
+        const h = randInt(30, 70), alpha = randInt(32, 56), beta = randInt(28, 52), gamma = randInt(50, 115);
+        const scene = SCENARIOS.buildings.build({ h, alpha, beta, gamma });
+        const dA = h / Math.tan(alpha * DEG), dB = h / Math.tan(beta * DEG);
+        const ans = Math.sqrt(dA*dA + dB*dB - 2*dA*dB*Math.cos(gamma * DEG));
+        return {
+          type,
+          title: 'Building & Two Ground Observers',
+          scene,
+          highlightTriId: 'tri3',
+          expectedLaw: 'cosine',
+          answer: ans,
+          unit: 'm',
+          prompt: `A building TP is ${h} m tall. From ground point A, the angle of elevation to top P is ${alpha}°. From ground point B, the angle of elevation is ${beta}°. If the horizontal angle ∠ATB = ${gamma}°, find the distance AB between the observers (in metres, to 1 decimal place).`,
+          hints: [
+            `Solve the two vertical right triangles first: AT = ${h}/tan(${alpha}°) ≈ ${r2(dA)} m and BT = ${h}/tan(${beta}°) ≈ ${r2(dB)} m.`,
+            `Now use Cosine Law (SAS) in horizontal △ATB with included angle ${gamma}°.`
+          ],
+          solution: `AT ≈ ${r2(dA)} m, BT ≈ ${r2(dB)} m.\nAB = √(${r2(dA)}² + ${r2(dB)}² − 2(${r2(dA)})(${r2(dB)})cos(${gamma}°)) ≈ ${r1(ans)} m.`
+        };
+      }
+      if (type === 'elevation') {
+        const d = randInt(8, 16) * 10, phiA = randInt(40, 68), phiB = randInt(38, 64), alpha = randInt(24, 48);
+        const scene = SCENARIOS.elevation.build({ d, phiA, phiB, alpha });
+        const phiC = 180 - phiA - phiB;
+        const ac = d * Math.sin(phiB * DEG) / Math.sin(phiC * DEG);
+        const ans = ac * Math.tan(alpha * DEG);
+        return {
+          type,
+          title: 'Angle of Elevation — Cliff & Surveyors',
+          scene,
+          highlightTriId: 'tri1',
+          expectedLaw: 'sine',
+          answer: ans,
+          unit: 'm',
+          prompt: `Surveyors A and B are ${d} m apart on level ground. Looking at the base C of a cliff, ∠CAB = ${phiA}° and ∠CBA = ${phiB}°. From A, the angle of elevation to the top P is ${alpha}°. Find the height of the cliff CP (in metres, to 1 decimal place).`,
+          hints: [
+            `In horizontal △ABC, find ∠ACB = 180° − ${phiA}° − ${phiB}° = ${phiC}°, then use Sine Law to get AC = ${d}·sin(${phiB}°)/sin(${phiC}°) ≈ ${r2(ac)} m.`,
+            `In vertical right △PCA, height h = AC · tan(${alpha}°).`
+          ],
+          solution: `∠ACB = ${phiC}°. By Sine Law, AC ≈ ${r2(ac)} m.\nHeight CP = ${r2(ac)} · tan(${alpha}°) ≈ ${r1(ans)} m.`
+        };
+      }
+      if (type === 'depression') {
+        const h = randInt(35, 80), dep1 = randInt(22, 46), dep2 = randInt(25, 52), theta = randInt(55, 115);
+        const scene = SCENARIOS.depression.build({ h, dep1, dep2, theta });
+        const oa = h / Math.tan(dep1 * DEG), ob = h / Math.tan(dep2 * DEG);
+        const ans = Math.sqrt(oa*oa + ob*ob - 2*oa*ob*Math.cos(theta * DEG));
+        return {
+          type,
+          title: 'Angle of Depression — Lookout Tower',
+          scene,
+          highlightTriId: 'tri3',
+          expectedLaw: 'cosine',
+          answer: ans,
+          unit: 'm',
+          prompt: `From the top P of a ${h} m lookout tower, a ranger sees boat A at an angle of depression of ${dep1}° and boat B at an angle of depression of ${dep2}°. The horizontal angle ∠AOB between the boats is ${theta}°. Find the distance AB between the boats (in metres, to 1 decimal place).`,
+          hints: [
+            `Remember the Z-pattern! OA = ${h}/tan(${dep1}°) ≈ ${r2(oa)} m and OB = ${h}/tan(${dep2}°) ≈ ${r2(ob)} m.`,
+            `Use Cosine Law (SAS) in water triangle △OAB with ∠AOB = ${theta}°.`
+          ],
+          solution: `OA ≈ ${r2(oa)} m, OB ≈ ${r2(ob)} m.\nAB = √(${r2(oa)}² + ${r2(ob)}² − 2(${r2(oa)})(${r2(ob)})cos(${theta}°)) ≈ ${r1(ans)} m.`
+        };
+      }
+      if (type === 'pyramid') {
+        const b = randInt(8, 16), h = randInt(6, 14);
+        const scene = SCENARIOS.pyramid.build({ b, h });
+        const ob = (b / 2) * Math.SQRT2;
+        const edge = Math.hypot(ob, h);
+        const cosA = clamp((2 * edge * edge - b * b) / (2 * edge * edge), -1, 1);
+        const ans = Math.acos(cosA) * RAD;
+        return {
+          type: 'pyramid',
+          title: 'Square Pyramid — Apex Face Angle ∠APB',
+          scene,
+          highlightTriId: 'tri3',
+          expectedLaw: 'cosine',
+          answer: ans,
+          unit: '°',
+          prompt: `A square pyramid has base edge AB = ${b} cm and vertical height OP = ${h} cm from base centre O to apex P. Find the apex angle ∠APB on the slanted triangular face (in degrees, to 1 decimal place).`,
+          hints: [
+            `Find half the base diagonal OB = (${b}/2)√2 ≈ ${r2(ob)} cm, then find lateral edge PA = PB = √(OB² + ${h}²) ≈ ${r2(edge)} cm.`,
+            `Apply Cosine Law (SSS) to △APB: cos(∠APB) = (PA² + PB² − AB²) / (2 · PA · PB).`
+          ],
+          solution: `OB ≈ ${r2(ob)} cm, PA = PB ≈ ${r2(edge)} cm.\ncos(∠APB) = (${r1(edge*edge)} + ${r1(edge*edge)} − ${b*b}) / (2 · ${r2(edge)}²) ⇒ ∠APB ≈ ${r1(ans)}°.`
+        };
+      }
+      if (type === 'tent') {
+        const w = [3, 4, 5, 6][randInt(0, 3)];
+        const L = randInt(4, 7);
+        const h = [2, 2.5, 3, 3.5][randInt(0, 3)];
+        const scene = SCENARIOS.tent.build({ w, L, h });
+        const rafter = Math.hypot(w / 2, h);
+        const roofDiag = Math.hypot(rafter, L);
+        const cosF = clamp((2 * roofDiag * roofDiag - w * w) / (2 * roofDiag * roofDiag), -1, 1);
+        const ans = Math.acos(cosF) * RAD;
+        return {
+          type: 'tent',
+          title: 'A-Frame Tent — Interior 3D Angle ∠AFB',
+          scene,
+          highlightTriId: 'tri3',
+          expectedLaw: 'cosine',
+          answer: ans,
+          unit: '°',
+          prompt: `An A-frame tent has rectangular floor width AB = ${w} m, ridge length EF = ${L} m, and centre pole height ME = ${h} m. Find the 3D interior angle ∠AFB from the front corners A & B to the back peak F (in degrees, to 1 decimal place).`,
+          hints: [
+            `Find the roof rafter AE = √(${r1(w/2)}² + ${h}²) ≈ ${r2(rafter)} m, then the roof diagonal AF = BF = √(AE² + ${L}²) ≈ ${r2(roofDiag)} m.`,
+            `Use Cosine Law (SSS) in △AFB: cos(∠AFB) = (AF² + BF² − AB²) / (2 · AF · BF).`
+          ],
+          solution: `AE ≈ ${r2(rafter)} m, AF = BF ≈ ${r2(roofDiag)} m.\ncos(∠AFB) = (${r1(roofDiag*roofDiag)} + ${r1(roofDiag*roofDiag)} − ${w*w}) / (2 · ${r2(roofDiag)}²) ⇒ ∠AFB ≈ ${r1(ans)}°.`
+        };
+      }
+      // paper
+      const r = randInt(7, 13), L = randInt(10, 18), fold = randInt(40, 130);
+      const scene = SCENARIOS.paper.build({ r, L, fold });
+      const ans = Math.sqrt(2 * r * r * (1 - Math.cos(fold * DEG)));
+      return {
+        type: 'paper',
+        title: 'Folding Paper — 3D Distance Across Fold',
+        scene,
+        highlightTriId: 'tri1',
+        expectedLaw: 'cosine',
+        answer: ans,
+        unit: 'cm',
+        prompt: `A rectangular sheet of paper is folded along its centre crease MN (length ${L} cm) so each flap has width AM = BM = ${r} cm. If the fold angle ∠AMB is ${fold}°, find the 3D straight-line distance AB between the two lifted corners (in cm, to 1 decimal place).`,
+        hints: [
+          `Look at the front cross-section triangle △AMB: you know AM = ${r} cm, BM = ${r} cm, and the included fold angle ${fold}°.`,
+          `Use Cosine Law (SAS): AB² = ${r}² + ${r}² − 2(${r})(${r})cos(${fold}°).`
+        ],
+        solution: `AB² = ${r}² + ${r}² − 2(${r})(${r})cos(${fold}°) ⇒ AB ≈ ${r1(ans)} cm.`
+      };
+    }
+
+    function maskPracticeScene(scene, type) {
+      if (type === 'prism' || type === 'cube' || type === 'pyramid' || type === 'tent') {
+        const tri = scene.triangles.find(t => t.id === 'tri3');
+        if (tri && tri.highlightAngle) tri.highlightAngle.label = '?';
+      } else if (type === 'buildings' || type === 'depression' || type === 'paper') {
+        scene.edgeLabels = (scene.edgeLabels || []).map(el =>
+          (el.a === 'A' && el.b === 'B') ? { ...el, text: 'AB = ?' } : el
+        );
+      } else if (type === 'elevation') {
+        scene.edgeLabels = (scene.edgeLabels || []).map(el =>
+          (el.a === 'C' && el.b === 'P') ? { ...el, text: 'h = ?' } : el
+        );
+      }
+    }
+
+    function generatePracticeProblem() {
+      const filter = document.getElementById('practiceFilter').value;
+      const type = filter === 'all' ? SCENARIO_ORDER[randInt(0, SCENARIO_ORDER.length - 1)] : filter;
+      currentProblem = buildProblemFor(type);
+      maskPracticeScene(currentProblem.scene, type);
+      selectedPracticeLaw = null;
+      pracPeek = false;
+      pracHintLevel = 0;
+
+      Object.assign(cam, SCENARIOS[type].defaultCam);
+      document.getElementById('pracSceneTitle').textContent = currentProblem.title;
+      document.getElementById('pracBadge').textContent = SCENARIOS[type].short + ' Challenge';
+      document.getElementById('pracPrompt').textContent = currentProblem.prompt;
+      document.getElementById('pracAnswerLabel').textContent = `Step 2: Enter your final answer (in ${currentProblem.unit}, rounded to 1 decimal place):`;
+      document.getElementById('pracInput').value = '';
+      document.getElementById('btnPeekTri').classList.remove('active');
+      document.querySelectorAll('.law-choice').forEach(b => b.classList.remove('selected'));
+      const fb = document.getElementById('pracFeedback');
+      fb.className = 'feedback-box hidden';
+      fb.textContent = '';
+
+      redrawActiveCanvas();
+    }
+
+    function selectPracticeLaw(law) {
+      selectedPracticeLaw = law;
+      document.querySelectorAll('.law-choice').forEach(b => {
+        b.classList.toggle('selected', b.dataset.law === law);
+      });
+    }
+
+    function togglePracticePeek() {
+      pracPeek = !pracPeek;
+      document.getElementById('btnPeekTri').classList.toggle('active', pracPeek);
+      redrawActiveCanvas();
+    }
+
+    function showPracticeHint() {
+      if (!currentProblem) return;
+      const fb = document.getElementById('pracFeedback');
+      const hint = currentProblem.hints[Math.min(pracHintLevel, currentProblem.hints.length - 1)];
+      pracHintLevel++;
+      pracPeek = true;
+      document.getElementById('btnPeekTri').classList.add('active');
+      redrawActiveCanvas();
+      fb.className = 'feedback-box feedback-hint';
+      fb.textContent = 'Hint: ' + hint;
+    }
+
+    function showPracticeSolution() {
+      if (!currentProblem) return;
+      const fb = document.getElementById('pracFeedback');
+      pracPeek = true;
+      document.getElementById('btnPeekTri').classList.add('active');
+      redrawActiveCanvas();
+      fb.className = 'feedback-box feedback-hint';
+      fb.innerHTML = '<strong>Worked Solution:</strong><br><span class="mono" style="white-space:pre-wrap;">' + currentProblem.solution + '</span>';
+    }
+
+    function checkPracticeAnswer() {
+      if (!currentProblem) return;
+      const fb = document.getElementById('pracFeedback');
+      const val = parseFloat(document.getElementById('pracInput').value);
+      if (Number.isNaN(val)) {
+        fb.className = 'feedback-box feedback-err';
+        fb.textContent = 'Please enter a numerical answer first.';
+        return;
+      }
+
+      store.attempts++;
+      if (!store.modesPracticed.includes(currentProblem.type)) {
+        store.modesPracticed.push(currentProblem.type);
+      }
+
+      const diff = Math.abs(val - currentProblem.answer);
+      const lawOk = !selectedPracticeLaw || selectedPracticeLaw === currentProblem.expectedLaw;
+
+      if (diff <= 0.35) {
+        store.correct++;
+        store.streak++;
+        store.bestStreak = Math.max(store.bestStreak, store.streak);
+        store.skills[currentProblem.type] = (store.skills[currentProblem.type] || 0) + 1;
+        pracPeek = true;
+        document.getElementById('btnPeekTri').classList.add('active');
+        redrawActiveCanvas();
+
+        fb.className = 'feedback-box feedback-ok';
+        fb.innerHTML = `<strong>Correct! (${r1(currentProblem.answer)} ${currentProblem.unit})</strong>` +
+          (lawOk ? ' Great job spotting the hidden 3D triangle!' : ` Note: the main oblique law here is <strong>${currentProblem.expectedLaw === 'sine' ? 'Sine Law' : 'Cosine Law'}</strong>.`);
+
+        if (store.correct > 0 && store.correct % 5 === 0) {
+          syncToFirestore('milestone_' + store.correct);
+        }
+      } else {
+        store.streak = 0;
+        let diag = 'Double-check your calculator is in DEGREE mode (DEG) and keep extra decimals in Step 1.';
+        if (Math.abs(val - currentProblem.answer * currentProblem.answer) < 2) {
+          diag = 'It looks like you found the squared value (c²) — remember to take the square root!';
+        }
+        fb.className = 'feedback-box feedback-err';
+        fb.innerHTML = `<strong>Not quite.</strong> You entered ${val} ${currentProblem.unit}. ${diag}`;
+      }
+      saveStore();
+      updatePracticeStats();
+    }
+
+    // =========================================================================
+    // 8. STUDENT STORAGE, ACTIVE TIMER & FIREBASE SYNC (mpm2d_students)
+    // =========================================================================
+    const STORE_KEY = 'mpm2d_3d_trig_v1';
+    let store = {
+      student: { name: '', cls: '' },
+      correct: 0,
+      attempts: 0,
+      streak: 0,
+      bestStreak: 0,
+      activeSec: 0,
+      modesPracticed: [],
+      skills: {}
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+      if (saved) store = Object.assign(store, saved);
+    } catch (_) {}
+
+    function saveStore() {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (_) {}
+    }
+
+    function updatePracticeStats() {
+      document.getElementById('statCorrect').textContent = store.correct;
+      document.getElementById('statAttempts').textContent = store.attempts;
+      document.getElementById('statStreak').textContent = store.streak;
+      document.getElementById('statTime').textContent = Math.floor(store.activeSec / 60) + ' min';
+      const label = document.getElementById('studentLabel');
+      label.textContent = store.student.name ? `${store.student.name} (${store.student.cls || 'MPM2D'})` : 'Sign in (Optional)';
+    }
+
+    function openStudentModal() {
+      document.getElementById('stuName').value = store.student.name || '';
+      document.getElementById('stuCls').value = store.student.cls || '';
+      document.getElementById('studentModal').classList.remove('hidden');
+    }
+    function closeStudentModal() {
+      document.getElementById('studentModal').classList.add('hidden');
+    }
+    function saveStudentInfo() {
+      store.student.name = document.getElementById('stuName').value.trim();
+      store.student.cls = document.getElementById('stuCls').value.trim() || 'MPM2D';
+      saveStore();
+      updatePracticeStats();
+      closeStudentModal();
+      syncToFirestore('signin');
+    }
+
+    // Firebase init (silent anonymous auth)
+    let db = null, fbUid = null;
+    (function initFirebase() {
+      try {
+        if (window.firebase && window.MATHPRACTICE_FIREBASE_CONFIG) {
+          if (!firebase.apps.length) firebase.initializeApp(window.MATHPRACTICE_FIREBASE_CONFIG);
+          db = firebase.firestore();
+          firebase.auth().signInAnonymously().then(cred => {
+            fbUid = cred.user ? cred.user.uid : null;
+          }).catch(() => {});
+        }
+      } catch (_) {}
+    })();
+
+    function sanitizeDocId(name, cls) {
+      return `${name}_${cls}`.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 60) || 'student';
+    }
+
+    async function syncToFirestore(reason) {
+      if (!db || !fbUid || !store.student.name) return false;
+      try {
+        const key = `${sanitizeDocId(store.student.name, store.student.cls)}_3dtrig_${fbUid.slice(0, 8)}`;
+        const payload = {
+          ownerUid: fbUid,
+          name: store.student.name.trim().slice(0, 80),
+          cls: (store.student.cls || 'MPM2D').trim().slice(0, 40),
+          course: 'MPM2D',
+          practiceType: 'MPM2D 3D Trigonometry Studio',
+          lastMode: currentProblem ? currentProblem.type : currentScenarioId,
+          modesPracticed: store.modesPracticed.length ? store.modesPracticed : [currentScenarioId],
+          totalCorrect: Math.floor(store.correct),
+          totalAttempts: Math.floor(Math.max(store.attempts, store.correct)),
+          bestStreak: Math.floor(store.bestStreak),
+          activeMin: Math.floor(store.activeSec / 60),
+          levelled: { scenariosExplored: SCENARIO_ORDER.length },
+          skills: store.skills,
+          lastReason: reason,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        };
+        await db.collection('mpm2d_students').doc(key).set(payload, { merge: true });
+        document.getElementById('syncDot').classList.add('synced');
+        return true;
+      } catch (err) {
+        console.warn('Firestore sync skipped:', err);
+        return false;
+      }
+    }
+
+    async function submitTeacherReport() {
+      if (!store.student.name) {
+        openStudentModal();
+        return;
+      }
+      const ok = await syncToFirestore('manual_report');
+      const fb = document.getElementById('pracFeedback');
+      fb.className = 'feedback-box ' + (ok ? 'feedback-ok' : 'feedback-hint');
+      fb.textContent = ok
+        ? `Progress synced to teacher dashboard for ${store.student.name} (${store.correct}/${store.attempts} solved).`
+        : 'Progress saved locally on this device.';
+    }
+
+    // Active work timer (with 15-min stretch reminder)
+    let lastActivity = Date.now(), breakReminded = false;
+    ['pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, () => { lastActivity = Date.now(); }, { passive: true }));
+    setInterval(() => {
+      if (Date.now() - lastActivity < 60000) {
+        store.activeSec += 5;
+        saveStore();
+        updatePracticeStats();
+        if (!breakReminded && store.activeSec >= 900) {
+          breakReminded = true;
+          alert('Great focus! You have been practicing 3D Trigonometry for 15 minutes — take a quick 1-minute eye & stretch break.');
+        }
+      }
+    }, 5000);
+
+    // =========================================================================
+    // 9. APP MODE SWITCHING & BOOTSTRAP
+    // =========================================================================
+    function setAppMode(mode) {
+      appMode = mode;
+      document.getElementById('btnModeExplore').classList.toggle('active', mode === 'explore');
+      document.getElementById('btnModePractice').classList.toggle('active', mode === 'practice');
+      document.getElementById('exploreSection').classList.toggle('hidden', mode !== 'explore');
+      document.getElementById('practiceSection').classList.toggle('hidden', mode !== 'practice');
+      document.getElementById('scenarioStrip').classList.toggle('hidden', mode !== 'explore');
+
+      if (mode === 'practice') {
+        if (!currentProblem) generatePracticeProblem();
+        else redrawActiveCanvas();
+      } else {
+        refreshExplore();
+      }
+    }
+
+    // X-ray slider
+    document.getElementById('xraySlider').addEventListener('input', e => {
+      xrayOpacity = parseFloat(e.target.value) / 100;
+      redrawActiveCanvas();
+    });
+
+    // Animation loop for Auto-Spin
+    function tick() {
+      if (autoSpin) {
+        cam.yaw += 0.008;
+        redrawActiveCanvas();
+      }
+      requestAnimationFrame(tick);
+    }
+
+    window.addEventListener('resize', () => {
+      if (appMode === 'explore') refreshExplore();
+      else redrawActiveCanvas();
+    });
+
+    attachOrbit(document.getElementById('viewportWrap'));
+    attachOrbit(document.getElementById('pracViewportWrap'));
+    updatePracticeStats();
+    const initialScene = new URLSearchParams(window.location.search).get('scene');
+    selectScenario(SCENARIOS[initialScene] ? initialScene : 'prism');
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>

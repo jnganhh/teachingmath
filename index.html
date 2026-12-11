@@ -47,7 +47,7 @@
                 <span>🤖 Smart Assistant: What do you need help with?</span>
             </h2>
             <p class="mb-4 text-slate-600 text-sm">Type a topic (e.g., MPM2D, factoring, similar triangles, trig, WODB) and I'll find it for you!</p>
-            <input type="text" id="aiInput" onkeyup="filterHub()" placeholder="Try typing 'factoring' or 'similar triangles'..."
+            <input type="text" id="aiInput" oninput="filterHub()" placeholder="Try typing 'factoring', '3d', or 'folding paper'..."
                    class="w-full p-4 border-4 border-slate-800 rounded-lg text-lg focus:outline-none focus:ring-4 focus:ring-blue-300 font-bold">
             <div id="aiResponse" class="mt-3 text-blue-600 font-bold min-h-[24px]"></div>
         </section>
@@ -199,6 +199,35 @@
                             <h4 class="text-xl font-black mb-2">Trig Rescue: MPM2D SOH-CAH-TOA Mission</h4>
                             <p class="text-slate-600 font-medium">18-level interactive rescue puzzle for sin, cos, tan, inverse trig, and 2-triangle challenges with live animations, a built-in degree calculator, and smart error diagnostics.</p>
                         </a>
+                    </div>
+                </div>
+
+                <!-- Expectation: 3D Trigonometry & Hidden Triangles -->
+                <div class="expectation-group mb-8">
+                    <h3 class="text-sm font-black uppercase tracking-wider text-teal-900 bg-teal-100 border-2 border-slate-800 inline-block px-3 py-1 rounded-lg mb-4">
+                        Expectation · 3D Trigonometry: Hidden Triangles, Sine Law &amp; Cosine Law (TR)
+                    </h3>
+                    <div class="grid grid-cols-1 gap-6">
+                        <div class="resource-card bg-gradient-to-br from-teal-50 via-white to-amber-50 p-6 rounded-xl comic-border" data-tags="math mpm2d 3d trig trigonometry tr hidden triangle hidden triangles prism rectangular prism cube building buildings tower angle of elevation angle of depression folding paper crease dihedral pyramid square pyramid slant height tent a-frame triangular prism sine law cosine law sohcahtoa pythagoras oblique visualizer simulator practice grade 10">
+                            <div class="flex justify-between items-start mb-3">
+                                <span class="bg-teal-100 text-teal-900 text-xs font-black px-3 py-1 border-2 border-slate-800 rounded-full">MPM2D · 3D Trig Visualizer &amp; Practice</span>
+                                <span class="text-3xl">🧊</span>
+                            </div>
+                            <a href="mpm2d-3d-trig.html" class="block no-underline group">
+                                <h4 class="text-2xl font-black mb-2 text-slate-900 group-hover:text-teal-700 transition-colors">3D Trig Studio: Spot the Hidden Triangle</h4>
+                                <p class="text-slate-700 font-medium mb-4">Rotate 3D solids in X-Ray mode, pull out flat 2D hidden triangles in true proportion, and step through SOH-CAH-TOA, Sine Law, and Cosine Law solutions across 8 classic MPM2D models.</p>
+                            </a>
+                            <div class="flex flex-wrap gap-2">
+                                <a href="mpm2d-3d-trig.html?scene=prism" class="bg-white hover:bg-teal-100 text-slate-900 text-xs font-black px-3 py-1.5 border-2 border-slate-800 rounded-lg no-underline">📦 Rectangular Prism</a>
+                                <a href="mpm2d-3d-trig.html?scene=cube" class="bg-white hover:bg-teal-100 text-slate-900 text-xs font-black px-3 py-1.5 border-2 border-slate-800 rounded-lg no-underline">🧊 Cube Diagonal</a>
+                                <a href="mpm2d-3d-trig.html?scene=buildings" class="bg-white hover:bg-teal-100 text-slate-900 text-xs font-black px-3 py-1.5 border-2 border-slate-800 rounded-lg no-underline">🏢 Building &amp; Observers</a>
+                                <a href="mpm2d-3d-trig.html?scene=elevation" class="bg-white hover:bg-teal-100 text-slate-900 text-xs font-black px-3 py-1.5 border-2 border-slate-800 rounded-lg no-underline">⛰️ Angle of Elevation (Sine Law)</a>
+                                <a href="mpm2d-3d-trig.html?scene=depression" class="bg-white hover:bg-teal-100 text-slate-900 text-xs font-black px-3 py-1.5 border-2 border-slate-800 rounded-lg no-underline">🗼 Angle of Depression</a>
+                                <a href="mpm2d-3d-trig.html?scene=paper" class="bg-white hover:bg-teal-100 text-slate-900 text-xs font-black px-3 py-1.5 border-2 border-slate-800 rounded-lg no-underline">📄 Folding Paper</a>
+                                <a href="mpm2d-3d-trig.html?scene=pyramid" class="bg-white hover:bg-teal-100 text-slate-900 text-xs font-black px-3 py-1.5 border-2 border-slate-800 rounded-lg no-underline">🔺 Square Pyramid</a>
+                                <a href="mpm2d-3d-trig.html?scene=tent" class="bg-white hover:bg-teal-100 text-slate-900 text-xs font-black px-3 py-1.5 border-2 border-slate-800 rounded-lg no-underline">⛺ A-Frame Tent</a>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -437,7 +466,7 @@
                         if (matchesSearch) {
                             groupHasMatch = true;
                             sectionHasMatch = true;
-                            matchedHrefs.add(card.getAttribute('href'));
+                            matchedHrefs.add(card.getAttribute('href') || card.querySelector('a')?.getAttribute('href'));
                         }
                     });
 
