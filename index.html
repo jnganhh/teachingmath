@@ -4,557 +4,1642 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mr. Ngan's Interactive Learning Hub</title>
+    <meta name="description" content="An interactive visual playground for Ontario Secondary Mathematics (MTH1W, MPM2D, MCR3U, MHF4U, MCV4U).">
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        leaf: {
+                            50: '#f2f8f4',
+                            100: '#dfeee4',
+                            200: '#c0ddc9',
+                            300: '#94c4a4',
+                            400: '#64a37b',
+                            500: '#40855b',
+                            600: '#2d6a4f',
+                            700: '#23533e',
+                            800: '#1b4332',
+                            900: '#153427'
+                        },
+                        parchment: '#f7f9f5'
+                    }
+                }
+            }
+        };
+    </script>
     <style>
-        /* Comic-style borders and shadows */
-        .comic-border {
-            border: 3px solid #1e293b;
-            box-shadow: 6px 6px 0px #1e293b;
-            transition: all 0.2s ease;
+        :root {
+            --bg-canvas: #f7f9f5;
+            --surface: #ffffff;
+            --border-subtle: #d5e0d7;
+            --border-strong: #9ab3a0;
+            --ink-primary: #14241c;
+            --ink-secondary: #3f5247;
+            --accent-primary: #2d6a4f;
+            --accent-deep: #1b4332;
         }
-        .comic-border:hover {
-            transform: translate(-2px, -2px);
-            box-shadow: 8px 8px 0px #1e293b;
+
+        body {
+            background-color: var(--bg-canvas);
+            color: var(--ink-primary);
+            -webkit-font-smoothing: antialiased;
         }
-        .course-tab {
-            border: 3px solid #1e293b;
-            box-shadow: 3px 3px 0px #1e293b;
-            transition: all 0.15s ease;
+
+        /* High-contrast focus ring for keyboard navigation and classroom projectors */
+        :focus-visible {
+            outline: 3px solid #2d6a4f;
+            outline-offset: 2px;
         }
-        .course-tab:hover {
-            transform: translate(-1px, -1px);
-            box-shadow: 4px 4px 0px #1e293b;
+
+        .tool-card {
+            background: var(--surface);
+            border: 1.5px solid var(--border-subtle);
+            box-shadow: 0 2px 6px rgba(20, 36, 28, 0.04);
+            transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
         }
-        .course-tab.active {
-            background-color: #2563eb;
+
+        .tool-card:hover {
+            transform: translateY(-2px);
+            border-color: #64a37b;
+            box-shadow: 0 8px 20px rgba(27, 67, 50, 0.09);
+        }
+
+        .featured-card {
+            background: linear-gradient(135deg, #f2f8f4 0%, #ffffff 60%, #edf6ee 100%);
+            border: 2px solid #2d6a4f;
+            box-shadow: 0 4px 14px rgba(27, 67, 50, 0.08);
+        }
+
+        .teacher-band {
+            background: linear-gradient(135deg, #fbf8ef 0%, #f5f2e6 100%);
+            border: 1.5px solid #d6c59c;
+        }
+
+        .filter-pill {
+            border: 1.5px solid var(--border-subtle);
+            background: #ffffff;
+            color: #24362c;
+            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+        }
+
+        .filter-pill:hover {
+            border-color: #64a37b;
+            background: #f2f8f4;
+        }
+
+        .filter-pill[aria-pressed="true"] {
+            background: #2d6a4f;
+            border-color: #1b4332;
             color: #ffffff;
+            box-shadow: 0 2px 6px rgba(27, 67, 50, 0.18);
+        }
+
+        .role-pill[aria-pressed="true"] {
+            background: #1b4332;
+            border-color: #153427;
+            color: #ffffff;
+        }
+
+        .mode-btn[aria-pressed="true"] {
+            background: #2d6a4f;
+            color: #ffffff;
+            box-shadow: 0 1px 3px rgba(20, 36, 28, 0.18);
+        }
+
+        .sublinks-panel {
+            border-top: 1px dashed #c8d8cc;
+        }
+
+        .chevron-icon {
+            transition: transform 0.18s ease;
+        }
+
+        .chevron-icon.open {
+            transform: rotate(180deg);
+        }
+
+        #qrContainer svg {
+            width: 240px;
+            height: 240px;
+            display: block;
+            margin: 0 auto;
         }
     </style>
 </head>
-<body class="bg-yellow-50 text-slate-800 font-sans min-h-screen p-6">
+<body class="min-h-screen font-sans antialiased selection:bg-leaf-200 selection:text-leaf-900">
 
-    <div class="max-w-5xl mx-auto">
-        <header class="text-center mb-8">
-            <h1 class="text-4xl md:text-5xl font-black mb-3 tracking-wide text-blue-600 drop-shadow-md">
-                Mr. Ngan's Interactive Learning Hub
-            </h1>
-            <p class="text-lg font-bold text-slate-600">A visual playground for Math and Physics</p>
-        </header>
-
-        <!-- Smart Search -->
-        <section class="bg-white p-6 rounded-xl comic-border mb-8">
-            <h2 class="text-2xl font-bold mb-3 flex items-center">
-                <span>🤖 Smart Assistant: What do you need help with?</span>
-            </h2>
-            <p class="mb-4 text-slate-600 text-sm">Type a topic (e.g., MPM2D, factoring, similar triangles, trig, WODB) and I'll find it for you!</p>
-            <input type="text" id="aiInput" oninput="filterHub()" placeholder="Try typing 'factoring', '3d', or 'folding paper'..."
-                   class="w-full p-4 border-4 border-slate-800 rounded-lg text-lg focus:outline-none focus:ring-4 focus:ring-blue-300 font-bold">
-            <div id="aiResponse" class="mt-3 text-blue-600 font-bold min-h-[24px]"></div>
-        </section>
-
-        <!-- Homepage Featured: Drill Master -->
-        <section class="mb-10" id="featuredSection">
-            <div class="flex items-center gap-2 mb-3">
-                <span class="bg-blue-600 text-white text-xs font-black uppercase tracking-wider px-3 py-1 border-2 border-slate-800 rounded-full">Featured on Homepage</span>
-                <h2 class="text-xl font-black text-slate-800">Drill Master</h2>
+    <!-- Top Header -->
+    <header class="bg-white border-b border-leaf-200/80 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div class="flex items-start gap-3">
+                <div class="w-11 h-11 rounded-xl bg-leaf-600 text-white flex items-center justify-center text-2xl shrink-0 shadow-sm" aria-hidden="true">
+                    🌿
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-leaf-900 leading-tight">
+                        Mr. Ngan's Interactive Learning Hub
+                    </h1>
+                    <p class="text-sm sm:text-base font-medium text-slate-600 mt-0.5">
+                        An interactive visual playground for Ontario Secondary Mathematics
+                    </p>
+                </div>
             </div>
-            <a href="mpm2d-drill.html" class="resource-card bg-gradient-to-r from-blue-50 to-indigo-50 p-6 rounded-xl comic-border block no-underline" data-course="MPM2D" data-tags="math mpm2d drill master factoring expansion expand solve quadratic transform linear systems analytic geometry trigonometry trig drill practice grade 10">
-                <div class="flex justify-between items-start mb-3">
-                    <span class="bg-blue-100 text-blue-900 text-xs font-black px-3 py-1 border-2 border-slate-800 rounded-full">MPM2D · All Strands Drill Master</span>
-                    <span class="text-3xl">🏋️</span>
+
+            <!-- Student / Teacher Mode Toggle -->
+            <div class="flex items-center gap-2 self-start sm:self-center">
+                <div role="group" aria-label="View mode" class="inline-flex items-center p-1 rounded-xl bg-leaf-50 border border-leaf-200">
+                    <button type="button" id="modeStudentBtn" data-mode-btn="student" aria-pressed="true"
+                            class="mode-btn px-3.5 py-1.5 rounded-lg text-sm font-bold text-leaf-800 transition-colors">
+                        Student Mode
+                    </button>
+                    <button type="button" id="modeTeacherBtn" data-mode-btn="teacher" aria-pressed="false"
+                            class="mode-btn px-3.5 py-1.5 rounded-lg text-sm font-bold text-leaf-800 transition-colors">
+                        Teacher Mode
+                    </button>
                 </div>
-                <h3 class="text-2xl font-black mb-2 text-slate-900">MPM2D Math Drill Center</h3>
-                <p class="text-slate-700 font-medium">Unlimited Grade 10 practice across all expectations: Quadratics, Linear Systems, Analytic Geometry, and Trigonometry with instant feedback &amp; hints.</p>
-            </a>
+            </div>
+        </div>
+    </header>
+
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+        <!-- Recently Used Strip (localStorage) -->
+        <section id="recentSection" aria-label="Recently used tools" class="hidden mb-6 bg-white border border-leaf-200 rounded-2xl px-4 py-3 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                <div class="flex items-center gap-2">
+                    <span class="text-base" aria-hidden="true">🕒</span>
+                    <h2 class="text-xs font-extrabold uppercase tracking-wider text-leaf-800">Continue Where You Left Off</h2>
+                </div>
+                <div class="flex items-center gap-3">
+                    <button type="button" id="clearRecentBtn" class="text-xs font-semibold text-slate-500 hover:text-leaf-700 underline underline-offset-2">
+                        Clear history
+                    </button>
+                    <button type="button" id="dismissRecentBtn" aria-label="Dismiss recently used strip"
+                            class="text-slate-400 hover:text-slate-700 text-sm font-bold px-1.5 py-0.5 rounded-md">
+                        ✕
+                    </button>
+                </div>
+            </div>
+            <div id="recentList" class="flex flex-wrap gap-2"></div>
         </section>
 
-        <!-- Course Filter Tabs -->
-        <nav aria-label="Filter by course" class="flex flex-wrap gap-3 mb-8" id="courseTabs">
-            <button type="button" onclick="selectCourse('ALL')" data-course-btn="ALL" class="course-tab active bg-white px-4 py-2 rounded-lg font-black text-sm">
-                All Courses
-            </button>
-            <button type="button" onclick="selectCourse('MTH1W')" data-course-btn="MTH1W" class="course-tab bg-white px-4 py-2 rounded-lg font-black text-sm">
-                MTH1W · Grade 9
-            </button>
-            <button type="button" onclick="selectCourse('MPM2D')" data-course-btn="MPM2D" class="course-tab bg-white px-4 py-2 rounded-lg font-black text-sm">
-                MPM2D · Grade 10
-            </button>
-            <button type="button" onclick="selectCourse('MCR3U')" data-course-btn="MCR3U" class="course-tab bg-white px-4 py-2 rounded-lg font-black text-sm">
-                MCR3U · Grade 11
-            </button>
-            <button type="button" onclick="selectCourse('G12')" data-course-btn="G12" class="course-tab bg-white px-4 py-2 rounded-lg font-black text-sm">
-                MHF4U &amp; MCV4U · Grade 12
-            </button>
-        </nav>
-
-        <!-- Course Sections -->
-        <div id="coursesContainer" class="space-y-12">
-
-            <!-- COURSE 1: MPM2D -->
-            <section class="course-section" data-course-section="MPM2D">
-                <div class="border-b-4 border-slate-800 pb-2 mb-6 flex flex-wrap items-baseline justify-between gap-2">
-                    <h2 class="text-2xl md:text-3xl font-black text-slate-900">MPM2D — Grade 10 Academic Mathematics</h2>
-                    <span class="text-sm font-bold text-slate-600">Organized by Curriculum Expectation</span>
-                </div>
-
-                <!-- Expectation: Quadratic Relations -->
-                <div class="expectation-group mb-8">
-                    <h3 class="text-sm font-black uppercase tracking-wider text-amber-900 bg-amber-100 border-2 border-slate-800 inline-block px-3 py-1 rounded-lg mb-4">
-                        Expectation · Quadratic Relations (QR): Finite Differences, Expansion, Factoring &amp; Vertex Form
-                    </h3>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <a href="mpm2d-finite-differences.html" class="resource-card bg-gradient-to-br from-amber-50 via-white to-emerald-50 p-6 rounded-xl comic-border block no-underline" data-tags="math mpm2d finite differences definite difference first difference second difference table of values leading coefficient a 2a quadratic relations qr linear exponential simulation graph step pattern grade 10">
-                            <div class="flex justify-between items-start mb-4">
-                                <span class="bg-amber-100 text-amber-900 text-xs font-black px-3 py-1 border-2 border-slate-800 rounded-full">MPM2D · QR Discovery Simulator</span>
-                                <span class="text-2xl">📊</span>
-                            </div>
-                            <h4 class="text-xl font-black mb-2">Finite Differences &amp; Leading Coefficient Lab</h4>
-                            <p class="text-slate-600 font-medium">Interactive table of values and step-graph simulator to discover how 1st &amp; 2nd differences identify quadratics and prove the link Δ²y = 2a(Δx)² with the leading coefficient.</p>
-                        </a>
-
-                        <a href="mpm2d-algebra-skill/" class="resource-card bg-white p-6 rounded-xl comic-border block no-underline" data-tags="math mpm2d algebra quadralab quadratic relations qr expansion expand factoring factor trinomial difference of squares common factor step by step leaderboard grade 10">
-                            <div class="flex justify-between items-start mb-4">
-                                <span class="bg-amber-100 text-amber-900 text-xs font-black px-3 py-1 border-2 border-slate-800 rounded-full">MPM2D · QR Algebra Studio</span>
-                                <span class="text-2xl">🧮</span>
-                            </div>
-                            <h4 class="text-xl font-black mb-2">QuadraLab: MPM2D Expansion &amp; Factoring Studio</h4>
-                            <p class="text-slate-600 font-medium">Interactive workbench for algebraic expansion, factoring strategies, step-by-step solutions, and live class leaderboards.</p>
-                        </a>
-
-                        <a href="mpm2d-quadratic-transformation/" class="resource-card bg-white p-6 rounded-xl comic-border block no-underline" data-tags="math mpm2d quadratic transformation transformations vertexlab vertex form parabola a h k stretch compression reflection shift translation mapping table step by step qr quadratic relations grade 10">
-                            <div class="flex justify-between items-start mb-4">
-                                <span class="bg-orange-100 text-orange-900 text-xs font-black px-3 py-1 border-2 border-slate-800 rounded-full">MPM2D · QR Transformations</span>
-                                <span class="text-2xl">📈</span>
-                            </div>
-                            <h4 class="text-xl font-black mb-2">VertexLab: MPM2D Quadratic Transformations</h4>
-                            <p class="text-slate-600 font-medium">Step-by-step visualiser for quadratic transformations in vertex form y = a(x - h)&sup2; + k, showing before-and-after graphs, mapping tables, and why transformation order matters.</p>
-                        </a>
-
-                        <a href="mpm2d-parabola-launch.html" class="resource-card bg-white p-6 rounded-xl comic-border block no-underline" data-tags="math mpm2d parabola launch game quadratic relations qr vertex form factored form standard form zeros x-intercepts stretch a h k coins levels puzzle interactive grade 10">
-                            <div class="flex justify-between items-start mb-4">
-                                <span class="bg-blue-100 text-blue-900 text-xs font-black px-3 py-1 border-2 border-slate-800 rounded-full">MPM2D · QR Arcade Game</span>
-                                <span class="text-2xl">🚀</span>
-                            </div>
-                            <h4 class="text-xl font-black mb-2">Parabola Launch: MPM2D Quadratics Mission</h4>
-                            <p class="text-slate-600 font-medium">18-level interactive launch puzzle for Vertex, Factored, and Standard Form: drag dots on the graph, clear walls, collect coins, and press GO! to test your parabola.</p>
-                        </a>
+        <!-- Search & Filter Controls -->
+        <section aria-label="Search and filter learning tools" class="bg-white border border-leaf-200 rounded-2xl p-4 sm:p-5 shadow-sm mb-7">
+            <!-- Instant Search Bar -->
+            <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+                <div class="relative flex-1">
+                    <label for="searchInput" class="sr-only">Search math tools by title, course code, topic, or model</label>
+                    <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-slate-400" aria-hidden="true">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                        </svg>
+                    </span>
+                    <input type="search" id="searchInput" autocomplete="off"
+                           placeholder="Search topics, courses, or models (e.g., SOH-CAH-TOA, vertex form, WODB, folding paper)..."
+                           class="w-full pl-11 pr-24 py-3 rounded-xl border-2 border-leaf-200 bg-leaf-50/40 text-base font-medium text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-leaf-600 focus:outline-none transition-colors">
+                    <div class="absolute inset-y-0 right-3 flex items-center gap-1.5">
+                        <button type="button" id="clearSearchBtn" aria-label="Clear search"
+                                class="hidden text-xs font-bold text-slate-500 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-2 py-1 rounded-md">
+                            Clear
+                        </button>
+                        <kbd class="hidden sm:inline-flex items-center px-2 py-0.5 text-xs font-bold text-slate-500 bg-white border border-slate-300 rounded-md shadow-2xs" title="Press / or Ctrl+K to search">/</kbd>
                     </div>
                 </div>
 
-                <!-- Expectation: Exponent Laws (MTH1W + MPM2D) -->
-                <div class="expectation-group mb-8">
-                    <h3 class="text-sm font-black uppercase tracking-wider text-violet-900 bg-violet-100 border-2 border-slate-800 inline-block px-3 py-1 rounded-lg mb-4">
-                        Expectation · Exponent Laws: MTH1W Rules, Zero Exponent &amp; Negative Exponents
-                    </h3>
-                    <div class="grid grid-cols-1 gap-6">
-                        <div class="resource-card bg-gradient-to-br from-violet-50 via-white to-amber-50 p-6 rounded-xl comic-border" data-tags="math mpm2d mth1w exponent laws exponential law zero exponent negative exponent product law quotient law power of a power power of a product power of a quotient reciprocal sign traps brackets practice simulator grade 9 grade 10">
-                            <div class="flex justify-between items-start mb-3">
-                                <span class="bg-violet-100 text-violet-900 text-xs font-black px-3 py-1 border-2 border-slate-800 rounded-full">MTH1W · MPM2D Exponent Studio</span>
-                                <span class="text-3xl">⚡</span>
-                            </div>
-                            <a href="mpm2d-exponent-laws.html" class="block no-underline group">
-                                <h4 class="text-2xl font-black mb-2 text-slate-900 group-hover:text-violet-700 transition-colors">Exponent Laws Studio: Zero, Negative &amp; MTH1W Rules</h4>
-                                <p class="text-slate-700 font-medium mb-4">Discover why b<sup>0</sup> = 1 and b<sup>&minus;n</sup> = 1/b<sup>n</sup> with an interactive divide-by-base pattern ladder, test all MTH1W exponent rules in the Factor Workbench, master sign traps, and practice with instant feedback.</p>
-                            </a>
-                            <div class="flex flex-wrap gap-2">
-                                <a href="mpm2d-exponent-laws.html?tab=ladder" class="bg-white hover:bg-violet-100 text-slate-900 text-xs font-black px-3 py-1.5 border-2 border-slate-800 rounded-lg no-underline">🪜 Zero &amp; Negative Pattern Lab</a>
-                                <a href="mpm2d-exponent-laws.html?tab=rules" class="bg-white hover:bg-violet-100 text-slate-900 text-xs font-black px-3 py-1.5 border-2 border-slate-800 rounded-lg no-underline">⚙️ MTH1W &amp; MPM2D Rules Workbench</a>
-                                <a href="mpm2d-exponent-laws.html?tab=traps" class="bg-white hover:bg-violet-100 text-slate-900 text-xs font-black px-3 py-1.5 border-2 border-slate-800 rounded-lg no-underline">⚠️ Classic Sign &amp; Bracket Traps</a>
-                                <a href="mpm2d-exponent-laws.html?mode=practice" class="bg-white hover:bg-violet-100 text-slate-900 text-xs font-black px-3 py-1.5 border-2 border-slate-800 rounded-lg no-underline">🎯 Adaptive Practice Lab</a>
-                            </div>
+                <!-- Teacher-only Share Filtered View Controls -->
+                <div id="teacherShareBar" class="hidden items-center gap-2 shrink-0">
+                    <button type="button" id="copyViewLinkBtn"
+                            class="inline-flex items-center gap-1.5 px-3.5 py-3 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950 text-xs font-bold transition-colors">
+                        <span aria-hidden="true">🔗</span>
+                        <span>Copy Filtered Link</span>
+                    </button>
+                    <button type="button" id="qrViewLinkBtn"
+                            class="inline-flex items-center gap-1.5 px-3.5 py-3 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950 text-xs font-bold transition-colors"
+                            title="Show QR code for current filtered view">
+                        <span aria-hidden="true">📱</span>
+                        <span>View QR</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Course Filter Tabs -->
+            <nav aria-label="Filter by Ontario math course" class="mt-4 pt-4 border-t border-leaf-100">
+                <div class="flex flex-wrap items-center gap-2" id="courseTabs"></div>
+            </nav>
+
+            <!-- Role Filter Pills & Live Result Count -->
+            <div class="mt-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                <div role="group" aria-label="Filter by learning activity role" class="flex flex-wrap items-center gap-1.5" id="rolePills"></div>
+                <p id="resultsStatus" aria-live="polite" class="text-xs font-semibold text-slate-600 shrink-0"></p>
+            </div>
+        </section>
+
+        <!-- Main Hub Content -->
+        <main id="hubMain" class="space-y-10">
+            <!-- Teacher Toolkit Band (Teacher Mode Only) -->
+            <section id="teacherToolkitSection" aria-labelledby="teacherToolkitHeading" class="hidden teacher-band rounded-2xl p-5 sm:p-6 shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <div class="flex items-center gap-2.5">
+                        <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-amber-200/80 text-amber-950 text-lg" aria-hidden="true">🧰</span>
+                        <div>
+                            <h2 id="teacherToolkitHeading" class="text-lg sm:text-xl font-extrabold text-amber-950">Teacher Toolkit</h2>
+                            <p class="text-xs font-medium text-amber-900/80">Classroom warm-ups, problem string presenters, and test diagram utilities — plus Copy Link &amp; QR sharing on every card below.</p>
                         </div>
                     </div>
                 </div>
-
-                <!-- Expectation: Linear Systems -->
-                <div class="expectation-group mb-8">
-                    <h3 class="text-sm font-black uppercase tracking-wider text-indigo-900 bg-indigo-100 border-2 border-slate-800 inline-block px-3 py-1 rounded-lg mb-4">
-                        Expectation · Linear Systems (LS): Graphing, Substitution &amp; Elimination
-                    </h3>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <a href="mpm2d-linear-systems/" class="resource-card bg-white p-6 rounded-xl comic-border block no-underline" data-tags="math mpm2d linear systems ls linearlab graphing substitution elimination poi point of intersection parallel coincident slope intercept standard form step by step adaptive practice grade 10">
-                            <div class="flex justify-between items-start mb-4">
-                                <span class="bg-indigo-100 text-indigo-900 text-xs font-black px-3 py-1 border-2 border-slate-800 rounded-full">MPM2D · LS Practice Studio</span>
-                                <span class="text-2xl">📉</span>
-                            </div>
-                            <h4 class="text-xl font-black mb-2">LinearLab: MPM2D Linear Systems Studio</h4>
-                            <p class="text-slate-600 font-medium">Interactive, adaptive step-by-step studio for graphing lines, finding points of intersection, and solving linear systems by substitution and elimination.</p>
-                        </a>
-                    </div>
-                </div>
-
-                <!-- Expectation: Trigonometry & Similar Triangles -->
-                <div class="expectation-group mb-8">
-                    <h3 class="text-sm font-black uppercase tracking-wider text-cyan-900 bg-cyan-100 border-2 border-slate-800 inline-block px-3 py-1 rounded-lg mb-4">
-                        Expectation · Trigonometry, Similar Triangles &amp; Geometric Constructions (TR)
-                    </h3>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <a href="mpm2d-geometric-construction/" class="resource-card bg-white p-6 rounded-xl comic-border block no-underline" data-tags="math mpm2d geometric construction drafting studio compass protractor ruler triangle sss sas asa construction constraints similar congruent scale factor compare match tr trigonometry geometry grade 10">
-                            <div class="flex justify-between items-start mb-4">
-                                <span class="bg-teal-100 text-teal-900 text-xs font-black px-3 py-1 border-2 border-slate-800 rounded-full">MPM2D · TR Construction Lab</span>
-                                <span class="text-2xl">🧭</span>
-                            </div>
-                            <h4 class="text-xl font-black mb-2">MPM2D Drafting Studio: Geometric Constructions</h4>
-                            <p class="text-slate-600 font-medium">Interactive compass, protractor, and metric ruler canvas to construct triangles, record them, and match pairs to test similarity, congruence, and scale factor.</p>
-                        </a>
-
-                        <a href="mpm2d-similar-triangles/" class="resource-card bg-white p-6 rounded-xl comic-border block no-underline" data-tags="math mpm2d similar triangles prove proving similarity aa sas sss scale factor missing sides angles geometry proof practice lab tr trigonometry grade 10">
-                            <div class="flex justify-between items-start mb-4">
-                                <span class="bg-sky-100 text-sky-900 text-xs font-black px-3 py-1 border-2 border-slate-800 rounded-full">MPM2D · TR Practice Lab</span>
-                                <span class="text-2xl">🔺</span>
-                            </div>
-                            <h4 class="text-xl font-black mb-2">SimLab MPM2D: Proving Similar Triangles</h4>
-                            <p class="text-slate-600 font-medium">Interactive Grade 10 studio for proving similar triangles by AA, SAS, and SSS similarity, exploring transformations, and solving for missing sides and angles with instant feedback.</p>
-                        </a>
-
-                        <a href="mpm2d-trig-studio.html" class="resource-card bg-white p-6 rounded-xl comic-border block no-underline" data-tags="math mpm2d trig trigonometry tr sin cos tan sine cosine tangent sohcahtoa soh cah toa sine law cosine law inverse trig similar triangles right triangle explorer simulator ratio table formula guide grade 10">
-                            <div class="flex justify-between items-start mb-4">
-                                <span class="bg-cyan-100 text-cyan-900 text-xs font-black px-3 py-1 border-2 border-slate-800 rounded-full">MPM2D · TR Simulator</span>
-                                <span class="text-2xl">📐</span>
-                            </div>
-                            <h4 class="text-xl font-black mb-2">Cosine Studio: MPM2D Trigonometry Explorer</h4>
-                            <p class="text-slate-600 font-medium">Interactive right-triangle simulator for sin, cos, and tan: animate similar triangles, practice inverse trig (Find &theta;), and explore Area, Sine Law, and Cosine Law proofs.</p>
-                        </a>
-
-                        <a href="mpm2d-trig-lesson/" class="resource-card bg-white p-6 rounded-xl comic-border block no-underline" data-tags="math mpm2d trig trigonometry tr ratiostrings ratio strings problem strings proportional algebra similar triangles primary trig ratios sin cos tan lesson classroom grade 10">
-                            <div class="flex justify-between items-start mb-4">
-                                <span class="bg-sky-100 text-sky-900 text-xs font-black px-3 py-1 border-2 border-slate-800 rounded-full">MPM2D · TR Problem Strings</span>
-                                <span class="text-2xl">🧵</span>
-                            </div>
-                            <h4 class="text-xl font-black mb-2">RatioStrings: Algebra, Similar Triangles &amp; Trig Lesson</h4>
-                            <p class="text-slate-600 font-medium">Interactive classroom problem strings bridging proportional algebra, similar triangles, and primary trigonometric ratios with a Ratio Explorer and Practice Lab.</p>
-                        </a>
-
-                        <a href="mpm2d-trig-rescue.html" class="resource-card bg-white p-6 rounded-xl comic-border block no-underline" data-tags="math mpm2d trig rescue game trigonometry tr soh cah toa sohcahtoa sin cos tan inverse trig angle elevation depression right triangle puzzle interactive grade 10">
-                            <div class="flex justify-between items-start mb-4">
-                                <span class="bg-cyan-100 text-cyan-900 text-xs font-black px-3 py-1 border-2 border-slate-800 rounded-full">MPM2D · TR Arcade Game</span>
-                                <span class="text-2xl">📐</span>
-                            </div>
-                            <h4 class="text-xl font-black mb-2">Trig Rescue: MPM2D SOH-CAH-TOA Mission</h4>
-                            <p class="text-slate-600 font-medium">18-level interactive rescue puzzle for sin, cos, tan, inverse trig, and 2-triangle challenges with live animations, a built-in degree calculator, and smart error diagnostics.</p>
-                        </a>
-                    </div>
-                </div>
-
-                <!-- Expectation: 3D Trigonometry & Hidden Triangles -->
-                <div class="expectation-group mb-8">
-                    <h3 class="text-sm font-black uppercase tracking-wider text-teal-900 bg-teal-100 border-2 border-slate-800 inline-block px-3 py-1 rounded-lg mb-4">
-                        Expectation · 3D Trigonometry: Hidden Triangles, Sine Law &amp; Cosine Law (TR)
-                    </h3>
-                    <div class="grid grid-cols-1 gap-6">
-                        <div class="resource-card bg-gradient-to-br from-teal-50 via-white to-amber-50 p-6 rounded-xl comic-border" data-tags="math mpm2d 3d trig trigonometry tr hidden triangle hidden triangles prism rectangular prism cube building buildings tower angle of elevation angle of depression folding paper crease dihedral pyramid square pyramid slant height tent a-frame triangular prism sine law cosine law sohcahtoa pythagoras oblique visualizer simulator practice grade 10">
-                            <div class="flex justify-between items-start mb-3">
-                                <span class="bg-teal-100 text-teal-900 text-xs font-black px-3 py-1 border-2 border-slate-800 rounded-full">MPM2D · 3D Trig Visualizer &amp; Practice</span>
-                                <span class="text-3xl">🧊</span>
-                            </div>
-                            <a href="mpm2d-3d-trig.html" class="block no-underline group">
-                                <h4 class="text-2xl font-black mb-2 text-slate-900 group-hover:text-teal-700 transition-colors">3D Trig Studio: Spot the Hidden Triangle</h4>
-                                <p class="text-slate-700 font-medium mb-4">Rotate 3D solids in X-Ray mode, pull out flat 2D hidden triangles in true proportion, and step through SOH-CAH-TOA, Sine Law, and Cosine Law solutions across 8 classic MPM2D models.</p>
-                            </a>
-                            <div class="flex flex-wrap gap-2">
-                                <a href="mpm2d-3d-trig.html?scene=prism" class="bg-white hover:bg-teal-100 text-slate-900 text-xs font-black px-3 py-1.5 border-2 border-slate-800 rounded-lg no-underline">📦 Rectangular Prism</a>
-                                <a href="mpm2d-3d-trig.html?scene=cube" class="bg-white hover:bg-teal-100 text-slate-900 text-xs font-black px-3 py-1.5 border-2 border-slate-800 rounded-lg no-underline">🧊 Cube Diagonal</a>
-                                <a href="mpm2d-3d-trig.html?scene=buildings" class="bg-white hover:bg-teal-100 text-slate-900 text-xs font-black px-3 py-1.5 border-2 border-slate-800 rounded-lg no-underline">🏢 Building &amp; Observers</a>
-                                <a href="mpm2d-3d-trig.html?scene=elevation" class="bg-white hover:bg-teal-100 text-slate-900 text-xs font-black px-3 py-1.5 border-2 border-slate-800 rounded-lg no-underline">⛰️ Angle of Elevation (Sine Law)</a>
-                                <a href="mpm2d-3d-trig.html?scene=depression" class="bg-white hover:bg-teal-100 text-slate-900 text-xs font-black px-3 py-1.5 border-2 border-slate-800 rounded-lg no-underline">🗼 Angle of Depression</a>
-                                <a href="mpm2d-3d-trig.html?scene=paper" class="bg-white hover:bg-teal-100 text-slate-900 text-xs font-black px-3 py-1.5 border-2 border-slate-800 rounded-lg no-underline">📄 Folding Paper</a>
-                                <a href="mpm2d-3d-trig.html?scene=pyramid" class="bg-white hover:bg-teal-100 text-slate-900 text-xs font-black px-3 py-1.5 border-2 border-slate-800 rounded-lg no-underline">🔺 Square Pyramid</a>
-                                <a href="mpm2d-3d-trig.html?scene=tent" class="bg-white hover:bg-teal-100 text-slate-900 text-xs font-black px-3 py-1.5 border-2 border-slate-800 rounded-lg no-underline">⛺ A-Frame Tent</a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Expectation: Analytic Geometry -->
-                <div class="expectation-group mb-8">
-                    <h3 class="text-sm font-black uppercase tracking-wider text-rose-900 bg-rose-100 border-2 border-slate-800 inline-block px-3 py-1 rounded-lg mb-4">
-                        Expectation · Analytic Geometry (AG): Triangle Centres, Special Lines, Graphing &amp; Transformations
-                    </h3>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <a href="mpm2d-analytical-geometry/" class="resource-card bg-white p-6 rounded-xl comic-border block no-underline" data-tags="math mpm2d analytic analytical geometry ag triangle geometry explorer median centroid right bisector circumcentre altitude orthocentre angle bisector incentre euler line midpoint distance slope parallel perpendicular section formula ratio r:s problem string grade 10">
-                            <div class="flex justify-between items-start mb-4">
-                                <span class="bg-rose-100 text-rose-900 text-xs font-black px-3 py-1 border-2 border-slate-800 rounded-full">MPM2D · AG Triangle Studio</span>
-                                <span class="text-2xl">📐</span>
-                            </div>
-                            <h4 class="text-xl font-black mb-2">MPM2D Triangle Geometry Explorer</h4>
-                            <p class="text-slate-600 font-medium">Interactive Cartesian plane explorer for medians, right bisectors, altitudes, angle bisectors, triangle centres, midpoint, distance, and the section formula (r:s).</p>
-                        </a>
-
-                        <a href="mth1w-cartesian-studio/" class="resource-card bg-white p-6 rounded-xl comic-border block no-underline" data-tags="math mpm2d mth1w analytic geometry ag graphing cartesian plane linear inequalities translation reflection rotation polygon eqao grade 9 grade 10">
-                            <div class="flex justify-between items-start mb-4">
-                                <span class="bg-rose-100 text-rose-900 text-xs font-black px-3 py-1 border-2 border-slate-800 rounded-full">MTH1W · MPM2D AG Graphing</span>
-                                <span class="text-2xl">📊</span>
-                            </div>
-                            <h4 class="text-xl font-black mb-2">Cartesian Studio: Graphing, Inequalities &amp; Transformations</h4>
-                            <p class="text-slate-600 font-medium">Adaptive Cartesian plane studio for graphing linear inequalities (including y = kx and y = x) and performing polygon reflections, rotations, and translations.</p>
-                        </a>
-
-                        <div class="resource-card md:col-span-2 bg-rose-50 p-6 rounded-xl comic-border" data-tags="math mpm2d analytic analytical geometry ag quadrilateral proofs parallelogram rectangle rhombus square trapezoid isosceles kite slope distance length midpoint diagonals perpendicular parallel coordinate proof grade 10">
-                            <div class="flex justify-between items-start mb-3">
-                                <span class="bg-rose-200 text-rose-950 text-xs font-black px-3 py-1 border-2 border-slate-800 rounded-full">MPM2D · AG Quadrilateral Proofs</span>
-                                <span class="text-2xl">🔷</span>
-                            </div>
-                            <a href="mpm2d-quadrilateral-proofs.html" class="block no-underline group">
-                                <h4 class="text-2xl font-black mb-2 text-slate-900 group-hover:text-rose-700 transition-colors">Quadrilateral Proofs Studio: Description &amp; Coordinate Visualizer</h4>
-                                <p class="text-slate-700 font-medium mb-4">Visualize how to prove every MPM2D quadrilateral in two sections: (1) geometric properties, family tree, and proof blueprints, and (2) an interactive Cartesian plane with draggable vertices, live slope/distance/midpoint calculations, and formal therefore statements.</p>
-                            </a>
-                            <div class="flex flex-wrap gap-2">
-                                <a href="mpm2d-quadrilateral-proofs.html?tab=guide" class="bg-slate-900 hover:bg-rose-700 text-white text-xs font-black px-3 py-1.5 border-2 border-slate-800 rounded-lg no-underline">1️⃣ Description &amp; Proof Guide</a>
-                                <a href="mpm2d-quadrilateral-proofs.html?tab=coordinate" class="bg-slate-900 hover:bg-rose-700 text-white text-xs font-black px-3 py-1.5 border-2 border-slate-800 rounded-lg no-underline">2️⃣ Coordinate Proof Visualizer</a>
-                                <a href="mpm2d-quadrilateral-proofs.html?tab=coordinate&shape=parallelogram" class="bg-white hover:bg-rose-100 text-slate-900 text-xs font-black px-3 py-1.5 border-2 border-slate-800 rounded-lg no-underline">▱ Parallelogram</a>
-                                <a href="mpm2d-quadrilateral-proofs.html?tab=coordinate&shape=rectangle" class="bg-white hover:bg-rose-100 text-slate-900 text-xs font-black px-3 py-1.5 border-2 border-slate-800 rounded-lg no-underline">▭ Rectangle</a>
-                                <a href="mpm2d-quadrilateral-proofs.html?tab=coordinate&shape=rhombus" class="bg-white hover:bg-rose-100 text-slate-900 text-xs font-black px-3 py-1.5 border-2 border-slate-800 rounded-lg no-underline">◇ Rhombus</a>
-                                <a href="mpm2d-quadrilateral-proofs.html?tab=coordinate&shape=square" class="bg-white hover:bg-rose-100 text-slate-900 text-xs font-black px-3 py-1.5 border-2 border-slate-800 rounded-lg no-underline">□ Square</a>
-                                <a href="mpm2d-quadrilateral-proofs.html?tab=coordinate&shape=iso-trapezoid" class="bg-white hover:bg-rose-100 text-slate-900 text-xs font-black px-3 py-1.5 border-2 border-slate-800 rounded-lg no-underline">⏢ Trapezoid</a>
-                                <a href="mpm2d-quadrilateral-proofs.html?tab=coordinate&shape=kite" class="bg-white hover:bg-rose-100 text-slate-900 text-xs font-black px-3 py-1.5 border-2 border-slate-800 rounded-lg no-underline">🪁 Kite</a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Expectation: Cross-Strand Warm-ups, Games & Teacher Tools -->
-                <div class="expectation-group">
-                    <h3 class="text-sm font-black uppercase tracking-wider text-purple-900 bg-purple-100 border-2 border-slate-800 inline-block px-3 py-1 rounded-lg mb-4">
-                        Cross-Strand · Games, BTC Warm-ups &amp; Teacher Tools (QR · LS · AG · TR)
-                    </h3>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <a href="mathquest-card-match.html" class="resource-card bg-white p-6 rounded-xl comic-border block no-underline" data-tags="math mpm2d mcr3u card match game quadratics factoring inverse functions transformations trig trigonometry linear systems grade 10 grade 11">
-                            <div class="flex justify-between items-start mb-4">
-                                <span class="bg-indigo-100 text-indigo-800 text-xs font-black px-3 py-1 border-2 border-slate-800 rounded-full">MPM2D · MCR3U Game</span>
-                                <span class="text-2xl">🃏</span>
-                            </div>
-                            <h4 class="text-xl font-black mb-2">MathQuest: MPM2D &amp; MCR3U Interactive Card Match</h4>
-                            <p class="text-slate-600 font-medium">Arcade card-matching game for Grade 10 &amp; 11 math: Memory Flip, Speed Match, and Boss Challenge with hints and teacher score sync.</p>
-                        </a>
-
-                        <a href="mpm2d-problem-strings.html" class="resource-card bg-white p-6 rounded-xl comic-border block no-underline" data-tags="math mpm2d algebra problem string strings warm up btc building thinking classrooms factoring expanding quadratics linear systems trig grade 10">
-                            <div class="flex justify-between items-start mb-4">
-                                <span class="bg-purple-100 text-purple-800 text-xs font-black px-3 py-1 border-2 border-slate-800 rounded-full">MPM2D · BTC Presenter</span>
-                                <span class="text-2xl">🔗</span>
-                            </div>
-                            <h4 class="text-xl font-black mb-2">MPM2D Algebra Problem String Presenter</h4>
-                            <p class="text-slate-600 font-medium">Step-by-step problem string presenter for warm-ups &amp; Building Thinking Classrooms, with answer toggles and a live sketch pad.</p>
-                        </a>
-
-                        <a href="mpm2d-wodb.html" class="resource-card bg-white p-6 rounded-xl comic-border block no-underline" data-tags="math mpm2d mcr3u mhf4u mcv4u functions advanced functions wodb which one doesnt belong warm up btc building thinking classrooms quadratics factoring linear systems trig grade 10 grade 11 grade 12">
-                            <div class="flex justify-between items-start mb-4">
-                                <span class="bg-emerald-100 text-emerald-800 text-xs font-black px-3 py-1 border-2 border-slate-800 rounded-full">Grades 10–12 · BTC Warm-up</span>
-                                <span class="text-2xl">🤔</span>
-                            </div>
-                            <h4 class="text-xl font-black mb-2">Which One Doesn't Belong? (WODB)</h4>
-                            <p class="text-slate-600 font-medium">Four-card math warm-ups for MPM2D, MCR3U, MHF4U, and MCV4U, with curriculum filters, class voting, and sample arguments.</p>
-                        </a>
-
-                        <a href="mpm2d-diagram-generator.html" class="resource-card bg-white p-6 rounded-xl comic-border block no-underline" data-tags="math mpm2d mcr3u mhf4u mcv4u svg diagram image generator test paper triangle parallel perpendicular parabola quad linear polynomial rational logarithm tangent limit vectors sinusoid unit circle cast grid copy paste grade 10 grade 11 grade 12">
-                            <div class="flex justify-between items-start mb-4">
-                                <span class="bg-amber-100 text-amber-900 text-xs font-black px-3 py-1 border-2 border-slate-800 rounded-full">MPM2D–MCV4U · Teacher Tool</span>
-                                <span class="text-2xl">📐</span>
-                            </div>
-                            <h4 class="text-xl font-black mb-2">MPM2D–MCV4U Test Paper SVG Generator</h4>
-                            <p class="text-slate-600 font-medium">Generate crisp vector SVG diagrams for Grade 10–12 tests: triangles, lines, parabolas, quad-linear systems, 3U functions/trig, 4U polynomials/rationals/logs, tangents, limits, and 2D vectors.</p>
-                        </a>
-                    </div>
-                </div>
+                <div id="teacherToolkitGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 items-start"></div>
             </section>
 
-            <!-- COURSE: MTH1W -->
-            <section class="course-section" data-course-section="MTH1W">
-                <div class="border-b-4 border-slate-800 pb-2 mb-6 flex flex-wrap items-baseline justify-between gap-2">
-                    <h2 class="text-2xl md:text-3xl font-black text-slate-900">MTH1W — Grade 9 Destreamed Mathematics</h2>
-                    <span class="text-sm font-bold text-slate-600">Organized by Curriculum Expectation</span>
+            <!-- Featured Banner: Drill Master -->
+            <section id="featuredSection" aria-labelledby="featuredHeading" class="hidden">
+                <div class="flex items-center gap-2 mb-3">
+                    <span class="bg-leaf-600 text-white text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full">Featured</span>
+                    <h2 id="featuredHeading" class="text-sm font-extrabold uppercase tracking-wider text-leaf-900">All-Strands Practice Hub</h2>
                 </div>
-
-                <div class="expectation-group mb-8">
-                    <h3 class="text-sm font-black uppercase tracking-wider text-violet-900 bg-violet-100 border-2 border-slate-800 inline-block px-3 py-1 rounded-lg mb-4">
-                        Expectation · Number &amp; Algebra: Exponent Laws, Zero &amp; Negative Exponents
-                    </h3>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <a href="mpm2d-exponent-laws.html?course=MTH1W" class="resource-card bg-gradient-to-br from-violet-50 via-white to-amber-50 p-6 rounded-xl comic-border block no-underline" data-tags="math mth1w mpm2d exponent laws exponential law product law quotient law power of a power power of a product power of a quotient zero exponent negative exponent grade 9">
-                            <div class="flex justify-between items-start mb-4">
-                                <span class="bg-violet-100 text-violet-900 text-xs font-black px-3 py-1 border-2 border-slate-800 rounded-full">MTH1W · Exponent Laws Studio</span>
-                                <span class="text-2xl">⚡</span>
-                            </div>
-                            <h4 class="text-xl font-black mb-2">MTH1W Exponent Laws: Core Rules, Zero &amp; Negative Exponents</h4>
-                            <p class="text-slate-600 font-medium">Interactive factor workbench for Product, Quotient, Power of a Power, Power of a Product/Quotient, Zero Exponent, and Negative Exponents with adaptive Grade 9 practice.</p>
-                        </a>
-                    </div>
-                </div>
-
-                <div class="expectation-group">
-                    <h3 class="text-sm font-black uppercase tracking-wider text-rose-900 bg-rose-100 border-2 border-slate-800 inline-block px-3 py-1 rounded-lg mb-4">
-                        Expectation · Linear Relations, Inequalities &amp; Geometric Transformations
-                    </h3>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <a href="mth1w-cartesian-studio/" class="resource-card bg-white p-6 rounded-xl comic-border block no-underline" data-tags="math mth1w mpm2d cartesian studio graphing linear inequalities translation reflection rotation polygon eqao grade 9">
-                            <div class="flex justify-between items-start mb-4">
-                                <span class="bg-rose-100 text-rose-900 text-xs font-black px-3 py-1 border-2 border-slate-800 rounded-full">MTH1W · Graphic Skills Studio</span>
-                                <span class="text-2xl">📊</span>
-                            </div>
-                            <h4 class="text-xl font-black mb-2">MTH1W Cartesian Studio: Inequalities &amp; Transformations</h4>
-                            <p class="text-slate-600 font-medium">Adaptive studio for graphing linear inequalities (including y = kx and y = x) and performing polygon reflections, rotations (90°, 180°, 270°, 360°), and translations.</p>
-                        </a>
-                    </div>
-                </div>
+                <div id="featuredContainer"></div>
             </section>
 
-            <!-- COURSE 2: MCR3U -->
-            <section class="course-section" data-course-section="MCR3U">
-                <div class="border-b-4 border-slate-800 pb-2 mb-6 flex flex-wrap items-baseline justify-between gap-2">
-                    <h2 class="text-2xl md:text-3xl font-black text-slate-900">MCR3U — Grade 11 Functions</h2>
-                    <span class="text-sm font-bold text-slate-600">Organized by Curriculum Expectation</span>
-                </div>
+            <!-- Strand-Grouped Tool Sections -->
+            <div id="strandsContainer" class="space-y-10"></div>
 
-                <div class="expectation-group">
-                    <h3 class="text-sm font-black uppercase tracking-wider text-indigo-900 bg-indigo-100 border-2 border-slate-800 inline-block px-3 py-1 rounded-lg mb-4">
-                        Expectation · Characteristics of Functions, Inverse &amp; Trigonometry
-                    </h3>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <a href="mathquest-card-match.html" class="resource-card bg-white p-6 rounded-xl comic-border block no-underline" data-tags="math mcr3u mpm2d card match game quadratics factoring inverse functions transformations trig trigonometry grade 11">
-                            <div class="flex justify-between items-start mb-4">
-                                <span class="bg-indigo-100 text-indigo-800 text-xs font-black px-3 py-1 border-2 border-slate-800 rounded-full">MPM2D · MCR3U Game</span>
-                                <span class="text-2xl">🃏</span>
-                            </div>
-                            <h4 class="text-xl font-black mb-2">MathQuest: MPM2D &amp; MCR3U Interactive Card Match</h4>
-                            <p class="text-slate-600 font-medium">Arcade card-matching game with MCR3U inverse functions, transformations, and trigonometry decks plus teacher score sync.</p>
-                        </a>
-
-                        <a href="mpm2d-wodb.html" class="resource-card bg-white p-6 rounded-xl comic-border block no-underline" data-tags="math mcr3u functions wodb which one doesnt belong warm up btc building thinking classrooms grade 11">
-                            <div class="flex justify-between items-start mb-4">
-                                <span class="bg-emerald-100 text-emerald-800 text-xs font-black px-3 py-1 border-2 border-slate-800 rounded-full">Grades 10–12 · BTC Warm-up</span>
-                                <span class="text-2xl">🤔</span>
-                            </div>
-                            <h4 class="text-xl font-black mb-2">Which One Doesn't Belong? (WODB)</h4>
-                            <p class="text-slate-600 font-medium">Filter to MCR3U four-card warm-ups for functions, transformations, exponentials, and periodic behavior.</p>
-                        </a>
-
-                        <a href="mpm2d-diagram-generator.html" class="resource-card bg-white p-6 rounded-xl comic-border block no-underline" data-tags="math mcr3u svg diagram image generator test paper 3u functions trig sinusoid unit circle cast grid grade 11">
-                            <div class="flex justify-between items-start mb-4">
-                                <span class="bg-amber-100 text-amber-900 text-xs font-black px-3 py-1 border-2 border-slate-800 rounded-full">MPM2D–MCV4U · Teacher Tool</span>
-                                <span class="text-2xl">📐</span>
-                            </div>
-                            <h4 class="text-xl font-black mb-2">MPM2D–MCV4U Test Paper SVG Generator</h4>
-                            <p class="text-slate-600 font-medium">Generate crisp vector SVG diagrams for MCR3U functions, sinusoids, unit circles, and CAST grids.</p>
-                        </a>
-                    </div>
-                </div>
+            <!-- Empty State -->
+            <section id="emptyState" class="hidden text-center bg-white border border-leaf-200 rounded-2xl py-12 px-6 shadow-sm">
+                <div class="text-4xl mb-3" aria-hidden="true">🌱</div>
+                <h2 class="text-xl font-extrabold text-slate-900 mb-2">No matching tools found</h2>
+                <p class="text-sm font-medium text-slate-600 max-w-md mx-auto mb-5">
+                    Try a different keyword, switch courses, or reset your active filters to explore the full Ontario Secondary Math collection.
+                </p>
+                <button type="button" id="resetFiltersBtn"
+                        class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-leaf-600 hover:bg-leaf-700 text-white text-sm font-bold shadow-sm transition-colors">
+                    Reset Filters
+                </button>
             </section>
+        </main>
 
-            <!-- COURSE 3: MHF4U & MCV4U -->
-            <section class="course-section" data-course-section="G12">
-                <div class="border-b-4 border-slate-800 pb-2 mb-6 flex flex-wrap items-baseline justify-between gap-2">
-                    <h2 class="text-2xl md:text-3xl font-black text-slate-900">MHF4U &amp; MCV4U — Grade 12 Advanced Functions &amp; Calculus</h2>
-                    <span class="text-sm font-bold text-slate-600">Organized by Curriculum Expectation</span>
-                </div>
+        <!-- Footer -->
+        <footer class="mt-14 pt-6 border-t border-leaf-200/80 text-center text-xs font-medium text-slate-500">
+            <p>Mr. Ngan's Interactive Learning Hub · Ontario Secondary Mathematics (MTH1W · MPM2D · MCR3U · MHF4U · MCV4U)</p>
+        </footer>
+    </div>
 
-                <div class="expectation-group">
-                    <h3 class="text-sm font-black uppercase tracking-wider text-emerald-900 bg-emerald-100 border-2 border-slate-800 inline-block px-3 py-1 rounded-lg mb-4">
-                        Expectation · Polynomials, Rationals, Logs, Limits &amp; Vectors
-                    </h3>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <a href="mpm2d-wodb.html" class="resource-card bg-white p-6 rounded-xl comic-border block no-underline" data-tags="math mhf4u mcv4u advanced functions calculus vectors wodb which one doesnt belong warm up btc grade 12">
-                            <div class="flex justify-between items-start mb-4">
-                                <span class="bg-emerald-100 text-emerald-800 text-xs font-black px-3 py-1 border-2 border-slate-800 rounded-full">Grades 10–12 · BTC Warm-up</span>
-                                <span class="text-2xl">🤔</span>
-                            </div>
-                            <h4 class="text-xl font-black mb-2">Which One Doesn't Belong? (WODB)</h4>
-                            <p class="text-slate-600 font-medium">Filter to MHF4U &amp; MCV4U four-card warm-ups for polynomials, rationals, logs, derivatives, and vectors.</p>
-                        </a>
+    <!-- QR Code Share Modal (Teacher Mode) -->
+    <div id="qrModal" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle"
+         class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+        <div class="bg-white border border-leaf-200 rounded-2xl max-w-md w-full p-6 shadow-2xl relative">
+            <button type="button" id="qrCloseBtn" aria-label="Close QR code dialog"
+                    class="absolute top-4 right-4 w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:text-slate-900 hover:bg-slate-100 font-bold">
+                ✕
+            </button>
+            <div class="pr-8 mb-4">
+                <span class="inline-block text-xs font-bold uppercase tracking-wider text-leaf-700 bg-leaf-100 px-2.5 py-0.5 rounded-full mb-1.5">
+                    Classroom QR Share
+                </span>
+                <h2 id="qrModalTitle" class="text-lg font-extrabold text-slate-900 leading-snug"></h2>
+            </div>
 
-                        <a href="mpm2d-diagram-generator.html" class="resource-card bg-white p-6 rounded-xl comic-border block no-underline" data-tags="math mhf4u mcv4u svg diagram image generator test paper polynomial rational logarithm tangent limit vectors grade 12">
-                            <div class="flex justify-between items-start mb-4">
-                                <span class="bg-amber-100 text-amber-900 text-xs font-black px-3 py-1 border-2 border-slate-800 rounded-full">MPM2D–MCV4U · Teacher Tool</span>
-                                <span class="text-2xl">📐</span>
-                            </div>
-                            <h4 class="text-xl font-black mb-2">MPM2D–MCV4U Test Paper SVG Generator</h4>
-                            <p class="text-slate-600 font-medium">Generate crisp vector SVG diagrams for 4U polynomials, rationals, logs, tangents, limits, and 2D vectors.</p>
-                        </a>
-                    </div>
-                </div>
-            </section>
+            <div id="qrContainer" class="bg-white border-2 border-leaf-200 rounded-xl p-4 mb-4 flex items-center justify-center min-h-[264px]"></div>
 
+            <div class="bg-leaf-50 border border-leaf-200 rounded-xl p-3 mb-4">
+                <p id="qrUrlText" class="text-xs font-mono text-slate-700 break-all select-all"></p>
+            </div>
+
+            <div class="flex items-center justify-end gap-2">
+                <a id="qrOpenLink" href="#" target="_blank" rel="noopener"
+                   class="px-4 py-2 rounded-xl border border-leaf-200 hover:bg-leaf-50 text-sm font-bold text-leaf-800 no-underline">
+                    Open Link ↗
+                </a>
+                <button type="button" id="qrCopyBtn"
+                        class="px-4 py-2 rounded-xl bg-leaf-600 hover:bg-leaf-700 text-white text-sm font-bold transition-colors">
+                    Copy Link
+                </button>
+            </div>
         </div>
     </div>
 
-    <script>
-        let activeCourse = 'ALL';
+    <!-- Toast Notification -->
+    <div id="toast" role="status" aria-live="polite"
+         class="pointer-events-none fixed bottom-5 right-5 z-50 opacity-0 translate-y-2 transition-all duration-200 bg-leaf-900 text-white text-sm font-bold px-4 py-2.5 rounded-xl shadow-lg">
+    </div>
 
-        function selectCourse(course) {
-            activeCourse = course;
-            document.querySelectorAll('[data-course-btn]').forEach(btn => {
-                if (btn.getAttribute('data-course-btn') === course) {
-                    btn.classList.add('active');
-                } else {
-                    btn.classList.remove('active');
-                }
-            });
-            filterHub();
+    <script>
+        // =========================================================================
+        // 1. SINGLE SOURCE OF TRUTH: TOOLS_REGISTRY
+        // =========================================================================
+        const STRAND_ORDER = [
+            "Quadratic Relations (QR)",
+            "Exponent Laws",
+            "Linear Systems (LS)",
+            "Trigonometry & Similar Triangles (TR)",
+            "3D Trigonometry (TR)",
+            "Analytic Geometry (AG)",
+            "Cross-Strand & Warm-ups"
+        ];
+
+        const STRAND_META = {
+            "Quadratic Relations (QR)": {
+                subtitle: "Finite Differences, Expansion, Factoring & Vertex Form",
+                accentBg: "bg-amber-50",
+                accentText: "text-amber-900",
+                accentBorder: "border-amber-200"
+            },
+            "Exponent Laws": {
+                subtitle: "MTH1W Rules, Zero Exponent & Negative Exponents",
+                accentBg: "bg-violet-50",
+                accentText: "text-violet-900",
+                accentBorder: "border-violet-200"
+            },
+            "Linear Systems (LS)": {
+                subtitle: "Graphing, Substitution & Elimination",
+                accentBg: "bg-indigo-50",
+                accentText: "text-indigo-900",
+                accentBorder: "border-indigo-200"
+            },
+            "Trigonometry & Similar Triangles (TR)": {
+                subtitle: "Geometric Constructions, Similar Triangles & Primary Trig Ratios",
+                accentBg: "bg-teal-50",
+                accentText: "text-teal-900",
+                accentBorder: "border-teal-200"
+            },
+            "3D Trigonometry (TR)": {
+                subtitle: "Hidden Triangles, Sine Law & Cosine Law",
+                accentBg: "bg-emerald-50",
+                accentText: "text-emerald-900",
+                accentBorder: "border-emerald-200"
+            },
+            "Analytic Geometry (AG)": {
+                subtitle: "Triangle Centres, Special Lines, Graphing, Transformations & Proofs",
+                accentBg: "bg-rose-50",
+                accentText: "text-rose-900",
+                accentBorder: "border-rose-200"
+            },
+            "Cross-Strand & Warm-ups": {
+                subtitle: "Games, BTC Warm-ups, Drill & Teacher Utilities (QR · LS · AG · TR)",
+                accentBg: "bg-leaf-100",
+                accentText: "text-leaf-900",
+                accentBorder: "border-leaf-200"
+            }
+        };
+
+        const COURSE_TABS = [
+            { id: "ALL", label: "All Courses" },
+            { id: "MTH1W", label: "MTH1W · Grade 9" },
+            { id: "MPM2D", label: "MPM2D · Grade 10" },
+            { id: "MCR3U", label: "MCR3U · Grade 11" },
+            { id: "G12", label: "MHF4U & MCV4U · Grade 12" }
+        ];
+
+        const ROLE_META = {
+            discover:       { label: "Discover",      pillLabel: "Discover",      cls: "bg-emerald-50 text-emerald-900 border-emerald-200" },
+            workbench:      { label: "Workbench",     pillLabel: "Workbench",     cls: "bg-teal-50 text-teal-900 border-teal-200" },
+            game:           { label: "Game",          pillLabel: "Games",         cls: "bg-amber-50 text-amber-900 border-amber-200" },
+            drill:          { label: "Drill",         pillLabel: "Drill",         cls: "bg-leaf-100 text-leaf-900 border-leaf-300" },
+            warmup:         { label: "Warm-up",       pillLabel: "Warm-ups",      cls: "bg-purple-50 text-purple-900 border-purple-200" },
+            "teacher-tool": { label: "Teacher Tool",  pillLabel: "Teacher Tools", cls: "bg-orange-50 text-orange-950 border-orange-200" }
+        };
+
+        const TOOLS_REGISTRY = [
+            // --- Featured All-Strands Drill ---
+            {
+                id: "mpm2d-drill",
+                title: "MPM2D Math Drill Center",
+                subtitle: "Unlimited Grade 10 practice across all expectations: Quadratics, Linear Systems, Analytic Geometry, and Trigonometry with instant feedback & hints.",
+                badge: "MPM2D · All Strands Drill Master",
+                emoji: "🏋️",
+                url: "mpm2d-drill.html",
+                courses: ["MPM2D"],
+                strand: "Cross-Strand & Warm-ups",
+                role: "drill",
+                audience: "student",
+                featured: true,
+                order: 1,
+                keywords: [
+                    "math", "mpm2d", "drill", "drill master", "factoring", "expansion", "expand",
+                    "solve", "quadratic", "quadratics", "transform", "linear systems",
+                    "analytic geometry", "trigonometry", "trig", "practice", "grade 10"
+                ]
+            },
+
+            // --- Quadratic Relations (QR) ---
+            {
+                id: "mpm2d-finite-differences",
+                title: "Finite Differences & Leading Coefficient Lab",
+                subtitle: "Interactive table of values and step-graph simulator to discover how 1st & 2nd differences identify quadratics and prove the link Δ²y = 2a(Δx)² with the leading coefficient.",
+                badge: "MPM2D · QR Discovery Simulator",
+                emoji: "📊",
+                url: "mpm2d-finite-differences.html",
+                courses: ["MPM2D"],
+                strand: "Quadratic Relations (QR)",
+                role: "discover",
+                audience: "student",
+                order: 1,
+                keywords: [
+                    "math", "mpm2d", "finite differences", "definite difference", "first difference",
+                    "second difference", "table of values", "leading coefficient", "a", "2a",
+                    "quadratic relations", "qr", "linear", "exponential", "simulation", "graph",
+                    "step pattern", "grade 10"
+                ]
+            },
+            {
+                id: "mpm2d-algebra-skill",
+                title: "QuadraLab: MPM2D Expansion & Factoring Studio",
+                subtitle: "Interactive workbench for algebraic expansion, factoring strategies, step-by-step solutions, and live class leaderboards.",
+                badge: "MPM2D · QR Algebra Studio",
+                emoji: "🧮",
+                url: "mpm2d-algebra-skill/",
+                courses: ["MPM2D"],
+                strand: "Quadratic Relations (QR)",
+                role: "workbench",
+                audience: "student",
+                order: 2,
+                keywords: [
+                    "math", "mpm2d", "algebra", "quadralab", "quadratic relations", "qr",
+                    "expansion", "expand", "factoring", "factor", "trinomial",
+                    "difference of squares", "common factor", "step by step", "leaderboard", "grade 10"
+                ]
+            },
+            {
+                id: "mpm2d-quadratic-transformation",
+                title: "VertexLab: MPM2D Quadratic Transformations",
+                subtitle: "Step-by-step visualiser for quadratic transformations in vertex form y = a(x - h)² + k, showing before-and-after graphs, mapping tables, and why transformation order matters.",
+                badge: "MPM2D · QR Transformations",
+                emoji: "📈",
+                url: "mpm2d-quadratic-transformation/",
+                courses: ["MPM2D"],
+                strand: "Quadratic Relations (QR)",
+                role: "workbench",
+                audience: "student",
+                order: 3,
+                keywords: [
+                    "math", "mpm2d", "quadratic", "transformation", "transformations", "vertexlab",
+                    "vertex form", "parabola", "a h k", "stretch", "compression", "reflection",
+                    "shift", "translation", "mapping table", "step by step", "qr",
+                    "quadratic relations", "grade 10"
+                ]
+            },
+            {
+                id: "mpm2d-parabola-launch",
+                title: "Parabola Launch: MPM2D Quadratics Mission",
+                subtitle: "18-level interactive launch puzzle for Vertex, Factored, and Standard Form: drag dots on the graph, clear walls, collect coins, and press GO! to test your parabola.",
+                badge: "MPM2D · QR Arcade Game",
+                emoji: "🚀",
+                url: "mpm2d-parabola-launch.html",
+                courses: ["MPM2D"],
+                strand: "Quadratic Relations (QR)",
+                role: "game",
+                audience: "student",
+                order: 4,
+                keywords: [
+                    "math", "mpm2d", "parabola", "launch", "game", "quadratic relations", "qr",
+                    "vertex form", "factored form", "standard form", "zeros", "x-intercepts",
+                    "stretch", "a h k", "coins", "levels", "puzzle", "interactive", "grade 10"
+                ]
+            },
+
+            // --- Exponent Laws (MTH1W + MPM2D) ---
+            {
+                id: "mpm2d-exponent-laws",
+                title: "Exponent Laws Studio: Zero, Negative & MTH1W Rules",
+                subtitle: "Discover why b^0 = 1 and b^(-n) = 1/b^n with an interactive divide-by-base pattern ladder, test all MTH1W exponent rules in the Factor Workbench, master sign traps, and practice with instant feedback.",
+                subtitleHtml: "Discover why b<sup>0</sup> = 1 and b<sup>&minus;n</sup> = 1/b<sup>n</sup> with an interactive divide-by-base pattern ladder, test all MTH1W exponent rules in the Factor Workbench, master sign traps, and practice with instant feedback.",
+                badge: "MTH1W · MPM2D Exponent Studio",
+                emoji: "⚡",
+                url: "mpm2d-exponent-laws.html",
+                courseUrls: {
+                    MTH1W: "mpm2d-exponent-laws.html?course=MTH1W"
+                },
+                courses: ["MTH1W", "MPM2D"],
+                strand: "Exponent Laws",
+                role: "workbench",
+                audience: "student",
+                order: 1,
+                keywords: [
+                    "math", "mpm2d", "mth1w", "exponent laws", "exponential law", "zero exponent",
+                    "negative exponent", "product law", "quotient law", "power of a power",
+                    "power of a product", "power of a quotient", "reciprocal", "sign traps",
+                    "brackets", "practice", "simulator", "grade 9", "grade 10"
+                ],
+                sublinksLabel: "Jump to 4 studio labs",
+                sublinks: [
+                    { label: "Zero & Negative Pattern Lab", emoji: "🪜", url: "mpm2d-exponent-laws.html?tab=ladder" },
+                    { label: "MTH1W & MPM2D Rules Workbench", emoji: "⚙️", url: "mpm2d-exponent-laws.html?tab=rules" },
+                    { label: "Classic Sign & Bracket Traps", emoji: "⚠️", url: "mpm2d-exponent-laws.html?tab=traps" },
+                    { label: "Adaptive Practice Lab", emoji: "🎯", url: "mpm2d-exponent-laws.html?mode=practice" }
+                ]
+            },
+
+            // --- Linear Systems (LS) ---
+            {
+                id: "mpm2d-linear-systems",
+                title: "LinearLab: MPM2D Linear Systems Studio",
+                subtitle: "Interactive, adaptive step-by-step studio for graphing lines, finding points of intersection, and solving linear systems by substitution and elimination.",
+                badge: "MPM2D · LS Practice Studio",
+                emoji: "📉",
+                url: "mpm2d-linear-systems/",
+                courses: ["MPM2D"],
+                strand: "Linear Systems (LS)",
+                role: "workbench",
+                audience: "student",
+                order: 1,
+                keywords: [
+                    "math", "mpm2d", "linear systems", "ls", "linearlab", "graphing",
+                    "substitution", "elimination", "poi", "point of intersection",
+                    "parallel", "coincident", "slope intercept", "standard form",
+                    "step by step", "adaptive practice", "grade 10"
+                ]
+            },
+
+            // --- Trigonometry & Similar Triangles (TR) ---
+            {
+                id: "mpm2d-geometric-construction",
+                title: "MPM2D Drafting Studio: Geometric Constructions",
+                subtitle: "Interactive compass, protractor, and metric ruler canvas to construct triangles, record them, and match pairs to test similarity, congruence, and scale factor.",
+                badge: "MPM2D · TR Construction Lab",
+                emoji: "🧭",
+                url: "mpm2d-geometric-construction/",
+                courses: ["MPM2D"],
+                strand: "Trigonometry & Similar Triangles (TR)",
+                role: "discover",
+                audience: "student",
+                order: 1,
+                keywords: [
+                    "math", "mpm2d", "geometric construction", "drafting studio", "compass",
+                    "protractor", "ruler", "triangle", "sss", "sas", "asa", "construction",
+                    "constraints", "similar", "congruent", "scale factor", "compare", "match",
+                    "tr", "trigonometry", "geometry", "grade 10"
+                ]
+            },
+            {
+                id: "mpm2d-similar-triangles",
+                title: "SimLab MPM2D: Proving Similar Triangles",
+                subtitle: "Interactive Grade 10 studio for proving similar triangles by AA, SAS, and SSS similarity, exploring transformations, and solving for missing sides and angles with instant feedback.",
+                badge: "MPM2D · TR Practice Lab",
+                emoji: "🔺",
+                url: "mpm2d-similar-triangles/",
+                courses: ["MPM2D"],
+                strand: "Trigonometry & Similar Triangles (TR)",
+                role: "workbench",
+                audience: "student",
+                order: 2,
+                keywords: [
+                    "math", "mpm2d", "similar triangles", "simlab", "prove", "proving similarity",
+                    "aa", "sas", "sss", "scale factor", "missing sides", "angles", "geometry",
+                    "proof", "practice lab", "tr", "trigonometry", "grade 10"
+                ]
+            },
+            {
+                id: "mpm2d-trig-lesson",
+                title: "RatioStrings: Algebra, Similar Triangles & Trig Lesson",
+                subtitle: "Interactive classroom problem strings bridging proportional algebra, similar triangles, and primary trigonometric ratios with a Ratio Explorer and Practice Lab.",
+                badge: "MPM2D · TR Problem Strings",
+                emoji: "🧵",
+                url: "mpm2d-trig-lesson/",
+                courses: ["MPM2D"],
+                strand: "Trigonometry & Similar Triangles (TR)",
+                role: "discover",
+                audience: "both",
+                order: 3,
+                keywords: [
+                    "math", "mpm2d", "trig", "trigonometry", "tr", "ratiostrings", "ratio strings",
+                    "problem strings", "proportional algebra", "similar triangles",
+                    "primary trig ratios", "sin", "cos", "tan", "SOH-CAH-TOA", "lesson",
+                    "classroom", "grade 10"
+                ]
+            },
+            {
+                id: "mpm2d-trig-studio",
+                title: "Cosine Studio: MPM2D Trigonometry Explorer",
+                subtitle: "Interactive right-triangle simulator for sin, cos, and tan: animate similar triangles, practice inverse trig (Find θ), and explore Area, Sine Law, and Cosine Law proofs.",
+                badge: "MPM2D · TR Simulator",
+                emoji: "📐",
+                url: "mpm2d-trig-studio.html",
+                courses: ["MPM2D"],
+                strand: "Trigonometry & Similar Triangles (TR)",
+                role: "workbench",
+                audience: "student",
+                order: 4,
+                keywords: [
+                    "math", "mpm2d", "trig", "trigonometry", "tr", "sin", "cos", "tan",
+                    "sine", "cosine", "tangent", "sohcahtoa", "SOH-CAH-TOA", "sine law",
+                    "cosine law", "inverse trig", "similar triangles", "right triangle",
+                    "explorer", "simulator", "ratio table", "formula guide", "grade 10"
+                ]
+            },
+            {
+                id: "mpm2d-trig-rescue",
+                title: "Trig Rescue: MPM2D SOH-CAH-TOA Mission",
+                subtitle: "18-level interactive rescue puzzle for sin, cos, tan, inverse trig, and 2-triangle challenges with live animations, a built-in degree calculator, and smart error diagnostics.",
+                badge: "MPM2D · TR Arcade Game",
+                emoji: "📐",
+                url: "mpm2d-trig-rescue.html",
+                courses: ["MPM2D"],
+                strand: "Trigonometry & Similar Triangles (TR)",
+                role: "game",
+                audience: "student",
+                order: 5,
+                keywords: [
+                    "math", "mpm2d", "trig", "rescue", "game", "trigonometry", "tr",
+                    "SOH-CAH-TOA", "sohcahtoa", "sin", "cos", "tan", "inverse trig",
+                    "angle of elevation", "angle of depression", "right triangle", "puzzle",
+                    "interactive", "grade 10"
+                ]
+            },
+
+            // --- 3D Trigonometry (TR) ---
+            {
+                id: "mpm2d-3d-trig",
+                title: "3D Trig Studio: Spot the Hidden Triangle",
+                subtitle: "Rotate 3D solids in X-Ray mode, pull out flat 2D hidden triangles in true proportion, and step through SOH-CAH-TOA, Sine Law, and Cosine Law solutions across 8 classic MPM2D models.",
+                badge: "MPM2D · 3D Trig Visualizer & Practice",
+                emoji: "🧊",
+                url: "mpm2d-3d-trig.html",
+                courses: ["MPM2D"],
+                strand: "3D Trigonometry (TR)",
+                role: "workbench",
+                audience: "student",
+                order: 1,
+                keywords: [
+                    "math", "mpm2d", "3d", "trig", "trigonometry", "tr", "hidden triangle",
+                    "hidden triangles", "prism", "rectangular prism", "cube", "building",
+                    "buildings", "tower", "angle of elevation", "angle of depression",
+                    "folding paper", "crease", "dihedral", "pyramid", "square pyramid",
+                    "slant height", "tent", "a-frame", "triangular prism", "sine law",
+                    "cosine law", "SOH-CAH-TOA", "sohcahtoa", "pythagoras", "oblique",
+                    "visualizer", "simulator", "practice", "grade 10"
+                ],
+                sublinksLabel: "Jump to 8 specific models",
+                sublinks: [
+                    { label: "Rectangular Prism", emoji: "📦", url: "mpm2d-3d-trig.html?scene=prism" },
+                    { label: "Cube Diagonal", emoji: "🧊", url: "mpm2d-3d-trig.html?scene=cube" },
+                    { label: "Building & Observers", emoji: "🏢", url: "mpm2d-3d-trig.html?scene=buildings" },
+                    { label: "Angle of Elevation (Sine Law)", emoji: "⛰️", url: "mpm2d-3d-trig.html?scene=elevation" },
+                    { label: "Angle of Depression", emoji: "🗼", url: "mpm2d-3d-trig.html?scene=depression" },
+                    { label: "Folding Paper", emoji: "📄", url: "mpm2d-3d-trig.html?scene=paper" },
+                    { label: "Square Pyramid", emoji: "🔺", url: "mpm2d-3d-trig.html?scene=pyramid" },
+                    { label: "A-Frame Tent", emoji: "⛺", url: "mpm2d-3d-trig.html?scene=tent" }
+                ]
+            },
+
+            // --- Analytic Geometry (AG) ---
+            {
+                id: "mpm2d-analytical-geometry",
+                title: "MPM2D Triangle Geometry Explorer",
+                subtitle: "Interactive Cartesian plane explorer for medians, right bisectors, altitudes, angle bisectors, triangle centres, midpoint, distance, and the section formula (r:s).",
+                badge: "MPM2D · AG Triangle Studio",
+                emoji: "📐",
+                url: "mpm2d-analytical-geometry/",
+                courses: ["MPM2D"],
+                strand: "Analytic Geometry (AG)",
+                role: "discover",
+                audience: "student",
+                order: 1,
+                keywords: [
+                    "math", "mpm2d", "analytic", "analytical geometry", "ag",
+                    "triangle geometry explorer", "median", "centroid", "right bisector",
+                    "circumcentre", "altitude", "orthocentre", "angle bisector", "incentre",
+                    "euler line", "midpoint", "distance", "slope", "parallel", "perpendicular",
+                    "section formula", "ratio r:s", "problem string", "grade 10"
+                ]
+            },
+            {
+                id: "mth1w-cartesian-studio",
+                title: "Cartesian Studio: Graphing, Inequalities & Transformations",
+                subtitle: "Adaptive Cartesian plane studio for graphing linear inequalities (including y = kx and y = x) and performing polygon reflections, rotations (90°, 180°, 270°, 360°), and translations.",
+                badge: "MTH1W · MPM2D AG Graphing",
+                emoji: "📊",
+                url: "mth1w-cartesian-studio/",
+                courses: ["MTH1W", "MPM2D"],
+                strand: "Analytic Geometry (AG)",
+                role: "workbench",
+                audience: "student",
+                order: 2,
+                keywords: [
+                    "math", "mpm2d", "mth1w", "analytic geometry", "ag", "graphing",
+                    "cartesian plane", "cartesian studio", "linear inequalities", "translation",
+                    "reflection", "rotation", "polygon", "eqao", "grade 9", "grade 10"
+                ]
+            },
+            {
+                id: "mpm2d-quadrilateral-proofs",
+                title: "Quadrilateral Proofs Studio: Description & Coordinate Visualizer",
+                subtitle: "Visualize how to prove every MPM2D quadrilateral in two sections: (1) geometric properties, family tree, and proof blueprints, and (2) an interactive Cartesian plane with draggable vertices, live slope/distance/midpoint calculations, and formal therefore statements.",
+                badge: "MPM2D · AG Quadrilateral Proofs",
+                emoji: "🔷",
+                url: "mpm2d-quadrilateral-proofs.html",
+                courses: ["MPM2D"],
+                strand: "Analytic Geometry (AG)",
+                role: "workbench",
+                audience: "student",
+                order: 3,
+                keywords: [
+                    "math", "mpm2d", "analytic", "analytical geometry", "ag",
+                    "quadrilateral proofs", "parallelogram", "rectangle", "rhombus", "square",
+                    "trapezoid", "isosceles", "kite", "slope", "distance", "length",
+                    "midpoint", "diagonals", "perpendicular", "parallel", "coordinate proof",
+                    "grade 10"
+                ],
+                sublinksLabel: "Jump to 8 proof guides & shapes",
+                sublinks: [
+                    { label: "Description & Proof Guide", emoji: "1️⃣", url: "mpm2d-quadrilateral-proofs.html?tab=guide" },
+                    { label: "Coordinate Proof Visualizer", emoji: "2️⃣", url: "mpm2d-quadrilateral-proofs.html?tab=coordinate" },
+                    { label: "Parallelogram", emoji: "▱", url: "mpm2d-quadrilateral-proofs.html?tab=coordinate&shape=parallelogram" },
+                    { label: "Rectangle", emoji: "▭", url: "mpm2d-quadrilateral-proofs.html?tab=coordinate&shape=rectangle" },
+                    { label: "Rhombus", emoji: "◇", url: "mpm2d-quadrilateral-proofs.html?tab=coordinate&shape=rhombus" },
+                    { label: "Square", emoji: "□", url: "mpm2d-quadrilateral-proofs.html?tab=coordinate&shape=square" },
+                    { label: "Trapezoid", emoji: "⏢", url: "mpm2d-quadrilateral-proofs.html?tab=coordinate&shape=iso-trapezoid" },
+                    { label: "Kite", emoji: "🪁", url: "mpm2d-quadrilateral-proofs.html?tab=coordinate&shape=kite" }
+                ]
+            },
+
+            // --- Cross-Strand & Warm-ups / Teacher Toolkit ---
+            {
+                id: "mathquest-card-match",
+                title: "MathQuest: MPM2D & MCR3U Interactive Card Match",
+                subtitle: "Arcade card-matching game for Grade 10 & 11 math: Memory Flip, Speed Match, and Boss Challenge with hints, MCR3U inverse functions & trig decks, and teacher score sync.",
+                badge: "MPM2D · MCR3U Game",
+                emoji: "🃏",
+                url: "mathquest-card-match.html",
+                courses: ["MPM2D", "MCR3U"],
+                strand: "Cross-Strand & Warm-ups",
+                role: "game",
+                audience: "student",
+                order: 2,
+                keywords: [
+                    "math", "mpm2d", "mcr3u", "card match", "mathquest", "game", "quadratics",
+                    "factoring", "inverse functions", "transformations", "trig", "trigonometry",
+                    "linear systems", "grade 10", "grade 11"
+                ]
+            },
+            {
+                id: "mpm2d-problem-strings",
+                title: "MPM2D Algebra Problem String Presenter",
+                subtitle: "Step-by-step problem string presenter for warm-ups & Building Thinking Classrooms, with answer toggles and a live sketch pad.",
+                badge: "MPM2D · BTC Presenter",
+                emoji: "🔗",
+                url: "mpm2d-problem-strings.html",
+                courses: ["MPM2D"],
+                strand: "Cross-Strand & Warm-ups",
+                role: "warmup",
+                audience: "both",
+                teacherToolkit: true,
+                order: 3,
+                keywords: [
+                    "math", "mpm2d", "algebra", "problem string", "problem strings", "warm up",
+                    "btc", "building thinking classrooms", "presenter", "factoring", "expanding",
+                    "quadratics", "linear systems", "trig", "grade 10"
+                ]
+            },
+            {
+                id: "mpm2d-wodb",
+                title: "Which One Doesn't Belong? (WODB)",
+                subtitle: "Four-card math warm-ups for MPM2D, MCR3U, MHF4U, and MCV4U, with curriculum filters, class voting, and sample arguments.",
+                badge: "Grades 10–12 · BTC Warm-up",
+                emoji: "🤔",
+                url: "mpm2d-wodb.html",
+                courses: ["MPM2D", "MCR3U", "MHF4U", "MCV4U"],
+                strand: "Cross-Strand & Warm-ups",
+                role: "warmup",
+                audience: "both",
+                teacherToolkit: true,
+                order: 4,
+                keywords: [
+                    "math", "mpm2d", "mcr3u", "mhf4u", "mcv4u", "functions", "advanced functions",
+                    "calculus", "vectors", "wodb", "which one doesnt belong", "warm up", "btc",
+                    "building thinking classrooms", "quadratics", "factoring", "linear systems",
+                    "trig", "polynomials", "rationals", "logs", "derivatives", "periodic",
+                    "grade 10", "grade 11", "grade 12"
+                ]
+            },
+            {
+                id: "mpm2d-diagram-generator",
+                title: "MPM2D–MCV4U Test Paper SVG Generator",
+                subtitle: "Generate crisp vector SVG diagrams for Grade 10–12 tests: triangles, lines, parabolas, quad-linear systems, 3U functions/trig, 4U polynomials/rationals/logs, tangents, limits, and 2D vectors.",
+                badge: "MPM2D–MCV4U · Teacher Tool",
+                emoji: "📐",
+                url: "mpm2d-diagram-generator.html",
+                courses: ["MPM2D", "MCR3U", "MHF4U", "MCV4U"],
+                strand: "Cross-Strand & Warm-ups",
+                role: "teacher-tool",
+                audience: "teacher",
+                teacherToolkit: true,
+                order: 5,
+                keywords: [
+                    "math", "mpm2d", "mcr3u", "mhf4u", "mcv4u", "svg", "diagram", "image",
+                    "generator", "test paper", "triangle", "parallel", "perpendicular",
+                    "parabola", "quad linear", "polynomial", "rational", "logarithm",
+                    "tangent", "limit", "vectors", "sinusoid", "unit circle", "cast",
+                    "grid", "copy paste", "teacher tool", "grade 10", "grade 11", "grade 12"
+                ]
+            }
+        ];
+
+        // =========================================================================
+        // 2. APPLICATION STATE & URL SYNC
+        // =========================================================================
+        const RECENT_STORAGE_KEY = "ngan_hub_recent_tools_v1";
+        const MAX_RECENT = 4;
+
+        const state = {
+            course: "ALL",
+            role: "all",
+            q: "",
+            mode: "student",
+            expandedCards: new Set(),
+            recentDismissed: false
+        };
+
+        let toastTimer = null;
+        let lastFocusedBeforeModal = null;
+
+        function normalizeCourse(raw) {
+            if (!raw) return "ALL";
+            const upper = raw.trim().toUpperCase();
+            if (upper === "MHF4U" || upper === "MCV4U" || upper === "G12") return "G12";
+            const valid = COURSE_TABS.some(t => t.id === upper);
+            return valid ? upper : "ALL";
         }
 
-        function filterHub() {
-            const input = document.getElementById('aiInput').value.toLowerCase().trim();
-            const aiResponse = document.getElementById('aiResponse');
-            const courseSections = document.querySelectorAll('.course-section');
-            const featuredSection = document.getElementById('featuredSection');
-            const matchedHrefs = new Set();
+        function normalizeRole(raw) {
+            if (!raw) return "all";
+            const lower = raw.trim().toLowerCase();
+            if (lower === "all") return "all";
+            return Object.prototype.hasOwnProperty.call(ROLE_META, lower) ? lower : "all";
+        }
 
-            // Always evaluate featured Drill Master card
-            const featuredCard = featuredSection.querySelector('.resource-card');
-            if (featuredCard) {
-                const tags = (featuredCard.getAttribute('data-tags') || '').toLowerCase();
-                const title = (featuredCard.querySelector('h3')?.innerText || '').toLowerCase();
-                const matchesSearch = !input || tags.includes(input) || title.includes(input);
-                featuredCard.style.display = matchesSearch ? 'block' : 'none';
-                featuredSection.style.display = matchesSearch ? 'block' : 'none';
-                if (matchesSearch) {
-                    matchedHrefs.add(featuredCard.getAttribute('href'));
-                }
+        function loadStateFromUrl() {
+            const params = new URLSearchParams(window.location.search);
+            state.course = normalizeCourse(params.get("course"));
+            state.role = normalizeRole(params.get("role"));
+            state.q = (params.get("q") || "").trim();
+            state.mode = (params.get("mode") || "").toLowerCase() === "teacher" ? "teacher" : "student";
+            if (state.mode === "student" && state.role === "teacher-tool") {
+                state.role = "all";
+            }
+        }
+
+        function syncStateToUrl() {
+            const params = new URLSearchParams();
+            if (state.course !== "ALL") params.set("course", state.course);
+            if (state.role !== "all") params.set("role", state.role);
+            if (state.q.trim()) params.set("q", state.q.trim());
+            if (state.mode === "teacher") params.set("mode", "teacher");
+
+            const query = params.toString();
+            const nextUrl = query ? `${window.location.pathname}?${query}` : window.location.pathname;
+            try {
+                window.history.replaceState(null, "", nextUrl);
+            } catch (_) {
+                // Ignore if restricted in sandboxed contexts
+            }
+        }
+
+        // =========================================================================
+        // 3. FILTERING HELPERS
+        // =========================================================================
+        function matchesCourse(tool, courseId) {
+            if (courseId === "ALL") return true;
+            if (courseId === "G12") {
+                return tool.courses.includes("MHF4U") || tool.courses.includes("MCV4U");
+            }
+            return tool.courses.includes(courseId);
+        }
+
+        function isVisibleInMode(tool, mode) {
+            if (mode === "student" && tool.audience === "teacher") return false;
+            return true;
+        }
+
+        function matchesRole(tool, role) {
+            if (role === "all") return true;
+            return tool.role === role;
+        }
+
+        function getToolSearchHaystack(tool) {
+            const sublinkText = (tool.sublinks || [])
+                .map(s => `${s.label} ${s.url}`)
+                .join(" ");
+            return [
+                tool.title,
+                tool.subtitle,
+                tool.badge,
+                tool.strand,
+                tool.courses.join(" "),
+                (tool.keywords || []).join(" "),
+                sublinkText
+            ].join(" ").toLowerCase();
+        }
+
+        function matchesSearch(tool, rawQuery) {
+            const query = rawQuery.trim().toLowerCase();
+            if (!query) return true;
+            const tokens = query.split(/\s+/).filter(Boolean);
+            const haystack = getToolSearchHaystack(tool);
+            return tokens.every(token => haystack.includes(token));
+        }
+
+        function hasMatchingSublink(tool, rawQuery) {
+            const query = rawQuery.trim().toLowerCase();
+            if (!query || !tool.sublinks || !tool.sublinks.length) return false;
+            return tool.sublinks.some(s => s.label.toLowerCase().includes(query));
+        }
+
+        function resolveToolUrl(tool) {
+            if (tool.courseUrls && tool.courseUrls[state.course]) {
+                return tool.courseUrls[state.course];
+            }
+            return tool.url;
+        }
+
+        function toAbsoluteUrl(relativeOrFullUrl) {
+            try {
+                return new URL(relativeOrFullUrl, window.location.href).href;
+            } catch (_) {
+                return relativeOrFullUrl;
+            }
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        // =========================================================================
+        // 4. RECENTLY USED (localStorage)
+        // =========================================================================
+        function getRecentTools() {
+            try {
+                const raw = localStorage.getItem(RECENT_STORAGE_KEY);
+                if (!raw) return [];
+                const parsed = JSON.parse(raw);
+                return Array.isArray(parsed) ? parsed.slice(0, MAX_RECENT) : [];
+            } catch (_) {
+                return [];
+            }
+        }
+
+        function recordRecentTool({ id, title, emoji, url }) {
+            try {
+                const current = getRecentTools().filter(item => item.url !== url);
+                current.unshift({ id, title, emoji, url, ts: Date.now() });
+                localStorage.setItem(RECENT_STORAGE_KEY, JSON.stringify(current.slice(0, MAX_RECENT)));
+                state.recentDismissed = false;
+                renderRecentStrip();
+            } catch (_) {
+                // Gracefully ignore storage quota / private mode errors
+            }
+        }
+
+        function clearRecentTools() {
+            try {
+                localStorage.removeItem(RECENT_STORAGE_KEY);
+            } catch (_) {}
+            renderRecentStrip();
+        }
+
+        function renderRecentStrip() {
+            const section = document.getElementById("recentSection");
+            const list = document.getElementById("recentList");
+            const items = getRecentTools();
+
+            if (state.recentDismissed || items.length === 0) {
+                section.classList.add("hidden");
+                return;
             }
 
-            // Evaluate course sections -> expectation groups -> cards
-            courseSections.forEach(section => {
-                const sectionCourse = section.getAttribute('data-course-section');
-                const courseVisible = (activeCourse === 'ALL' || activeCourse === sectionCourse);
+            section.classList.remove("hidden");
+            list.innerHTML = items.map(item => `
+                <a href="${escapeHtml(item.url)}"
+                   data-track-recent="true"
+                   data-tool-id="${escapeHtml(item.id)}"
+                   data-tool-title="${escapeHtml(item.title)}"
+                   data-tool-emoji="${escapeHtml(item.emoji)}"
+                   class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-leaf-50 hover:bg-leaf-100 border border-leaf-200 text-xs sm:text-sm font-bold text-leaf-900 no-underline transition-colors max-w-full">
+                    <span aria-hidden="true">${escapeHtml(item.emoji || "📘")}</span>
+                    <span class="truncate max-w-[230px]">${escapeHtml(item.title)}</span>
+                </a>
+            `).join("");
+        }
 
-                if (!courseVisible) {
-                    section.style.display = 'none';
+        // =========================================================================
+        // 5. CLIPBOARD & QR CODE MODAL
+        // =========================================================================
+        function showToast(message) {
+            const toast = document.getElementById("toast");
+            toast.textContent = message;
+            toast.classList.remove("opacity-0", "translate-y-2");
+            toast.classList.add("opacity-100", "translate-y-0");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove("opacity-100", "translate-y-0");
+                toast.classList.add("opacity-0", "translate-y-2");
+            }, 2200);
+        }
+
+        async function copyLink(url, label) {
+            const absUrl = toAbsoluteUrl(url);
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(absUrl);
+                } else {
+                    const ta = document.createElement("textarea");
+                    ta.value = absUrl;
+                    ta.style.position = "fixed";
+                    ta.style.opacity = "0";
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand("copy");
+                    document.body.removeChild(ta);
+                }
+                showToast(`Copied link: ${label}`);
+            } catch (_) {
+                showToast("Unable to copy — select the URL in the QR dialog.");
+            }
+        }
+
+        function openQrModal(url, title) {
+            const absUrl = toAbsoluteUrl(url);
+            const modal = document.getElementById("qrModal");
+            const titleEl = document.getElementById("qrModalTitle");
+            const qrContainer = document.getElementById("qrContainer");
+            const urlText = document.getElementById("qrUrlText");
+            const openLink = document.getElementById("qrOpenLink");
+            const copyBtn = document.getElementById("qrCopyBtn");
+
+            lastFocusedBeforeModal = document.activeElement;
+            titleEl.textContent = title;
+            urlText.textContent = absUrl;
+            openLink.href = absUrl;
+            copyBtn.onclick = () => copyLink(absUrl, title);
+
+            if (typeof window.qrcode === "function") {
+                try {
+                    const qr = window.qrcode(0, "M");
+                    qr.addData(absUrl);
+                    qr.make();
+                    qrContainer.innerHTML = qr.createSvgTag({ scalable: true, margin: 2 });
+                } catch (_) {
+                    qrContainer.innerHTML = `<p class="text-sm font-medium text-slate-600 text-center">Could not render QR code for this URL.</p>`;
+                }
+            } else {
+                qrContainer.innerHTML = `<p class="text-sm font-medium text-slate-600 text-center">QR library offline — copy the shareable link below.</p>`;
+            }
+
+            modal.classList.remove("hidden");
+            document.getElementById("qrCloseBtn").focus();
+        }
+
+        function closeQrModal() {
+            const modal = document.getElementById("qrModal");
+            if (modal.classList.contains("hidden")) return;
+            modal.classList.add("hidden");
+            if (lastFocusedBeforeModal && typeof lastFocusedBeforeModal.focus === "function") {
+                lastFocusedBeforeModal.focus();
+            }
+        }
+
+        // =========================================================================
+        // 6. RENDERING UI COMPONENTS
+        // =========================================================================
+        function renderModeToggle() {
+            document.querySelectorAll("[data-mode-btn]").forEach(btn => {
+                const isSelected = btn.getAttribute("data-mode-btn") === state.mode;
+                btn.setAttribute("aria-pressed", String(isSelected));
+            });
+
+            const shareBar = document.getElementById("teacherShareBar");
+            if (state.mode === "teacher") {
+                shareBar.classList.remove("hidden");
+                shareBar.classList.add("flex");
+            } else {
+                shareBar.classList.add("hidden");
+                shareBar.classList.remove("flex");
+            }
+        }
+
+        function renderCourseTabs() {
+            const container = document.getElementById("courseTabs");
+            container.innerHTML = COURSE_TABS.map(tab => {
+                const count = TOOLS_REGISTRY.filter(tool =>
+                    isVisibleInMode(tool, state.mode) && matchesCourse(tool, tab.id)
+                ).length;
+                const isActive = state.course === tab.id;
+                return `
+                    <button type="button"
+                            data-course-btn="${tab.id}"
+                            aria-pressed="${isActive}"
+                            class="filter-pill inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold">
+                        <span>${escapeHtml(tab.label)}</span>
+                        <span class="px-1.5 py-0.5 rounded-md text-[11px] font-extrabold ${isActive ? "bg-white/20 text-white" : "bg-leaf-100 text-leaf-800"}">${count}</span>
+                    </button>
+                `;
+            }).join("");
+        }
+
+        function renderRolePills() {
+            const container = document.getElementById("rolePills");
+            const roles = ["all", "discover", "workbench", "game", "drill", "warmup"];
+            if (state.mode === "teacher") {
+                roles.push("teacher-tool");
+            }
+
+            container.innerHTML = roles.map(roleId => {
+                const isActive = state.role === roleId;
+                const label = roleId === "all" ? "All" : ROLE_META[roleId].pillLabel;
+                return `
+                    <button type="button"
+                            data-role-btn="${roleId}"
+                            aria-pressed="${isActive}"
+                            class="filter-pill role-pill px-3 py-1.5 rounded-full text-xs font-bold">
+                        ${escapeHtml(label)}
+                    </button>
+                `;
+            }).join("");
+        }
+
+        function renderTeacherActions(url, title, compact = false) {
+            if (state.mode !== "teacher") return "";
+            const pad = compact ? "px-2 py-1 text-[11px]" : "px-2.5 py-1.5 text-xs";
+            return `
+                <div class="inline-flex items-center gap-1.5 shrink-0">
+                    <button type="button"
+                            data-copy-url="${escapeHtml(url)}"
+                            data-copy-title="${escapeHtml(title)}"
+                            title="Copy link to ${escapeHtml(title)}"
+                            class="${pad} rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950 font-bold inline-flex items-center gap-1 transition-colors">
+                        <span aria-hidden="true">📋</span>
+                        <span>Copy</span>
+                    </button>
+                    <button type="button"
+                            data-qr-url="${escapeHtml(url)}"
+                            data-qr-title="${escapeHtml(title)}"
+                            title="Show QR code for ${escapeHtml(title)}"
+                            class="${pad} rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950 font-bold inline-flex items-center gap-1 transition-colors">
+                        <span aria-hidden="true">📱</span>
+                        <span>QR</span>
+                    </button>
+                </div>
+            `;
+        }
+
+        function renderCoursePills(courses) {
+            return courses.map(code => `
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-leaf-50 text-leaf-800 border border-leaf-200">
+                    ${escapeHtml(code)}
+                </span>
+            `).join("");
+        }
+
+        function renderToolCard(tool, options = {}) {
+            const { isFeatured = false } = options;
+            const href = resolveToolUrl(tool);
+            const roleInfo = ROLE_META[tool.role] || ROLE_META.workbench;
+            const hasSublinks = Array.isArray(tool.sublinks) && tool.sublinks.length > 0;
+            const autoExpand = hasMatchingSublink(tool, state.q);
+            const isExpanded = hasSublinks && (state.expandedCards.has(tool.id) || autoExpand);
+            const subtitleMarkup = tool.subtitleHtml ? tool.subtitleHtml : escapeHtml(tool.subtitle);
+
+            const sublinksSection = hasSublinks ? `
+                <div class="mt-4 pt-3 sublinks-panel">
+                    <button type="button"
+                            data-toggle-sublinks="${escapeHtml(tool.id)}"
+                            aria-expanded="${isExpanded}"
+                            aria-controls="sublinks-${escapeHtml(tool.id)}"
+                            class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-leaf-50 hover:bg-leaf-100 border border-leaf-200 text-xs font-extrabold text-leaf-900 transition-colors">
+                        <span>${escapeHtml(tool.sublinksLabel || `Jump to ${tool.sublinks.length} specific items`)}</span>
+                        <span class="chevron-icon inline-block ${isExpanded ? "open" : ""}" aria-hidden="true">▾</span>
+                    </button>
+                    <div id="sublinks-${escapeHtml(tool.id)}" class="${isExpanded ? "mt-2.5" : "hidden"} space-y-1.5">
+                        ${tool.sublinks.map(sub => {
+                            const subHighlight = state.q.trim() && sub.label.toLowerCase().includes(state.q.trim().toLowerCase());
+                            return `
+                                <div class="flex items-center justify-between gap-2 p-1.5 rounded-xl border ${subHighlight ? "bg-leaf-100/80 border-leaf-500" : "bg-slate-50/80 border-slate-200/80 hover:border-leaf-300 hover:bg-leaf-50/60"} transition-colors">
+                                    <a href="${escapeHtml(sub.url)}"
+                                       data-track-recent="true"
+                                       data-tool-id="${escapeHtml(tool.id)}"
+                                       data-tool-title="${escapeHtml(`${tool.title} — ${sub.label}`)}"
+                                       data-tool-emoji="${escapeHtml(sub.emoji)}"
+                                       class="flex-1 min-w-0 inline-flex items-center gap-2 px-1.5 py-0.5 text-xs font-bold text-slate-800 hover:text-leaf-800 no-underline">
+                                        <span aria-hidden="true" class="shrink-0">${escapeHtml(sub.emoji)}</span>
+                                        <span class="truncate">${escapeHtml(sub.label)}</span>
+                                    </a>
+                                    ${renderTeacherActions(sub.url, `${tool.title}: ${sub.label}`, true)}
+                                </div>
+                            `;
+                        }).join("")}
+                    </div>
+                </div>
+            ` : "";
+
+            if (isFeatured) {
+                return `
+                    <article class="featured-card rounded-2xl p-5 sm:p-6">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                            <div class="flex-1 min-w-0">
+                                <div class="flex flex-wrap items-center gap-2 mb-2.5">
+                                    <span class="text-2xl" aria-hidden="true">${escapeHtml(tool.emoji)}</span>
+                                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border ${roleInfo.cls}">${escapeHtml(roleInfo.label)}</span>
+                                    ${renderCoursePills(tool.courses)}
+                                    <span class="text-xs font-semibold text-leaf-800/80">${escapeHtml(tool.badge)}</span>
+                                </div>
+                                <a href="${escapeHtml(href)}"
+                                   data-track-recent="true"
+                                   data-tool-id="${escapeHtml(tool.id)}"
+                                   data-tool-title="${escapeHtml(tool.title)}"
+                                   data-tool-emoji="${escapeHtml(tool.emoji)}"
+                                   class="group block no-underline">
+                                    <h3 class="text-xl sm:text-2xl font-extrabold text-leaf-900 group-hover:text-leaf-600 transition-colors mb-1.5">
+                                        ${escapeHtml(tool.title)}
+                                    </h3>
+                                    <p class="text-sm sm:text-base text-slate-700 leading-relaxed font-medium">
+                                        ${subtitleMarkup}
+                                    </p>
+                                </a>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2 shrink-0">
+                                <a href="${escapeHtml(href)}"
+                                   data-track-recent="true"
+                                   data-tool-id="${escapeHtml(tool.id)}"
+                                   data-tool-title="${escapeHtml(tool.title)}"
+                                   data-tool-emoji="${escapeHtml(tool.emoji)}"
+                                   class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-leaf-600 hover:bg-leaf-700 text-white text-sm font-bold no-underline shadow-sm transition-colors">
+                                    <span>Launch Drill Center</span>
+                                    <span aria-hidden="true">→</span>
+                                </a>
+                                ${renderTeacherActions(href, tool.title)}
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }
+
+            return `
+                <article class="tool-card rounded-2xl p-5 flex flex-col">
+                    <!-- Uniform-height core body -->
+                    <div class="flex flex-col flex-1 min-h-[196px]">
+                        <div class="flex items-start justify-between gap-2 mb-3">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${roleInfo.cls}">
+                                    ${escapeHtml(roleInfo.label)}
+                                </span>
+                                ${renderCoursePills(tool.courses)}
+                            </div>
+                            <span class="text-2xl leading-none shrink-0" aria-hidden="true">${escapeHtml(tool.emoji)}</span>
+                        </div>
+
+                        <a href="${escapeHtml(href)}"
+                           data-track-recent="true"
+                           data-tool-id="${escapeHtml(tool.id)}"
+                           data-tool-title="${escapeHtml(tool.title)}"
+                           data-tool-emoji="${escapeHtml(tool.emoji)}"
+                           class="group flex-1 flex flex-col no-underline">
+                            <h3 class="text-lg font-extrabold text-slate-900 group-hover:text-leaf-700 transition-colors leading-snug mb-2">
+                                ${escapeHtml(tool.title)}
+                            </h3>
+                            <p class="text-sm text-slate-600 leading-relaxed font-normal flex-1">
+                                ${subtitleMarkup}
+                            </p>
+                        </a>
+
+                        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                            <span class="text-[11px] font-bold text-slate-500 truncate" title="${escapeHtml(tool.badge)}">
+                                ${escapeHtml(tool.badge)}
+                            </span>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                ${renderTeacherActions(href, tool.title, true)}
+                                <a href="${escapeHtml(href)}"
+                                   data-track-recent="true"
+                                   data-tool-id="${escapeHtml(tool.id)}"
+                                   data-tool-title="${escapeHtml(tool.title)}"
+                                   data-tool-emoji="${escapeHtml(tool.emoji)}"
+                                   class="px-2.5 py-1 rounded-lg bg-leaf-50 hover:bg-leaf-600 text-leaf-800 hover:text-white text-xs font-bold no-underline transition-colors">
+                                    Open →
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    ${sublinksSection}
+                </article>
+            `;
+        }
+
+        function renderHub() {
+            renderModeToggle();
+            renderCourseTabs();
+            renderRolePills();
+            renderRecentStrip();
+
+            // Filter registry cleanly (each tool appears at most once across the entire page)
+            const matchingTools = TOOLS_REGISTRY.filter(tool =>
+                isVisibleInMode(tool, state.mode) &&
+                matchesCourse(tool, state.course) &&
+                matchesRole(tool, state.role) &&
+                matchesSearch(tool, state.q)
+            );
+
+            // Live status text
+            const statusEl = document.getElementById("resultsStatus");
+            const activeCourseLabel = (COURSE_TABS.find(t => t.id === state.course) || COURSE_TABS[0]).label;
+            const modeLabel = state.mode === "teacher" ? "Teacher Mode" : "Student Mode";
+            statusEl.textContent = `Showing ${matchingTools.length} ${matchingTools.length === 1 ? "tool" : "tools"} · ${activeCourseLabel} · ${modeLabel}`;
+
+            const teacherToolkitSection = document.getElementById("teacherToolkitSection");
+            const teacherToolkitGrid = document.getElementById("teacherToolkitGrid");
+            const featuredSection = document.getElementById("featuredSection");
+            const featuredContainer = document.getElementById("featuredContainer");
+            const strandsContainer = document.getElementById("strandsContainer");
+            const emptyState = document.getElementById("emptyState");
+
+            if (matchingTools.length === 0) {
+                teacherToolkitSection.classList.add("hidden");
+                featuredSection.classList.add("hidden");
+                strandsContainer.innerHTML = "";
+                emptyState.classList.remove("hidden");
+                return;
+            }
+
+            emptyState.classList.add("hidden");
+            const renderedIds = new Set();
+
+            // 1. Teacher Toolkit Band (Teacher Mode only)
+            if (state.mode === "teacher") {
+                const toolkitTools = matchingTools
+                    .filter(t => t.teacherToolkit)
+                    .sort((a, b) => (a.role === "teacher-tool" ? -1 : 1) - (b.role === "teacher-tool" ? -1 : 1) || a.order - b.order);
+
+                if (toolkitTools.length > 0) {
+                    teacherToolkitSection.classList.remove("hidden");
+                    teacherToolkitGrid.innerHTML = toolkitTools.map(tool => {
+                        renderedIds.add(tool.id);
+                        return renderToolCard(tool);
+                    }).join("");
+                } else {
+                    teacherToolkitSection.classList.add("hidden");
+                    teacherToolkitGrid.innerHTML = "";
+                }
+            } else {
+                teacherToolkitSection.classList.add("hidden");
+                teacherToolkitGrid.innerHTML = "";
+            }
+
+            // 2. Featured Banner (Drill Master)
+            const featuredTool = matchingTools.find(t => t.featured && !renderedIds.has(t.id));
+            if (featuredTool) {
+                renderedIds.add(featuredTool.id);
+                featuredSection.classList.remove("hidden");
+                featuredContainer.innerHTML = renderToolCard(featuredTool, { isFeatured: true });
+            } else {
+                featuredSection.classList.add("hidden");
+                featuredContainer.innerHTML = "";
+            }
+
+            // 3. Strand-Grouped Grid (zero duplication)
+            const remainingTools = matchingTools.filter(t => !renderedIds.has(t.id));
+            const grouped = new Map();
+
+            STRAND_ORDER.forEach(strand => grouped.set(strand, []));
+            remainingTools.forEach(tool => {
+                if (!grouped.has(tool.strand)) grouped.set(tool.strand, []);
+                grouped.get(tool.strand).push(tool);
+            });
+
+            const sectionsHtml = [];
+            grouped.forEach((tools, strandName) => {
+                if (tools.length === 0) return;
+                tools.sort((a, b) => a.order - b.order);
+                const meta = STRAND_META[strandName] || {
+                    subtitle: "",
+                    accentBg: "bg-leaf-100",
+                    accentText: "text-leaf-900",
+                    accentBorder: "border-leaf-200"
+                };
+
+                sectionsHtml.push(`
+                    <section aria-labelledby="strand-${escapeHtml(strandName.replace(/[^a-z0-9]+/gi, "-").toLowerCase())}">
+                        <div class="flex flex-wrap items-baseline justify-between gap-2 pb-3 mb-5 border-b border-leaf-200">
+                            <div class="flex flex-wrap items-center gap-2.5">
+                                <h2 id="strand-${escapeHtml(strandName.replace(/[^a-z0-9]+/gi, "-").toLowerCase())}"
+                                    class="text-lg sm:text-xl font-extrabold text-leaf-900">
+                                    ${escapeHtml(strandName)}
+                                </h2>
+                                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border ${meta.accentBg} ${meta.accentText} ${meta.accentBorder}">
+                                    ${tools.length} ${tools.length === 1 ? "tool" : "tools"}
+                                </span>
+                            </div>
+                            ${meta.subtitle ? `<p class="text-xs sm:text-sm font-medium text-slate-600">${escapeHtml(meta.subtitle)}</p>` : ""}
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 items-start">
+                            ${tools.map(tool => renderToolCard(tool)).join("")}
+                        </div>
+                    </section>
+                `);
+            });
+
+            strandsContainer.innerHTML = sectionsHtml.join("");
+        }
+
+        // =========================================================================
+        // 7. EVENT LISTENERS & KEYBOARD SHORTCUTS
+        // =========================================================================
+        function updateSearchClearButton() {
+            const clearBtn = document.getElementById("clearSearchBtn");
+            if (state.q.trim()) {
+                clearBtn.classList.remove("hidden");
+            } else {
+                clearBtn.classList.add("hidden");
+            }
+        }
+
+        function resetAllFilters() {
+            state.course = "ALL";
+            state.role = "all";
+            state.q = "";
+            document.getElementById("searchInput").value = "";
+            updateSearchClearButton();
+            syncStateToUrl();
+            renderHub();
+        }
+
+        function initEventListeners() {
+            // Mode toggle
+            document.querySelectorAll("[data-mode-btn]").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    const nextMode = btn.getAttribute("data-mode-btn");
+                    if (state.mode === nextMode) return;
+                    state.mode = nextMode;
+                    if (state.mode === "student" && state.role === "teacher-tool") {
+                        state.role = "all";
+                    }
+                    syncStateToUrl();
+                    renderHub();
+                });
+            });
+
+            // Search input
+            const searchInput = document.getElementById("searchInput");
+            searchInput.addEventListener("input", e => {
+                state.q = e.target.value;
+                updateSearchClearButton();
+                syncStateToUrl();
+                renderHub();
+            });
+
+            document.getElementById("clearSearchBtn").addEventListener("click", () => {
+                state.q = "";
+                searchInput.value = "";
+                updateSearchClearButton();
+                syncStateToUrl();
+                renderHub();
+                searchInput.focus();
+            });
+
+            // Course tabs (delegated)
+            document.getElementById("courseTabs").addEventListener("click", e => {
+                const btn = e.target.closest("[data-course-btn]");
+                if (!btn) return;
+                state.course = btn.getAttribute("data-course-btn");
+                syncStateToUrl();
+                renderHub();
+            });
+
+            // Role pills (delegated)
+            document.getElementById("rolePills").addEventListener("click", e => {
+                const btn = e.target.closest("[data-role-btn]");
+                if (!btn) return;
+                state.role = btn.getAttribute("data-role-btn");
+                syncStateToUrl();
+                renderHub();
+            });
+
+            // Reset filters button
+            document.getElementById("resetFiltersBtn").addEventListener("click", resetAllFilters);
+
+            // Recently used controls
+            document.getElementById("clearRecentBtn").addEventListener("click", clearRecentTools);
+            document.getElementById("dismissRecentBtn").addEventListener("click", () => {
+                state.recentDismissed = true;
+                renderRecentStrip();
+            });
+
+            // Teacher share current filtered view
+            document.getElementById("copyViewLinkBtn").addEventListener("click", () => {
+                copyLink(window.location.href, "Current filtered view");
+            });
+            document.getElementById("qrViewLinkBtn").addEventListener("click", () => {
+                const courseLabel = (COURSE_TABS.find(t => t.id === state.course) || COURSE_TABS[0]).label;
+                const title = state.q.trim()
+                    ? `Filtered View: ${courseLabel} — "${state.q.trim()}"`
+                    : `Filtered View: ${courseLabel}`;
+                openQrModal(window.location.href, title);
+            });
+
+            // Delegated clicks inside hub & recent strip
+            document.addEventListener("click", e => {
+                // Collapsible sublinks toggle
+                const toggleBtn = e.target.closest("[data-toggle-sublinks]");
+                if (toggleBtn) {
+                    const cardId = toggleBtn.getAttribute("data-toggle-sublinks");
+                    if (state.expandedCards.has(cardId)) {
+                        state.expandedCards.delete(cardId);
+                    } else {
+                        state.expandedCards.add(cardId);
+                    }
+                    renderHub();
+                    const updatedBtn = document.querySelector(`[data-toggle-sublinks="${CSS.escape(cardId)}"]`);
+                    if (updatedBtn) updatedBtn.focus();
                     return;
                 }
 
-                let sectionHasMatch = false;
-                const groups = section.querySelectorAll('.expectation-group');
+                // Copy link button (Teacher Mode)
+                const copyBtn = e.target.closest("[data-copy-url]");
+                if (copyBtn) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    copyLink(
+                        copyBtn.getAttribute("data-copy-url"),
+                        copyBtn.getAttribute("data-copy-title")
+                    );
+                    return;
+                }
 
-                groups.forEach(group => {
-                    let groupHasMatch = false;
-                    const cards = group.querySelectorAll('.resource-card');
+                // Show QR button (Teacher Mode)
+                const qrBtn = e.target.closest("[data-qr-url]");
+                if (qrBtn) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    openQrModal(
+                        qrBtn.getAttribute("data-qr-url"),
+                        qrBtn.getAttribute("data-qr-title")
+                    );
+                    return;
+                }
 
-                    cards.forEach(card => {
-                        const tags = (card.getAttribute('data-tags') || '').toLowerCase();
-                        const title = (card.querySelector('h4')?.innerText || '').toLowerCase();
-                        const desc = (card.querySelector('p')?.innerText || '').toLowerCase();
-                        const matchesSearch = !input || tags.includes(input) || title.includes(input) || desc.includes(input);
-
-                        card.style.display = matchesSearch ? 'block' : 'none';
-                        if (matchesSearch) {
-                            groupHasMatch = true;
-                            sectionHasMatch = true;
-                            matchedHrefs.add(card.getAttribute('href') || card.querySelector('a')?.getAttribute('href'));
-                        }
+                // Track recently used tool link
+                const trackLink = e.target.closest("[data-track-recent]");
+                if (trackLink) {
+                    recordRecentTool({
+                        id: trackLink.getAttribute("data-tool-id"),
+                        title: trackLink.getAttribute("data-tool-title"),
+                        emoji: trackLink.getAttribute("data-tool-emoji"),
+                        url: trackLink.getAttribute("href")
                     });
-
-                    group.style.display = groupHasMatch ? 'block' : 'none';
-                });
-
-                section.style.display = sectionHasMatch ? 'block' : 'none';
+                }
             });
 
-            if (input === '') {
-                aiResponse.innerText = '';
-            } else if (matchedHrefs.size > 0) {
-                aiResponse.innerText = `💡 I found ${matchedHrefs.size} tool(s) for you! Go check them out!`;
-            } else {
-                aiResponse.innerText = "🤔 Hmm... I couldn't find a tool for that topic yet. Try a different keyword or switch to 'All Courses'!";
-            }
+            // QR Modal dismiss
+            document.getElementById("qrCloseBtn").addEventListener("click", closeQrModal);
+            document.getElementById("qrModal").addEventListener("click", e => {
+                if (e.target === e.currentTarget) closeQrModal();
+            });
+
+            // Keyboard shortcuts: / or Ctrl+K / Cmd+K to search, Escape to close modal or clear focus
+            document.addEventListener("keydown", e => {
+                if (e.key === "Escape") {
+                    const modal = document.getElementById("qrModal");
+                    if (!modal.classList.contains("hidden")) {
+                        closeQrModal();
+                        return;
+                    }
+                    if (document.activeElement === searchInput) {
+                        if (state.q) {
+                            state.q = "";
+                            searchInput.value = "";
+                            updateSearchClearButton();
+                            syncStateToUrl();
+                            renderHub();
+                        } else {
+                            searchInput.blur();
+                        }
+                    }
+                    return;
+                }
+
+                const isTyping = ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName);
+                if ((e.key === "k" || e.key === "K") && (e.ctrlKey || e.metaKey)) {
+                    e.preventDefault();
+                    searchInput.focus();
+                    searchInput.select();
+                } else if (e.key === "/" && !isTyping && !e.ctrlKey && !e.metaKey && !e.altKey) {
+                    e.preventDefault();
+                    searchInput.focus();
+                }
+            });
         }
+
+        // =========================================================================
+        // 8. BOOTSTRAP
+        // =========================================================================
+        loadStateFromUrl();
+        document.getElementById("searchInput").value = state.q;
+        updateSearchClearButton();
+        initEventListeners();
+        renderHub();
     </script>
 </body>
 </html>
