@@ -1,0 +1,2778 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TransformLab — MCR3U Universal Transformations Studio</title>
+  <meta name="description" content="Interactive Ontario Grade 11 (MCR3U) visual studio for universal function transformations g(x) = a·f[k(x - d)] + c across 6 parent functions, with step-by-step SRT animation, mapping tables, asymptotes, domain/range, and practice mode." />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['DM Sans', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+            mono: ['IBM Plex Mono', 'ui-monospace', 'monospace'],
+          },
+          colors: {
+            sage: {
+              50: '#f5f9f5',
+              100: '#e9f2ea',
+              200: '#d1e4d4',
+              300: '#accbb2',
+              400: '#7fab88',
+              500: '#568c64',
+              600: '#3f704c',
+              700: '#2d5a3b',
+              800: '#21452d',
+              900: '#163120',
+            },
+            forest: {
+              600: '#2d6a4f',
+              700: '#1f533c',
+              800: '#1b4332',
+              900: '#102a1f',
+            },
+            coral: {
+              50: '#fef5f3',
+              100: '#fde7e2',
+              200: '#fbd2c9',
+              500: '#d9534f',
+              600: '#c0392b',
+              700: '#9c2c20',
+            },
+            amberwarm: {
+              50: '#fffaf0',
+              100: '#fef0d6',
+              200: '#fcdea8',
+              500: '#d97706',
+              600: '#b45309',
+              700: '#92400e',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- KaTeX CDN -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+
+  <style>
+    :root {
+      --bg-page: #f4f8f4;
+      --bg-card: #ffffff;
+      --border-soft: #cde0d1;
+      --border-strong: #1b4332;
+      --leaf-primary: #2d6a4f;
+      --leaf-dark: #1b4332;
+      --leaf-bright: #40916c;
+      --amber: #d97706;
+      --coral: #c84b31;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      background-image: radial-gradient(#d4e5d7 1px, transparent 1px);
+      background-size: 24px 24px;
+      color: #163120;
+    }
+
+    /* Custom Botanical Range Sliders */
+    input[type="range"].botanical-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #dceadf;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"].botanical-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #2d6a4f;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(16, 42, 31, 0.35);
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+    input[type="range"].botanical-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #1b4332;
+    }
+    input[type="range"].botanical-slider::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #2d6a4f;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(16, 42, 31, 0.35);
+      cursor: pointer;
+    }
+    input[type="range"].amber-slider::-webkit-slider-thumb {
+      background: #d97706;
+    }
+    input[type="range"].amber-slider::-moz-range-thumb {
+      background: #d97706;
+    }
+
+    .card-botanical {
+      background: #ffffff;
+      border: 1.5px solid #cde0d1;
+      border-radius: 16px;
+      box-shadow: 0 2px 10px rgba(27, 67, 50, 0.05);
+    }
+
+    .katex-display {
+      margin: 0 !important;
+    }
+    .katex {
+      font-size: 1.06em;
+    }
+
+    /* Smooth highlight for mapping table rows */
+    .mapping-row {
+      transition: background-color 0.15s ease, transform 0.12s ease;
+    }
+    .mapping-row.active-row {
+      background-color: #e6f4ea !important;
+      box-shadow: inset 3px 0 0 #2d6a4f;
+    }
+
+    /* Canvas crispness */
+    #graphCanvas, #practiceCanvas {
+      touch-action: none;
+      display: block;
+      width: 100%;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-sage-200 selection:text-forest-900">
+
+  <!-- Sticky Top Navigation Bar -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b-2 border-forest-800/20 shadow-xs">
+    <div class="max-w-[1420px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 shrink-0">
+        <a href="./index.html"
+           class="text-xs font-bold px-2.5 py-1.5 rounded-lg border-2 border-forest-800 bg-sage-50 hover:bg-sage-100 text-forest-900 shadow-[2px_2px_0px_#1b4332] transition-all whitespace-nowrap"
+           title="Back to Learning Hub">
+          ← Hub
+        </a>
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-forest-700 text-white flex items-center justify-center font-display font-extrabold text-sm shadow-xs" aria-hidden="true">
+            f(x)
+          </div>
+          <div>
+            <div class="font-display text-lg font-extrabold tracking-tight text-forest-800 leading-none">
+              TransformLab
+            </div>
+            <div class="text-[11px] font-medium text-sage-600 leading-tight hidden sm:block">
+              MCR3U Universal Transformations Studio
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mode Switcher Tabs -->
+      <nav aria-label="Studio Mode" class="flex items-center gap-1 p-1 bg-sage-100 rounded-xl border border-sage-200">
+        <button id="tabExplore" type="button"
+                class="px-3.5 py-1.5 text-xs sm:text-sm font-bold rounded-lg transition-all bg-forest-700 text-white shadow-xs">
+          Explore Studio
+        </button>
+        <button id="tabPractice" type="button"
+                class="px-3.5 py-1.5 text-xs sm:text-sm font-bold rounded-lg transition-all text-sage-700 hover:text-forest-900 hover:bg-white/60">
+          Practice Mode
+        </button>
+      </nav>
+
+      <!-- Global Play/Pause Button (Explore Mode) -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="headerPlayBtn" type="button"
+                class="inline-flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-bold text-white bg-forest-600 hover:bg-forest-700 border-2 border-forest-900 shadow-[2px_2px_0px_#102a1f] rounded-xl transition-all whitespace-nowrap">
+          <span id="headerPlayIcon">▶</span>
+          <span id="headerPlayLabel" class="hidden sm:inline">Play SRT Steps</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-[1420px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
+
+    <!-- ==================== EXPLORE STUDIO VIEW ==================== -->
+    <section id="exploreView" class="space-y-5">
+
+      <!-- 1. Parent Function Selector Bar -->
+      <div class="card-botanical p-3 sm:p-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-forest-700">1. Parent Function</span>
+            <span class="text-xs text-sage-600 hidden sm:inline">Switch instantly between all 6 Ontario MCR3U base functions</span>
+          </div>
+          <span id="axisModeBadge" class="text-[11px] font-mono font-semibold px-2.5 py-0.5 rounded-full bg-sage-100 text-forest-800 border border-sage-200">
+            Cartesian Units (ℤ)
+          </span>
+        </div>
+        <div id="parentSelector" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+          <!-- Buttons injected by JS -->
+        </div>
+      </div>
+
+      <!-- 2. Live Equation Banner + Factored Form Trap -->
+      <div class="card-botanical p-4 sm:p-5">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="space-y-1.5 min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-forest-700">Transformed Equation</span>
+              <span id="abstractEqFormula" class="text-xs text-sage-600 bg-sage-50 px-2 py-0.5 rounded-md border border-sage-200"></span>
+            </div>
+            <div id="liveEquationDisplay" class="text-xl sm:text-2xl font-bold text-forest-900 overflow-x-auto overflow-y-hidden py-2 leading-relaxed"></div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button id="factoredTrapToggle" type="button" aria-pressed="false"
+                    class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 border-amberwarm-500/60 bg-amberwarm-50 text-amberwarm-700 hover:bg-amberwarm-100 transition-all">
+              <span>⚠</span>
+              <span>Factored Form Trap</span>
+            </button>
+            <button id="whyOrderToggle" type="button" aria-pressed="false"
+                    class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 border-coral-500/50 bg-coral-50 text-coral-700 hover:bg-coral-100 transition-all">
+              <span>⇄</span>
+              <span>Why Order Matters</span>
+            </button>
+            <button id="resetParamsBtn" type="button"
+                    class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border border-sage-300 bg-white text-sage-700 hover:bg-sage-50 transition-all">
+              Reset
+            </button>
+          </div>
+        </div>
+
+        <!-- Factored Form Trap Callout (Hidden unless toggled ON) -->
+        <div id="factoredTrapPanel" class="hidden mt-4 p-4 rounded-xl bg-amberwarm-50 border-2 border-amberwarm-200 text-amberwarm-900">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-amberwarm-700">
+                <span>⚠ MCR3U Classic Test Trap: Always Factor Out k First!</span>
+              </div>
+              <div id="trapComparisonGrid" class="flex flex-wrap items-center gap-3 text-sm sm:text-base pt-1"></div>
+              <p id="trapExplanationText" class="text-xs sm:text-sm text-amberwarm-800 leading-relaxed"></p>
+            </div>
+            <button id="loadTrapExampleBtn" type="button"
+                    class="shrink-0 px-3.5 py-2 rounded-lg text-xs font-bold bg-amberwarm-600 hover:bg-amberwarm-700 text-white shadow-xs transition-all">
+              Load Classic Trap (k = 2, d = 3)
+            </button>
+          </div>
+        </div>
+
+        <!-- Why Order Matters Callout (Hidden unless toggled ON) -->
+        <div id="whyOrderPanel" class="hidden mt-4 p-4 rounded-xl bg-coral-50 border-2 border-coral-200 text-coral-900">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-coral-700">
+                <span>⇄ Why SRT Order Matters (Stretch/Reflect BEFORE Translate)</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm pt-1">
+                <div class="bg-white/90 rounded-lg p-2.5 border border-sage-200">
+                  <div class="font-bold text-forest-800 flex items-center gap-1.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-forest-600 inline-block"></span>
+                    Correct (SRT): Stretch/Reflect → Translate
+                  </div>
+                  <div id="srtFormulaMini" class="mt-1 text-forest-900"></div>
+                </div>
+                <div class="bg-white/90 rounded-lg p-2.5 border border-coral-200">
+                  <div class="font-bold text-coral-700 flex items-center gap-1.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-coral-500 inline-block"></span>
+                    Wrong (TRS): Translate → Stretch/Reflect
+                  </div>
+                  <div id="trsFormulaMini" class="mt-1 text-coral-800"></div>
+                </div>
+              </div>
+              <p id="whyOrderExplanation" class="text-xs text-coral-800"></p>
+            </div>
+            <button id="loadOrderDemoBtn" type="button"
+                    class="shrink-0 px-3.5 py-2 rounded-lg text-xs font-bold bg-coral-600 hover:bg-coral-700 text-white shadow-xs transition-all">
+              Show Clear Difference
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Main Workspace Grid: Canvas + SRT Player (Left) & Controls + Presets (Right) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+        <!-- Left Column (Graph Canvas + Step-by-Step SRT Player) -->
+        <div class="lg:col-span-7 xl:col-span-8 space-y-4">
+          <div class="card-botanical p-3 sm:p-4 space-y-3">
+            <!-- Canvas Toolbar -->
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button id="toggleParentCurve" type="button" aria-pressed="true"
+                        class="px-2.5 py-1 text-xs font-bold rounded-lg border transition-all bg-sage-100 text-forest-800 border-sage-300">
+                  Parent f(x)
+                </button>
+                <button id="toggleIntermediateCurve" type="button" aria-pressed="true"
+                        class="px-2.5 py-1 text-xs font-bold rounded-lg border transition-all bg-sage-100 text-forest-800 border-sage-300">
+                  Step 1 Ghost
+                </button>
+                <button id="toggleKeyPoints" type="button" aria-pressed="true"
+                        class="px-2.5 py-1 text-xs font-bold rounded-lg border transition-all bg-sage-100 text-forest-800 border-sage-300">
+                  Key Points
+                </button>
+                <button id="toggleInvariantPts" type="button" aria-pressed="false"
+                        class="px-2.5 py-1 text-xs font-bold rounded-lg border transition-all bg-white text-sage-600 border-sage-200 hover:bg-sage-50">
+                  Invariant Pts
+                </button>
+              </div>
+
+              <!-- Scale Selector -->
+              <div id="scaleControlGroup" class="inline-flex items-center gap-1 p-0.5 bg-sage-100 rounded-lg border border-sage-200">
+                <button data-scale="10" type="button" class="scale-btn px-2 py-1 text-xs font-mono font-bold rounded-md bg-white text-forest-900 shadow-xs">±10</button>
+                <button data-scale="14" type="button" class="scale-btn px-2 py-1 text-xs font-mono font-bold rounded-md text-sage-600 hover:text-forest-900">±14</button>
+              </div>
+            </div>
+
+            <!-- Interactive HTML5 Canvas -->
+            <div class="relative rounded-xl overflow-hidden border border-sage-200 bg-white">
+              <canvas id="graphCanvas" height="470"></canvas>
+              <!-- Hover Coordinate Badge -->
+              <div id="canvasLegendOverlay" class="pointer-events-none absolute top-2.5 left-2.5 flex flex-wrap gap-1.5 text-[11px] font-semibold">
+                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-white/92 border border-sage-200 text-sage-700 shadow-xs">
+                  <span class="w-4 h-0.5 border-t-2 border-dashed border-sage-500"></span> f(x) Parent
+                </span>
+                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-white/92 border border-sage-200 text-forest-800 shadow-xs">
+                  <span class="w-4 h-1 rounded-full bg-forest-600"></span> g(x) Image
+                </span>
+                <span id="legendGhostBadge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-white/92 border border-amberwarm-200 text-amberwarm-700 shadow-xs">
+                  <span class="w-4 h-0.5 border-t-2 border-dotted border-amberwarm-500"></span> Step 1 (a, k)
+                </span>
+                <span id="legendWrongBadge" class="hidden inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-white/92 border border-coral-200 text-coral-700 shadow-xs">
+                  <span class="w-4 h-0.5 border-t-2 border-dashed border-coral-500"></span> Wrong (TRS)
+                </span>
+              </div>
+            </div>
+
+            <!-- Step-by-Step SRT Animation Player -->
+            <div class="p-3.5 rounded-xl bg-sage-50 border border-sage-200 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-extrabold uppercase tracking-wider text-forest-800">SRT Step-by-Step Player</span>
+                  <span id="stageStatusPill" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-forest-700 text-white">
+                    Step 2: Final Image g(x)
+                  </span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[11px] font-semibold text-sage-600">Speed:</span>
+                  <button data-speed="0.5" type="button" class="speed-btn px-2 py-0.5 text-[11px] font-mono font-bold rounded bg-white border border-sage-200 text-sage-700">0.5×</button>
+                  <button data-speed="1" type="button" class="speed-btn px-2 py-0.5 text-[11px] font-mono font-bold rounded bg-forest-700 border border-forest-700 text-white">1×</button>
+                  <button data-speed="1.5" type="button" class="speed-btn px-2 py-0.5 text-[11px] font-mono font-bold rounded bg-white border border-sage-200 text-sage-700">1.5×</button>
+                </div>
+              </div>
+
+              <!-- 3 Stage Quick Jump Buttons -->
+              <div class="grid grid-cols-3 gap-2">
+                <button id="stepBtn0" type="button"
+                        class="step-jump-btn text-left p-2 rounded-lg border border-sage-200 bg-white hover:bg-sage-100/70 transition-all">
+                  <div class="text-[11px] font-mono font-bold text-sage-600">STEP 0</div>
+                  <div class="text-xs font-bold text-forest-900">Parent f(x)</div>
+                </button>
+                <button id="stepBtn1" type="button"
+                        class="step-jump-btn text-left p-2 rounded-lg border border-sage-200 bg-white hover:bg-sage-100/70 transition-all">
+                  <div class="text-[11px] font-mono font-bold text-amberwarm-600">STEP 1 · S &amp; R</div>
+                  <div class="text-xs font-bold text-forest-900">Stretch / Reflect (a, k)</div>
+                </button>
+                <button id="stepBtn2" type="button"
+                        class="step-jump-btn text-left p-2 rounded-lg border-2 border-forest-600 bg-forest-600/10 transition-all">
+                  <div class="text-[11px] font-mono font-bold text-forest-700">STEP 2 · T</div>
+                  <div class="text-xs font-bold text-forest-900">Translate (d, c)</div>
+                </button>
+              </div>
+
+              <!-- Transport Controls & Scrub Bar -->
+              <div class="flex flex-wrap items-center gap-3">
+                <div class="flex items-center gap-1.5">
+                  <button id="playerResetBtn" type="button" title="Reset to Step 0"
+                          class="w-8 h-8 rounded-lg border border-sage-300 bg-white hover:bg-sage-100 text-forest-800 font-bold text-xs flex items-center justify-center">⏮</button>
+                  <button id="playerPrevBtn" type="button" title="Previous Step"
+                          class="w-8 h-8 rounded-lg border border-sage-300 bg-white hover:bg-sage-100 text-forest-800 font-bold text-xs flex items-center justify-center">◀</button>
+                  <button id="playerPlayBtn" type="button"
+                          class="px-3.5 h-8 rounded-lg bg-forest-700 hover:bg-forest-800 text-white font-bold text-xs flex items-center gap-1.5 shadow-xs">
+                    <span id="playerPlayIcon">▶</span>
+                    <span id="playerPlayText">Play</span>
+                  </button>
+                  <button id="playerNextBtn" type="button" title="Next Step"
+                          class="w-8 h-8 rounded-lg border border-sage-300 bg-white hover:bg-sage-100 text-forest-800 font-bold text-xs flex items-center justify-center">▶</button>
+                </div>
+                <div class="flex-1 min-w-[140px]">
+                  <input id="progressScrubber" type="range" min="0" max="2" step="0.01" value="2"
+                         class="botanical-slider" aria-label="Animation progress from Step 0 to Step 2" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column (Parameters Panel + Presets) -->
+        <div class="lg:col-span-5 xl:col-span-4 space-y-4">
+          <div class="card-botanical p-4 sm:p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="font-display text-base font-extrabold text-forest-900">Universal Parameters</h2>
+              <span class="text-[11px] font-mono text-sage-600 bg-sage-50 px-2 py-0.5 rounded border border-sage-200">a · f[k(x − d)] + c</span>
+            </div>
+
+            <!-- Parameter a -->
+            <div class="p-3 rounded-xl bg-sage-50/70 border border-sage-200/80 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <label for="inputA" class="flex items-center gap-2 text-sm font-bold text-forest-900">
+                  <span class="w-6 h-6 rounded-md bg-forest-700 text-white font-mono text-xs flex items-center justify-center">a</span>
+                  <span>Vertical Stretch / Reflect</span>
+                </label>
+                <div class="flex items-center gap-1.5">
+                  <input id="inputA" type="number" step="0.5" min="-5" max="5" value="1"
+                         class="w-20 px-2 py-1 text-right font-mono text-sm font-bold rounded-lg border border-sage-300 bg-white text-forest-900 focus:outline-none focus:ring-2 focus:ring-forest-600" />
+                </div>
+              </div>
+              <input id="sliderA" type="range" min="-4" max="4" step="0.5" value="1" class="botanical-slider" />
+              <div class="flex items-center justify-between text-[11px] text-sage-600">
+                <span id="hintA">No vertical stretch or reflection</span>
+                <span id="warnA" class="hidden text-coral-600 font-bold">a ≠ 0</span>
+              </div>
+            </div>
+
+            <!-- Parameter k -->
+            <div class="p-3 rounded-xl bg-amberwarm-50/50 border border-amberwarm-200/80 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <label for="inputK" class="flex items-center gap-2 text-sm font-bold text-forest-900">
+                  <span class="w-6 h-6 rounded-md bg-amberwarm-600 text-white font-mono text-xs flex items-center justify-center">k</span>
+                  <span>Horizontal Stretch / Reflect</span>
+                </label>
+                <div class="flex items-center gap-1.5">
+                  <input id="inputK" type="number" step="0.5" min="-4" max="4" value="1"
+                         class="w-20 px-2 py-1 text-right font-mono text-sm font-bold rounded-lg border border-amberwarm-300 bg-white text-forest-900 focus:outline-none focus:ring-2 focus:ring-amberwarm-500" />
+                </div>
+              </div>
+              <input id="sliderK" type="range" min="-4" max="4" step="0.5" value="1" class="botanical-slider amber-slider" />
+              <div class="flex items-center justify-between text-[11px] text-sage-700">
+                <span id="hintK">No horizontal stretch or reflection</span>
+                <span class="font-mono font-bold text-amberwarm-700">k ≠ 0</span>
+              </div>
+            </div>
+
+            <!-- Parameter d -->
+            <div class="p-3 rounded-xl bg-sage-50/70 border border-sage-200/80 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <label for="inputD" class="flex items-center gap-2 text-sm font-bold text-forest-900">
+                  <span class="w-6 h-6 rounded-md bg-forest-600 text-white font-mono text-xs flex items-center justify-center">d</span>
+                  <span>Horizontal Translation</span>
+                </label>
+                <div class="flex items-center gap-1">
+                  <input id="inputD" type="number" step="1" min="-8" max="8" value="0"
+                         class="w-20 px-2 py-1 text-right font-mono text-sm font-bold rounded-lg border border-sage-300 bg-white text-forest-900 focus:outline-none focus:ring-2 focus:ring-forest-600" />
+                  <span id="unitD" class="text-xs font-mono font-bold text-sage-600 hidden">°</span>
+                </div>
+              </div>
+              <input id="sliderD" type="range" min="-8" max="8" step="0.5" value="0" class="botanical-slider" />
+              <div class="flex items-center justify-between text-[11px] text-sage-600">
+                <span id="hintD">No horizontal shift</span>
+                <span class="font-mono text-sage-500">(x − d)</span>
+              </div>
+            </div>
+
+            <!-- Parameter c -->
+            <div class="p-3 rounded-xl bg-sage-50/70 border border-sage-200/80 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <label for="inputC" class="flex items-center gap-2 text-sm font-bold text-forest-900">
+                  <span class="w-6 h-6 rounded-md bg-forest-600 text-white font-mono text-xs flex items-center justify-center">c</span>
+                  <span>Vertical Translation</span>
+                </label>
+                <input id="inputC" type="number" step="1" min="-8" max="8" value="0"
+                       class="w-20 px-2 py-1 text-right font-mono text-sm font-bold rounded-lg border border-sage-300 bg-white text-forest-900 focus:outline-none focus:ring-2 focus:ring-forest-600" />
+              </div>
+              <input id="sliderC" type="range" min="-8" max="8" step="0.5" value="0" class="botanical-slider" />
+              <div class="flex items-center justify-between text-[11px] text-sage-600">
+                <span id="hintC">No vertical shift</span>
+                <span class="font-mono text-sage-500">+ c</span>
+              </div>
+            </div>
+
+            <!-- Presets Section -->
+            <div class="pt-2 border-t border-sage-200 space-y-2">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-forest-700">Preset Examples</div>
+              <div class="grid grid-cols-2 gap-2">
+                <button data-preset="reflectY" type="button"
+                        class="preset-btn px-2.5 py-2 rounded-lg text-xs font-bold text-left bg-sage-50 hover:bg-sage-100 border border-sage-200 text-forest-900 transition-all">
+                  Reflection in y-axis
+                  <span class="block text-[10px] font-mono text-sage-600">k = −1</span>
+                </button>
+                <button data-preset="horizCompress" type="button"
+                        class="preset-btn px-2.5 py-2 rounded-lg text-xs font-bold text-left bg-sage-50 hover:bg-sage-100 border border-sage-200 text-forest-900 transition-all">
+                  Horizontal Compression
+                  <span class="block text-[10px] font-mono text-sage-600">k = 2 (factor ½)</span>
+                </button>
+                <button data-preset="classicTrap" type="button"
+                        class="preset-btn px-2.5 py-2 rounded-lg text-xs font-bold text-left bg-amberwarm-50 hover:bg-amberwarm-100 border border-amberwarm-200 text-amberwarm-900 transition-all">
+                  Classic Test Trap
+                  <span class="block text-[10px] font-mono text-amberwarm-700">a=−2, k=2, d=3, c=−1</span>
+                </button>
+                <button data-preset="fullSRT" type="button"
+                        class="preset-btn px-2.5 py-2 rounded-lg text-xs font-bold text-left bg-sage-50 hover:bg-sage-100 border border-sage-200 text-forest-900 transition-all">
+                  Full SRT Combo
+                  <span class="block text-[10px] font-mono text-sage-600">a=−2, k=−0.5, d=−2, c=3</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 & 5. Bottom Row: Mapping Notation & Table (Left) + Domain, Range, Invariant & Plain-English Descriptions (Right) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+        <!-- Dynamic Mapping Notation & Table of Values -->
+        <div class="lg:col-span-7 card-botanical p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-display text-base font-extrabold text-forest-900">Mapping Rule &amp; Table of Values</h2>
+              <p class="text-xs text-sage-600">Hover or tap any row to highlight its transformation vector on the graph</p>
+            </div>
+            <label class="inline-flex items-center gap-2 text-xs font-bold text-forest-800 cursor-pointer select-none bg-sage-50 px-3 py-1.5 rounded-lg border border-sage-200">
+              <input id="toggleIntermediateCol" type="checkbox" checked class="accent-forest-700 w-3.5 h-3.5 rounded" />
+              <span>Show Step 1 Column</span>
+            </label>
+          </div>
+
+          <!-- Live Mapping Rule Box -->
+          <div class="p-3.5 rounded-xl bg-sage-50 border border-sage-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 overflow-x-auto">
+            <div id="mappingRuleGeneral" class="text-sm text-sage-700"></div>
+            <div id="mappingRuleLive" class="text-base sm:text-lg font-bold text-forest-900"></div>
+          </div>
+
+          <!-- Mapping Table -->
+          <div class="overflow-x-auto rounded-xl border border-sage-200">
+            <table class="w-full text-sm text-left border-collapse">
+              <thead>
+                <tr class="bg-sage-100/80 text-forest-900 text-xs uppercase tracking-wider">
+                  <th class="py-2.5 px-3 font-extrabold">Parent Point (x, y)</th>
+                  <th id="thIntermediate" class="py-2.5 px-3 font-extrabold text-amberwarm-700">Step 1 (x/k, ay)</th>
+                  <th class="py-2.5 px-3 font-extrabold text-forest-800">Image Point (x', y')</th>
+                </tr>
+              </thead>
+              <tbody id="mappingTableBody" class="divide-y divide-sage-100 font-mono text-xs sm:text-sm">
+                <!-- Rows injected by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Live Domain, Range, Asymptotes, Invariant Points & Plain-English Panel -->
+        <div class="lg:col-span-5 card-botanical p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="font-display text-base font-extrabold text-forest-900">Properties &amp; Descriptions</h2>
+            <div class="inline-flex items-center p-0.5 bg-sage-100 rounded-lg border border-sage-200 text-xs font-bold">
+              <button id="notationSetBtn" type="button" class="px-2.5 py-1 rounded-md bg-forest-700 text-white shadow-xs transition-all">
+                Set Notation
+              </button>
+              <button id="notationIntervalBtn" type="button" class="px-2.5 py-1 rounded-md text-sage-700 hover:text-forest-900 transition-all">
+                Interval
+              </button>
+            </div>
+          </div>
+
+          <!-- Domain & Range Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5">
+            <div class="p-3 rounded-xl bg-sage-50 border border-sage-200">
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-sage-600 mb-1">Domain</div>
+              <div id="domainDisplay" class="text-base font-bold text-forest-900 overflow-x-auto"></div>
+            </div>
+            <div class="p-3 rounded-xl bg-sage-50 border border-sage-200">
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-sage-600 mb-1">Range</div>
+              <div id="rangeDisplay" class="text-base font-bold text-forest-900 overflow-x-auto"></div>
+            </div>
+          </div>
+
+          <!-- Extra Function Features (Asymptotes / Sinusoidal Metrics) -->
+          <div id="specialFeaturesBox" class="hidden p-3 rounded-xl bg-coral-50/70 border border-coral-200 text-xs sm:text-sm space-y-1">
+            <div id="specialFeaturesTitle" class="text-[11px] font-extrabold uppercase tracking-wider text-coral-700"></div>
+            <div id="specialFeaturesContent" class="text-coral-900 font-semibold"></div>
+          </div>
+
+          <!-- Invariant Points -->
+          <div class="p-3 rounded-xl bg-amberwarm-50/60 border border-amberwarm-200/80 space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-amberwarm-700">Invariant Points · f(x) = g(x)</span>
+            </div>
+            <div id="invariantPointsDisplay" class="text-xs sm:text-sm font-mono font-semibold text-amberwarm-900"></div>
+          </div>
+
+          <!-- Plain-English Transformation Descriptions -->
+          <div class="space-y-2 pt-1">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-forest-700">Plain-English Transformations (SRT Order)</div>
+            <ul id="descriptionList" class="space-y-1.5 text-sm text-forest-900">
+              <!-- Bullet items injected by JS -->
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PRACTICE MODE VIEW ==================== -->
+    <section id="practiceView" class="hidden space-y-5">
+      <div class="card-botanical p-4 sm:p-6 space-y-5">
+        <!-- Practice Header -->
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-sage-200 pb-4">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-forest-700">MCR3U Check Your Understanding</span>
+            <h1 class="font-display text-xl sm:text-2xl font-extrabold text-forest-900 mt-0.5">
+              Transformations Practice Challenge
+            </h1>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <select id="practiceParentFilter" aria-label="Filter parent function"
+                    class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border border-sage-300 bg-sage-50 text-forest-900 focus:outline-none focus:ring-2 focus:ring-forest-600">
+              <option value="all">All 6 Parent Functions</option>
+              <option value="quadratic">Quadratic: x²</option>
+              <option value="sqrt">Square Root: √x</option>
+              <option value="reciprocal">Reciprocal: 1/x</option>
+              <option value="abs">Absolute Value: |x|</option>
+              <option value="exp">Exponential: 2ˣ</option>
+              <option value="sin">Sinusoidal: sin(x)</option>
+            </select>
+            <div class="px-3.5 py-2 rounded-xl bg-sage-100 border border-sage-200 text-xs sm:text-sm font-mono font-bold text-forest-900">
+              Score: <span id="practiceScore">0</span> / <span id="practiceTotal">0</span>
+              <span class="ml-2 text-amberwarm-700">🔥 <span id="practiceStreak">0</span></span>
+            </div>
+            <button id="newQuestionBtn" type="button"
+                    class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-forest-700 hover:bg-forest-800 text-white shadow-xs transition-all">
+              New Problem →
+            </button>
+          </div>
+        </div>
+
+        <!-- Question Equation Prompt -->
+        <div class="p-4 sm:p-5 rounded-2xl bg-sage-50 border-2 border-sage-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="practiceParentBadge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-forest-700 text-white"></span>
+              <span id="practiceTrapHintBadge" class="hidden text-xs font-bold px-2.5 py-0.5 rounded-full bg-amberwarm-100 text-amberwarm-800 border border-amberwarm-300">
+                Watch out: Check if k is factored!
+              </span>
+            </div>
+            <div id="practiceEquation" class="text-2xl sm:text-3xl font-bold text-forest-900 py-2 overflow-x-auto overflow-y-hidden leading-relaxed"></div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="practiceNotationToggle" type="button"
+                    class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white border border-sage-300 text-forest-800 hover:bg-sage-100">
+              Notation: Set
+            </button>
+          </div>
+        </div>
+
+        <!-- 3-Part Question Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Part 1: Identify a, k, d, c -->
+          <div class="lg:col-span-4 p-4 rounded-xl border border-sage-200 bg-white space-y-3">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-forest-700">Part 1 · Identify Parameters</div>
+            <p class="text-xs text-sage-600">Enter exact decimals or fractions (e.g. <code class="font-mono">-0.5</code> or <code class="font-mono">-1/2</code>).</p>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="pInputA" class="block text-xs font-bold text-forest-900 mb-1">a =</label>
+                <input id="pInputA" type="text" placeholder="e.g. -2"
+                       class="w-full px-3 py-2 font-mono text-sm font-bold rounded-lg border border-sage-300 focus:outline-none focus:ring-2 focus:ring-forest-600" />
+              </div>
+              <div>
+                <label for="pInputK" class="block text-xs font-bold text-forest-900 mb-1">k =</label>
+                <input id="pInputK" type="text" placeholder="e.g. 2"
+                       class="w-full px-3 py-2 font-mono text-sm font-bold rounded-lg border border-sage-300 focus:outline-none focus:ring-2 focus:ring-forest-600" />
+              </div>
+              <div>
+                <label for="pInputD" class="block text-xs font-bold text-forest-900 mb-1">d = <span id="pUnitD" class="text-sage-500"></span></label>
+                <input id="pInputD" type="text" placeholder="e.g. 3"
+                       class="w-full px-3 py-2 font-mono text-sm font-bold rounded-lg border border-sage-300 focus:outline-none focus:ring-2 focus:ring-forest-600" />
+              </div>
+              <div>
+                <label for="pInputC" class="block text-xs font-bold text-forest-900 mb-1">c =</label>
+                <input id="pInputC" type="text" placeholder="e.g. -1"
+                       class="w-full px-3 py-2 font-mono text-sm font-bold rounded-lg border border-sage-300 focus:outline-none focus:ring-2 focus:ring-forest-600" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Part 2: Compute 3 Image Points -->
+          <div class="lg:col-span-4 p-4 rounded-xl border border-sage-200 bg-white space-y-3">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-forest-700">Part 2 · Compute Image Points</div>
+            <p class="text-xs text-sage-600">Apply <span class="font-mono font-bold">(x/k + d, ay + c)</span> to each parent point:</p>
+            <div id="practicePointsContainer" class="space-y-2.5">
+              <!-- 3 point input rows injected by JS -->
+            </div>
+          </div>
+
+          <!-- Part 3: Select Domain & Range -->
+          <div class="lg:col-span-4 p-4 rounded-xl border border-sage-200 bg-white space-y-3">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-forest-700">Part 3 · Select Domain &amp; Range</div>
+            <div id="practiceDRChoices" class="space-y-2">
+              <!-- 4 MCQ buttons injected by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap items-center gap-3 pt-1">
+          <button id="checkPracticeBtn" type="button"
+                  class="px-5 py-2.5 rounded-xl text-sm font-extrabold bg-forest-700 hover:bg-forest-800 text-white border-2 border-forest-900 shadow-[2px_2px_0px_#102a1f] transition-all">
+            Check My Answers
+          </button>
+          <button id="revealGraphBtn" type="button"
+                  class="px-4 py-2.5 rounded-xl text-sm font-bold bg-sage-100 hover:bg-sage-200 text-forest-900 border border-sage-300 transition-all">
+            Reveal Graph
+          </button>
+          <button id="openInStudioBtn" type="button"
+                  class="px-4 py-2.5 rounded-xl text-sm font-bold bg-white hover:bg-sage-50 text-forest-800 border border-sage-300 transition-all">
+            Open in Explore Studio ↗
+          </button>
+        </div>
+
+        <!-- Diagnostic Feedback Panel -->
+        <div id="practiceFeedback" class="hidden p-4 rounded-xl border-2 space-y-2"></div>
+
+        <!-- Revealed Practice Graph -->
+        <div id="practiceGraphBox" class="hidden p-4 rounded-xl border border-sage-200 bg-sage-50/60 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-forest-800">Solution Graph Verification</span>
+            <span id="practiceMappingSolution" class="text-xs font-bold text-forest-900"></span>
+          </div>
+          <div class="rounded-xl overflow-hidden border border-sage-200 bg-white">
+            <canvas id="practiceCanvas" height="360"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-sage-200 bg-white/90 mt-8">
+    <div class="max-w-[1420px] mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-2 text-xs text-sage-600">
+      <span class="font-semibold text-forest-800">TransformLab · Ontario Grade 11 Functions (MCR3U)</span>
+      <span>Universal Transformations g(x) = a·f[k(x − d)] + c · Classroom Projector Ready</span>
+    </div>
+  </footer>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+  (function () {
+    'use strict';
+
+    /* ============================================================
+     * 1. PARENT FUNCTION DEFINITIONS (6 MCR3U Functions)
+     * ============================================================ */
+    const PARENTS = {
+      quadratic: {
+        id: 'quadratic',
+        name: 'Quadratic',
+        shortLabel: 'x²',
+        latex: 'f(x) = x^2',
+        isTrig: false,
+        hasAsymptote: false,
+        keyPoints: [[-2, 4], [-1, 1], [0, 0], [1, 1], [2, 4]],
+        evalFn: (x) => x * x,
+        sampleBranches: () => {
+          const pts = [];
+          for (let x = -16; x <= 16; x += 0.08) pts.push([x, x * x]);
+          return [pts];
+        }
+      },
+      sqrt: {
+        id: 'sqrt',
+        name: 'Square Root',
+        shortLabel: '√x',
+        latex: 'f(x) = \\sqrt{x}',
+        isTrig: false,
+        hasAsymptote: false,
+        keyPoints: [[0, 0], [1, 1], [4, 2], [9, 3]],
+        evalFn: (x) => (x >= -1e-9 ? Math.sqrt(Math.max(0, x)) : NaN),
+        sampleBranches: () => {
+          const pts = [];
+          for (let s = 0; s <= 7.5; s += 0.04) pts.push([s * s, s]);
+          return [pts];
+        }
+      },
+      reciprocal: {
+        id: 'reciprocal',
+        name: 'Reciprocal',
+        shortLabel: '1/x',
+        latex: 'f(x) = \\frac{1}{x}',
+        isTrig: false,
+        hasAsymptote: true,
+        asymptotes: { va: true, ha: true },
+        keyPoints: [[-2, -0.5], [-1, -1], [-0.5, -2], [0.5, 2], [1, 1], [2, 0.5]],
+        evalFn: (x) => (Math.abs(x) < 1e-6 ? NaN : 1 / x),
+        sampleBranches: () => {
+          const neg = [], pos = [];
+          // Dense near 0, sparser far out
+          for (let t = 0.025; t <= 40; t *= 1.04) {
+            pos.push([t, 1 / t]);
+            neg.push([-t, -1 / t]);
+          }
+          neg.reverse();
+          return [neg, pos];
+        }
+      },
+      abs: {
+        id: 'abs',
+        name: 'Absolute Value',
+        shortLabel: '|x|',
+        latex: 'f(x) = |x|',
+        isTrig: false,
+        hasAsymptote: false,
+        keyPoints: [[-2, 2], [-1, 1], [0, 0], [1, 1], [2, 2]],
+        evalFn: (x) => Math.abs(x),
+        sampleBranches: () => {
+          const pts = [];
+          for (let x = -30; x <= 30; x += 0.25) pts.push([x, Math.abs(x)]);
+          return [pts];
+        }
+      },
+      exp: {
+        id: 'exp',
+        name: 'Exponential',
+        shortLabel: '2ˣ',
+        latex: 'f(x) = 2^x',
+        isTrig: false,
+        hasAsymptote: true,
+        asymptotes: { va: false, ha: true },
+        keyPoints: [[-2, 0.25], [-1, 0.5], [0, 1], [1, 2], [2, 4]],
+        evalFn: (x) => Math.pow(2, x),
+        sampleBranches: () => {
+          const pts = [];
+          for (let x = -20; x <= 9; x += 0.08) pts.push([x, Math.pow(2, x)]);
+          return [pts];
+        }
+      },
+      sin: {
+        id: 'sin',
+        name: 'Sinusoidal',
+        shortLabel: 'sin(x)',
+        latex: 'f(x) = \\sin(x)',
+        isTrig: true,
+        hasAsymptote: false,
+        keyPoints: [[0, 0], [90, 1], [180, 0], [270, -1], [360, 0]],
+        evalFn: (xDeg) => Math.sin((xDeg * Math.PI) / 180),
+        sampleBranches: () => {
+          const pts = [];
+          for (let x = -720; x <= 1080; x += 2) {
+            pts.push([x, Math.sin((x * Math.PI) / 180)]);
+          }
+          return [pts];
+        }
+      }
+    };
+
+    const PARENT_ORDER = ['quadratic', 'sqrt', 'reciprocal', 'abs', 'exp', 'sin'];
+
+    /* ============================================================
+     * 2. APPLICATION STATE
+     * ============================================================ */
+    const state = {
+      mode: 'explore', // 'explore' | 'practice'
+      parentId: 'quadratic',
+      params: { a: 1, k: 1, d: 0, c: 0 },
+      progress: 2, // 0 = Parent, 1 = Step 1 (a,k), 2 = Step 2 (d,c)
+      isPlaying: false,
+      speed: 1,
+      showParent: true,
+      showIntermediate: true,
+      showKeyPoints: true,
+      showInvariant: false,
+      showIntermediateCol: true,
+      factoredTrapOn: false,
+      whyOrderOn: false,
+      notation: 'set', // 'set' | 'interval'
+      gridScale: 10,   // 10 or 14 for algebraic; trig uses degrees
+      hoveredRowIndex: -1,
+      rafId: null,
+      lastTime: null,
+      pauseTimer: 0,
+      targetProgress: 2,
+      // Practice state
+      practice: {
+        question: null,
+        selectedDR: -1,
+        score: 0,
+        total: 0,
+        streak: 0,
+        checked: false,
+        revealed: false
+      }
+    };
+
+    /* ============================================================
+     * 3. MATH & FORMATTING HELPERS
+     * ============================================================ */
+    function cleanNum(n) {
+      const r = Math.round(n * 1000) / 1000;
+      return Object.is(r, -0) ? 0 : r;
+    }
+
+    function fmtNum(n) {
+      const c = cleanNum(n);
+      return Number.isInteger(c) ? String(c) : String(c);
+    }
+
+    function fmtCoordX(x, isTrig) {
+      return isTrig ? `${fmtNum(x)}°` : fmtNum(x);
+    }
+
+    function fmtFractionOrDec(n) {
+      const c = cleanNum(n);
+      const abs = Math.abs(c);
+      const sign = c < 0 ? '-' : '';
+      if (Math.abs(abs - 0.5) < 1e-6) return `${sign}\\frac{1}{2}`;
+      if (Math.abs(abs - 0.25) < 1e-6) return `${sign}\\frac{1}{4}`;
+      if (Math.abs(abs - 0.75) < 1e-6) return `${sign}\\frac{3}{4}`;
+      if (Math.abs(abs - 1.5) < 1e-6) return `${sign}\\frac{3}{2}`;
+      if (Math.abs(abs - 2.5) < 1e-6) return `${sign}\\frac{5}{2}`;
+      if (Math.abs(abs - 1 / 3) < 1e-3) return `${sign}\\frac{1}{3}`;
+      if (Math.abs(abs - 2 / 3) < 1e-3) return `${sign}\\frac{2}{3}`;
+      return fmtNum(c);
+    }
+
+    function parseMathInput(str) {
+      if (typeof str !== 'string') return NaN;
+      const s = str.trim().replace(/°/g, '').replace(/\s+/g, '');
+      if (!s) return NaN;
+      if (s.includes('/')) {
+        const parts = s.split('/');
+        if (parts.length === 2) {
+          const num = Number(parts[0]);
+          const den = Number(parts[1]);
+          if (Number.isFinite(num) && Number.isFinite(den) && den !== 0) {
+            return num / den;
+          }
+        }
+        return NaN;
+      }
+      const val = Number(s);
+      return Number.isFinite(val) ? val : NaN;
+    }
+
+    function approxEq(a, b, tol = 0.02) {
+      return Number.isFinite(a) && Number.isFinite(b) && Math.abs(a - b) <= tol;
+    }
+
+    function renderLatex(el, latex, displayMode = false) {
+      if (!el) return;
+      if (window.katex && typeof window.katex.render === 'function') {
+        try {
+          window.katex.render(latex, el, { displayMode, throwOnError: false });
+          return;
+        } catch (_) {}
+      }
+      el.textContent = latex;
+    }
+
+    // Smooth ease-in-out
+    function easeInOut(t) {
+      return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    }
+
+    // Map a parent point (x, y) at animation progress t in [0, 2]
+    function mapPointAtProgress(x, y, params, progress) {
+      const { a, k, d, c } = params;
+      const x1 = x / k;
+      const y1 = a * y;
+      if (progress <= 1) {
+        const u = easeInOut(Math.max(0, Math.min(1, progress)));
+        return [x + u * (x1 - x), y + u * (y1 - y)];
+      } else {
+        const u = easeInOut(Math.max(0, Math.min(1, progress - 1)));
+        return [x1 + u * d, y1 + u * c];
+      }
+    }
+
+    // Wrong order (TRS: translate first, then stretch/reflect)
+    function mapPointWrongOrder(x, y, params) {
+      const { a, k, d, c } = params;
+      return [(x + d) / k, a * (y + c)];
+    }
+
+    // Direct evaluation of g(x) = a * f(k(x - d)) + c
+    function evalTransformed(parentId, x, params) {
+      const parent = PARENTS[parentId];
+      const { a, k, d, c } = params;
+      const inner = k * (x - d);
+      const fy = parent.evalFn(inner);
+      if (!Number.isFinite(fy)) return NaN;
+      return a * fy + c;
+    }
+
+    /* ============================================================
+     * 4. EQUATION LATEX BUILDER (Factored & Unfactored)
+     * ============================================================ */
+    function buildInnerLatex(k, d, isTrig, unfactored = false) {
+      const deg = isTrig ? '^\\circ' : '';
+      const dClean = cleanNum(d);
+      const kClean = cleanNum(k);
+
+      if (unfactored) {
+        // kx - kd
+        const constTerm = cleanNum(-kClean * dClean);
+        let kxPart = '';
+        if (kClean === 1) kxPart = 'x';
+        else if (kClean === -1) kxPart = '-x';
+        else kxPart = `${fmtFractionOrDec(kClean)}x`;
+
+        if (constTerm === 0) return kxPart;
+        const sign = constTerm > 0 ? '+' : '-';
+        return `${kxPart} ${sign} ${fmtNum(Math.abs(constTerm))}${deg}`;
+      }
+
+      // Factored: k(x - d)
+      let xPart = 'x';
+      if (dClean > 0) xPart = `x - ${fmtNum(dClean)}${deg}`;
+      else if (dClean < 0) xPart = `x + ${fmtNum(Math.abs(dClean))}${deg}`;
+
+      if (kClean === 1) return xPart;
+      if (kClean === -1) {
+        return dClean === 0 ? '-x' : `-(${xPart})`;
+      }
+      const kStr = fmtFractionOrDec(kClean);
+      return dClean === 0 ? `${kStr}x` : `${kStr}(${xPart})`;
+    }
+
+    function buildEquationLatex(parentId, params, unfactored = false) {
+      const { a, k, d, c } = params;
+      const isTrig = PARENTS[parentId].isTrig;
+      const aClean = cleanNum(a);
+      const cClean = cleanNum(c);
+      const inner = buildInnerLatex(k, d, isTrig, unfactored);
+
+      const cSuffix = cClean === 0 ? '' : (cClean > 0 ? ` + ${fmtNum(cClean)}` : ` - ${fmtNum(Math.abs(cClean))}`);
+      const aPrefix = aClean === 1 ? '' : (aClean === -1 ? '-' : fmtFractionOrDec(aClean));
+      const hasInnerWrap = (cleanNum(k) !== 1 || cleanNum(d) !== 0);
+
+      let core = '';
+      switch (parentId) {
+        case 'quadratic': {
+          const base = hasInnerWrap ? `\\left[${inner}\\right]^2` : 'x^2';
+          core = `${aPrefix}${base}`;
+          break;
+        }
+        case 'sqrt': {
+          core = `${aPrefix}\\sqrt{${inner}}`;
+          break;
+        }
+        case 'reciprocal': {
+          const numStr = fmtNum(aClean);
+          core = `\\frac{${numStr}}{${inner}}`;
+          break;
+        }
+        case 'abs': {
+          core = `${aPrefix}\\left|${inner}\\right|`;
+          break;
+        }
+        case 'exp': {
+          const mult = aClean === 1 ? '' : (aClean === -1 ? '-' : `${fmtFractionOrDec(aClean)} \\cdot `);
+          core = `${mult}2^{${inner}}`;
+          break;
+        }
+        case 'sin': {
+          const arg = hasInnerWrap ? `\\left[${inner}\\right]` : '(x)';
+          core = `${aPrefix}\\sin${arg}`;
+          break;
+        }
+      }
+      return `g(x) = ${core}${cSuffix}`;
+    }
+
+    function buildMappingRuleLatex(params, isTrig) {
+      const { a, k, d, c } = params;
+      const kClean = cleanNum(k);
+      const aClean = cleanNum(a);
+      const dClean = cleanNum(d);
+      const cClean = cleanNum(c);
+      const deg = isTrig ? '^\\circ' : '';
+
+      // x/k term
+      let xTerm = 'x';
+      const invK = cleanNum(1 / kClean);
+      if (kClean === 1) xTerm = 'x';
+      else if (kClean === -1) xTerm = '-x';
+      else if (Number.isInteger(invK)) xTerm = `${invK}x`;
+      else xTerm = kClean < 0 ? `-\\frac{x}{${fmtNum(Math.abs(kClean))}}` : `\\frac{x}{${fmtNum(kClean)}}`;
+
+      if (dClean > 0) xTerm += ` + ${fmtNum(dClean)}${deg}`;
+      else if (dClean < 0) xTerm += ` - ${fmtNum(Math.abs(dClean))}${deg}`;
+
+      // ay + c term
+      let yTerm = 'y';
+      if (aClean === 1) yTerm = 'y';
+      else if (aClean === -1) yTerm = '-y';
+      else yTerm = `${fmtFractionOrDec(aClean)}y`;
+
+      if (cClean > 0) yTerm += ` + ${fmtNum(cClean)}`;
+      else if (cClean < 0) yTerm += ` - ${fmtNum(Math.abs(cClean))}`;
+
+      return `(x, y) \\longrightarrow \\left(${xTerm},\\; ${yTerm}\\right)`;
+    }
+
+    /* ============================================================
+     * 5. DOMAIN, RANGE, INVARIANT POINTS & DESCRIPTIONS
+     * ============================================================ */
+    function computeDomainRange(parentId, params, notation = 'set') {
+      const { a, k, d, c } = params;
+      const dStr = fmtNum(d);
+      const cStr = fmtNum(c);
+      const isSet = notation === 'set';
+
+      switch (parentId) {
+        case 'quadratic':
+        case 'abs': {
+          const dom = isSet ? `\\{x \\in \\mathbb{R}\\}` : `(-\\infty, \\infty)`;
+          const ran = a > 0
+            ? (isSet ? `\\{y \\in \\mathbb{R} \\mid y \\ge ${cStr}\\}` : `[${cStr}, \\infty)`)
+            : (isSet ? `\\{y \\in \\mathbb{R} \\mid y \\le ${cStr}\\}` : `(-\\infty, ${cStr}]`);
+          return { dom, ran };
+        }
+        case 'sqrt': {
+          const dom = k > 0
+            ? (isSet ? `\\{x \\in \\mathbb{R} \\mid x \\ge ${dStr}\\}` : `[${dStr}, \\infty)`)
+            : (isSet ? `\\{x \\in \\mathbb{R} \\mid x \\le ${dStr}\\}` : `(-\\infty, ${dStr}]`);
+          const ran = a > 0
+            ? (isSet ? `\\{y \\in \\mathbb{R} \\mid y \\ge ${cStr}\\}` : `[${cStr}, \\infty)`)
+            : (isSet ? `\\{y \\in \\mathbb{R} \\mid y \\le ${cStr}\\}` : `(-\\infty, ${cStr}]`);
+          return { dom, ran };
+        }
+        case 'reciprocal': {
+          const dom = isSet
+            ? `\\{x \\in \\mathbb{R} \\mid x \\neq ${dStr}\\}`
+            : `(-\\infty, ${dStr}) \\cup (${dStr}, \\infty)`;
+          const ran = isSet
+            ? `\\{y \\in \\mathbb{R} \\mid y \\neq ${cStr}\\}`
+            : `(-\\infty, ${cStr}) \\cup (${cStr}, \\infty)`;
+          return { dom, ran };
+        }
+        case 'exp': {
+          const dom = isSet ? `\\{x \\in \\mathbb{R}\\}` : `(-\\infty, \\infty)`;
+          const ran = a > 0
+            ? (isSet ? `\\{y \\in \\mathbb{R} \\mid y > ${cStr}\\}` : `(${cStr}, \\infty)`)
+            : (isSet ? `\\{y \\in \\mathbb{R} \\mid y < ${cStr}\\}` : `(-\\infty, ${cStr})`);
+          return { dom, ran };
+        }
+        case 'sin': {
+          const low = fmtNum(cleanNum(c - Math.abs(a)));
+          const high = fmtNum(cleanNum(c + Math.abs(a)));
+          const dom = isSet ? `\\{x \\in \\mathbb{R}\\}` : `(-\\infty, \\infty)`;
+          const ran = isSet
+            ? `\\{y \\in \\mathbb{R} \\mid ${low} \\le y \\le ${high}\\}`
+            : `[${low}, ${high}]`;
+          return { dom, ran };
+        }
+      }
+    }
+
+    function computeInvariantPoints(parentId, params) {
+      const { a, k, d, c } = params;
+      if (approxEq(a, 1, 1e-6) && approxEq(k, 1, 1e-6) && approxEq(d, 0, 1e-6) && approxEq(c, 0, 1e-6)) {
+        return { all: true, points: [] };
+      }
+      const parent = PARENTS[parentId];
+      const isTrig = parent.isTrig;
+      const xMin = isTrig ? -180 : -state.gridScale;
+      const xMax = isTrig ? 540 : state.gridScale;
+      const steps = 600;
+      const dx = (xMax - xMin) / steps;
+
+      const diff = (x) => {
+        const y1 = parent.evalFn(x);
+        const y2 = evalTransformed(parentId, x, params);
+        if (!Number.isFinite(y1) || !Number.isFinite(y2)) return NaN;
+        return y2 - y1;
+      };
+
+      const found = [];
+      const addUnique = (x) => {
+        const y = parent.evalFn(x);
+        if (!Number.isFinite(y)) return;
+        const yMin = isTrig ? -6 : -state.gridScale;
+        const yMax = isTrig ? 6 : state.gridScale;
+        if (y < yMin - 1 || y > yMax + 1) return;
+        for (const p of found) {
+          if (Math.abs(p[0] - x) < (isTrig ? 2 : 0.06)) return;
+        }
+        found.push([cleanNum(Math.round(x * 100) / 100), cleanNum(Math.round(y * 100) / 100)]);
+      };
+
+      let prevX = xMin;
+      let prevD = diff(prevX);
+      if (Number.isFinite(prevD) && Math.abs(prevD) < 1e-4) addUnique(prevX);
+
+      for (let i = 1; i <= steps; i++) {
+        const curX = xMin + i * dx;
+        const curD = diff(curX);
+        if (Number.isFinite(curD) && Math.abs(curD) < 1e-4) {
+          addUnique(curX);
+        } else if (Number.isFinite(prevD) && Number.isFinite(curD) && prevD * curD < 0) {
+          // Guard against jumping across vertical asymptote
+          if (Math.abs(curD - prevD) < 25) {
+            let lo = prevX, hi = curX, dLo = prevD;
+            for (let b = 0; b < 24; b++) {
+              const mid = (lo + hi) / 2;
+              const dMid = diff(mid);
+              if (!Number.isFinite(dMid)) break;
+              if (dLo * dMid <= 0) { hi = mid; }
+              else { lo = mid; dLo = dMid; }
+            }
+            const root = (lo + hi) / 2;
+            if (Math.abs(diff(root)) < 0.05) addUnique(root);
+          }
+        }
+        prevX = curX;
+        prevD = curD;
+      }
+
+      return { all: false, points: found.slice(0, 6) };
+    }
+
+    function buildPlainEnglishDescriptions(parentId, params) {
+      const { a, k, d, c } = params;
+      const isTrig = PARENTS[parentId].isTrig;
+      const unit = isTrig ? '°' : (Math.abs(d) === 1 ? ' unit' : ' units');
+      const items = [];
+
+      // Reflections first (or paired with stretches in SRT)
+      if (a < 0) items.push({ type: 'reflect', text: 'Reflection in the x-axis (vertical reflection)' });
+      if (k < 0) items.push({ type: 'reflect', text: 'Reflection in the y-axis (horizontal reflection)' });
+
+      // Vertical stretch / compression
+      const absA = cleanNum(Math.abs(a));
+      if (absA > 1) {
+        items.push({ type: 'stretch', text: `Vertical stretch by a factor of ${fmtNum(absA)}` });
+      } else if (absA < 1) {
+        items.push({ type: 'stretch', text: `Vertical compression by a factor of ${fmtNum(absA)}` });
+      }
+
+      // Horizontal stretch / compression (factor is 1/|k|)
+      const absK = cleanNum(Math.abs(k));
+      if (absK > 1) {
+        const factorText = absK === 2 ? '1/2' : (absK === 4 ? '1/4' : `1/${fmtNum(absK)}`);
+        items.push({ type: 'stretch', text: `Horizontal compression by a factor of ${factorText}` });
+      } else if (absK < 1) {
+        const factorVal = cleanNum(1 / absK);
+        items.push({ type: 'stretch', text: `Horizontal stretch by a factor of ${fmtNum(factorVal)}` });
+      }
+
+      // Translations
+      if (d > 0) items.push({ type: 'shift', text: `Translated ${fmtNum(d)}${unit} right` });
+      else if (d < 0) items.push({ type: 'shift', text: `Translated ${fmtNum(Math.abs(d))}${unit} left` });
+
+      if (c > 0) items.push({ type: 'shift', text: `Translated ${fmtNum(c)} ${Math.abs(c) === 1 ? 'unit' : 'units'} up` });
+      else if (c < 0) items.push({ type: 'shift', text: `Translated ${fmtNum(Math.abs(c))} ${Math.abs(c) === 1 ? 'unit' : 'units'} down` });
+
+      if (items.length === 0) {
+        items.push({ type: 'none', text: 'No transformations applied — showing the base parent function.' });
+      }
+      return items;
+    }
+
+    /* ============================================================
+     * 6. HIGH-DPI GRAPH CANVAS RENDERER
+     * ============================================================ */
+    let canvasHitPoints = []; // for hover sync on main canvas
+
+    function drawGraph(canvasEl, options) {
+      const {
+        parentId,
+        params,
+        progress = 2,
+        showParent = true,
+        showIntermediate = true,
+        showKeyPoints = true,
+        showInvariant = false,
+        whyOrderOn = false,
+        hoveredRowIndex = -1,
+        gridScale = 10,
+        recordHitPoints = false
+      } = options;
+
+      const parent = PARENTS[parentId];
+      const isTrig = parent.isTrig;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvasEl.getBoundingClientRect();
+      const width = Math.max(300, rect.width);
+      const height = parseInt(canvasEl.getAttribute('height') || '470', 10);
+
+      canvasEl.width = Math.round(width * dpr);
+      canvasEl.height = Math.round(height * dpr);
+      canvasEl.style.height = `${height}px`;
+
+      const ctx = canvasEl.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // Coordinate bounds
+      const xMin = isTrig ? -180 : -gridScale;
+      const xMax = isTrig ? 540 : gridScale;
+      const yMin = isTrig ? -5 : -gridScale;
+      const yMax = isTrig ? 5 : gridScale;
+
+      const pad = 16;
+      const plotW = width - pad * 2;
+      const plotH = height - pad * 2;
+
+      const toPxX = (x) => pad + ((x - xMin) / (xMax - xMin)) * plotW;
+      const toPxY = (y) => pad + ((yMax - y) / (yMax - yMin)) * plotH;
+
+      // Background
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, width, height);
+
+      // Gridlines
+      const xStepMajor = isTrig ? 90 : (gridScale >= 14 ? 2 : 1);
+      const xStepMinor = isTrig ? 45 : 1;
+      const yStepMajor = isTrig ? 1 : (gridScale >= 14 ? 2 : 1);
+
+      // Minor gridlines
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = '#edf5ee';
+      ctx.beginPath();
+      for (let x = Math.ceil(xMin / xStepMinor) * xStepMinor; x <= xMax; x += xStepMinor) {
+        const px = toPxX(x);
+        ctx.moveTo(px, pad);
+        ctx.lineTo(px, height - pad);
+      }
+      for (let y = Math.ceil(yMin); y <= yMax; y += 1) {
+        const py = toPxY(y);
+        ctx.moveTo(pad, py);
+        ctx.lineTo(width - pad, py);
+      }
+      ctx.stroke();
+
+      // Major gridlines
+      ctx.strokeStyle = '#d7e7da';
+      ctx.beginPath();
+      for (let x = Math.ceil(xMin / xStepMajor) * xStepMajor; x <= xMax; x += xStepMajor) {
+        const px = toPxX(x);
+        ctx.moveTo(px, pad);
+        ctx.lineTo(px, height - pad);
+      }
+      for (let y = Math.ceil(yMin / yStepMajor) * yStepMajor; y <= yMax; y += yStepMajor) {
+        const py = toPxY(y);
+        ctx.moveTo(pad, py);
+        ctx.lineTo(width - pad, py);
+      }
+      ctx.stroke();
+
+      // Axes
+      const originX = toPxX(0);
+      const originY = toPxY(0);
+      ctx.strokeStyle = '#335942';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      // x-axis
+      ctx.moveTo(pad, originY);
+      ctx.lineTo(width - pad, originY);
+      // y-axis
+      ctx.moveTo(originX, pad);
+      ctx.lineTo(originX, height - pad);
+      ctx.stroke();
+
+      // Axis arrows
+      ctx.fillStyle = '#335942';
+      // +x arrow
+      ctx.beginPath();
+      ctx.moveTo(width - pad + 4, originY);
+      ctx.lineTo(width - pad - 5, originY - 4);
+      ctx.lineTo(width - pad - 5, originY + 4);
+      ctx.fill();
+      // +y arrow
+      ctx.beginPath();
+      ctx.moveTo(originX, pad - 4);
+      ctx.lineTo(originX - 4, pad + 5);
+      ctx.lineTo(originX + 4, pad + 5);
+      ctx.fill();
+
+      // Axis tick labels
+      ctx.fillStyle = '#4c6e58';
+      ctx.font = '600 11px "IBM Plex Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+
+      const xLabelStep = isTrig ? 90 : 2;
+      for (let x = Math.ceil(xMin / xLabelStep) * xLabelStep; x <= xMax; x += xLabelStep) {
+        if (x === 0) continue;
+        const px = toPxX(x);
+        if (px < pad + 14 || px > width - pad - 14) continue;
+        ctx.fillText(isTrig ? `${x}°` : String(x), px, originY + 5);
+      }
+
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      const yLabelStep = isTrig ? 1 : 2;
+      for (let y = Math.ceil(yMin / yLabelStep) * yLabelStep; y <= yMax; y += yLabelStep) {
+        if (y === 0) continue;
+        const py = toPxY(y);
+        if (py < pad + 10 || py > height - pad - 10) continue;
+        ctx.fillText(String(y), originX - 6, py);
+      }
+
+      // Axis names
+      ctx.fillStyle = '#1b4332';
+      ctx.font = '700 12px "DM Sans", sans-serif';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText(isTrig ? 'x (°)' : 'x', width - pad - 4, originY - 6);
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.fillText('y', originX + 7, pad + 2);
+
+      // Clip plotting area
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(pad, pad, plotW, plotH);
+      ctx.clip();
+
+      // Helper to stroke parametric branches
+      const drawBranches = (branches, mapFn, style) => {
+        ctx.save();
+        ctx.strokeStyle = style.color;
+        ctx.lineWidth = style.width;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.setLineDash(style.dash || []);
+
+        for (const branch of branches) {
+          ctx.beginPath();
+          let started = false;
+          let prevPy = null;
+          for (let i = 0; i < branch.length; i++) {
+            const [bx, by] = branch[i];
+            const [mx, my] = mapFn(bx, by);
+            if (!Number.isFinite(mx) || !Number.isFinite(my)) {
+              started = false;
+              continue;
+            }
+            const px = toPxX(mx);
+            const py = toPxY(my);
+            // Avoid drawing wild jumps off-screen
+            if (py < -height * 2 || py > height * 3 || px < -width * 2 || px > width * 3) {
+              started = false;
+              prevPy = null;
+              continue;
+            }
+            if (!started || (prevPy !== null && Math.abs(py - prevPy) > height * 1.5)) {
+              ctx.moveTo(px, py);
+              started = true;
+            } else {
+              ctx.lineTo(px, py);
+            }
+            prevPy = py;
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+      };
+
+      const branches = parent.sampleBranches();
+
+      // 1. Asymptotes (Reciprocal VA/HA & Exponential HA)
+      if (parent.hasAsymptote) {
+        const tShift = progress <= 1 ? 0 : easeInOut(Math.min(1, progress - 1));
+        const curVA = tShift * params.d;
+        const curHA = tShift * params.c;
+
+        // Vertical Asymptote (Reciprocal)
+        if (parent.asymptotes.va) {
+          const pxVA = toPxX(curVA);
+          ctx.save();
+          ctx.strokeStyle = '#c84b31';
+          ctx.lineWidth = 1.8;
+          ctx.setLineDash([7, 5]);
+          ctx.beginPath();
+          ctx.moveTo(pxVA, pad);
+          ctx.lineTo(pxVA, height - pad);
+          ctx.stroke();
+          ctx.restore();
+
+          // VA Label Pill
+          drawCanvasPill(ctx, `VA: x = ${fmtNum(curVA)}`, Math.min(width - pad - 58, Math.max(pad + 58, pxVA + 44)), pad + 20, '#fef5f3', '#c84b31');
+        }
+
+        // Horizontal Asymptote (Reciprocal & Exponential)
+        if (parent.asymptotes.ha) {
+          const pyHA = toPxY(curHA);
+          ctx.save();
+          ctx.strokeStyle = '#d97706';
+          ctx.lineWidth = 1.8;
+          ctx.setLineDash([7, 5]);
+          ctx.beginPath();
+          ctx.moveTo(pad, pyHA);
+          ctx.lineTo(width - pad, pyHA);
+          ctx.stroke();
+          ctx.restore();
+
+          // HA Label Pill
+          drawCanvasPill(ctx, `HA: y = ${fmtNum(curHA)}`, width - pad - 60, Math.min(height - pad - 18, Math.max(pad + 18, pyHA - 14)), '#fffaf0', '#b45309');
+        }
+      }
+
+      // 2. Parent Function f(x) — subtle dashed sage curve
+      if (showParent) {
+        drawBranches(branches, (x, y) => [x, y], {
+          color: '#7c9c85',
+          width: 2,
+          dash: [6, 5]
+        });
+      }
+
+      // 3. Intermediate Step 1 Ghost Curve a*f(kx)
+      if (showIntermediate && progress > 0.05) {
+        drawBranches(branches, (x, y) => [x / params.k, params.a * y], {
+          color: 'rgba(217, 119, 6, 0.55)',
+          width: 2,
+          dash: [3, 4]
+        });
+      }
+
+      // 4. "Why Order Matters" Wrong TRS Curve
+      if (whyOrderOn) {
+        drawBranches(branches, (x, y) => mapPointWrongOrder(x, y, params), {
+          color: '#d9534f',
+          width: 2.4,
+          dash: [8, 4]
+        });
+      }
+
+      // 5. Transformed Function g(x) at current SRT progress — bold leaf-green
+      drawBranches(branches, (x, y) => mapPointAtProgress(x, y, params, progress), {
+        color: '#1f5e3b',
+        width: 3.2,
+        dash: []
+      });
+
+      // 6. Invariant Points (optional toggle)
+      if (showInvariant && progress >= 1.98) {
+        const inv = computeInvariantPoints(parentId, params);
+        if (!inv.all) {
+          for (const [ix, iy] of inv.points) {
+            const px = toPxX(ix);
+            const py = toPxY(iy);
+            ctx.save();
+            ctx.translate(px, py);
+            ctx.rotate(Math.PI / 4);
+            ctx.fillStyle = '#f59e0b';
+            ctx.strokeStyle = '#78350f';
+            ctx.lineWidth = 2;
+            ctx.fillRect(-5, -5, 10, 10);
+            ctx.strokeRect(-5, -5, 10, 10);
+            ctx.restore();
+          }
+        }
+      }
+
+      // 7. Key Points & Hover Vector Sync
+      if (recordHitPoints) canvasHitPoints = [];
+      if (showKeyPoints) {
+        parent.keyPoints.forEach(([kx, ky], idx) => {
+          const [tx, ty] = mapPointAtProgress(kx, ky, params, progress);
+          const pPx = toPxX(kx), pPy = toPxY(ky);
+          const tPx = toPxX(tx), tPy = toPxY(ty);
+          const isHovered = idx === hoveredRowIndex;
+
+          if (recordHitPoints) {
+            canvasHitPoints.push({ idx, px: tPx, py: tPy, pPx, pPy });
+          }
+
+          // Parent key point subtle dot
+          if (showParent) {
+            ctx.beginPath();
+            ctx.arc(pPx, pPy, isHovered ? 6 : 3.8, 0, Math.PI * 2);
+            ctx.fillStyle = isHovered ? '#ffffff' : '#94b39c';
+            ctx.fill();
+            ctx.strokeStyle = isHovered ? '#2d6a4f' : '#567860';
+            ctx.lineWidth = isHovered ? 2.5 : 1.2;
+            ctx.stroke();
+          }
+
+          // Hover Vector Arrow: Parent -> Step 1 -> Image
+          if (isHovered) {
+            const [m1x, m1y] = [kx / params.k, params.a * ky];
+            const mPx = toPxX(m1x), mPy = toPxY(m1y);
+
+            if (showIntermediate && progress > 1.05 && (Math.hypot(mPx - pPx, mPy - pPy) > 3)) {
+              // Two-stage arrow: Parent -> Step 1 (amber), Step 1 -> Image (forest)
+              drawArrow(ctx, pPx, pPy, mPx, mPy, '#d97706', 2.2);
+              ctx.beginPath();
+              ctx.arc(mPx, mPy, 4.5, 0, Math.PI * 2);
+              ctx.fillStyle = '#fef0d6';
+              ctx.fill();
+              ctx.strokeStyle = '#d97706';
+              ctx.lineWidth = 2;
+              ctx.stroke();
+              if (Math.hypot(tPx - mPx, tPy - mPy) > 3) {
+                drawArrow(ctx, mPx, mPy, tPx, tPy, '#1b4332', 2.4);
+              }
+            } else if (Math.hypot(tPx - pPx, tPy - pPy) > 3) {
+              drawArrow(ctx, pPx, pPy, tPx, tPy, '#1b4332', 2.4);
+            }
+          }
+
+          // Transformed key point dot
+          ctx.beginPath();
+          ctx.arc(tPx, tPy, isHovered ? 7.5 : 5, 0, Math.PI * 2);
+          ctx.fillStyle = isHovered ? '#2d6a4f' : '#ffffff';
+          ctx.fill();
+          ctx.strokeStyle = '#1b4332';
+          ctx.lineWidth = isHovered ? 3 : 2.2;
+          ctx.stroke();
+
+          // Coordinate label for hovered point
+          if (isHovered) {
+            const label = `(${fmtCoordX(tx, isTrig)}, ${fmtNum(ty)})`;
+            const pillX = Math.min(width - pad - 56, Math.max(pad + 56, tPx));
+            const pillY = tPy > pad + 34 ? tPy - 20 : tPy + 22;
+            drawCanvasPill(ctx, label, pillX, pillY, '#1b4332', '#ffffff', true);
+          }
+        });
+      }
+
+      ctx.restore();
+    }
+
+    function drawCanvasPill(ctx, text, cx, cy, bgColor, textColor, solid = false) {
+      ctx.save();
+      ctx.font = '700 11px "IBM Plex Mono", monospace';
+      const w = ctx.measureText(text).width + 14;
+      const h = 20;
+      const x = cx - w / 2;
+      const y = cy - h / 2;
+
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, 6);
+      ctx.fillStyle = bgColor;
+      ctx.fill();
+      if (!solid) {
+        ctx.strokeStyle = textColor;
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+      }
+      ctx.fillStyle = textColor;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, cx, cy + 0.5);
+      ctx.restore();
+    }
+
+    function drawArrow(ctx, x1, y1, x2, y2, color, width) {
+      const headLen = 9;
+      const angle = Math.atan2(y2 - y1, x2 - x1);
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y2 - headLen * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6), y2 - headLen * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    /* ============================================================
+     * 7. UI RENDERING & SYNCHRONIZATION
+     * ============================================================ */
+    const els = {
+      tabExplore: document.getElementById('tabExplore'),
+      tabPractice: document.getElementById('tabPractice'),
+      exploreView: document.getElementById('exploreView'),
+      practiceView: document.getElementById('practiceView'),
+      headerPlayBtn: document.getElementById('headerPlayBtn'),
+      headerPlayIcon: document.getElementById('headerPlayIcon'),
+      headerPlayLabel: document.getElementById('headerPlayLabel'),
+
+      parentSelector: document.getElementById('parentSelector'),
+      axisModeBadge: document.getElementById('axisModeBadge'),
+      abstractEqFormula: document.getElementById('abstractEqFormula'),
+      liveEquationDisplay: document.getElementById('liveEquationDisplay'),
+
+      factoredTrapToggle: document.getElementById('factoredTrapToggle'),
+      factoredTrapPanel: document.getElementById('factoredTrapPanel'),
+      trapComparisonGrid: document.getElementById('trapComparisonGrid'),
+      trapExplanationText: document.getElementById('trapExplanationText'),
+      loadTrapExampleBtn: document.getElementById('loadTrapExampleBtn'),
+
+      whyOrderToggle: document.getElementById('whyOrderToggle'),
+      whyOrderPanel: document.getElementById('whyOrderPanel'),
+      srtFormulaMini: document.getElementById('srtFormulaMini'),
+      trsFormulaMini: document.getElementById('trsFormulaMini'),
+      whyOrderExplanation: document.getElementById('whyOrderExplanation'),
+      loadOrderDemoBtn: document.getElementById('loadOrderDemoBtn'),
+      resetParamsBtn: document.getElementById('resetParamsBtn'),
+
+      graphCanvas: document.getElementById('graphCanvas'),
+      toggleParentCurve: document.getElementById('toggleParentCurve'),
+      toggleIntermediateCurve: document.getElementById('toggleIntermediateCurve'),
+      toggleKeyPoints: document.getElementById('toggleKeyPoints'),
+      toggleInvariantPts: document.getElementById('toggleInvariantPts'),
+      scaleControlGroup: document.getElementById('scaleControlGroup'),
+      legendGhostBadge: document.getElementById('legendGhostBadge'),
+      legendWrongBadge: document.getElementById('legendWrongBadge'),
+
+      stageStatusPill: document.getElementById('stageStatusPill'),
+      stepBtn0: document.getElementById('stepBtn0'),
+      stepBtn1: document.getElementById('stepBtn1'),
+      stepBtn2: document.getElementById('stepBtn2'),
+      playerResetBtn: document.getElementById('playerResetBtn'),
+      playerPrevBtn: document.getElementById('playerPrevBtn'),
+      playerPlayBtn: document.getElementById('playerPlayBtn'),
+      playerPlayIcon: document.getElementById('playerPlayIcon'),
+      playerPlayText: document.getElementById('playerPlayText'),
+      playerNextBtn: document.getElementById('playerNextBtn'),
+      progressScrubber: document.getElementById('progressScrubber'),
+
+      inputA: document.getElementById('inputA'),
+      sliderA: document.getElementById('sliderA'),
+      hintA: document.getElementById('hintA'),
+      warnA: document.getElementById('warnA'),
+      inputK: document.getElementById('inputK'),
+      sliderK: document.getElementById('sliderK'),
+      hintK: document.getElementById('hintK'),
+      inputD: document.getElementById('inputD'),
+      sliderD: document.getElementById('sliderD'),
+      hintD: document.getElementById('hintD'),
+      unitD: document.getElementById('unitD'),
+      inputC: document.getElementById('inputC'),
+      sliderC: document.getElementById('sliderC'),
+      hintC: document.getElementById('hintC'),
+
+      toggleIntermediateCol: document.getElementById('toggleIntermediateCol'),
+      thIntermediate: document.getElementById('thIntermediate'),
+      mappingRuleGeneral: document.getElementById('mappingRuleGeneral'),
+      mappingRuleLive: document.getElementById('mappingRuleLive'),
+      mappingTableBody: document.getElementById('mappingTableBody'),
+
+      notationSetBtn: document.getElementById('notationSetBtn'),
+      notationIntervalBtn: document.getElementById('notationIntervalBtn'),
+      domainDisplay: document.getElementById('domainDisplay'),
+      rangeDisplay: document.getElementById('rangeDisplay'),
+      specialFeaturesBox: document.getElementById('specialFeaturesBox'),
+      specialFeaturesTitle: document.getElementById('specialFeaturesTitle'),
+      specialFeaturesContent: document.getElementById('specialFeaturesContent'),
+      invariantPointsDisplay: document.getElementById('invariantPointsDisplay'),
+      descriptionList: document.getElementById('descriptionList')
+    };
+
+    function buildParentSelectorButtons() {
+      els.parentSelector.innerHTML = '';
+      for (const id of PARENT_ORDER) {
+        const p = PARENTS[id];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.parent = id;
+        btn.className = 'parent-btn flex flex-col items-start p-2.5 rounded-xl border-2 text-left transition-all';
+        btn.innerHTML = `
+          <span class="text-xs font-extrabold leading-tight">${p.name}</span>
+          <span class="mt-0.5 font-mono text-xs opacity-85">f(x) = ${p.shortLabel}</span>
+        `;
+        btn.addEventListener('click', () => selectParent(id));
+        els.parentSelector.appendChild(btn);
+      }
+    }
+
+    function selectParent(id) {
+      const prevIsTrig = PARENTS[state.parentId].isTrig;
+      const nextIsTrig = PARENTS[id].isTrig;
+      state.parentId = id;
+      state.hoveredRowIndex = -1;
+
+      // Adapt d range & value when switching between algebraic and sinusoidal
+      if (prevIsTrig !== nextIsTrig) {
+        if (nextIsTrig) {
+          state.params.d = Math.max(-180, Math.min(180, Math.round(state.params.d) * 30));
+          els.sliderD.min = '-180';
+          els.sliderD.max = '180';
+          els.sliderD.step = '15';
+          els.inputD.min = '-360';
+          els.inputD.max = '360';
+          els.inputD.step = '15';
+          els.unitD.classList.remove('hidden');
+        } else {
+          state.params.d = Math.max(-8, Math.min(8, Math.round(state.params.d / 30)));
+          els.sliderD.min = '-8';
+          els.sliderD.max = '8';
+          els.sliderD.step = '0.5';
+          els.inputD.min = '-12';
+          els.inputD.max = '12';
+          els.inputD.step = '0.5';
+          els.unitD.classList.add('hidden');
+        }
+      }
+      renderAll();
+    }
+
+    function renderAll() {
+      const parent = PARENTS[state.parentId];
+      const { a, k, d, c } = state.params;
+
+      // 1. Parent selector active styles
+      els.parentSelector.querySelectorAll('.parent-btn').forEach((btn) => {
+        const active = btn.dataset.parent === state.parentId;
+        btn.className = active
+          ? 'parent-btn flex flex-col items-start p-2.5 rounded-xl border-2 text-left transition-all bg-forest-700 border-forest-900 text-white shadow-[2px_2px_0px_#102a1f]'
+          : 'parent-btn flex flex-col items-start p-2.5 rounded-xl border-2 text-left transition-all bg-sage-50 border-sage-200 text-forest-900 hover:bg-sage-100 hover:border-sage-300';
+      });
+
+      // Axis mode badge & scale toggle visibility
+      els.axisModeBadge.textContent = parent.isTrig
+        ? 'Degree Scale (90° intervals)'
+        : `Cartesian Units (±${state.gridScale})`;
+      els.scaleControlGroup.classList.toggle('hidden', parent.isTrig);
+
+      // 2. Sync parameter inputs & sliders
+      els.inputA.value = fmtNum(a);
+      els.sliderA.value = Math.max(-4, Math.min(4, a));
+      els.inputK.value = fmtNum(k);
+      els.sliderK.value = Math.max(-4, Math.min(4, k));
+      els.inputD.value = fmtNum(d);
+      els.sliderD.value = d;
+      els.inputC.value = fmtNum(c);
+      els.sliderC.value = Math.max(-8, Math.min(8, c));
+
+      // Parameter micro-hints
+      const absA = cleanNum(Math.abs(a));
+      els.hintA.textContent = a === 1 ? 'No vertical stretch/reflection' :
+        `${a < 0 ? 'Reflect x-axis' : ''}${a < 0 && absA !== 1 ? ' + ' : ''}${absA > 1 ? `V. stretch ×${fmtNum(absA)}` : (absA < 1 ? `V. compress ×${fmtNum(absA)}` : '')}`;
+
+      const absK = cleanNum(Math.abs(k));
+      els.hintK.textContent = k === 1 ? 'No horizontal stretch/reflection' :
+        `${k < 0 ? 'Reflect y-axis' : ''}${k < 0 && absK !== 1 ? ' + ' : ''}${absK > 1 ? `H. compress ×1/${fmtNum(absK)}` : (absK < 1 ? `H. stretch ×${fmtNum(cleanNum(1 / absK))}` : '')}`;
+
+      const degSym = parent.isTrig ? '°' : '';
+      els.hintD.textContent = d === 0 ? 'No horizontal shift' : (d > 0 ? `Shift right ${fmtNum(d)}${degSym}` : `Shift left ${fmtNum(Math.abs(d))}${degSym}`);
+      els.hintC.textContent = c === 0 ? 'No vertical shift' : (c > 0 ? `Shift up ${fmtNum(c)}` : `Shift down ${fmtNum(Math.abs(c))}`);
+
+      // 3. Live Equation Display
+      renderLatex(els.abstractEqFormula, 'g(x) = a \\cdot f[k(x - d)] + c');
+      renderLatex(els.liveEquationDisplay, buildEquationLatex(state.parentId, state.params, false));
+
+      // 4. Factored Form Trap Panel
+      els.factoredTrapPanel.classList.toggle('hidden', !state.factoredTrapOn);
+      els.factoredTrapToggle.setAttribute('aria-pressed', String(state.factoredTrapOn));
+      els.factoredTrapToggle.classList.toggle('bg-amberwarm-600', state.factoredTrapOn);
+      els.factoredTrapToggle.classList.toggle('text-white', state.factoredTrapOn);
+      els.factoredTrapToggle.classList.toggle('bg-amberwarm-50', !state.factoredTrapOn);
+      els.factoredTrapToggle.classList.toggle('text-amberwarm-700', !state.factoredTrapOn);
+
+      if (state.factoredTrapOn) {
+        const unfactLatex = buildEquationLatex(state.parentId, state.params, true);
+        const factLatex = buildEquationLatex(state.parentId, state.params, false);
+        els.trapComparisonGrid.innerHTML = `
+          <div class="px-3 py-2 rounded-lg bg-white border border-amberwarm-300">
+            <div class="text-[10px] font-extrabold uppercase text-amberwarm-700 mb-0.5">Unfactored (Trap)</div>
+            <div id="trapUnfactLatex"></div>
+          </div>
+          <span class="font-extrabold text-amberwarm-700">⟹</span>
+          <div class="px-3 py-2 rounded-lg bg-white border-2 border-forest-600">
+            <div class="text-[10px] font-extrabold uppercase text-forest-700 mb-0.5">Factored (True d)</div>
+            <div id="trapFactLatex"></div>
+          </div>
+        `;
+        renderLatex(document.getElementById('trapUnfactLatex'), unfactLatex);
+        renderLatex(document.getElementById('trapFactLatex'), factLatex);
+
+        if (k === 1 || d === 0) {
+          els.trapExplanationText.innerHTML = `Currently <strong>k = ${fmtNum(k)}</strong> and <strong>d = ${fmtNum(d)}${degSym}</strong>, so both forms look identical. Click <strong>Load Classic Trap</strong> to see why factoring out k changes d!`;
+        } else {
+          const fakeD = fmtNum(Math.abs(cleanNum(k * d)));
+          const dir = d > 0 ? 'right' : 'left';
+          els.trapExplanationText.innerHTML = `Factor out <strong>k = ${fmtNum(k)}</strong> first! The true horizontal translation is <strong>d = ${fmtNum(d)}${degSym}</strong> (${dir} ${fmtNum(Math.abs(d))}${degSym}), <strong>NOT</strong> ${fakeD}${degSym}!`;
+        }
+      }
+
+      // 5. Why Order Matters Panel
+      els.whyOrderPanel.classList.toggle('hidden', !state.whyOrderOn);
+      els.legendWrongBadge.classList.toggle('hidden', !state.whyOrderOn);
+      els.whyOrderToggle.setAttribute('aria-pressed', String(state.whyOrderOn));
+      els.whyOrderToggle.classList.toggle('bg-coral-600', state.whyOrderOn);
+      els.whyOrderToggle.classList.toggle('text-white', state.whyOrderOn);
+      els.whyOrderToggle.classList.toggle('bg-coral-50', !state.whyOrderOn);
+      els.whyOrderToggle.classList.toggle('text-coral-700', !state.whyOrderOn);
+
+      if (state.whyOrderOn) {
+        renderLatex(els.srtFormulaMini, `(x, y) \\to \\left(\\frac{x}{${fmtNum(k)}} ${d >= 0 ? '+' : '-'} ${fmtNum(Math.abs(d))}${degSym},\\; ${fmtNum(a)}y ${c >= 0 ? '+' : '-'} ${fmtNum(Math.abs(c))}\\right)`);
+        renderLatex(els.trsFormulaMini, `(x, y) \\to \\left(\\frac{x ${d >= 0 ? '+' : '-'} ${fmtNum(Math.abs(d))}${degSym}}{${fmtNum(k)}},\\; ${fmtNum(a)}(y ${c >= 0 ? '+' : '-'} ${fmtNum(Math.abs(c))})\\right)`);
+        const sameOrder = (a === 1 && k === 1) || (d === 0 && c === 0);
+        els.whyOrderExplanation.textContent = sameOrder
+          ? 'Right now both orders produce the same curve because either no stretch/reflection (a=1, k=1) or no translation (d=0, c=0) is active. Click "Show Clear Difference" to see the coral curve diverge!'
+          : 'Notice how the coral dashed curve (Translate first, then Stretch/Reflect) lands in the wrong spot — scaling stretches the translation itself by 1/k and a!';
+      }
+
+      // 6. Mapping Rule & Table
+      renderLatex(els.mappingRuleGeneral, '(x, y) \\longrightarrow \\left(\\frac{x}{k} + d,\\; ay + c\\right)');
+      renderLatex(els.mappingRuleLive, buildMappingRuleLatex(state.params, parent.isTrig));
+      els.thIntermediate.classList.toggle('hidden', !state.showIntermediateCol);
+      renderMappingTable();
+
+      // 7. Domain, Range, Asymptotes/Trig Metrics, Invariant Points & Descriptions
+      const dr = computeDomainRange(state.parentId, state.params, state.notation);
+      renderLatex(els.domainDisplay, dr.dom);
+      renderLatex(els.rangeDisplay, dr.ran);
+
+      // Special features box (Asymptotes or Sinusoidal properties)
+      if (parent.hasAsymptote) {
+        els.specialFeaturesBox.classList.remove('hidden');
+        els.specialFeaturesTitle.textContent = 'Live Asymptotes';
+        if (parent.asymptotes.va && parent.asymptotes.ha) {
+          els.specialFeaturesContent.innerHTML = `Vertical Asymptote: <span class="font-mono">x = ${fmtNum(d)}</span> &nbsp;·&nbsp; Horizontal Asymptote: <span class="font-mono">y = ${fmtNum(c)}</span>`;
+        } else {
+          els.specialFeaturesContent.innerHTML = `Horizontal Asymptote: <span class="font-mono">y = ${fmtNum(c)}</span>`;
+        }
+      } else if (parent.isTrig) {
+        els.specialFeaturesBox.classList.remove('hidden');
+        els.specialFeaturesTitle.textContent = 'Sinusoidal Wave Properties';
+        const period = cleanNum(360 / Math.abs(k));
+        els.specialFeaturesContent.innerHTML = `Amplitude: <span class="font-mono">${fmtNum(Math.abs(a))}</span> &nbsp;·&nbsp; Period: <span class="font-mono">${fmtNum(period)}°</span> &nbsp;·&nbsp; Axis: <span class="font-mono">y = ${fmtNum(c)}</span>`;
+      } else {
+        els.specialFeaturesBox.classList.add('hidden');
+      }
+
+      // Invariant Points
+      const inv = computeInvariantPoints(state.parentId, state.params);
+      if (inv.all) {
+        els.invariantPointsDisplay.textContent = 'All points on f(x) are invariant (identical function).';
+      } else if (inv.points.length === 0) {
+        els.invariantPointsDisplay.textContent = 'No invariant points found in the visible window.';
+      } else {
+        els.invariantPointsDisplay.textContent = inv.points
+          .map(([ix, iy]) => `(${fmtCoordX(ix, parent.isTrig)}, ${fmtNum(iy)})`)
+          .join('   ·   ');
+      }
+
+      // Plain-English Descriptions
+      const descs = buildPlainEnglishDescriptions(state.parentId, state.params);
+      els.descriptionList.innerHTML = descs.map((item) => {
+        const dotColor = item.type === 'reflect' ? 'bg-coral-500'
+          : item.type === 'stretch' ? 'bg-amberwarm-500'
+          : item.type === 'shift' ? 'bg-forest-600' : 'bg-sage-400';
+        return `<li class="flex items-start gap-2.5"><span class="w-2 h-2 rounded-full ${dotColor} mt-2 shrink-0"></span><span>${item.text}</span></li>`;
+      }).join('');
+
+      // 8. Player status & Canvas
+      updatePlayerUI();
+      renderMainCanvas();
+    }
+
+    function renderMappingTable() {
+      const parent = PARENTS[state.parentId];
+      const { a, k, d, c } = state.params;
+      els.mappingTableBody.innerHTML = '';
+
+      parent.keyPoints.forEach(([kx, ky], idx) => {
+        const ix = cleanNum(kx / k);
+        const iy = cleanNum(a * ky);
+        const fx = cleanNum(ix + d);
+        const fy = cleanNum(iy + c);
+
+        const tr = document.createElement('tr');
+        tr.className = `mapping-row cursor-pointer hover:bg-sage-50 ${idx === state.hoveredRowIndex ? 'active-row' : 'bg-white'}`;
+        tr.innerHTML = `
+          <td class="py-2.5 px-3 text-sage-700 font-semibold">(${fmtCoordX(kx, parent.isTrig)}, ${fmtNum(ky)})</td>
+          <td class="py-2.5 px-3 text-amberwarm-700 font-semibold ${state.showIntermediateCol ? '' : 'hidden'}">(${fmtCoordX(ix, parent.isTrig)}, ${fmtNum(iy)})</td>
+          <td class="py-2.5 px-3 text-forest-900 font-bold">(${fmtCoordX(fx, parent.isTrig)}, ${fmtNum(fy)})</td>
+        `;
+        tr.addEventListener('mouseenter', () => {
+          state.hoveredRowIndex = idx;
+          highlightTableRow(idx);
+          renderMainCanvas();
+        });
+        tr.addEventListener('mouseleave', () => {
+          state.hoveredRowIndex = -1;
+          highlightTableRow(-1);
+          renderMainCanvas();
+        });
+        tr.addEventListener('click', () => {
+          state.hoveredRowIndex = state.hoveredRowIndex === idx ? -1 : idx;
+          highlightTableRow(state.hoveredRowIndex);
+          renderMainCanvas();
+        });
+        els.mappingTableBody.appendChild(tr);
+      });
+    }
+
+    function highlightTableRow(idx) {
+      const rows = els.mappingTableBody.querySelectorAll('tr');
+      rows.forEach((r, i) => r.classList.toggle('active-row', i === idx));
+    }
+
+    function renderMainCanvas() {
+      drawGraph(els.graphCanvas, {
+        parentId: state.parentId,
+        params: state.params,
+        progress: state.progress,
+        showParent: state.showParent,
+        showIntermediate: state.showIntermediate,
+        showKeyPoints: state.showKeyPoints,
+        showInvariant: state.showInvariant,
+        whyOrderOn: state.whyOrderOn,
+        hoveredRowIndex: state.hoveredRowIndex,
+        gridScale: state.gridScale,
+        recordHitPoints: true
+      });
+    }
+
+    /* ============================================================
+     * 8. SRT STEP-BY-STEP ANIMATION ENGINE
+     * ============================================================ */
+    function updatePlayerUI() {
+      const p = state.progress;
+      els.progressScrubber.value = p.toFixed(2);
+
+      let stageIdx = 2;
+      if (p < 0.05) {
+        stageIdx = 0;
+        els.stageStatusPill.textContent = 'Step 0: Parent Function f(x)';
+      } else if (p < 1.05) {
+        stageIdx = 1;
+        els.stageStatusPill.textContent = 'Step 1: Stretches & Reflections (a, k)';
+      } else {
+        stageIdx = 2;
+        els.stageStatusPill.textContent = 'Step 2: Translations → Final g(x)';
+      }
+
+      const btns = [els.stepBtn0, els.stepBtn1, els.stepBtn2];
+      btns.forEach((btn, i) => {
+        const active = i === stageIdx;
+        btn.className = active
+          ? 'step-jump-btn text-left p-2 rounded-lg border-2 border-forest-600 bg-forest-600/10 transition-all'
+          : 'step-jump-btn text-left p-2 rounded-lg border border-sage-200 bg-white hover:bg-sage-100/70 transition-all';
+      });
+
+      const icon = state.isPlaying ? '⏸' : '▶';
+      els.playerPlayIcon.textContent = icon;
+      els.playerPlayText.textContent = state.isPlaying ? 'Pause' : 'Play';
+      els.headerPlayIcon.textContent = icon;
+      els.headerPlayLabel.textContent = state.isPlaying ? 'Pause SRT' : 'Play SRT Steps';
+    }
+
+    function stopAnimation() {
+      state.isPlaying = false;
+      if (state.rafId) {
+        cancelAnimationFrame(state.rafId);
+        state.rafId = null;
+      }
+      state.lastTime = null;
+      updatePlayerUI();
+    }
+
+    function startAnimation(target = 2) {
+      if (state.progress >= 1.98 && target === 2) {
+        state.progress = 0;
+      }
+      state.targetProgress = target;
+      state.isPlaying = true;
+      state.lastTime = null;
+      state.pauseTimer = 0;
+      updatePlayerUI();
+
+      const tick = (now) => {
+        if (!state.isPlaying) return;
+        if (state.lastTime === null) {
+          state.lastTime = now;
+          state.rafId = requestAnimationFrame(tick);
+          return;
+        }
+        const dt = Math.min(0.05, (now - state.lastTime) / 1000);
+        state.lastTime = now;
+
+        if (state.pauseTimer > 0) {
+          state.pauseTimer = Math.max(0, state.pauseTimer - dt);
+          state.rafId = requestAnimationFrame(tick);
+          return;
+        }
+
+        const prev = state.progress;
+        let next = prev + dt * state.speed * 0.72;
+
+        // Pause briefly at Step 1 so students see the intermediate curve clearly
+        if (prev < 1 && next >= 1 && state.targetProgress > 1) {
+          next = 1;
+          state.pauseTimer = 0.65 / state.speed;
+        }
+
+        if (next >= state.targetProgress) {
+          state.progress = state.targetProgress;
+          renderMainCanvas();
+          stopAnimation();
+          return;
+        }
+
+        state.progress = next;
+        updatePlayerUI();
+        renderMainCanvas();
+        state.rafId = requestAnimationFrame(tick);
+      };
+      state.rafId = requestAnimationFrame(tick);
+    }
+
+    /* ============================================================
+     * 9. PARAMETER INPUT HANDLERS (with k ≠ 0 & a ≠ 0 guards)
+     * ============================================================ */
+    function setParam(key, rawVal, fromSlider = false) {
+      let val = Number(rawVal);
+      if (!Number.isFinite(val)) return;
+
+      // Guard k ≠ 0 and a ≠ 0
+      if (key === 'k' && Math.abs(val) < 0.01) {
+        val = state.params.k > 0 ? -0.5 : 0.5;
+      }
+      if (key === 'a' && Math.abs(val) < 0.01) {
+        val = state.params.a > 0 ? -0.5 : 0.5;
+        els.warnA.classList.remove('hidden');
+        setTimeout(() => els.warnA.classList.add('hidden'), 1400);
+      }
+
+      state.params[key] = cleanNum(val);
+      if (!state.isPlaying && state.progress === 0) {
+        state.progress = 2;
+      }
+      renderAll();
+    }
+
+    function applyPreset(presetKey) {
+      stopAnimation();
+      const isTrig = PARENTS[state.parentId].isTrig;
+      const presets = {
+        reflectY:      { a: 1,  k: -1,   d: isTrig ? 0 : 2,   c: 1 },
+        horizCompress: { a: 1,  k: 2,    d: 0,                c: 0 },
+        classicTrap:   { a: -2, k: 2,    d: isTrig ? 60 : 3,  c: -1 },
+        fullSRT:       { a: -2, k: -0.5, d: isTrig ? -90 : -2, c: 3 }
+      };
+      const p = presets[presetKey];
+      if (!p) return;
+      state.params = { ...p };
+      if (presetKey === 'classicTrap') {
+        state.factoredTrapOn = true;
+      }
+      state.progress = 0;
+      renderAll();
+      startAnimation(2);
+    }
+
+    /* ============================================================
+     * 10. PRACTICE MODE ENGINE
+     * ============================================================ */
+    function pick(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function generatePracticeQuestion() {
+      const filter = document.getElementById('practiceParentFilter').value;
+      const parentId = filter === 'all' ? pick(PARENT_ORDER) : filter;
+      const parent = PARENTS[parentId];
+      const isTrig = parent.isTrig;
+
+      const aChoices = [-3, -2, -1, -0.5, 0.5, 1, 2, 3];
+      const kChoices = isTrig ? [-2, -1, 0.5, 1, 2] : [-2, -1, -0.5, 0.5, 1, 2];
+      const dChoices = isTrig ? [-90, -60, -30, 0, 30, 60, 90] : [-4, -3, -2, -1, 0, 1, 2, 3, 4];
+      const cChoices = [-4, -3, -2, -1, 0, 1, 2, 3, 4];
+
+      let a = pick(aChoices);
+      let k = pick(kChoices);
+      let d = pick(dChoices);
+      let c = pick(cChoices);
+
+      // Ensure at least 2 active transformations
+      if (a === 1 && k === 1 && d === 0 && c === 0) {
+        a = -2; k = 2; d = isTrig ? 60 : 3; c = -1;
+      }
+
+      // ~45% chance of unfactored k trap when k !== 1 and d !== 0
+      const isTrap = (k !== 1 && d !== 0 && Math.random() < 0.55);
+
+      // Pick 3 key points from parent
+      const kp = parent.keyPoints;
+      let samplePoints;
+      if (kp.length <= 3) samplePoints = kp.slice();
+      else if (parentId === 'reciprocal') samplePoints = [kp[1], kp[3], kp[4]]; // (-1,-1), (0.5,2), (1,1)
+      else if (parentId === 'sqrt') samplePoints = [kp[0], kp[1], kp[2]]; // (0,0), (1,1), (4,2)
+      else samplePoints = [kp[1], kp[2], kp[3]]; // central 3 points
+
+      const q = {
+        parentId,
+        params: { a, k, d, c },
+        isTrap,
+        samplePoints,
+        drOptions: []
+      };
+      q.drOptions = buildPracticeDROptions(q, state.notation);
+
+      state.practice.question = q;
+      state.practice.selectedDR = -1;
+      state.practice.checked = false;
+      state.practice.revealed = false;
+
+      renderPracticeQuestion();
+    }
+
+    function buildPracticeDROptions(q, notation) {
+      const { parentId, params } = q;
+      const { a, k, d, c } = params;
+      const correct = computeDomainRange(parentId, params, notation);
+      const correctKey = `${correct.dom}|${correct.ran}`;
+
+      const candidates = [
+        { ...correct, isCorrect: true, reason: 'correct' }
+      ];
+
+      const tryAdd = (dom, ran, reason) => {
+        const key = `${dom}|${ran}`;
+        if (!candidates.some((item) => `${item.dom}|${item.ran}` === key)) {
+          candidates.push({ dom, ran, isCorrect: false, reason });
+        }
+      };
+
+      // Distractor 1: Forgot to flip a-sign in Range
+      const flippedA = computeDomainRange(parentId, { a: -a, k, d, c }, notation);
+      tryAdd(flippedA.dom, flippedA.ran, 'flipA');
+
+      // Distractor 2: Forgot to flip k-sign in Domain (especially sqrt)
+      const flippedK = computeDomainRange(parentId, { a, k: -k, d, c }, notation);
+      tryAdd(flippedK.dom, flippedK.ran, 'flipK');
+
+      // Distractor 3: Sign flip on d or unfactored kd
+      const badD = q.isTrap ? cleanNum(k * d) : (d !== 0 ? -d : 2);
+      const wrongD = computeDomainRange(parentId, { a, k, d: badD, c }, notation);
+      tryAdd(wrongD.dom, wrongD.ran, q.isTrap ? 'unfactoredD' : 'signD');
+
+      // Distractor 4: Strict vs non-strict for exp, or swapped d & c
+      if (parentId === 'exp') {
+        const cStr = fmtNum(c);
+        const nonStrictRan = a > 0
+          ? (notation === 'set' ? `\\{y \\in \\mathbb{R} \\mid y \\ge ${cStr}\\}` : `[${cStr}, \\infty)`)
+          : (notation === 'set' ? `\\{y \\in \\mathbb{R} \\mid y \\le ${cStr}\\}` : `(-\\infty, ${cStr}]`);
+        tryAdd(correct.dom, nonStrictRan, 'expStrict');
+      }
+      const swappedDC = computeDomainRange(parentId, { a, k, d: c, c: d }, notation);
+      tryAdd(swappedDC.dom, swappedDC.ran, 'swapDC');
+
+      // Fallback distractors to ensure 4 unique choices
+      const fallbackShift = computeDomainRange(parentId, { a, k, d: d + 1, c: c - 1 }, notation);
+      tryAdd(fallbackShift.dom, fallbackShift.ran, 'shift');
+      const fallbackShift2 = computeDomainRange(parentId, { a: -a, k, d: d - 1, c: c + 2 }, notation);
+      tryAdd(fallbackShift2.dom, fallbackShift2.ran, 'shift');
+
+      const finalFour = candidates.slice(0, 4);
+      // Fisher-Yates shuffle
+      for (let i = finalFour.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [finalFour[i], finalFour[j]] = [finalFour[j], finalFour[i]];
+      }
+      return finalFour;
+    }
+
+    function renderPracticeQuestion() {
+      const q = state.practice.question;
+      if (!q) return;
+      const parent = PARENTS[q.parentId];
+
+      document.getElementById('practiceParentBadge').textContent = `Parent: ${parent.name} (${parent.shortLabel})`;
+      document.getElementById('practiceTrapHintBadge').classList.toggle('hidden', !q.isTrap);
+      renderLatex(document.getElementById('practiceEquation'), buildEquationLatex(q.parentId, q.params, q.isTrap));
+      document.getElementById('pUnitD').textContent = parent.isTrig ? '(°)' : '';
+      document.getElementById('practiceNotationToggle').textContent = `Notation: ${state.notation === 'set' ? 'Set' : 'Interval'}`;
+
+      // Clear inputs
+      ['pInputA', 'pInputK', 'pInputD', 'pInputC'].forEach((id) => {
+        const el = document.getElementById(id);
+        el.value = '';
+        el.classList.remove('border-forest-600', 'bg-sage-50', 'border-coral-500', 'bg-coral-50');
+      });
+
+      // Render 3 point rows
+      const ptsContainer = document.getElementById('practicePointsContainer');
+      ptsContainer.innerHTML = '';
+      q.samplePoints.forEach(([px, py], i) => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center gap-2 text-xs font-mono';
+        row.innerHTML = `
+          <span class="w-20 shrink-0 font-bold text-sage-700">(${fmtCoordX(px, parent.isTrig)}, ${fmtNum(py)}) →</span>
+          <span class="text-sage-500">(</span>
+          <input id="pPtX${i}" type="text" placeholder="x'" class="w-full px-2 py-1.5 rounded-lg border border-sage-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-forest-600" />
+          <span class="text-sage-500">,</span>
+          <input id="pPtY${i}" type="text" placeholder="y'" class="w-full px-2 py-1.5 rounded-lg border border-sage-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-forest-600" />
+          <span class="text-sage-500">)</span>
+        `;
+        ptsContainer.appendChild(row);
+      });
+
+      // Render 4 Domain/Range MCQ options
+      renderPracticeDRChoices();
+
+      // Hide feedback & graph
+      document.getElementById('practiceFeedback').classList.add('hidden');
+      document.getElementById('practiceGraphBox').classList.add('hidden');
+    }
+
+    function renderPracticeDRChoices() {
+      const q = state.practice.question;
+      if (!q) return;
+      const container = document.getElementById('practiceDRChoices');
+      container.innerHTML = '';
+
+      q.drOptions.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const selected = state.practice.selectedDR === i;
+        btn.className = selected
+          ? 'w-full text-left p-2.5 rounded-xl border-2 border-forest-700 bg-sage-100/80 transition-all space-y-1'
+          : 'w-full text-left p-2.5 rounded-xl border border-sage-200 bg-sage-50/40 hover:bg-sage-50 transition-all space-y-1';
+        btn.innerHTML = `
+          <div class="text-[11px] font-bold text-forest-800 flex items-center gap-1.5">
+            <span class="w-4 h-4 rounded-full border ${selected ? 'border-forest-700 bg-forest-700 text-white' : 'border-sage-400 text-sage-600'} inline-flex items-center justify-center text-[10px]">${String.fromCharCode(65 + i)}</span>
+            <span>Domain &amp; Range</span>
+          </div>
+          <div id="drOptD${i}" class="text-xs overflow-x-auto pl-5"></div>
+          <div id="drOptR${i}" class="text-xs overflow-x-auto pl-5"></div>
+        `;
+        btn.addEventListener('click', () => {
+          state.practice.selectedDR = i;
+          renderPracticeDRChoices();
+        });
+        container.appendChild(btn);
+
+        renderLatex(document.getElementById(`drOptD${i}`), `D: ${opt.dom}`);
+        renderLatex(document.getElementById(`drOptR${i}`), `R: ${opt.ran}`);
+      });
+    }
+
+    function checkPracticeAnswers() {
+      const q = state.practice.question;
+      if (!q) return;
+      const { a, k, d, c } = q.params;
+      const parent = PARENTS[q.parentId];
+      const diagnostics = [];
+
+      // 1. Check parameters
+      const uA = parseMathInput(document.getElementById('pInputA').value);
+      const uK = parseMathInput(document.getElementById('pInputK').value);
+      const uD = parseMathInput(document.getElementById('pInputD').value);
+      const uC = parseMathInput(document.getElementById('pInputC').value);
+
+      const okA = approxEq(uA, a);
+      const okK = approxEq(uK, k);
+      const okD = approxEq(uD, d);
+      const okC = approxEq(uC, c);
+
+      markInput('pInputA', okA);
+      markInput('pInputK', okK);
+      markInput('pInputD', okD);
+      markInput('pInputC', okC);
+
+      if (!okD) {
+        if (q.isTrap && (approxEq(uD, k * d) || approxEq(uD, -k * d))) {
+          diagnostics.push(`<strong>Did you factor out k = ${fmtNum(k)} first?</strong> Rewrite the inner expression in factored form <code>k(x - d)</code> to see that <strong>d = ${fmtNum(d)}${parent.isTrig ? '°' : ''}</strong>.`);
+        } else if (approxEq(uD, -d) && d !== 0) {
+          diagnostics.push(`<strong>Watch the sign of d!</strong> In <code>k(x - d)</code>, subtracting shifts right (positive d) and adding shifts left (negative d). Here <strong>d = ${fmtNum(d)}${parent.isTrig ? '°' : ''}</strong>.`);
+        } else {
+          diagnostics.push(`Check <strong>d</strong>: the horizontal translation is <strong>d = ${fmtNum(d)}${parent.isTrig ? '°' : ''}</strong>.`);
+        }
+      }
+      if (!okA) diagnostics.push(`Check <strong>a</strong>: the vertical stretch/reflection factor is <strong>a = ${fmtNum(a)}</strong>.`);
+      if (!okK) diagnostics.push(`Check <strong>k</strong>: the horizontal stretch/reflection factor is <strong>k = ${fmtNum(k)}</strong>.`);
+      if (!okC) diagnostics.push(`Check <strong>c</strong>: the vertical translation is <strong>c = ${fmtNum(c)}</strong>.`);
+
+      // 2. Check image points
+      let ptsCorrect = 0;
+      let multKTrap = false;
+      let wrongOrderTrap = false;
+
+      q.samplePoints.forEach(([px, py], i) => {
+        const ux = parseMathInput(document.getElementById(`pPtX${i}`).value);
+        const uy = parseMathInput(document.getElementById(`pPtY${i}`).value);
+        const ex = cleanNum(px / k + d);
+        const ey = cleanNum(a * py + c);
+        const okX = approxEq(ux, ex, parent.isTrig ? 0.5 : 0.05);
+        const okY = approxEq(uy, ey, 0.05);
+        markInput(`pPtX${i}`, okX);
+        markInput(`pPtY${i}`, okY);
+        if (okX && okY) ptsCorrect++;
+        if (!okX && k !== 1 && k !== -1 && approxEq(ux, px * k + d, 0.2)) multKTrap = true;
+        if ((!okX && approxEq(ux, (px + d) / k, 0.2)) || (!okY && approxEq(uy, a * (py + c), 0.2))) wrongOrderTrap = true;
+      });
+
+      if (multKTrap) {
+        diagnostics.push(`<strong>Mapping Rule Tip:</strong> Divide x by k (do not multiply!): use <code>x' = x / k + d</code>.`);
+      }
+      if (wrongOrderTrap) {
+        diagnostics.push(`<strong>Order of Operations (SRT):</strong> Apply stretches & reflections (÷k and ×a) <em>before</em> adding d and c!`);
+      }
+      if (ptsCorrect < q.samplePoints.length && !multKTrap && !wrongOrderTrap) {
+        const expectedList = q.samplePoints
+          .map(([px, py]) => `(${fmtCoordX(px / k + d, parent.isTrig)}, ${fmtNum(a * py + c)})`)
+          .join(', ');
+        diagnostics.push(`Image points check: expected <strong>${expectedList}</strong>.`);
+      }
+
+      // 3. Check Domain & Range MCQ
+      const selIdx = state.practice.selectedDR;
+      const drCorrect = selIdx >= 0 && q.drOptions[selIdx].isCorrect;
+      if (selIdx < 0) {
+        diagnostics.push(`Please select one of the <strong>Domain &amp; Range</strong> choices in Part 3.`);
+      } else if (!drCorrect) {
+        const reason = q.drOptions[selIdx].reason;
+        if (reason === 'flipA') {
+          diagnostics.push(`<strong>Range Reflection Check:</strong> Because <strong>a = ${fmtNum(a)}</strong>, watch whether the inequality should be ≥ or ≤!`);
+        } else if (reason === 'flipK') {
+          diagnostics.push(`<strong>Domain Reflection Check:</strong> Because <strong>k = ${fmtNum(k)}</strong> on √x, a negative k reflects across the y-axis and flips the domain inequality to x ≤ d!`);
+        } else if (reason === 'expStrict') {
+          diagnostics.push(`<strong>Exponential Asymptote:</strong> Because y = ${fmtNum(c)} is a horizontal asymptote for 2ˣ, the range uses a <em>strict</em> inequality (> or <), never ≥ or ≤!`);
+        } else if (reason === 'unfactoredD') {
+          diagnostics.push(`<strong>Domain Boundary:</strong> Factor out k first so the domain boundary uses d = ${fmtNum(d)}, not ${fmtNum(k * d)}.`);
+        } else {
+          diagnostics.push(`Double-check your <strong>Domain &amp; Range</strong> choice against the asymptotes, reflections, and translations.`);
+        }
+      }
+
+      const allRight = okA && okK && okD && okC && ptsCorrect === q.samplePoints.length && drCorrect;
+
+      if (!state.practice.checked) {
+        state.practice.total++;
+        if (allRight) {
+          state.practice.score++;
+          state.practice.streak++;
+        } else {
+          state.practice.streak = 0;
+        }
+        state.practice.checked = true;
+        document.getElementById('practiceScore').textContent = state.practice.score;
+        document.getElementById('practiceTotal').textContent = state.practice.total;
+        document.getElementById('practiceStreak').textContent = state.practice.streak;
+      }
+
+      const fb = document.getElementById('practiceFeedback');
+      fb.classList.remove('hidden', 'bg-sage-50', 'border-forest-600', 'text-forest-900', 'bg-amberwarm-50', 'border-amberwarm-400', 'text-amberwarm-900');
+      if (allRight) {
+        fb.classList.add('bg-sage-50', 'border-forest-600', 'text-forest-900');
+        fb.innerHTML = `
+          <div class="font-display font-extrabold text-base text-forest-800">✓ Spot On! All 3 parts are completely correct!</div>
+          <p class="text-xs sm:text-sm text-sage-700">Great mastery of MCR3U transformations, mapping notation, and domain/range. Click <strong>Reveal Graph</strong> to inspect it visually or try a <strong>New Problem</strong>.</p>
+        `;
+      } else {
+        fb.classList.add('bg-amberwarm-50', 'border-amberwarm-400', 'text-amberwarm-900');
+        fb.innerHTML = `
+          <div class="font-display font-extrabold text-base text-amberwarm-800">Keep Going — Review These Diagnostics:</div>
+          <ul class="list-disc pl-5 space-y-1 text-xs sm:text-sm">
+            ${diagnostics.map((dItem) => `<li>${dItem}</li>`).join('')}
+          </ul>
+        `;
+      }
+    }
+
+    function markInput(id, isCorrect) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('border-forest-600', 'bg-sage-50', 'border-coral-500', 'bg-coral-50');
+      if (isCorrect) el.classList.add('border-forest-600', 'bg-sage-50');
+      else el.classList.add('border-coral-500', 'bg-coral-50');
+    }
+
+    function revealPracticeGraph() {
+      const q = state.practice.question;
+      if (!q) return;
+      state.practice.revealed = true;
+      const box = document.getElementById('practiceGraphBox');
+      box.classList.remove('hidden');
+      renderLatex(
+        document.getElementById('practiceMappingSolution'),
+        buildMappingRuleLatex(q.params, PARENTS[q.parentId].isTrig)
+      );
+      drawGraph(document.getElementById('practiceCanvas'), {
+        parentId: q.parentId,
+        params: q.params,
+        progress: 2,
+        showParent: true,
+        showIntermediate: false,
+        showKeyPoints: true,
+        showInvariant: false,
+        whyOrderOn: false,
+        hoveredRowIndex: -1,
+        gridScale: 10,
+        recordHitPoints: false
+      });
+    }
+
+    /* ============================================================
+     * 11. EVENT LISTENERS & INITIALIZATION
+     * ============================================================ */
+    function setMode(mode) {
+      state.mode = mode;
+      const isExplore = mode === 'explore';
+      els.exploreView.classList.toggle('hidden', !isExplore);
+      els.practiceView.classList.toggle('hidden', isExplore);
+      els.headerPlayBtn.classList.toggle('hidden', !isExplore);
+
+      els.tabExplore.className = isExplore
+        ? 'px-3.5 py-1.5 text-xs sm:text-sm font-bold rounded-lg transition-all bg-forest-700 text-white shadow-xs'
+        : 'px-3.5 py-1.5 text-xs sm:text-sm font-bold rounded-lg transition-all text-sage-700 hover:text-forest-900 hover:bg-white/60';
+      els.tabPractice.className = !isExplore
+        ? 'px-3.5 py-1.5 text-xs sm:text-sm font-bold rounded-lg transition-all bg-forest-700 text-white shadow-xs'
+        : 'px-3.5 py-1.5 text-xs sm:text-sm font-bold rounded-lg transition-all text-sage-700 hover:text-forest-900 hover:bg-white/60';
+
+      if (isExplore) {
+        renderAll();
+      } else {
+        stopAnimation();
+        if (!state.practice.question) generatePracticeQuestion();
+        else if (state.practice.revealed) revealPracticeGraph();
+      }
+    }
+
+    function wireEvents() {
+      els.tabExplore.addEventListener('click', () => setMode('explore'));
+      els.tabPractice.addEventListener('click', () => setMode('practice'));
+
+      // Sliders & direct numeric inputs
+      els.sliderA.addEventListener('input', (e) => setParam('a', e.target.value, true));
+      els.inputA.addEventListener('change', (e) => setParam('a', e.target.value, false));
+      els.sliderK.addEventListener('input', (e) => setParam('k', e.target.value, true));
+      els.inputK.addEventListener('change', (e) => setParam('k', e.target.value, false));
+      els.sliderD.addEventListener('input', (e) => setParam('d', e.target.value, true));
+      els.inputD.addEventListener('change', (e) => setParam('d', e.target.value, false));
+      els.sliderC.addEventListener('input', (e) => setParam('c', e.target.value, true));
+      els.inputC.addEventListener('change', (e) => setParam('c', e.target.value, false));
+
+      // Toggles
+      els.factoredTrapToggle.addEventListener('click', () => {
+        state.factoredTrapOn = !state.factoredTrapOn;
+        renderAll();
+      });
+      els.loadTrapExampleBtn.addEventListener('click', () => applyPreset('classicTrap'));
+
+      els.whyOrderToggle.addEventListener('click', () => {
+        state.whyOrderOn = !state.whyOrderOn;
+        renderAll();
+      });
+      els.loadOrderDemoBtn.addEventListener('click', () => {
+        const isTrig = PARENTS[state.parentId].isTrig;
+        state.params = { a: -2, k: 2, d: isTrig ? 60 : 3, c: 2 };
+        state.progress = 2;
+        state.whyOrderOn = true;
+        renderAll();
+      });
+
+      els.resetParamsBtn.addEventListener('click', () => {
+        stopAnimation();
+        state.params = { a: 1, k: 1, d: 0, c: 0 };
+        state.progress = 2;
+        state.hoveredRowIndex = -1;
+        renderAll();
+      });
+
+      // Presets
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
+      });
+
+      // Canvas layer toggles
+      const styleLayerBtn = (btn, on) => {
+        btn.setAttribute('aria-pressed', String(on));
+        btn.className = on
+          ? 'px-2.5 py-1 text-xs font-bold rounded-lg border transition-all bg-sage-100 text-forest-800 border-sage-300'
+          : 'px-2.5 py-1 text-xs font-bold rounded-lg border transition-all bg-white text-sage-600 border-sage-200 hover:bg-sage-50';
+      };
+
+      els.toggleParentCurve.addEventListener('click', () => {
+        state.showParent = !state.showParent;
+        styleLayerBtn(els.toggleParentCurve, state.showParent);
+        renderMainCanvas();
+      });
+      els.toggleIntermediateCurve.addEventListener('click', () => {
+        state.showIntermediate = !state.showIntermediate;
+        styleLayerBtn(els.toggleIntermediateCurve, state.showIntermediate);
+        els.legendGhostBadge.classList.toggle('hidden', !state.showIntermediate);
+        renderMainCanvas();
+      });
+      els.toggleKeyPoints.addEventListener('click', () => {
+        state.showKeyPoints = !state.showKeyPoints;
+        styleLayerBtn(els.toggleKeyPoints, state.showKeyPoints);
+        renderMainCanvas();
+      });
+      els.toggleInvariantPts.addEventListener('click', () => {
+        state.showInvariant = !state.showInvariant;
+        styleLayerBtn(els.toggleInvariantPts, state.showInvariant);
+        renderMainCanvas();
+      });
+
+      // Scale buttons
+      document.querySelectorAll('.scale-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.gridScale = Number(btn.dataset.scale);
+          document.querySelectorAll('.scale-btn').forEach((b) => {
+            const active = Number(b.dataset.scale) === state.gridScale;
+            b.className = active
+              ? 'scale-btn px-2 py-1 text-xs font-mono font-bold rounded-md bg-white text-forest-900 shadow-xs'
+              : 'scale-btn px-2 py-1 text-xs font-mono font-bold rounded-md text-sage-600 hover:text-forest-900';
+          });
+          renderAll();
+        });
+      });
+
+      // SRT Player controls
+      const togglePlay = () => {
+        if (state.isPlaying) stopAnimation();
+        else startAnimation(2);
+      };
+      els.playerPlayBtn.addEventListener('click', togglePlay);
+      els.headerPlayBtn.addEventListener('click', togglePlay);
+
+      els.playerResetBtn.addEventListener('click', () => {
+        stopAnimation();
+        state.progress = 0;
+        updatePlayerUI();
+        renderMainCanvas();
+      });
+      els.playerPrevBtn.addEventListener('click', () => {
+        stopAnimation();
+        state.progress = state.progress > 1.05 ? 1 : 0;
+        updatePlayerUI();
+        renderMainCanvas();
+      });
+      els.playerNextBtn.addEventListener('click', () => {
+        const nextTarget = state.progress < 0.95 ? 1 : 2;
+        startAnimation(nextTarget);
+      });
+
+      els.stepBtn0.addEventListener('click', () => { stopAnimation(); state.progress = 0; updatePlayerUI(); renderMainCanvas(); });
+      els.stepBtn1.addEventListener('click', () => { stopAnimation(); state.progress = 1; updatePlayerUI(); renderMainCanvas(); });
+      els.stepBtn2.addEventListener('click', () => { stopAnimation(); state.progress = 2; updatePlayerUI(); renderMainCanvas(); });
+
+      els.progressScrubber.addEventListener('input', (e) => {
+        stopAnimation();
+        state.progress = Number(e.target.value);
+        updatePlayerUI();
+        renderMainCanvas();
+      });
+
+      document.querySelectorAll('.speed-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.speed = Number(btn.dataset.speed);
+          document.querySelectorAll('.speed-btn').forEach((b) => {
+            const active = Number(b.dataset.speed) === state.speed;
+            b.className = active
+              ? 'speed-btn px-2 py-0.5 text-[11px] font-mono font-bold rounded bg-forest-700 border border-forest-700 text-white'
+              : 'speed-btn px-2 py-0.5 text-[11px] font-mono font-bold rounded bg-white border border-sage-200 text-sage-700';
+          });
+        });
+      });
+
+      // Mapping table intermediate column toggle
+      els.toggleIntermediateCol.addEventListener('change', (e) => {
+        state.showIntermediateCol = e.target.checked;
+        renderAll();
+      });
+
+      // Notation toggle
+      const setNotation = (n) => {
+        state.notation = n;
+        els.notationSetBtn.className = n === 'set'
+          ? 'px-2.5 py-1 rounded-md bg-forest-700 text-white shadow-xs transition-all'
+          : 'px-2.5 py-1 rounded-md text-sage-700 hover:text-forest-900 transition-all';
+        els.notationIntervalBtn.className = n === 'interval'
+          ? 'px-2.5 py-1 rounded-md bg-forest-700 text-white shadow-xs transition-all'
+          : 'px-2.5 py-1 rounded-md text-sage-700 hover:text-forest-900 transition-all';
+        renderAll();
+      };
+      els.notationSetBtn.addEventListener('click', () => setNotation('set'));
+      els.notationIntervalBtn.addEventListener('click', () => setNotation('interval'));
+
+      // Canvas hover sync -> highlights mapping table row
+      els.graphCanvas.addEventListener('mousemove', (e) => {
+        const rect = els.graphCanvas.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const my = e.clientY - rect.top;
+        let closest = -1;
+        let minDist = 18;
+        for (const pt of canvasHitPoints) {
+          const d1 = Math.hypot(mx - pt.px, my - pt.py);
+          if (d1 < minDist) { minDist = d1; closest = pt.idx; }
+        }
+        if (closest !== state.hoveredRowIndex) {
+          state.hoveredRowIndex = closest;
+          highlightTableRow(closest);
+          renderMainCanvas();
+        }
+      });
+      els.graphCanvas.addEventListener('mouseleave', () => {
+        if (state.hoveredRowIndex !== -1) {
+          state.hoveredRowIndex = -1;
+          highlightTableRow(-1);
+          renderMainCanvas();
+        }
+      });
+
+      // Practice Mode listeners
+      document.getElementById('newQuestionBtn').addEventListener('click', generatePracticeQuestion);
+      document.getElementById('practiceParentFilter').addEventListener('change', generatePracticeQuestion);
+      document.getElementById('checkPracticeBtn').addEventListener('click', checkPracticeAnswers);
+      document.getElementById('revealGraphBtn').addEventListener('click', revealPracticeGraph);
+      document.getElementById('practiceNotationToggle').addEventListener('click', () => {
+        state.notation = state.notation === 'set' ? 'interval' : 'set';
+        if (state.practice.question) {
+          state.practice.question.drOptions = buildPracticeDROptions(state.practice.question, state.notation);
+          state.practice.selectedDR = -1;
+          document.getElementById('practiceNotationToggle').textContent = `Notation: ${state.notation === 'set' ? 'Set' : 'Interval'}`;
+          renderPracticeDRChoices();
+        }
+      });
+      document.getElementById('openInStudioBtn').addEventListener('click', () => {
+        const q = state.practice.question;
+        if (!q) return;
+        selectParent(q.parentId);
+        state.params = { ...q.params };
+        state.factoredTrapOn = q.isTrap;
+        state.progress = 2;
+        setMode('explore');
+      });
+
+      // Responsive canvas redraw on resize
+      window.addEventListener('resize', () => {
+        if (state.mode === 'explore') renderMainCanvas();
+        else if (state.practice.revealed) revealPracticeGraph();
+      });
+    }
+
+    // Boot once DOM + deferred KaTeX are ready
+    window.addEventListener('DOMContentLoaded', () => {
+      buildParentSelectorButtons();
+      wireEvents();
+      // Wait a tick for deferred KaTeX script if still loading
+      const bootRender = () => {
+        renderAll();
+      };
+      if (window.katex) {
+        bootRender();
+      } else {
+        window.addEventListener('load', bootRender);
+        bootRender();
+      }
+    });
+  })();
+  </script>
+</body>
+</html>
