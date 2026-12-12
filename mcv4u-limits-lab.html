@@ -1,0 +1,2365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LimitScope Studio — MHF4U→MCV4U Limits, Continuity &amp; Derivative Rules Lab</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-app: #f8fafc;
+      --card-bg: #ffffff;
+      --border-subtle: #e2e8f0;
+      --left-color: #2563eb;
+      --right-color: #ea580c;
+      --valid-color: #059669;
+      --error-color: #e11d48;
+      --accent-color: #4f46e5;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-app);
+      color: #0f172a;
+      margin: 0;
+      overflow-x: hidden;
+    }
+    .font-mono-math {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+    /* Custom sleek range slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: #cbd5e1;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #4f46e5;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.28);
+      margin-top: -6px;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #4338ca;
+    }
+    input[type="range"]::-moz-range-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: #cbd5e1;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #4f46e5;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.28);
+    }
+    .tab-btn {
+      transition: all 0.18s ease;
+    }
+    .tab-btn.active {
+      background-color: #4f46e5;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.28);
+    }
+    .preset-btn {
+      transition: all 0.15s ease;
+    }
+    .preset-btn.active {
+      border-color: #4f46e5;
+      background-color: #eef2ff;
+      color: #312e81;
+      box-shadow: 0 1px 3px rgba(79, 70, 229, 0.16);
+    }
+    .canvas-frame {
+      position: relative;
+      width: 100%;
+      border-radius: 0.75rem;
+      overflow: hidden;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+    .pill-card {
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Top Header & Navigation -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-[#d5e0d7] shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <a href="./index.html"
+             class="text-xs font-bold px-2.5 py-1.5 rounded-lg border-2 border-[#1b4332] bg-[#f2f8f4] hover:bg-[#dfeee4] text-[#153427] shadow-[2px_2px_0px_#1b4332] transition-all whitespace-nowrap shrink-0"
+             title="Back to Learning Hub">
+            ← Learning Hub
+          </a>
+          <div class="w-9 h-9 rounded-xl bg-[#2d6a4f] text-white flex items-center justify-center font-mono-math font-bold text-base shadow-sm shrink-0">
+            lim
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-[#14241c] leading-tight">LimitScope Studio</h1>
+              <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#f2f8f4] text-[#1b4332] border border-[#c0ddc9]">MHF4U → MCV4U</span>
+            </div>
+            <p class="text-xs text-slate-500 hidden sm:block">Limits, Continuity, Differentiability &amp; Derivative Rules Interactive Lab</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Main Tabs -->
+      <nav aria-label="Lab modules" class="flex items-center gap-1.5 overflow-x-auto pb-0.5 lg:pb-0">
+        <button id="tab-btn-limits" data-tab="limits" class="tab-btn active px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap text-slate-600 hover:bg-slate-100">
+          1. Limit Microscope
+        </button>
+        <button id="tab-btn-continuity" data-tab="continuity" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap text-slate-600 hover:bg-slate-100">
+          2. Continuity Clinic
+        </button>
+        <button id="tab-btn-rules" data-tab="rules" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap text-slate-600 hover:bg-slate-100">
+          3. Product &amp; Chain Proofs
+        </button>
+        <button id="tab-btn-traps" data-tab="traps" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap text-slate-600 hover:bg-slate-100">
+          4. Rule Trap Clinic
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6">
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: INTERACTIVE LIMIT MICROSCOPE (LEFT VS. RIGHT)                  -->
+    <!-- ===================================================================== -->
+    <section id="panel-limits" class="tab-panel space-y-4">
+      <!-- Preset Bar -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-slate-900">Select a Limit Test Function</h2>
+            <p class="text-xs text-slate-500">Drag the <span class="text-blue-600 font-semibold">left</span> or <span class="text-orange-600 font-semibold">right</span> probe directly on the graph, or shrink δ below.</p>
+          </div>
+          <div id="limits-formula-badge" class="font-mono-math text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-lg bg-slate-100 text-slate-800 border border-slate-200 self-start sm:self-auto">
+            f(x) = (x² − 4) / (x − 2) at a = 2
+          </div>
+        </div>
+        <div id="limits-preset-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- 4 Live Verdict Pills -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="pill-card bg-white rounded-xl border border-blue-200 p-3 shadow-sm">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-blue-600">Left Limit L⁻</span>
+            <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+          </div>
+          <div id="verdict-left" class="font-mono-math text-lg sm:text-xl font-bold text-slate-900 mt-1">4</div>
+          <div id="verdict-left-sub" class="text-[11px] text-slate-500 mt-0.5">as x → 2⁻</div>
+        </div>
+
+        <div class="pill-card bg-white rounded-xl border border-orange-200 p-3 shadow-sm">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-orange-600">Right Limit L⁺</span>
+            <span class="w-2.5 h-2.5 rounded-full bg-orange-600"></span>
+          </div>
+          <div id="verdict-right" class="font-mono-math text-lg sm:text-xl font-bold text-slate-900 mt-1">4</div>
+          <div id="verdict-right-sub" class="text-[11px] text-slate-500 mt-0.5">as x → 2⁺</div>
+        </div>
+
+        <div id="verdict-twosided-card" class="pill-card bg-emerald-50/70 rounded-xl border border-emerald-300 p-3 shadow-sm">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-800">Two-Sided Limit</span>
+            <span id="verdict-twosided-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-600 text-white">EXISTS</span>
+          </div>
+          <div id="verdict-twosided" class="font-mono-math text-lg sm:text-xl font-bold text-emerald-950 mt-1">lim = 4</div>
+          <div id="verdict-twosided-sub" class="text-[11px] text-emerald-700 mt-0.5">L⁻ = L⁺ = 4 (What f approaches)</div>
+        </div>
+
+        <div id="verdict-point-card" class="pill-card bg-amber-50/70 rounded-xl border-2 border-dashed border-amber-400 p-3 shadow-sm">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[11px] font-bold tracking-wider text-amber-800">ACTUAL VALUE <span class="font-mono-math">f(a)</span></span>
+            <span id="verdict-point-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-600 text-white">HOLE</span>
+          </div>
+          <div id="verdict-point" class="font-mono-math text-lg sm:text-xl font-bold text-amber-950 mt-1">Undefined</div>
+          <div id="verdict-point-sub" class="text-[11px] text-amber-800 mt-0.5">Independent of limit!</div>
+        </div>
+      </div>
+
+      <!-- Main Plot + Controls & Approach Table -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <!-- Left: Canvas + Delta Controls -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-sm space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-3 text-xs font-medium text-slate-600">
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-blue-600 inline-block"></span>a − δ (Left)</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-orange-600 inline-block"></span>a + δ (Right)</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full border-2 border-rose-600 bg-white inline-block"></span>Open Hole</span>
+            </div>
+            <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer select-none">
+              <input id="limits-autozoom" type="checkbox" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+              <span>Microscope Auto-Zoom</span>
+            </label>
+          </div>
+
+          <div class="canvas-frame h-72 sm:h-96">
+            <canvas id="canvas-limits"></canvas>
+          </div>
+
+          <!-- Delta Slider & Animation Controls -->
+          <div class="bg-slate-50 rounded-xl border border-slate-200 p-3 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="text-xs font-bold text-slate-700 tracking-wide">Distance <span class="font-mono-math">δ</span> from <span class="font-mono-math">a</span></span>
+                <span id="limits-delta-readout" class="ml-2 font-mono-math text-sm font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200">δ = 0.5000</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="limits-play-btn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition">
+                  ▶ Shrink δ → 0
+                </button>
+                <button id="limits-reset-btn" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-slate-100 transition">
+                  Reset
+                </button>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="font-mono-math text-[11px] text-slate-500">1</span>
+              <input id="limits-delta-slider" type="range" min="0" max="400" value="30" class="flex-1" aria-label="Shrinking delta slider" />
+              <span class="font-mono-math text-[11px] text-slate-500">0.0001</span>
+            </div>
+
+            <!-- Special Hole Override Control (visible on Removable Hole preset) -->
+            <div id="limits-hole-override-wrap" class="pt-2 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-slate-700">Test: Does changing f(2) affect the limit?</span>
+              <div class="inline-flex rounded-lg border border-slate-300 bg-white p-0.5 text-xs font-semibold">
+                <button data-hole-mode="undefined" class="hole-mode-btn px-2.5 py-1 rounded-md bg-indigo-600 text-white">Undefined (Hole)</button>
+                <button data-hole-mode="displaced" class="hole-mode-btn px-2.5 py-1 rounded-md text-slate-600 hover:bg-slate-100">Set f(2) = 1</button>
+                <button data-hole-mode="filled" class="hole-mode-btn px-2.5 py-1 rounded-md text-slate-600 hover:bg-slate-100">Fill f(2) = 4</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Synchronized Left/Right Approach Table + Concept Note -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-sm">
+            <div class="flex items-center justify-between mb-2.5">
+              <h3 class="text-sm font-bold text-slate-900">Synchronized Left / Right Approach Table</h3>
+              <span class="text-[11px] font-mono-math text-slate-500">a = <span id="limits-a-label">2</span></span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-200 text-[11px] font-mono-math text-slate-500">
+                    <th class="py-1.5 px-1.5 text-left">δ</th>
+                    <th class="py-1.5 px-1.5 text-right text-blue-600">x = a−δ</th>
+                    <th class="py-1.5 px-1.5 text-right text-blue-700">f(a−δ)</th>
+                    <th class="py-1.5 px-1.5 text-right text-orange-600">x = a+δ</th>
+                    <th class="py-1.5 px-1.5 text-right text-orange-700">f(a+δ)</th>
+                  </tr>
+                </thead>
+                <tbody id="limits-table-body" class="font-mono-math divide-y divide-slate-100">
+                  <!-- Populated by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="limits-insight-box" class="bg-indigo-50/70 rounded-2xl border border-indigo-200 p-3.5 sm:p-4 text-xs sm:text-sm text-indigo-950 space-y-1.5">
+            <div class="font-bold text-indigo-900">Why this matters in MCV4U</div>
+            <p id="limits-insight-text" class="text-slate-700 leading-relaxed"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: CONTINUITY VS. DIFFERENTIABILITY CLINIC                        -->
+    <!-- ===================================================================== -->
+    <section id="panel-continuity" class="tab-panel hidden space-y-4">
+      <!-- 5 Test Cases Gallery -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-slate-900">5 MCV4U Test Cases at x = 0</h2>
+            <p class="text-xs text-slate-500">Zoom in up to 50× to test local linearity, and compare Left vs. Right secant slopes.</p>
+          </div>
+          <div id="cont-formula-badge" class="font-mono-math text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-lg bg-slate-100 text-slate-800 border border-slate-200 self-start sm:self-auto">
+            f(x) = x² at x = 0
+          </div>
+        </div>
+        <div id="cont-preset-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- 4 Checklist Badges -->
+      <div id="cont-checklist" class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Main Plot + Microscope Controls -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-sm space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-3 text-xs font-medium text-slate-600">
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-0.5 bg-indigo-600 inline-block"></span>Curve f(x)</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-0.5 bg-blue-600 inline-block"></span>Left Secant</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-0.5 bg-orange-600 inline-block"></span>Right Secant</span>
+            </div>
+            <span id="cont-zoom-pill" class="font-mono-math text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+              Zoom: 1×
+            </span>
+          </div>
+
+          <div class="canvas-frame h-72 sm:h-96">
+            <canvas id="canvas-continuity"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 space-y-4">
+          <!-- Microscope & Secant Controls -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-4">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <label for="cont-zoom-slider" class="text-xs font-bold uppercase tracking-wider text-slate-700">Microscope Zoom (1× → 50×)</label>
+                <span id="cont-zoom-val" class="font-mono-math text-sm font-bold text-indigo-700">1.0×</span>
+              </div>
+              <input id="cont-zoom-slider" type="range" min="1" max="50" step="0.5" value="1" class="w-full" />
+              <div class="flex justify-between text-[11px] font-mono-math text-slate-400">
+                <span>1× (Wide)</span>
+                <span>10×</span>
+                <span>25×</span>
+                <span>50× (Micro)</span>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-200 space-y-3">
+              <div class="flex items-center justify-between">
+                <label class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-700 cursor-pointer select-none">
+                  <input id="cont-secant-toggle" type="checkbox" checked class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+                  <span>Secant Left vs. Right Slope</span>
+                </label>
+                <span id="cont-h-val" class="font-mono-math text-xs font-semibold text-slate-600">h = 0.50</span>
+              </div>
+
+              <div id="cont-h-wrap" class="space-y-1.5">
+                <div class="flex items-center justify-between text-[11px] text-slate-500">
+                  <span>Secant step h</span>
+                  <span class="font-mono-math">m = [f(±h) − f(0)] / (±h)</span>
+                </div>
+                <input id="cont-h-slider" type="range" min="1" max="100" value="50" class="w-full" />
+              </div>
+
+              <!-- Live Left vs Right Slope Readouts -->
+              <div class="grid grid-cols-2 gap-2.5 pt-1">
+                <div class="rounded-xl bg-blue-50/70 border border-blue-200 p-2.5">
+                  <div class="text-[11px] font-bold text-blue-700">Left Secant Slope</div>
+                  <div id="cont-slope-left" class="font-mono-math text-base font-bold text-blue-950 mt-0.5">-0.500</div>
+                </div>
+                <div class="rounded-xl bg-orange-50/70 border border-orange-200 p-2.5">
+                  <div class="text-[11px] font-bold text-orange-700">Right Secant Slope</div>
+                  <div id="cont-slope-right" class="font-mono-math text-base font-bold text-orange-950 mt-0.5">+0.500</div>
+                </div>
+              </div>
+              <div id="cont-slope-verdict" class="rounded-lg px-3 py-2 text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                Both slopes converge to 0 as h → 0.
+              </div>
+            </div>
+          </div>
+
+          <!-- Clinical Explanation -->
+          <div class="bg-slate-900 text-slate-100 rounded-2xl p-4 shadow-sm space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-300">Clinic Diagnosis</span>
+              <span class="text-[11px] font-mono-math text-slate-400">Diff ⇒ Cont (not converse)</span>
+            </div>
+            <p id="cont-diagnosis-text" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: VISUAL PROOFS OF PRODUCT & CHAIN RULES                         -->
+    <!-- ===================================================================== -->
+    <section id="panel-rules" class="tab-panel hidden space-y-4">
+      <!-- Sub-mode Switcher -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-3 sm:p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-sm sm:text-base font-bold text-slate-900">Visual Proofs of Derivative Rules</h2>
+          <p class="text-xs text-slate-500">See geometrically why the Product Rule has two strips and why the Chain Rule multiplies rates.</p>
+        </div>
+        <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200 self-start sm:self-auto">
+          <button id="rules-sub-product" data-sub="product" class="rules-sub-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-indigo-700 shadow-sm">
+            A. Product Rule Area Box
+          </button>
+          <button id="rules-sub-chain" data-sub="chain" class="rules-sub-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900">
+            B. Chain Rule Rate Multiplier
+          </button>
+        </div>
+      </div>
+
+      <!-- SUB-MODE A: PRODUCT RULE AREA BOX -->
+      <div id="rules-panel-product" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-sm space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+              <span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-800 border border-indigo-200">u·v (Base)</span>
+              <span class="px-2 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200">v·Δu (Right Strip)</span>
+              <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200">u·Δv (Top Strip)</span>
+              <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300">Δu·Δv (Vanishing Corner)</span>
+            </div>
+          </div>
+
+          <div class="canvas-frame h-72 sm:h-96">
+            <canvas id="canvas-product"></canvas>
+          </div>
+
+          <!-- Product Controls -->
+          <div class="bg-slate-50 rounded-xl border border-slate-200 p-3 space-y-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-bold text-slate-600 uppercase tracking-wider mr-1">Pair:</span>
+              <button data-prod-preset="0" class="prod-preset-btn preset-btn active px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-xs font-mono-math font-semibold">u = x+1, v = 0.6x+1.2</button>
+              <button data-prod-preset="1" class="prod-preset-btn preset-btn px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-xs font-mono-math font-semibold">u = x², v = x+1</button>
+              <button data-prod-preset="2" class="prod-preset-btn preset-btn px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-xs font-mono-math font-semibold">u = √x+1, v = 0.4x²+1</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                  <span>Position x</span>
+                  <span id="prod-x-val" class="font-mono-math text-indigo-700">x = 1.50</span>
+                </div>
+                <input id="prod-x-slider" type="range" min="0.5" max="3.0" step="0.05" value="1.5" class="w-full" />
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                  <span>Step Δx</span>
+                  <span id="prod-dx-val" class="font-mono-math text-indigo-700">Δx = 0.60</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <input id="prod-dx-slider" type="range" min="0.01" max="1.0" step="0.01" value="0.6" class="flex-1" />
+                  <button id="prod-anim-btn" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 whitespace-nowrap">
+                    ▶ Δx→0
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Product Proof Math Readout -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+            <h3 class="text-sm font-bold text-slate-900">Area Change Breakdown: ΔA / Δx</h3>
+            <div class="font-mono-math text-xs bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5">
+              <div class="flex justify-between">
+                <span class="text-blue-700 font-semibold">Right Strip (v · Δu/Δx):</span>
+                <span id="prod-term-vdu" class="font-bold text-slate-900">0.000</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-emerald-700 font-semibold">Top Strip (u · Δv/Δx):</span>
+                <span id="prod-term-udv" class="font-bold text-slate-900">0.000</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-amber-700 font-semibold">Corner (Δu·Δv / Δx):</span>
+                <span id="prod-term-corner" class="font-bold text-amber-700">0.000</span>
+              </div>
+              <div class="pt-2 border-t border-slate-200 flex justify-between text-sm">
+                <span class="font-bold text-slate-800">Total ΔA / Δx:</span>
+                <span id="prod-term-total" class="font-bold text-indigo-700">0.000</span>
+              </div>
+            </div>
+
+            <!-- Vanishing Corner Gauge -->
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs font-semibold">
+                <span class="text-amber-800">Corner share of ΔA (vanishes as Δx → 0)</span>
+                <span id="prod-corner-pct" class="font-mono-math text-amber-800">12.4%</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+                <div id="prod-corner-bar" class="h-full bg-amber-500 transition-all duration-100" style="width: 12%"></div>
+              </div>
+            </div>
+
+            <!-- True vs False Disproof -->
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+              <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3">
+                <div class="text-[11px] font-bold text-emerald-700">TRUE <span class="font-mono-math">(uv)' = u'v + uv'</span></div>
+                <div id="prod-exact-val" class="font-mono-math text-lg font-bold text-emerald-950 mt-0.5">0.000</div>
+                <div class="text-[11px] text-emerald-700">Limit of both strips</div>
+              </div>
+              <div class="rounded-xl bg-rose-50 border border-rose-200 p-3">
+                <div class="text-[11px] font-bold text-rose-700">FALSE TRAP <span class="font-mono-math">u' · v'</span></div>
+                <div id="prod-trap-val" class="font-mono-math text-lg font-bold text-rose-950 mt-0.5">0.000</div>
+                <div class="text-[11px] text-rose-700">Only counts corner!</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-indigo-50/70 rounded-2xl border border-indigo-200 p-4 text-xs sm:text-sm text-slate-700 leading-relaxed">
+            <strong class="text-indigo-950 block mb-1">Why (uv)' ≠ u'v':</strong>
+            When <span class="font-mono-math">Δx</span> shrinks toward 0, the tiny corner <span class="font-mono-math">Δu·Δv</span> shrinks quadratically (<span class="font-mono-math">O(Δx²)</span>), so dividing by <span class="font-mono-math">Δx</span> leaves 0. Only the two long strips—<span class="font-mono-math">v·du/dx</span> and <span class="font-mono-math">u·dv/dx</span>—survive!
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-MODE B: CHAIN RULE RATE MULTIPLIER -->
+      <div id="rules-panel-chain" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-sm space-y-3.5">
+          <!-- Chain Presets -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <button data-chain-preset="0" class="chain-preset-btn preset-btn active px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-mono-math font-semibold">y = sin(x²)</button>
+              <button data-chain-preset="1" class="chain-preset-btn preset-btn px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-mono-math font-semibold">y = (2x + 1)³</button>
+              <button data-chain-preset="2" class="chain-preset-btn preset-btn px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-mono-math font-semibold">y = e^(0.5x²)</button>
+            </div>
+            <button id="chain-play-btn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition">
+              ▶ Sweep x
+            </button>
+          </div>
+
+          <!-- Linked Gears / 3-Dial Canvas -->
+          <div class="canvas-frame h-64 sm:h-72">
+            <canvas id="canvas-chain-gears"></canvas>
+          </div>
+
+          <!-- X Slider -->
+          <div class="bg-slate-50 rounded-xl border border-slate-200 p-3 space-y-1.5">
+            <div class="flex justify-between text-xs font-semibold text-slate-700">
+              <span>Drive Input x (watch u and y respond)</span>
+              <span id="chain-x-val" class="font-mono-math text-indigo-700 font-bold">x = 1.00</span>
+            </div>
+            <input id="chain-x-slider" type="range" min="-2.0" max="2.0" step="0.02" value="1.0" class="w-full" />
+          </div>
+        </div>
+
+        <!-- Right: Rate Multiplier Equation & Live Tangent Graph -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+            <h3 class="text-sm font-bold text-slate-900">Live Rate Multiplier: dy/dx = (dy/du) · (du/dx)</h3>
+
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="rounded-xl bg-blue-50 border border-blue-200 p-2.5">
+                <div class="text-[10px] font-bold text-blue-700">INNER RATE <span class="font-mono-math">du/dx</span></div>
+                <div id="chain-dudx-formula" class="font-mono-math text-[11px] text-blue-600 mt-0.5">2x</div>
+                <div id="chain-dudx-val" class="font-mono-math text-base font-bold text-blue-950 mt-1">2.00</div>
+              </div>
+              <div class="rounded-xl bg-purple-50 border border-purple-200 p-2.5">
+                <div class="text-[10px] font-bold text-purple-700">OUTER RATE <span class="font-mono-math">dy/du</span></div>
+                <div id="chain-dydu-formula" class="font-mono-math text-[11px] text-purple-600 mt-0.5">cos(u)</div>
+                <div id="chain-dydu-val" class="font-mono-math text-base font-bold text-purple-950 mt-1">0.54</div>
+              </div>
+              <div class="rounded-xl bg-emerald-50 border border-emerald-300 p-2.5">
+                <div class="text-[10px] font-bold text-emerald-700">TOTAL <span class="font-mono-math">dy/dx</span></div>
+                <div class="font-mono-math text-[11px] text-emerald-600 mt-0.5">product</div>
+                <div id="chain-dydx-val" class="font-mono-math text-base font-bold text-emerald-950 mt-1">1.08</div>
+              </div>
+            </div>
+
+            <!-- Live 3-Stage Value Bars -->
+            <div class="space-y-2 pt-1 text-xs font-mono-math">
+              <div>
+                <div class="flex justify-between text-slate-600 mb-0.5">
+                  <span>Input x</span>
+                  <span id="chain-bar-x-lbl" class="font-bold text-slate-900">1.00</span>
+                </div>
+                <div class="h-2 bg-slate-100 rounded-full overflow-hidden">
+                  <div id="chain-bar-x" class="h-full bg-slate-600 rounded-full" style="width: 50%"></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between text-blue-700 mb-0.5">
+                  <span id="chain-u-name">Inner u = x²</span>
+                  <span id="chain-bar-u-lbl" class="font-bold">1.00</span>
+                </div>
+                <div class="h-2 bg-blue-50 rounded-full overflow-hidden">
+                  <div id="chain-bar-u" class="h-full bg-blue-600 rounded-full" style="width: 50%"></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between text-emerald-700 mb-0.5">
+                  <span id="chain-y-name">Output y = sin(u)</span>
+                  <span id="chain-bar-y-lbl" class="font-bold">0.84</span>
+                </div>
+                <div class="h-2 bg-emerald-50 rounded-full overflow-hidden">
+                  <div id="chain-bar-y" class="h-full bg-emerald-600 rounded-full" style="width: 50%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mini Composite Curve + Live Tangent -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm space-y-2">
+            <div class="flex items-center justify-between text-xs font-semibold text-slate-700">
+              <span>Composite Curve y = f(g(x)) with Live Tangent</span>
+              <span id="chain-slope-badge" class="font-mono-math text-emerald-700">m = 1.08</span>
+            </div>
+            <div class="canvas-frame h-44">
+              <canvas id="canvas-chain-curve"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 4: CLASSIC CALCULUS RULE TRAP CLINIC (4 VISUAL DISPROOFS)         -->
+    <!-- ===================================================================== -->
+    <section id="panel-traps" class="tab-panel hidden space-y-4">
+      <!-- 4 Trap Selector Cards -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-sm">
+        <div class="mb-3">
+          <h2 class="text-sm sm:text-base font-bold text-slate-900">Classic MCV4U Calculus Traps — 4 Visual Disproofs</h2>
+          <p class="text-xs text-slate-500">Move the x-slider to see the <span class="text-rose-600 font-semibold">trap tangent</span> slice straight through the curve while the <span class="text-emerald-600 font-semibold">true derivative</span> hugs it.</p>
+        </div>
+        <div id="traps-selector" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Synchronized X Slider + Live Discrepancy Bar -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+          <div class="lg:col-span-5 space-y-1.5">
+            <div class="flex justify-between text-xs font-bold text-slate-700">
+              <span>Test Point x</span>
+              <span id="trap-x-val" class="font-mono-math text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200">x = 1.20</span>
+            </div>
+            <input id="trap-x-slider" type="range" min="-2.0" max="2.5" step="0.05" value="1.2" class="w-full" />
+          </div>
+
+          <div class="lg:col-span-7 grid grid-cols-3 gap-2.5">
+            <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-2.5">
+              <div class="text-[10px] font-bold text-emerald-700">TRUE SLOPE <span class="font-mono-math">h'(x)</span></div>
+              <div id="trap-true-val" class="font-mono-math text-base sm:text-lg font-bold text-emerald-950">10.37</div>
+              <div id="trap-true-formula" class="font-mono-math text-[11px] text-emerald-700 truncate">5x⁴</div>
+            </div>
+            <div class="rounded-xl bg-rose-50 border border-rose-200 p-2.5">
+              <div class="text-[10px] font-bold uppercase text-rose-700">Trap Guess</div>
+              <div id="trap-false-val" class="font-mono-math text-base sm:text-lg font-bold text-rose-950">10.37</div>
+              <div id="trap-false-formula" class="font-mono-math text-[11px] text-rose-700 truncate">6x³</div>
+            </div>
+            <div class="rounded-xl bg-amber-50 border border-amber-300 p-2.5">
+              <div class="text-[10px] font-bold uppercase text-amber-800">Error |True − Trap|</div>
+              <div id="trap-error-val" class="font-mono-math text-base sm:text-lg font-bold text-amber-950">0.00</div>
+              <div id="trap-error-note" class="text-[11px] text-amber-800 truncate">Mismatch!</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Side-by-Side Visual Disproof Canvases -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-sm space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-bold text-slate-900">1. Original Function &amp; Competing Tangents</h3>
+            <div class="flex items-center gap-3 text-[11px] font-semibold">
+              <span class="text-emerald-700">― True Tangent</span>
+              <span class="text-rose-600">- - Trap Tangent</span>
+            </div>
+          </div>
+          <div class="canvas-frame h-72 sm:h-80">
+            <canvas id="canvas-trap-curve"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-sm space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-bold text-slate-900">2. Derivative Functions Compared</h3>
+            <div class="flex items-center gap-3 text-[11px] font-semibold">
+              <span class="text-emerald-700">― True h'(x)</span>
+              <span class="text-rose-600">- - Trap Formula</span>
+            </div>
+          </div>
+          <div class="canvas-frame h-72 sm:h-80">
+            <canvas id="canvas-trap-deriv"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Disproof Explanation Card -->
+      <div class="bg-slate-900 text-slate-100 rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="space-y-1">
+          <div id="trap-explain-title" class="text-xs font-bold uppercase tracking-wider text-rose-300">Why this trap fails</div>
+          <p id="trap-explain-body" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
+        </div>
+        <div id="trap-rule-pill" class="shrink-0 font-mono-math text-xs font-bold px-3.5 py-2 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
+          (fg)' = f'g + fg'
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // SHARED CANVAS & MATH UTILITIES
+      // =========================================================================
+      function setupCanvas(canvas) {
+        const rect = canvas.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(10, Math.floor(rect.width));
+        const h = Math.max(10, Math.floor(rect.height));
+        if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+          canvas.width = Math.floor(w * dpr);
+          canvas.height = Math.floor(h * dpr);
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx, w, h };
+      }
+
+      function niceStep(range, targetTicks) {
+        if (!isFinite(range) || range <= 0) return 1;
+        const rough = range / Math.max(2, targetTicks);
+        const pow10 = Math.pow(10, Math.floor(Math.log10(rough)));
+        const frac = rough / pow10;
+        let nice = 1;
+        if (frac <= 1.5) nice = 1;
+        else if (frac <= 3) nice = 2;
+        else if (frac <= 7) nice = 5;
+        else nice = 10;
+        return nice * pow10;
+      }
+
+      function fmtTick(val) {
+        if (Math.abs(val) < 1e-10) return '0';
+        const abs = Math.abs(val);
+        if (abs >= 1000 || abs < 0.001) return val.toExponential(1);
+        if (Math.abs(val - Math.round(val)) < 1e-6) return String(Math.round(val));
+        if (abs < 0.05) return val.toFixed(3);
+        if (abs < 0.5) return val.toFixed(2);
+        return val.toFixed(1);
+      }
+
+      function fmtNum(val, decimals = 4) {
+        if (val === null || val === undefined || Number.isNaN(val)) return 'Undefined';
+        if (!isFinite(val)) return val > 0 ? '+∞' : '−∞';
+        if (Math.abs(val) >= 1e5) return val.toExponential(2);
+        return Number(val.toFixed(decimals)).toString();
+      }
+
+      function drawGrid(ctx, w, h, bounds) {
+        const { xMin, xMax, yMin, yMax } = bounds;
+        const toPx = (x) => ((x - xMin) / (xMax - xMin)) * w;
+        const toPy = (y) => h - ((y - yMin) / (yMax - yMin)) * h;
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+
+        const xStep = niceStep(xMax - xMin, 8);
+        const yStep = niceStep(yMax - yMin, 6);
+
+        // Minor grid lines
+        ctx.strokeStyle = '#f1f5f9';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let x = Math.ceil(xMin / xStep) * xStep; x <= xMax + 1e-9; x += xStep) {
+          const px = toPx(x);
+          ctx.moveTo(px, 0);
+          ctx.lineTo(px, h);
+        }
+        for (let y = Math.ceil(yMin / yStep) * yStep; y <= yMax + 1e-9; y += yStep) {
+          const py = toPy(y);
+          ctx.moveTo(0, py);
+          ctx.lineTo(w, py);
+        }
+        ctx.stroke();
+
+        // Axes
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        if (yMin <= 0 && yMax >= 0) {
+          const py0 = toPy(0);
+          ctx.moveTo(0, py0);
+          ctx.lineTo(w, py0);
+        }
+        if (xMin <= 0 && xMax >= 0) {
+          const px0 = toPx(0);
+          ctx.moveTo(px0, 0);
+          ctx.lineTo(px0, h);
+        }
+        ctx.stroke();
+
+        // Tick labels
+        ctx.fillStyle = '#64748b';
+        ctx.font = '11px "JetBrains Mono", monospace';
+        const axisY = (yMin <= 0 && yMax >= 0) ? Math.min(h - 14, Math.max(14, toPy(0) + 13)) : h - 6;
+        ctx.textAlign = 'center';
+        for (let x = Math.ceil(xMin / xStep) * xStep; x <= xMax + 1e-9; x += xStep) {
+          if (Math.abs(x) < 1e-9 && xMin <= 0 && xMax >= 0) continue;
+          const px = toPx(x);
+          if (px > 18 && px < w - 18) {
+            ctx.fillText(fmtTick(x), px, axisY);
+          }
+        }
+        const axisX = (xMin <= 0 && xMax >= 0) ? Math.min(w - 28, Math.max(6, toPx(0) + 6)) : 6;
+        ctx.textAlign = 'left';
+        for (let y = Math.ceil(yMin / yStep) * yStep; y <= yMax + 1e-9; y += yStep) {
+          if (Math.abs(y) < 1e-9 && yMin <= 0 && yMax >= 0) continue;
+          const py = toPy(y);
+          if (py > 14 && py < h - 14) {
+            ctx.fillText(fmtTick(y), axisX, py + 3);
+          }
+        }
+
+        return { toPx, toPy };
+      }
+
+      function plotCurve(ctx, fn, bounds, toPx, toPy, opts = {}) {
+        const {
+          color = '#4f46e5',
+          lineWidth = 2.5,
+          dashed = false,
+          samples = 520,
+          jumpBreak = null,
+          maxYClip = 500
+        } = opts;
+        const { xMin, xMax, yMin, yMax } = bounds;
+        const ySpan = yMax - yMin;
+
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = lineWidth;
+        if (dashed) ctx.setLineDash([7, 5]);
+        ctx.beginPath();
+
+        let penDown = false;
+        let prevY = null;
+        let prevX = null;
+
+        for (let i = 0; i <= samples; i++) {
+          const x = xMin + (i / samples) * (xMax - xMin);
+          if (jumpBreak !== null && prevX !== null && ((prevX < jumpBreak && x >= jumpBreak) || (prevX <= jumpBreak && x > jumpBreak))) {
+            penDown = false;
+          }
+          const y = fn(x);
+          if (y === null || !isFinite(y) || Math.abs(y) > maxYClip) {
+            penDown = false;
+            prevY = null;
+            prevX = x;
+            continue;
+          }
+          if (penDown && prevY !== null && Math.abs(y - prevY) > ySpan * 1.4) {
+            penDown = false;
+          }
+          const px = toPx(x);
+          const py = toPy(y);
+          if (!penDown) {
+            ctx.moveTo(px, py);
+            penDown = true;
+          } else {
+            ctx.lineTo(px, py);
+          }
+          prevY = y;
+          prevX = x;
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // TAB ROUTING WITH ?tab= SUPPORT
+      // =========================================================================
+      const VALID_TABS = ['limits', 'continuity', 'rules', 'traps'];
+      let activeTab = 'limits';
+
+      function getInitialTab() {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const t = (params.get('tab') || '').toLowerCase();
+          if (VALID_TABS.includes(t)) return t;
+        } catch (e) {}
+        const hash = (window.location.hash || '').replace('#', '').toLowerCase();
+        if (VALID_TABS.includes(hash)) return hash;
+        return 'limits';
+      }
+
+      function switchTab(tabId, updateUrl = true) {
+        if (!VALID_TABS.includes(tabId)) tabId = 'limits';
+        activeTab = tabId;
+
+        // Pause animations when switching tabs
+        stopLimitsAnim();
+        stopProdAnim();
+        stopChainAnim();
+
+        VALID_TABS.forEach((id) => {
+          const panel = document.getElementById('panel-' + id);
+          const btn = document.getElementById('tab-btn-' + id);
+          if (panel) panel.classList.toggle('hidden', id !== tabId);
+          if (btn) btn.classList.toggle('active', id === tabId);
+        });
+
+        if (updateUrl) {
+          try {
+            const url = new URL(window.location.href);
+            url.searchParams.set('tab', tabId);
+            window.history.replaceState(null, '', url.toString());
+          } catch (e) {}
+        }
+
+        requestAnimationFrame(() => renderActiveTab());
+      }
+
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // =========================================================================
+      // TAB 1: INTERACTIVE LIMIT MICROSCOPE
+      // =========================================================================
+      let limitsHoleMode = 'undefined'; // 'undefined' | 'displaced' | 'filled'
+
+      const LIMIT_PRESETS = [
+        {
+          id: 'hole',
+          name: 'Removable Hole',
+          shortFormula: '(x² − 4) / (x − 2)',
+          fullFormula: 'f(x) = (x² − 4) / (x − 2) at a = 2',
+          a: 2,
+          bounds: { xMin: -0.5, xMax: 4.5, yMin: -0.5, yMax: 6.5 },
+          evalFn: (x) => (Math.abs(x - 2) < 1e-12 ? null : (x * x - 4) / (x - 2)),
+          leftLimit: '4',
+          rightLimit: '4',
+          twoSided: 'lim = 4',
+          twoSidedExists: true,
+          twoSidedSub: 'L⁻ = L⁺ = 4 (What f approaches)',
+          getPointInfo: () => {
+            if (limitsHoleMode === 'displaced') {
+              return { val: 'f(2) = 1', badge: 'DISPLACED', sub: 'Point moved to (2, 1), limit still 4!', y: 1, openY: 4 };
+            }
+            if (limitsHoleMode === 'filled') {
+              return { val: 'f(2) = 4', badge: 'FILLED', sub: 'f(2) = lim → now continuous!', y: 4, openY: null };
+            }
+            return { val: 'Undefined', badge: 'HOLE (0/0)', sub: 'Limit is 4 even though f(2) DNE!', y: null, openY: 4 };
+          },
+          insight: 'Factoring (x² − 4)/(x − 2) = x + 2 works for every x ≠ 2. Notice that even when f(2) is undefined—or moved to (2, 1)—both probes still converge to y = 4. A limit depends ONLY on nearby behavior, never on f(a).'
+        },
+        {
+          id: 'jump',
+          name: 'Jump Discontinuity',
+          shortFormula: 'Piecewise at x = 1',
+          fullFormula: 'f(x) = { x + 1 (x < 1);  4 − 0.5(x − 1) (x ≥ 1) } at a = 1',
+          a: 1,
+          bounds: { xMin: -1.5, xMax: 3.5, yMin: -0.5, yMax: 5.5 },
+          jumpBreak: 1,
+          evalFn: (x) => (x < 1 ? x + 1 : 4 - 0.5 * (x - 1)),
+          leftLimit: '2',
+          rightLimit: '4',
+          twoSided: 'DNE',
+          twoSidedExists: false,
+          twoSidedSub: 'L⁻ = 2 ≠ L⁺ = 4 (Sides disagree)',
+          getPointInfo: () => ({ val: 'f(1) = 4', badge: 'DEFINED', sub: 'f(1) exists, yet two-sided limit DNE!', y: 4, openY: 2 }),
+          insight: 'Both one-sided limits exist cleanly (L⁻ = 2 from the left, L⁺ = 4 from the right), and f(1) = 4 is defined. Because L⁻ ≠ L⁺, the two-sided limit lim_{x→1} f(x) Does Not Exist.'
+        },
+        {
+          id: 'asymptote',
+          name: 'Infinite Asymptote',
+          shortFormula: '1 / (x − 1)²',
+          fullFormula: 'f(x) = 1 / (x − 1)² at a = 1',
+          a: 1,
+          bounds: { xMin: -1.5, xMax: 3.5, yMin: -1, yMax: 16 },
+          asymptote: 1,
+          evalFn: (x) => (Math.abs(x - 1) < 1e-12 ? null : 1 / ((x - 1) * (x - 1))),
+          leftLimit: '+∞',
+          rightLimit: '+∞',
+          twoSided: '+∞ (DNE)',
+          twoSidedExists: false,
+          twoSidedSub: 'Unbounded growth (no finite L)',
+          getPointInfo: () => ({ val: 'Undefined', badge: 'ASYMPTOTE', sub: 'Division by zero at x = 1', y: null, openY: null }),
+          insight: 'As δ shrinks by 10×, f(1 ± δ) explodes by 100×! In MCV4U we write lim_{x→1} f(x) = +∞ to describe the unbounded upward trend, while remembering that an infinite limit is not a finite real number (so technically DNE).'
+        },
+        {
+          id: 'oscillating',
+          name: 'Oscillating sin(1/x)',
+          shortFormula: 'sin(1 / x) at x = 0',
+          fullFormula: 'f(x) = sin(1 / x) at a = 0',
+          a: 0,
+          bounds: { xMin: -1.5, xMax: 1.5, yMin: -1.6, yMax: 1.6 },
+          highRes: true,
+          evalFn: (x) => (Math.abs(x) < 1e-12 ? null : Math.sin(1 / x)),
+          leftLimit: 'Oscillates (DNE)',
+          rightLimit: 'Oscillates (DNE)',
+          twoSided: 'DNE',
+          twoSidedExists: false,
+          twoSidedSub: 'Never settles to any single value',
+          getPointInfo: () => ({ val: 'Undefined', badge: 'OSCILLATES', sub: 'Infinitely many waves near 0', y: null, openY: null }),
+          insight: 'Watch the approach table as δ shrinks: f(±δ) keeps bouncing unpredictably between −1 and +1 instead of settling near one number. Even the one-sided limits L⁻ and L⁺ fail to exist.'
+        },
+        {
+          id: 'radical',
+          name: 'Indeterminate Radical',
+          shortFormula: '(√(x+4) − 2) / x',
+          fullFormula: 'f(x) = (√(x + 4) − 2) / x at a = 0',
+          a: 0,
+          bounds: { xMin: -2.2, xMax: 2.2, yMin: -0.05, yMax: 0.6 },
+          evalFn: (x) => (x < -4 || Math.abs(x) < 1e-12 ? null : (Math.sqrt(x + 4) - 2) / x),
+          leftLimit: '0.25 (1/4)',
+          rightLimit: '0.25 (1/4)',
+          twoSided: 'lim = 0.25',
+          twoSidedExists: true,
+          twoSidedSub: 'L⁻ = L⁺ = 1/4 via conjugate',
+          getPointInfo: () => ({ val: 'Undefined', badge: '0/0 FORM', sub: 'Hole at (0, 0.25)', y: null, openY: 0.25 }),
+          insight: 'Direct substitution gives 0/0 (indeterminate). Multiplying top and bottom by the conjugate (√(x+4) + 2) cancels x and simplifies to 1/(√(x+4) + 2), which approaches 1/(2 + 2) = 0.25 cleanly from both sides.'
+        }
+      ];
+
+      let limitsPresetIdx = 0;
+      let limitsDelta = 0.5;
+      let limitsAnimId = null;
+      let limitsDragging = false;
+
+      function sliderToDelta(val) {
+        // val in [0, 400] -> delta = 10^(-val/100) from 1 down to 0.0001
+        return Math.pow(10, -val / 100);
+      }
+      function deltaToSlider(delta) {
+        const clamped = Math.max(0.0001, Math.min(1, delta));
+        return Math.round(-Math.log10(clamped) * 100);
+      }
+
+      function buildLimitsPresets() {
+        const container = document.getElementById('limits-preset-list');
+        container.innerHTML = '';
+        LIMIT_PRESETS.forEach((p, idx) => {
+          const btn = document.createElement('button');
+          btn.className = 'preset-btn text-left p-2.5 rounded-xl border border-slate-200 bg-white hover:border-indigo-300' + (idx === limitsPresetIdx ? ' active' : '');
+          btn.innerHTML = `
+            <div class="text-xs font-bold leading-tight">${p.name}</div>
+            <div class="font-mono-math text-[11px] text-slate-500 mt-0.5 truncate">${p.shortFormula}</div>
+          `;
+          btn.addEventListener('click', () => {
+            limitsPresetIdx = idx;
+            stopLimitsAnim();
+            buildLimitsPresets();
+            renderLimits();
+          });
+          container.appendChild(btn);
+        });
+      }
+
+      function getLimitsBounds(preset) {
+        const autoZoom = document.getElementById('limits-autozoom').checked;
+        if (!autoZoom) return { ...preset.bounds };
+        const spanX = Math.max(limitsDelta * 4.5, 0.0006);
+        const a = preset.a;
+        const pInfo = preset.getPointInfo();
+        let centerY = pInfo.openY !== null ? pInfo.openY : (pInfo.y !== null ? pInfo.y : 0);
+        if (preset.id === 'asymptote') {
+          const sampleY = Math.min(1e6, preset.evalFn(a + limitsDelta));
+          return { xMin: a - spanX, xMax: a + spanX, yMin: -sampleY * 0.1, yMax: Math.max(10, sampleY * 1.4) };
+        }
+        if (preset.id === 'oscillating') {
+          return { xMin: a - spanX, xMax: a + spanX, yMin: -1.5, yMax: 1.5 };
+        }
+        if (preset.id === 'jump') {
+          return { xMin: a - spanX, xMax: a + spanX, yMin: 0.5, yMax: 5.2 };
+        }
+        const yHalf = Math.max(spanX * 0.9, preset.id === 'radical' ? 0.08 : 0.25);
+        return { xMin: a - spanX, xMax: a + spanX, yMin: centerY - yHalf, yMax: centerY + yHalf };
+      }
+
+      function renderLimits() {
+        const preset = LIMIT_PRESETS[limitsPresetIdx];
+        const a = preset.a;
+        const pInfo = preset.getPointInfo();
+
+        // Update header & badges
+        document.getElementById('limits-formula-badge').textContent = preset.fullFormula;
+        document.getElementById('limits-a-label').textContent = a;
+        document.getElementById('limits-delta-readout').textContent = 'δ = ' + (limitsDelta < 0.001 ? limitsDelta.toFixed(4) : limitsDelta.toFixed(4));
+        document.getElementById('limits-insight-text').textContent = preset.insight;
+
+        // Show hole override only on Removable Hole
+        document.getElementById('limits-hole-override-wrap').classList.toggle('hidden', preset.id !== 'hole');
+
+        // Verdict pills
+        document.getElementById('verdict-left').textContent = preset.leftLimit;
+        document.getElementById('verdict-left-sub').textContent = `as x → ${a}⁻`;
+        document.getElementById('verdict-right').textContent = preset.rightLimit;
+        document.getElementById('verdict-right-sub').textContent = `as x → ${a}⁺`;
+
+        const twoCard = document.getElementById('verdict-twosided-card');
+        const twoBadge = document.getElementById('verdict-twosided-badge');
+        const twoVal = document.getElementById('verdict-twosided');
+        const twoSub = document.getElementById('verdict-twosided-sub');
+        twoVal.textContent = preset.twoSided;
+        twoSub.textContent = preset.twoSidedSub;
+        if (preset.twoSidedExists) {
+          twoCard.className = 'pill-card bg-emerald-50/80 rounded-xl border border-emerald-300 p-3 shadow-sm';
+          twoBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-600 text-white';
+          twoBadge.textContent = 'EXISTS';
+          twoVal.className = 'font-mono-math text-lg sm:text-xl font-bold text-emerald-950 mt-1';
+          twoSub.className = 'text-[11px] text-emerald-700 mt-0.5';
+        } else {
+          twoCard.className = 'pill-card bg-rose-50/80 rounded-xl border border-rose-300 p-3 shadow-sm';
+          twoBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-600 text-white';
+          twoBadge.textContent = 'DNE';
+          twoVal.className = 'font-mono-math text-lg sm:text-xl font-bold text-rose-950 mt-1';
+          twoSub.className = 'text-[11px] text-rose-700 mt-0.5';
+        }
+
+        document.getElementById('verdict-point').textContent = pInfo.val;
+        document.getElementById('verdict-point-badge').textContent = pInfo.badge;
+        document.getElementById('verdict-point-sub').textContent = pInfo.sub;
+
+        // Approach Table
+        const fixedSteps = [0.5, 0.1, 0.01, 0.001, 0.0001];
+        const tbody = document.getElementById('limits-table-body');
+        let rowsHtml = '';
+
+        // Highlighted Live Row at top
+        const lxLive = a - limitsDelta;
+        const rxLive = a + limitsDelta;
+        const lyLive = preset.evalFn(lxLive);
+        const ryLive = preset.evalFn(rxLive);
+        rowsHtml += `
+          <tr class="bg-indigo-50/90 font-bold">
+            <td class="py-1.5 px-1.5 text-indigo-700">Live ${limitsDelta.toFixed(4)}</td>
+            <td class="py-1.5 px-1.5 text-right text-blue-700">${lxLive.toFixed(4)}</td>
+            <td class="py-1.5 px-1.5 text-right text-blue-900">${fmtNum(lyLive, 4)}</td>
+            <td class="py-1.5 px-1.5 text-right text-orange-700">${rxLive.toFixed(4)}</td>
+            <td class="py-1.5 px-1.5 text-right text-orange-900">${fmtNum(ryLive, 4)}</td>
+          </tr>
+        `;
+
+        fixedSteps.forEach((d) => {
+          const lx = a - d;
+          const rx = a + d;
+          const ly = preset.evalFn(lx);
+          const ry = preset.evalFn(rx);
+          const isNear = Math.abs(Math.log10(limitsDelta) - Math.log10(d)) < 0.12;
+          rowsHtml += `
+            <tr class="${isNear ? 'bg-slate-100' : ''}">
+              <td class="py-1.5 px-1.5 text-slate-600">${d}</td>
+              <td class="py-1.5 px-1.5 text-right text-blue-600">${lx.toFixed(4)}</td>
+              <td class="py-1.5 px-1.5 text-right text-slate-800">${fmtNum(ly, 4)}</td>
+              <td class="py-1.5 px-1.5 text-right text-orange-600">${rx.toFixed(4)}</td>
+              <td class="py-1.5 px-1.5 text-right text-slate-800">${fmtNum(ry, 4)}</td>
+            </tr>
+          `;
+        });
+        tbody.innerHTML = rowsHtml;
+
+        // Draw Canvas
+        const canvas = document.getElementById('canvas-limits');
+        const { ctx, w, h } = setupCanvas(canvas);
+        const bounds = getLimitsBounds(preset);
+        const { toPx, toPy } = drawGrid(ctx, w, h, bounds);
+
+        // Vertical guide line at x = a
+        const pxA = toPx(a);
+        ctx.save();
+        ctx.strokeStyle = preset.asymptote !== undefined ? '#e11d48' : '#94a3b8';
+        ctx.lineWidth = preset.asymptote !== undefined ? 2 : 1.25;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.moveTo(pxA, 0);
+        ctx.lineTo(pxA, h);
+        ctx.stroke();
+        ctx.restore();
+
+        // Shaded delta corridor around x = a
+        const pxL = toPx(lxLive);
+        const pxR = toPx(rxLive);
+        ctx.fillStyle = 'rgba(79, 70, 229, 0.06)';
+        ctx.fillRect(pxL, 0, Math.max(1, pxR - pxL), h);
+
+        // Plot function curve
+        plotCurve(ctx, preset.evalFn, bounds, toPx, toPy, {
+          color: '#334155',
+          lineWidth: 2.5,
+          samples: preset.highRes ? 1600 : 600,
+          jumpBreak: preset.jumpBreak !== undefined ? preset.jumpBreak : null,
+          maxYClip: 1e7
+        });
+
+        // Open hole marker if applicable
+        if (pInfo.openY !== null) {
+          const pyOpen = toPy(pInfo.openY);
+          ctx.beginPath();
+          ctx.arc(pxA, pyOpen, 6, 0, Math.PI * 2);
+          ctx.fillStyle = '#ffffff';
+          ctx.fill();
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = '#e11d48';
+          ctx.stroke();
+        }
+
+        // Solid actual point f(a) if defined
+        if (pInfo.y !== null) {
+          const pyVal = toPy(pInfo.y);
+          ctx.beginPath();
+          ctx.arc(pxA, pyVal, 5.5, 0, Math.PI * 2);
+          ctx.fillStyle = '#059669';
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#ffffff';
+          ctx.stroke();
+        }
+
+        // Draw Left & Right Probes
+        function drawProbe(px, yVal, color, label) {
+          if (yVal === null || !isFinite(yVal)) return;
+          const clampedY = Math.max(bounds.yMin, Math.min(bounds.yMax, yVal));
+          const py = toPy(clampedY);
+
+          // Drop lines to axes
+          ctx.save();
+          ctx.strokeStyle = color;
+          ctx.globalAlpha = 0.45;
+          ctx.lineWidth = 1.3;
+          ctx.setLineDash([4, 3]);
+          ctx.beginPath();
+          ctx.moveTo(px, h);
+          ctx.lineTo(px, py);
+          ctx.lineTo(0, py);
+          ctx.stroke();
+          ctx.restore();
+
+          // Probe dot
+          ctx.beginPath();
+          ctx.arc(px, py, 6.5, 0, Math.PI * 2);
+          ctx.fillStyle = color;
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#ffffff';
+          ctx.stroke();
+
+          // Probe label pill
+          ctx.font = 'bold 11px "JetBrains Mono", monospace';
+          const tw = ctx.measureText(label).width;
+          const bx = Math.min(w - tw - 14, Math.max(6, px - tw / 2 - 5));
+          const by = Math.max(8, Math.min(h - 28, py - 26));
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.roundRect(bx, by, tw + 10, 20, 6);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.textAlign = 'left';
+          ctx.fillText(label, bx + 5, by + 13.5);
+        }
+
+        drawProbe(pxL, lyLive, '#2563eb', 'L⁻: ' + fmtNum(lyLive, 3));
+        drawProbe(pxR, ryLive, '#ea580c', 'L⁺: ' + fmtNum(ryLive, 3));
+      }
+
+      // Limits Controls Wiring
+      document.getElementById('limits-delta-slider').addEventListener('input', (e) => {
+        stopLimitsAnim();
+        limitsDelta = sliderToDelta(Number(e.target.value));
+        renderLimits();
+      });
+
+      document.getElementById('limits-autozoom').addEventListener('change', () => renderLimits());
+
+      document.querySelectorAll('.hole-mode-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          limitsHoleMode = btn.dataset.holeMode;
+          document.querySelectorAll('.hole-mode-btn').forEach((b) => {
+            const active = b.dataset.holeMode === limitsHoleMode;
+            b.className = 'hole-mode-btn px-2.5 py-1 rounded-md ' + (active ? 'bg-indigo-600 text-white' : 'text-slate-600 hover:bg-slate-100');
+          });
+          renderLimits();
+        });
+      });
+
+      function stopLimitsAnim() {
+        if (limitsAnimId !== null) {
+          cancelAnimationFrame(limitsAnimId);
+          limitsAnimId = null;
+          document.getElementById('limits-play-btn').textContent = '▶ Shrink δ → 0';
+        }
+      }
+
+      document.getElementById('limits-play-btn').addEventListener('click', () => {
+        if (limitsAnimId !== null) {
+          stopLimitsAnim();
+          return;
+        }
+        const slider = document.getElementById('limits-delta-slider');
+        if (Number(slider.value) >= 395) slider.value = 0;
+        document.getElementById('limits-play-btn').textContent = '❚❚ Pause';
+        let lastTime = performance.now();
+        function step(now) {
+          const dt = (now - lastTime) / 1000;
+          lastTime = now;
+          const next = Math.min(400, Number(slider.value) + dt * 75);
+          slider.value = next;
+          limitsDelta = sliderToDelta(next);
+          renderLimits();
+          if (next >= 400) {
+            stopLimitsAnim();
+          } else {
+            limitsAnimId = requestAnimationFrame(step);
+          }
+        }
+        limitsAnimId = requestAnimationFrame(step);
+      });
+
+      document.getElementById('limits-reset-btn').addEventListener('click', () => {
+        stopLimitsAnim();
+        limitsDelta = 0.5;
+        document.getElementById('limits-delta-slider').value = deltaToSlider(0.5);
+        renderLimits();
+      });
+
+      // Direct Canvas Pointer Drag for Twin Probes
+      const limitsCanvas = document.getElementById('canvas-limits');
+      function handleLimitsPointer(e) {
+        const rect = limitsCanvas.getBoundingClientRect();
+        const px = e.clientX - rect.left;
+        const preset = LIMIT_PRESETS[limitsPresetIdx];
+        const bounds = getLimitsBounds(preset);
+        const worldX = bounds.xMin + (px / rect.width) * (bounds.xMax - bounds.xMin);
+        const newDelta = Math.max(0.0001, Math.min(1, Math.abs(worldX - preset.a)));
+        limitsDelta = newDelta;
+        document.getElementById('limits-delta-slider').value = deltaToSlider(newDelta);
+        renderLimits();
+      }
+      limitsCanvas.addEventListener('pointerdown', (e) => {
+        stopLimitsAnim();
+        limitsDragging = true;
+        limitsCanvas.setPointerCapture(e.pointerId);
+        handleLimitsPointer(e);
+      });
+      limitsCanvas.addEventListener('pointermove', (e) => {
+        if (limitsDragging) handleLimitsPointer(e);
+      });
+      limitsCanvas.addEventListener('pointerup', () => { limitsDragging = false; });
+      limitsCanvas.addEventListener('pointercancel', () => { limitsDragging = false; });
+
+      // =========================================================================
+      // TAB 2: CONTINUITY VS. DIFFERENTIABILITY CLINIC
+      // =========================================================================
+      const CONT_CASES = [
+        {
+          id: 'smooth',
+          name: 'Smooth Curve',
+          formula: 'f(x) = x²',
+          evalFn: (x) => x * x,
+          f0: 0,
+          openY: null,
+          centerY: 0,
+          defined: true,
+          limitExists: true,
+          continuous: true,
+          differentiable: true,
+          diagnosis: 'Zoom in to 50×: the parabola x² flattens into a straight horizontal line! Both the left and right secant slopes approach 0 as h → 0. Smoothness = local linearity = differentiability.'
+        },
+        {
+          id: 'hole',
+          name: 'Removable Hole',
+          formula: 'f(x) = (x² + x)/x',
+          evalFn: (x) => (Math.abs(x) < 1e-12 ? null : x + 1),
+          f0: null,
+          openY: 1,
+          centerY: 1,
+          defined: false,
+          limitExists: true,
+          continuous: false,
+          differentiable: false,
+          diagnosis: 'Even though the limit exists (L = 1), f(0) is undefined—there is a pinhole missing at (0, 1). Without f(0), you cannot form the difference quotient [f(h) − f(0)]/h, so it fails both continuity and differentiability.'
+        },
+        {
+          id: 'jump',
+          name: 'Jump Discontinuity',
+          formula: 'f(x) = { −0.5x−1 (x<0); 0.5x+1 (x≥0) }',
+          evalFn: (x) => (x < 0 ? -0.5 * x - 1 : 0.5 * x + 1),
+          f0: 1,
+          openY: -1,
+          centerY: 0,
+          jumpBreak: 0,
+          defined: true,
+          limitExists: false,
+          continuous: false,
+          differentiable: false,
+          diagnosis: 'f(0) = 1 is defined, but the curve teleports from −1 to +1 at x = 0. Because L⁻ ≠ L⁺, the limit DNE, continuity fails, and the left secant slope blows up to +∞ as h → 0.'
+        },
+        {
+          id: 'corner',
+          name: 'Sharp Corner',
+          formula: 'f(x) = |x|',
+          evalFn: (x) => Math.abs(x),
+          f0: 0,
+          openY: null,
+          centerY: 0,
+          defined: true,
+          limitExists: true,
+          continuous: true,
+          differentiable: false,
+          diagnosis: 'Zoom all the way to 50×: |x| NEVER flattens out—it stays a sharp V-corner! It is continuous at x = 0, yet the left secant slope is locked at −1 while the right secant slope is locked at +1 (−1 ≠ +1), so f\'(0) DNE.'
+        },
+        {
+          id: 'cusp',
+          name: 'Vertical Cusp',
+          formula: 'f(x) = x^(2/3)',
+          evalFn: (x) => Math.cbrt(x * x),
+          f0: 0,
+          openY: null,
+          centerY: 0,
+          defined: true,
+          limitExists: true,
+          continuous: true,
+          differentiable: false,
+          diagnosis: 'Continuous at x = 0, but as h shrinks, the left secant slope plunges toward −∞ while the right secant slope shoots toward +∞. A vertical tangent cusp has no finite derivative.'
+        }
+      ];
+
+      let contCaseIdx = 0;
+
+      function buildContPresets() {
+        const container = document.getElementById('cont-preset-list');
+        container.innerHTML = '';
+        CONT_CASES.forEach((c, idx) => {
+          const btn = document.createElement('button');
+          btn.className = 'preset-btn text-left p-2.5 rounded-xl border border-slate-200 bg-white hover:border-indigo-300' + (idx === contCaseIdx ? ' active' : '');
+          btn.innerHTML = `
+            <div class="text-xs font-bold leading-tight">${c.name}</div>
+            <div class="font-mono-math text-[11px] text-slate-500 mt-0.5 truncate">${c.formula}</div>
+          `;
+          btn.addEventListener('click', () => {
+            contCaseIdx = idx;
+            buildContPresets();
+            renderContinuity();
+          });
+          container.appendChild(btn);
+        });
+      }
+
+      function renderContinuity() {
+        const c = CONT_CASES[contCaseIdx];
+        const zoom = Number(document.getElementById('cont-zoom-slider').value);
+        const showSecant = document.getElementById('cont-secant-toggle').checked;
+        const hSliderVal = Number(document.getElementById('cont-h-slider').value);
+        // Scale h nicely with zoom so secant stays visible inside the zoomed frame
+        const baseHalfX = 2.5 / zoom;
+        const hStep = Math.max(0.002, (hSliderVal / 100) * baseHalfX * 0.85);
+
+        document.getElementById('cont-formula-badge').textContent = `${c.formula} at x = 0`;
+        document.getElementById('cont-zoom-pill').textContent = `Zoom: ${zoom.toFixed(zoom % 1 === 0 ? 0 : 1)}×`;
+        document.getElementById('cont-zoom-val').textContent = `${zoom.toFixed(1)}×`;
+        document.getElementById('cont-h-val').textContent = `h = ${hStep < 0.01 ? hStep.toFixed(4) : hStep.toFixed(3)}`;
+        document.getElementById('cont-diagnosis-text').textContent = c.diagnosis;
+        document.getElementById('cont-h-wrap').classList.toggle('opacity-40', !showSecant);
+
+        // Checklist badges
+        const checks = [
+          { label: 'f(0) Defined?', pass: c.defined },
+          { label: 'Limit Exists?', pass: c.limitExists },
+          { label: 'Continuous?', pass: c.continuous },
+          { label: 'Differentiable?', pass: c.differentiable }
+        ];
+        const checklistEl = document.getElementById('cont-checklist');
+        checklistEl.innerHTML = checks.map((item) => `
+          <div class="rounded-xl border p-3 flex items-center justify-between shadow-sm ${item.pass ? 'bg-emerald-50/80 border-emerald-300 text-emerald-950' : 'bg-rose-50/80 border-rose-300 text-rose-950'}">
+            <span class="text-xs sm:text-sm font-bold">${item.label}</span>
+            <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full ${item.pass ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'}">
+              ${item.pass ? '✓ YES' : '✕ NO'}
+            </span>
+          </div>
+        `).join('');
+
+        // Compute secant slopes
+        const leftSlopeEl = document.getElementById('cont-slope-left');
+        const rightSlopeEl = document.getElementById('cont-slope-right');
+        const slopeVerdictEl = document.getElementById('cont-slope-verdict');
+
+        let mLeft = null;
+        let mRight = null;
+        if (c.f0 !== null) {
+          const yL = c.evalFn(-hStep);
+          const yR = c.evalFn(hStep);
+          if (yL !== null) mLeft = (c.f0 - yL) / hStep;
+          if (yR !== null) mRight = (yR - c.f0) / hStep;
+        }
+
+        if (c.f0 === null) {
+          leftSlopeEl.textContent = 'Undefined';
+          rightSlopeEl.textContent = 'Undefined';
+          slopeVerdictEl.className = 'rounded-lg px-3 py-2 text-xs font-semibold bg-rose-50 text-rose-800 border border-rose-200';
+          slopeVerdictEl.textContent = 'Cannot compute secant slopes because f(0) is missing (hole).';
+        } else {
+          leftSlopeEl.textContent = (mLeft >= 0 ? '+' : '') + fmtNum(mLeft, 3);
+          rightSlopeEl.textContent = (mRight >= 0 ? '+' : '') + fmtNum(mRight, 3);
+          if (c.differentiable) {
+            slopeVerdictEl.className = 'rounded-lg px-3 py-2 text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200';
+            slopeVerdictEl.textContent = `Left (${fmtNum(mLeft, 3)}) and Right (${fmtNum(mRight, 3)}) both converge to f'(0) = 0!`;
+          } else if (c.id === 'corner') {
+            slopeVerdictEl.className = 'rounded-lg px-3 py-2 text-xs font-semibold bg-rose-50 text-rose-800 border border-rose-200';
+            slopeVerdictEl.textContent = 'Left slope (−1) ≠ Right slope (+1) for EVERY h > 0 → Non-differentiable!';
+          } else if (c.id === 'cusp') {
+            slopeVerdictEl.className = 'rounded-lg px-3 py-2 text-xs font-semibold bg-rose-50 text-rose-800 border border-rose-200';
+            slopeVerdictEl.textContent = 'Slopes diverge to −∞ and +∞ as h → 0 → Vertical tangent cusp!';
+          } else {
+            slopeVerdictEl.className = 'rounded-lg px-3 py-2 text-xs font-semibold bg-rose-50 text-rose-800 border border-rose-200';
+            slopeVerdictEl.textContent = 'Jump at x = 0 causes left secant slope to blow up to +∞!';
+          }
+        }
+
+        // Draw Canvas
+        const canvas = document.getElementById('canvas-continuity');
+        const { ctx, w, h } = setupCanvas(canvas);
+        const halfX = baseHalfX;
+        const aspect = h / w;
+        const halfY = halfX * aspect;
+        const bounds = {
+          xMin: -halfX,
+          xMax: halfX,
+          yMin: c.centerY - halfY,
+          yMax: c.centerY + halfY
+        };
+        const { toPx, toPy } = drawGrid(ctx, w, h, bounds);
+
+        // Plot curve
+        plotCurve(ctx, c.evalFn, bounds, toPx, toPy, {
+          color: '#4f46e5',
+          lineWidth: 2.8,
+          samples: 600,
+          jumpBreak: c.jumpBreak !== undefined ? c.jumpBreak : null
+        });
+
+        // Draw secants if enabled and f(0) exists
+        if (showSecant && c.f0 !== null) {
+          const px0 = toPx(0);
+          const py0 = toPy(c.f0);
+
+          // Left secant extended slightly
+          if (mLeft !== null && isFinite(mLeft)) {
+            const x1 = -halfX;
+            const y1 = c.f0 + mLeft * x1;
+            const x2 = halfX * 0.25;
+            const y2 = c.f0 + mLeft * x2;
+            ctx.save();
+            ctx.strokeStyle = '#2563eb';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([6, 4]);
+            ctx.beginPath();
+            ctx.moveTo(toPx(x1), toPy(y1));
+            ctx.lineTo(toPx(x2), toPy(y2));
+            ctx.stroke();
+            ctx.restore();
+
+            // Left point (-h, f(-h))
+            const yL = c.evalFn(-hStep);
+            ctx.beginPath();
+            ctx.arc(toPx(-hStep), toPy(yL), 5.5, 0, Math.PI * 2);
+            ctx.fillStyle = '#2563eb';
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.8;
+            ctx.stroke();
+          }
+
+          // Right secant extended slightly
+          if (mRight !== null && isFinite(mRight)) {
+            const x1 = -halfX * 0.25;
+            const y1 = c.f0 + mRight * x1;
+            const x2 = halfX;
+            const y2 = c.f0 + mRight * x2;
+            ctx.save();
+            ctx.strokeStyle = '#ea580c';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([6, 4]);
+            ctx.beginPath();
+            ctx.moveTo(toPx(x1), toPy(y1));
+            ctx.lineTo(toPx(x2), toPy(y2));
+            ctx.stroke();
+            ctx.restore();
+
+            // Right point (+h, f(+h))
+            const yR = c.evalFn(hStep);
+            ctx.beginPath();
+            ctx.arc(toPx(hStep), toPy(yR), 5.5, 0, Math.PI * 2);
+            ctx.fillStyle = '#ea580c';
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.8;
+            ctx.stroke();
+          }
+        }
+
+        // Open hole marker
+        if (c.openY !== null) {
+          ctx.beginPath();
+          ctx.arc(toPx(0), toPy(c.openY), 6, 0, Math.PI * 2);
+          ctx.fillStyle = '#ffffff';
+          ctx.fill();
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = '#e11d48';
+          ctx.stroke();
+        }
+        // Solid point at (0, f(0))
+        if (c.f0 !== null) {
+          ctx.beginPath();
+          ctx.arc(toPx(0), toPy(c.f0), 6, 0, Math.PI * 2);
+          ctx.fillStyle = '#0f172a';
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#ffffff';
+          ctx.stroke();
+        }
+
+        // Corner/Zoom lens badge inside canvas
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.8)';
+        ctx.beginPath();
+        ctx.roundRect(10, 10, 148, 24, 6);
+        ctx.fill();
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = 'bold 11px "JetBrains Mono", monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText(`Window: [−${halfX.toFixed(2)}, +${halfX.toFixed(2)}]`, 18, 25.5);
+      }
+
+      document.getElementById('cont-zoom-slider').addEventListener('input', renderContinuity);
+      document.getElementById('cont-secant-toggle').addEventListener('change', renderContinuity);
+      document.getElementById('cont-h-slider').addEventListener('input', renderContinuity);
+
+      // =========================================================================
+      // TAB 3: VISUAL PROOFS OF PRODUCT & CHAIN RULES
+      // =========================================================================
+      let activeRulesSub = 'product'; // 'product' | 'chain'
+
+      document.querySelectorAll('.rules-sub-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeRulesSub = btn.dataset.sub;
+          stopProdAnim();
+          stopChainAnim();
+          document.querySelectorAll('.rules-sub-btn').forEach((b) => {
+            const on = b.dataset.sub === activeRulesSub;
+            b.className = 'rules-sub-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold ' +
+              (on ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900');
+          });
+          document.getElementById('rules-panel-product').classList.toggle('hidden', activeRulesSub !== 'product');
+          document.getElementById('rules-panel-chain').classList.toggle('hidden', activeRulesSub !== 'chain');
+          requestAnimationFrame(() => {
+            if (activeRulesSub === 'product') renderProduct();
+            else renderChain();
+          });
+        });
+      });
+
+      // --- SUB-MODE A: PRODUCT RULE AREA BOX ---
+      const PROD_PRESETS = [
+        { u: (x) => x + 1, du: () => 1, v: (x) => 0.6 * x + 1.2, dv: () => 0.6 },
+        { u: (x) => x * x, du: (x) => 2 * x, v: (x) => x + 1, dv: () => 1 },
+        { u: (x) => Math.sqrt(x) + 1, du: (x) => 0.5 / Math.sqrt(x), v: (x) => 0.4 * x * x + 1, dv: (x) => 0.8 * x }
+      ];
+      let prodPresetIdx = 0;
+      let prodAnimId = null;
+
+      document.querySelectorAll('.prod-preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          prodPresetIdx = Number(btn.dataset.prodPreset);
+          document.querySelectorAll('.prod-preset-btn').forEach((b) => {
+            b.classList.toggle('active', Number(b.dataset.prodPreset) === prodPresetIdx);
+          });
+          renderProduct();
+        });
+      });
+
+      function stopProdAnim() {
+        if (prodAnimId !== null) {
+          cancelAnimationFrame(prodAnimId);
+          prodAnimId = null;
+          document.getElementById('prod-anim-btn').textContent = '▶ Δx→0';
+        }
+      }
+
+      document.getElementById('prod-anim-btn').addEventListener('click', () => {
+        if (prodAnimId !== null) {
+          stopProdAnim();
+          return;
+        }
+        const slider = document.getElementById('prod-dx-slider');
+        if (Number(slider.value) <= 0.03) slider.value = 0.9;
+        document.getElementById('prod-anim-btn').textContent = '❚❚ Stop';
+        let last = performance.now();
+        function step(now) {
+          const dt = (now - last) / 1000;
+          last = now;
+          const next = Math.max(0.01, Number(slider.value) - dt * 0.25);
+          slider.value = next.toFixed(2);
+          renderProduct();
+          if (next <= 0.011) stopProdAnim();
+          else prodAnimId = requestAnimationFrame(step);
+        }
+        prodAnimId = requestAnimationFrame(step);
+      });
+
+      document.getElementById('prod-x-slider').addEventListener('input', renderProduct);
+      document.getElementById('prod-dx-slider').addEventListener('input', () => {
+        stopProdAnim();
+        renderProduct();
+      });
+
+      function renderProduct() {
+        const p = PROD_PRESETS[prodPresetIdx];
+        const x = Number(document.getElementById('prod-x-slider').value);
+        const dx = Number(document.getElementById('prod-dx-slider').value);
+
+        document.getElementById('prod-x-val').textContent = `x = ${x.toFixed(2)}`;
+        document.getElementById('prod-dx-val').textContent = `Δx = ${dx.toFixed(2)}`;
+
+        const u = p.u(x);
+        const v = p.v(x);
+        const duStep = p.u(x + dx) - u;
+        const dvStep = p.v(x + dx) - v;
+
+        const stripRight = v * duStep;
+        const stripTop = u * dvStep;
+        const corner = duStep * dvStep;
+        const dA = stripRight + stripTop + corner;
+
+        const vduRate = stripRight / dx;
+        const udvRate = stripTop / dx;
+        const cornerRate = corner / dx;
+        const totalRate = dA / dx;
+
+        const exactDeriv = p.du(x) * v + u * p.dv(x);
+        const falseTrap = p.du(x) * p.dv(x);
+        const cornerPct = dA > 1e-9 ? (corner / dA) * 100 : 0;
+
+        document.getElementById('prod-term-vdu').textContent = vduRate.toFixed(3);
+        document.getElementById('prod-term-udv').textContent = udvRate.toFixed(3);
+        document.getElementById('prod-term-corner').textContent = cornerRate.toFixed(4);
+        document.getElementById('prod-term-total').textContent = totalRate.toFixed(3);
+        document.getElementById('prod-corner-pct').textContent = cornerPct.toFixed(2) + '%';
+        document.getElementById('prod-corner-bar').style.width = Math.min(100, Math.max(0.5, cornerPct)) + '%';
+        document.getElementById('prod-exact-val').textContent = exactDeriv.toFixed(3);
+        document.getElementById('prod-trap-val').textContent = falseTrap.toFixed(3);
+
+        // Draw Area Box on Canvas
+        const canvas = document.getElementById('canvas-product');
+        const { ctx, w, h } = setupCanvas(canvas);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+
+        const padL = 56, padR = 32, padT = 32, padB = 46;
+        const availW = w - padL - padR;
+        const availH = h - padT - padB;
+
+        const totalU = u + duStep;
+        const totalV = v + dvStep;
+        const scale = Math.min(availW / Math.max(totalU * 1.12, 1), availH / Math.max(totalV * 1.12, 1));
+
+        const baseW = u * scale;
+        const baseH = v * scale;
+        const dW = duStep * scale;
+        const dH = dvStep * scale;
+
+        const originX = padL;
+        const originY = h - padB;
+
+        // 1. Base rectangle u * v
+        ctx.fillStyle = '#eef2ff';
+        ctx.strokeStyle = '#4f46e5';
+        ctx.lineWidth = 2;
+        ctx.fillRect(originX, originY - baseH, baseW, baseH);
+        ctx.strokeRect(originX, originY - baseH, baseW, baseH);
+
+        // 2. Right strip v * Δu
+        ctx.fillStyle = '#dbeafe';
+        ctx.strokeStyle = '#2563eb';
+        ctx.fillRect(originX + baseW, originY - baseH, dW, baseH);
+        ctx.strokeRect(originX + baseW, originY - baseH, dW, baseH);
+
+        // 3. Top strip u * Δv
+        ctx.fillStyle = '#d1fae5';
+        ctx.strokeStyle = '#059669';
+        ctx.fillRect(originX, originY - baseH - dH, baseW, dH);
+        ctx.strokeRect(originX, originY - baseH - dH, baseW, dH);
+
+        // 4. Corner Δu * Δv
+        ctx.fillStyle = '#fef3c7';
+        ctx.strokeStyle = '#d97706';
+        ctx.fillRect(originX + baseW, originY - baseH - dH, dW, dH);
+        ctx.strokeRect(originX + baseW, originY - baseH - dH, dW, dH);
+
+        // Labels inside boxes
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#312e81';
+        ctx.font = 'bold 14px "JetBrains Mono", monospace';
+        ctx.fillText(`u · v = ${(u * v).toFixed(2)}`, originX + baseW / 2, originY - baseH / 2);
+
+        if (dW > 42 && baseH > 26) {
+          ctx.fillStyle = '#1e40af';
+          ctx.font = 'bold 12px "JetBrains Mono", monospace';
+          ctx.fillText('v·Δu', originX + baseW + dW / 2, originY - baseH / 2);
+        }
+        if (baseW > 48 && dH > 20) {
+          ctx.fillStyle = '#065f46';
+          ctx.font = 'bold 12px "JetBrains Mono", monospace';
+          ctx.fillText('u·Δv', originX + baseW / 2, originY - baseH - dH / 2);
+        }
+        if (dW > 34 && dH > 18) {
+          ctx.fillStyle = '#92400e';
+          ctx.font = 'bold 11px "JetBrains Mono", monospace';
+          ctx.fillText('Δu·Δv', originX + baseW + dW / 2, originY - baseH - dH / 2);
+        }
+
+        // Dimension labels along bottom & left
+        ctx.font = '600 11px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#334155';
+        ctx.fillText(`u = ${u.toFixed(2)}`, originX + baseW / 2, originY + 18);
+        if (dW > 24) {
+          ctx.fillStyle = '#2563eb';
+          ctx.fillText(`Δu=${duStep.toFixed(2)}`, originX + baseW + dW / 2, originY + 18);
+        }
+
+        ctx.save();
+        ctx.translate(originX - 22, originY - baseH / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillStyle = '#334155';
+        ctx.fillText(`v = ${v.toFixed(2)}`, 0, 0);
+        ctx.restore();
+
+        if (dH > 20) {
+          ctx.fillStyle = '#059669';
+          ctx.textAlign = 'right';
+          ctx.fillText(`Δv=${dvStep.toFixed(2)}`, originX - 8, originY - baseH - dH / 2);
+        }
+      }
+
+      // --- SUB-MODE B: CHAIN RULE LINKED GEARS / RATE MULTIPLIER ---
+      const CHAIN_PRESETS = [
+        {
+          name: 'y = sin(x²)',
+          uName: 'Inner u = x²',
+          yName: 'Output y = sin(u)',
+          dudxFormula: '2x',
+          dyduFormula: 'cos(u)',
+          g: (x) => x * x,
+          dg: (x) => 2 * x,
+          f: (u) => Math.sin(u),
+          df: (u) => Math.cos(u),
+          xRange: [-2.2, 2.2],
+          uRange: [0, 4.8],
+          yRange: [-1.4, 1.4]
+        },
+        {
+          name: 'y = (2x + 1)³',
+          uName: 'Inner u = 2x + 1',
+          yName: 'Output y = u³',
+          dudxFormula: '2',
+          dyduFormula: '3u²',
+          g: (x) => 2 * x + 1,
+          dg: () => 2,
+          f: (u) => u * u * u,
+          df: (u) => 3 * u * u,
+          xRange: [-1.6, 1.2],
+          uRange: [-2.5, 3.5],
+          yRange: [-14, 18]
+        },
+        {
+          name: 'y = e^(0.5x²)',
+          uName: 'Inner u = 0.5x²',
+          yName: 'Output y = e^u',
+          dudxFormula: 'x',
+          dyduFormula: 'e^u',
+          g: (x) => 0.5 * x * x,
+          dg: (x) => x,
+          f: (u) => Math.exp(u),
+          df: (u) => Math.exp(u),
+          xRange: [-2.0, 2.0],
+          uRange: [0, 2.2],
+          yRange: [0, 8.5]
+        }
+      ];
+
+      let chainPresetIdx = 0;
+      let chainAnimId = null;
+
+      document.querySelectorAll('.chain-preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          chainPresetIdx = Number(btn.dataset.chainPreset);
+          stopChainAnim();
+          const p = CHAIN_PRESETS[chainPresetIdx];
+          const slider = document.getElementById('chain-x-slider');
+          slider.min = p.xRange[0];
+          slider.max = p.xRange[1];
+          slider.value = Math.min(p.xRange[1], Math.max(p.xRange[0], 0.8));
+          document.querySelectorAll('.chain-preset-btn').forEach((b) => {
+            b.classList.toggle('active', Number(b.dataset.chainPreset) === chainPresetIdx);
+          });
+          renderChain();
+        });
+      });
+
+      function stopChainAnim() {
+        if (chainAnimId !== null) {
+          cancelAnimationFrame(chainAnimId);
+          chainAnimId = null;
+          document.getElementById('chain-play-btn').textContent = '▶ Sweep x';
+        }
+      }
+
+      document.getElementById('chain-play-btn').addEventListener('click', () => {
+        if (chainAnimId !== null) {
+          stopChainAnim();
+          return;
+        }
+        const slider = document.getElementById('chain-x-slider');
+        const min = Number(slider.min);
+        const max = Number(slider.max);
+        let dir = 1;
+        document.getElementById('chain-play-btn').textContent = '❚❚ Pause';
+        let last = performance.now();
+        function step(now) {
+          const dt = (now - last) / 1000;
+          last = now;
+          let v = Number(slider.value) + dir * dt * 0.85;
+          if (v >= max) { v = max; dir = -1; }
+          if (v <= min) { v = min; dir = 1; }
+          slider.value = v.toFixed(2);
+          renderChain();
+          chainAnimId = requestAnimationFrame(step);
+        }
+        chainAnimId = requestAnimationFrame(step);
+      });
+
+      document.getElementById('chain-x-slider').addEventListener('input', () => {
+        stopChainAnim();
+        renderChain();
+      });
+
+      function drawGear(ctx, cx, cy, r, teeth, angle, color, fill, title, valueText, rateText) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(angle);
+
+        ctx.beginPath();
+        const innerR = r - 7;
+        for (let i = 0; i < teeth; i++) {
+          const a0 = (i / teeth) * Math.PI * 2;
+          const a1 = ((i + 0.25) / teeth) * Math.PI * 2;
+          const a2 = ((i + 0.5) / teeth) * Math.PI * 2;
+          const a3 = ((i + 0.75) / teeth) * Math.PI * 2;
+          if (i === 0) ctx.moveTo(Math.cos(a0) * innerR, Math.sin(a0) * innerR);
+          else ctx.lineTo(Math.cos(a0) * innerR, Math.sin(a0) * innerR);
+          ctx.lineTo(Math.cos(a1) * r, Math.sin(a1) * r);
+          ctx.lineTo(Math.cos(a2) * r, Math.sin(a2) * r);
+          ctx.lineTo(Math.cos(a3) * innerR, Math.sin(a3) * innerR);
+        }
+        ctx.closePath();
+        ctx.fillStyle = fill;
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = color;
+        ctx.stroke();
+
+        // Pointer notch so rotation is unmistakably visible
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(innerR - 4, 0);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        // Hub
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 0.44, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = color;
+        ctx.stroke();
+        ctx.restore();
+
+        // Center text (unrotated)
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = color;
+        ctx.font = 'bold 13px "JetBrains Mono", monospace';
+        ctx.fillText(title, cx, cy - 6);
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 11px "JetBrains Mono", monospace';
+        ctx.fillText(valueText, cx, cy + 9);
+
+        // Rate label underneath
+        ctx.fillStyle = '#475569';
+        ctx.font = '600 11px "Inter", sans-serif';
+        ctx.fillText(rateText, cx, cy + r + 18);
+      }
+
+      function renderChain() {
+        const p = CHAIN_PRESETS[chainPresetIdx];
+        const x = Number(document.getElementById('chain-x-slider').value);
+        const u = p.g(x);
+        const y = p.f(u);
+        const dudx = p.dg(x);
+        const dydu = p.df(u);
+        const dydx = dydu * dudx;
+
+        document.getElementById('chain-x-val').textContent = `x = ${x.toFixed(2)}`;
+        document.getElementById('chain-dudx-formula').textContent = p.dudxFormula;
+        document.getElementById('chain-dydu-formula').textContent = p.dyduFormula;
+        document.getElementById('chain-dudx-val').textContent = dudx.toFixed(2);
+        document.getElementById('chain-dydu-val').textContent = dydu.toFixed(2);
+        document.getElementById('chain-dydx-val').textContent = dydx.toFixed(2);
+        document.getElementById('chain-slope-badge').textContent = `m = ${dydx.toFixed(2)}`;
+
+        document.getElementById('chain-u-name').textContent = p.uName;
+        document.getElementById('chain-y-name').textContent = p.yName;
+        document.getElementById('chain-bar-x-lbl').textContent = x.toFixed(2);
+        document.getElementById('chain-bar-u-lbl').textContent = u.toFixed(2);
+        document.getElementById('chain-bar-y-lbl').textContent = y.toFixed(2);
+
+        const pct = (val, [lo, hi]) => Math.max(2, Math.min(100, ((val - lo) / (hi - lo)) * 100));
+        document.getElementById('chain-bar-x').style.width = pct(x, p.xRange) + '%';
+        document.getElementById('chain-bar-u').style.width = pct(u, p.uRange) + '%';
+        document.getElementById('chain-bar-y').style.width = pct(y, p.yRange) + '%';
+
+        // 1. Draw 3 Linked Gears
+        const gearCanvas = document.getElementById('canvas-chain-gears');
+        const { ctx, w, h } = setupCanvas(gearCanvas);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+
+        const cy = h * 0.46;
+        const r = Math.min(w * 0.13, h * 0.30, 56);
+        const cx1 = w * 0.18;
+        const cx2 = w * 0.50;
+        const cx3 = w * 0.82;
+
+        // Connecting multiplier arrows between gears
+        function drawLinkArrow(xA, xB, label, color) {
+          ctx.save();
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(xA, cy);
+          ctx.lineTo(xB - 8, cy);
+          ctx.stroke();
+
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.moveTo(xB, cy);
+          ctx.lineTo(xB - 9, cy - 5);
+          ctx.lineTo(xB - 9, cy + 5);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.font = 'bold 11px "JetBrains Mono", monospace';
+          const tw = ctx.measureText(label).width;
+          const mid = (xA + xB) / 2;
+          ctx.fillStyle = '#f8fafc';
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.roundRect(mid - tw / 2 - 7, cy - 28, tw + 14, 20, 6);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = color;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(label, mid, cy - 18);
+          ctx.restore();
+        }
+
+        drawLinkArrow(cx1 + r + 6, cx2 - r - 6, `× ${dudx.toFixed(2)}`, '#2563eb');
+        drawLinkArrow(cx2 + r + 6, cx3 - r - 6, `× ${dydu.toFixed(2)}`, '#9333ea');
+
+        // Gear rotation angles tied directly to x, u, y
+        drawGear(ctx, cx1, cy, r, 12, x * 2.2, '#475569', '#f1f5f9', 'x', x.toFixed(2), 'Driver (dx/dx = 1)');
+        drawGear(ctx, cx2, cy, r, 12, u * 1.6, '#2563eb', '#dbeafe', 'u', u.toFixed(2), `du/dx = ${dudx.toFixed(2)}`);
+        drawGear(ctx, cx3, cy, r, 12, y * 1.2, '#059669', '#d1fae5', 'y', y.toFixed(2), `dy/dx = ${dydx.toFixed(2)}`);
+
+        // Top formula banner
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 12px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(`dy/dx = (${dydu.toFixed(2)}) × (${dudx.toFixed(2)}) = ${dydx.toFixed(2)}`, w / 2, 18);
+
+        // 2. Draw Mini Composite Curve + Tangent
+        const curveCanvas = document.getElementById('canvas-chain-curve');
+        const c2 = setupCanvas(curveCanvas);
+        const bounds = { xMin: p.xRange[0], xMax: p.xRange[1], yMin: p.yRange[0], yMax: p.yRange[1] };
+        const { toPx, toPy } = drawGrid(c2.ctx, c2.w, c2.h, bounds);
+
+        plotCurve(c2.ctx, (xv) => p.f(p.g(xv)), bounds, toPx, toPy, { color: '#4f46e5', lineWidth: 2.4 });
+
+        // Tangent line at x
+        const span = (p.xRange[1] - p.xRange[0]) * 0.25;
+        c2.ctx.save();
+        c2.ctx.strokeStyle = '#059669';
+        c2.ctx.lineWidth = 2.5;
+        c2.ctx.beginPath();
+        c2.ctx.moveTo(toPx(x - span), toPy(y - dydx * span));
+        c2.ctx.lineTo(toPx(x + span), toPy(y + dydx * span));
+        c2.ctx.stroke();
+        c2.ctx.restore();
+
+        c2.ctx.beginPath();
+        c2.ctx.arc(toPx(x), toPy(y), 5.5, 0, Math.PI * 2);
+        c2.ctx.fillStyle = '#059669';
+        c2.ctx.fill();
+        c2.ctx.strokeStyle = '#ffffff';
+        c2.ctx.lineWidth = 2;
+        c2.ctx.stroke();
+      }
+
+      // =========================================================================
+      // TAB 4: CLASSIC CALCULUS RULE TRAP CLINIC (4 VISUAL DISPROOFS)
+      // =========================================================================
+      const TRAPS = [
+        {
+          id: 'product',
+          shortTitle: "(f·g)' ≠ f'·g'",
+          example: 'h(x) = x² · x³',
+          h: (x) => Math.pow(x, 5),
+          trueD: (x) => 5 * Math.pow(x, 4),
+          falseD: (x) => 6 * Math.pow(x, 3),
+          trueFormula: '5x⁴',
+          falseFormula: '2x · 3x² = 6x³',
+          rulePill: "(f·g)' = f'g + fg'",
+          xRange: [-1.6, 1.6],
+          defaultX: 1.0,
+          curveY: [-5, 5],
+          derivY: [-10, 12],
+          explain: 'Since x² · x³ = x⁵, the true derivative is 5x⁴ (always ≥ 0, matching a curve that rises everywhere). Multiplying derivatives gives 6x³, which is NEGATIVE for x < 0—claiming a rising curve has a negative slope!'
+        },
+        {
+          id: 'quotient',
+          shortTitle: "(f/g)' ≠ f'/g'",
+          example: 'h(x) = x³ / (x² + 1)',
+          h: (x) => (x * x * x) / (x * x + 1),
+          trueD: (x) => (Math.pow(x, 4) + 3 * x * x) / Math.pow(x * x + 1, 2),
+          falseD: (x) => (Math.abs(x) < 1e-6 ? null : 1.5 * x),
+          trueFormula: '(x⁴ + 3x²) / (x² + 1)²',
+          falseFormula: '3x² / 2x = 1.5x',
+          rulePill: "(f/g)' = (f'g − fg') / g²",
+          xRange: [-2.2, 2.2],
+          defaultX: -1.0,
+          curveY: [-2.5, 2.5],
+          derivY: [-3.5, 3.5],
+          explain: 'Look at x = −1: h(x) = x³/(x² + 1) is clearly INCREASING (true slope +1.0), yet dividing derivatives gives f\'/g\' = 1.5(−1) = −1.5—pointing downward and slicing straight across the curve!'
+        },
+        {
+          id: 'chain',
+          shortTitle: 'd/dx[sin(2x)] ≠ cos(2x)',
+          example: 'h(x) = sin(2x)',
+          h: (x) => Math.sin(2 * x),
+          trueD: (x) => 2 * Math.cos(2 * x),
+          falseD: (x) => Math.cos(2 * x),
+          trueFormula: '2·cos(2x)',
+          falseFormula: 'cos(2x)  [missing ×2]',
+          rulePill: "d/dx[f(g(x))] = f'(g(x))·g'(x)",
+          xRange: [-2.4, 2.4],
+          defaultX: 0.0,
+          curveY: [-1.8, 1.8],
+          derivY: [-2.6, 2.6],
+          explain: 'Compressing sin(x) horizontally by 2× makes every hill and valley TWICE as steep! At x = 0, sin(2x) rises with slope 2, while forgetting the inner derivative d/dx(2x) = 2 predicts a slope of only 1.'
+        },
+        {
+          id: 'exp',
+          shortTitle: 'd/dx[2ˣ] ≠ x·2ˣ⁻¹',
+          example: 'h(x) = 2ˣ',
+          h: (x) => Math.pow(2, x),
+          trueD: (x) => Math.pow(2, x) * Math.LN2,
+          falseD: (x) => x * Math.pow(2, x - 1),
+          trueFormula: '2ˣ · ln(2)',
+          falseFormula: 'x · 2ˣ⁻¹  [power rule!]',
+          rulePill: 'd/dx[bˣ] = bˣ · ln(b)',
+          xRange: [-2.0, 2.5],
+          defaultX: 0.0,
+          curveY: [-0.8, 6.0],
+          derivY: [-1.5, 5.0],
+          explain: 'Power Rule only applies when the VARIABLE is in the base (xⁿ). For 2ˣ, the variable is in the exponent! Using x·2ˣ⁻¹ predicts slope 0 at x = 0 and negative slopes for x < 0, even though 2ˣ is strictly increasing everywhere.'
+        }
+      ];
+
+      let activeTrapIdx = 0;
+
+      function buildTrapSelector() {
+        const container = document.getElementById('traps-selector');
+        container.innerHTML = '';
+        TRAPS.forEach((t, idx) => {
+          const btn = document.createElement('button');
+          btn.className = 'preset-btn text-left p-3 rounded-xl border border-slate-200 bg-white hover:border-indigo-300' + (idx === activeTrapIdx ? ' active' : '');
+          btn.innerHTML = `
+            <div class="text-[10px] font-bold uppercase tracking-wider text-rose-600">Trap #${idx + 1}</div>
+            <div class="font-mono-math text-xs sm:text-sm font-bold text-slate-900 mt-0.5">${t.shortTitle}</div>
+            <div class="font-mono-math text-[11px] text-slate-500 mt-0.5">${t.example}</div>
+          `;
+          btn.addEventListener('click', () => {
+            activeTrapIdx = idx;
+            const slider = document.getElementById('trap-x-slider');
+            slider.min = t.xRange[0];
+            slider.max = t.xRange[1];
+            slider.value = t.defaultX;
+            buildTrapSelector();
+            renderTraps();
+          });
+          container.appendChild(btn);
+        });
+      }
+
+      document.getElementById('trap-x-slider').addEventListener('input', renderTraps);
+
+      function renderTraps() {
+        const t = TRAPS[activeTrapIdx];
+        const x = Number(document.getElementById('trap-x-slider').value);
+        const y = t.h(x);
+        const mTrue = t.trueD(x);
+        const mFalse = t.falseD(x);
+        const err = mFalse === null ? null : Math.abs(mTrue - mFalse);
+
+        document.getElementById('trap-x-val').textContent = `x = ${x.toFixed(2)}`;
+        document.getElementById('trap-true-val').textContent = fmtNum(mTrue, 3);
+        document.getElementById('trap-true-formula').textContent = t.trueFormula;
+        document.getElementById('trap-false-val').textContent = mFalse === null ? 'Undefined' : fmtNum(mFalse, 3);
+        document.getElementById('trap-false-formula').textContent = t.falseFormula;
+        document.getElementById('trap-error-val').textContent = err === null ? 'Undefined' : fmtNum(err, 3);
+        document.getElementById('trap-error-note').textContent = err !== null && err < 0.02 ? 'Coincidental crossing!' : 'Visible mismatch!';
+        document.getElementById('trap-explain-title').textContent = `Why Trap #${activeTrapIdx + 1} (${t.shortTitle}) Fails`;
+        document.getElementById('trap-explain-body').textContent = t.explain;
+        document.getElementById('trap-rule-pill').textContent = t.rulePill;
+
+        // 1. Original Function + Competing Tangents
+        const cCurve = setupCanvas(document.getElementById('canvas-trap-curve'));
+        const bCurve = { xMin: t.xRange[0], xMax: t.xRange[1], yMin: t.curveY[0], yMax: t.curveY[1] };
+        const g1 = drawGrid(cCurve.ctx, cCurve.w, cCurve.h, bCurve);
+
+        plotCurve(cCurve.ctx, t.h, bCurve, g1.toPx, g1.toPy, { color: '#334155', lineWidth: 2.6 });
+
+        const tanSpan = (t.xRange[1] - t.xRange[0]) * 0.28;
+        // True Tangent (Emerald)
+        cCurve.ctx.save();
+        cCurve.ctx.strokeStyle = '#059669';
+        cCurve.ctx.lineWidth = 3;
+        cCurve.ctx.beginPath();
+        cCurve.ctx.moveTo(g1.toPx(x - tanSpan), g1.toPy(y - mTrue * tanSpan));
+        cCurve.ctx.lineTo(g1.toPx(x + tanSpan), g1.toPy(y + mTrue * tanSpan));
+        cCurve.ctx.stroke();
+        cCurve.ctx.restore();
+
+        // Trap Tangent (Rose dashed)
+        if (mFalse !== null && isFinite(mFalse)) {
+          cCurve.ctx.save();
+          cCurve.ctx.strokeStyle = '#e11d48';
+          cCurve.ctx.lineWidth = 2.6;
+          cCurve.ctx.setLineDash([7, 5]);
+          cCurve.ctx.beginPath();
+          cCurve.ctx.moveTo(g1.toPx(x - tanSpan), g1.toPy(y - mFalse * tanSpan));
+          cCurve.ctx.lineTo(g1.toPx(x + tanSpan), g1.toPy(y + mFalse * tanSpan));
+          cCurve.ctx.stroke();
+          cCurve.ctx.restore();
+        }
+
+        // Point on curve
+        cCurve.ctx.beginPath();
+        cCurve.ctx.arc(g1.toPx(x), g1.toPy(y), 6, 0, Math.PI * 2);
+        cCurve.ctx.fillStyle = '#4f46e5';
+        cCurve.ctx.fill();
+        cCurve.ctx.strokeStyle = '#ffffff';
+        cCurve.ctx.lineWidth = 2;
+        cCurve.ctx.stroke();
+
+        // 2. Derivative Curves Compared
+        const cDeriv = setupCanvas(document.getElementById('canvas-trap-deriv'));
+        const bDeriv = { xMin: t.xRange[0], xMax: t.xRange[1], yMin: t.derivY[0], yMax: t.derivY[1] };
+        const g2 = drawGrid(cDeriv.ctx, cDeriv.w, cDeriv.h, bDeriv);
+
+        plotCurve(cDeriv.ctx, t.trueD, bDeriv, g2.toPx, g2.toPy, { color: '#059669', lineWidth: 2.8 });
+        plotCurve(cDeriv.ctx, t.falseD, bDeriv, g2.toPx, g2.toPy, { color: '#e11d48', lineWidth: 2.4, dashed: true });
+
+        // Vertical error bar between true & false at current x
+        const pxX = g2.toPx(x);
+        const pyTrue = g2.toPy(mTrue);
+        if (mFalse !== null && isFinite(mFalse)) {
+          const pyFalse = g2.toPy(mFalse);
+          cDeriv.ctx.save();
+          cDeriv.ctx.strokeStyle = '#d97706';
+          cDeriv.ctx.lineWidth = 3;
+          cDeriv.ctx.beginPath();
+          cDeriv.ctx.moveTo(pxX, pyTrue);
+          cDeriv.ctx.lineTo(pxX, pyFalse);
+          cDeriv.ctx.stroke();
+          cDeriv.ctx.restore();
+
+          cDeriv.ctx.beginPath();
+          cDeriv.ctx.arc(pxX, pyFalse, 5.5, 0, Math.PI * 2);
+          cDeriv.ctx.fillStyle = '#e11d48';
+          cDeriv.ctx.fill();
+          cDeriv.ctx.strokeStyle = '#ffffff';
+          cDeriv.ctx.lineWidth = 1.8;
+          cDeriv.ctx.stroke();
+        }
+
+        cDeriv.ctx.beginPath();
+        cDeriv.ctx.arc(pxX, pyTrue, 5.5, 0, Math.PI * 2);
+        cDeriv.ctx.fillStyle = '#059669';
+        cDeriv.ctx.fill();
+        cDeriv.ctx.strokeStyle = '#ffffff';
+        cDeriv.ctx.lineWidth = 1.8;
+        cDeriv.ctx.stroke();
+      }
+
+      // =========================================================================
+      // GLOBAL RENDER & RESIZE
+      // =========================================================================
+      function renderActiveTab() {
+        if (activeTab === 'limits') renderLimits();
+        else if (activeTab === 'continuity') renderContinuity();
+        else if (activeTab === 'rules') {
+          if (activeRulesSub === 'product') renderProduct();
+          else renderChain();
+        } else if (activeTab === 'traps') renderTraps();
+      }
+
+      let resizeTimer = null;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(renderActiveTab, 50);
+      });
+
+      // Initialize UI
+      buildLimitsPresets();
+      buildContPresets();
+      buildTrapSelector();
+      document.getElementById('limits-delta-slider').value = deltaToSlider(limitsDelta);
+
+      const initialTrap = TRAPS[activeTrapIdx];
+      const trapSlider = document.getElementById('trap-x-slider');
+      trapSlider.min = initialTrap.xRange[0];
+      trapSlider.max = initialTrap.xRange[1];
+      trapSlider.value = initialTrap.defaultX;
+
+      switchTab(getInitialTab(), false);
+    })();
+  </script>
+</body>
+</html>

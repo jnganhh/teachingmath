@@ -1,0 +1,2544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SpaceGeom 3D: MCV4U Lines &amp; Planes in R³ Visual Studio</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #070b14;
+      color: #e2e8f0;
+      margin: 0;
+      overflow-x: hidden;
+    }
+    .font-mono-math {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    /* Custom range sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 5px;
+      border-radius: 999px;
+      background: #1e293b;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #6366f1;
+      border: 2px solid #e0e7ff;
+      box-shadow: 0 0 8px rgba(99, 102, 241, 0.55);
+      transition: transform 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+    input[type="range"].slider-emerald::-webkit-slider-thumb {
+      background: #10b981;
+      border-color: #d1fae5;
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.55);
+    }
+    input[type="range"].slider-amber::-webkit-slider-thumb {
+      background: #f59e0b;
+      border-color: #fef3c7;
+      box-shadow: 0 0 8px rgba(245, 158, 11, 0.55);
+    }
+    input[type="range"].slider-cyan::-webkit-slider-thumb {
+      background: #06b6d4;
+      border-color: #cffafe;
+      box-shadow: 0 0 8px rgba(6, 182, 212, 0.55);
+    }
+    input[type="range"].slider-rose::-webkit-slider-thumb {
+      background: #f43f5e;
+      border-color: #ffe4e6;
+      box-shadow: 0 0 8px rgba(244, 63, 94, 0.55);
+    }
+    /* Math fraction styling */
+    .math-frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 2px;
+      line-height: 1.15;
+    }
+    .math-frac .num {
+      border-bottom: 1px solid #94a3b8;
+      padding: 0 4px 1px;
+      font-size: 0.84em;
+    }
+    .math-frac .den {
+      padding: 1px 4px 0;
+      font-size: 0.84em;
+    }
+    /* Augmented matrix brackets */
+    .aug-matrix {
+      display: inline-grid;
+      grid-template-columns: repeat(3, minmax(36px, auto)) 8px minmax(42px, auto);
+      gap: 3px 6px;
+      padding: 6px 10px;
+      border-left: 2px solid #64748b;
+      border-right: 2px solid #64748b;
+      border-radius: 6px;
+      background: rgba(15, 23, 42, 0.75);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+    }
+    .aug-bar {
+      width: 1px;
+      background: #475569;
+      margin: 0 auto;
+    }
+    /* 3D projected labels */
+    .label-3d {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      white-space: nowrap;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1px 5px;
+      border-radius: 4px;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+      user-select: none;
+      transition: opacity 0.1s linear;
+    }
+    /* Custom thin scrollbar */
+    .panel-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .panel-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .panel-scroll::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 999px;
+    }
+    .panel-scroll::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#070b14] text-slate-100">
+
+  <!-- Header & Tab Navigation -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/90 bg-slate-950/90 backdrop-blur-md">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <a href="./index.html"
+           class="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-emerald-500/40 bg-emerald-950/60 hover:bg-emerald-900/70 text-emerald-200 transition-all whitespace-nowrap shrink-0"
+           title="Back to Learning Hub">
+          ← Learning Hub
+        </a>
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 via-cyan-500 to-emerald-500 flex items-center justify-center shadow-lg shadow-indigo-500/20 shrink-0">
+          <svg class="w-4.5 h-4.5 text-white" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+            <path d="M2 17l10 5 10-5"/>
+            <path d="M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base font-bold tracking-tight text-white">SpaceGeom 3D</h1>
+            <span class="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">MCV4U · R³</span>
+          </div>
+          <p class="text-[11px] text-slate-400 hidden sm:block">Lines &amp; Planes in Three-Space Visual Studio</p>
+        </div>
+      </div>
+
+      <!-- 4 Tabs -->
+      <nav id="tab-nav" class="flex items-center gap-1 overflow-x-auto max-w-full pb-0.5 sm:pb-0" aria-label="Studio Modules">
+        <button data-tab="line3d" class="tab-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
+          <span>1. Lines in R³</span>
+        </button>
+        <button data-tab="plane3d" class="tab-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-indigo-400"></span>
+          <span>2. Plane &amp; Normal</span>
+        </button>
+        <button data-tab="line_plane" class="tab-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+          <span>3. Line–Plane Lab</span>
+        </button>
+        <button data-tab="planes" class="tab-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+          <span>4. 2- &amp; 3-Planes</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
+
+    <!-- Left: Interactive 3D Viewport -->
+    <section class="lg:col-span-7 xl:col-span-8 flex flex-col min-h-[380px] sm:min-h-[460px] lg:min-h-[calc(100vh-88px)] rounded-2xl border border-slate-800/90 bg-[#0b1120] relative overflow-hidden shadow-2xl">
+      <!-- WebGL / Fallback Canvas Mount -->
+      <div id="viewport-container" class="absolute inset-0 cursor-grab active:cursor-grabbing touch-none"></div>
+      <!-- 3D Projected Labels Overlay -->
+      <div id="labels-overlay" class="absolute inset-0 pointer-events-none overflow-hidden z-10"></div>
+
+      <!-- Top-left HUD: Active Scene Info & Legend -->
+      <div class="absolute top-3 left-3 right-3 z-20 flex flex-wrap items-start justify-between gap-2 pointer-events-none">
+        <div class="bg-slate-950/80 backdrop-blur-md border border-slate-800/90 rounded-xl px-3 py-2 pointer-events-auto max-w-md">
+          <div id="hud-title" class="text-xs font-bold text-white tracking-tight">3D Line Builder</div>
+          <div id="hud-legend" class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-300"></div>
+        </div>
+        <div id="hud-status-pill" class="bg-slate-950/85 backdrop-blur-md border border-slate-700/80 rounded-xl px-3 py-1.5 text-xs font-semibold text-cyan-300 pointer-events-auto shadow-lg">
+          Ready
+        </div>
+      </div>
+
+      <!-- Bottom Camera Controls -->
+      <div class="absolute bottom-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+        <div class="flex flex-wrap items-center gap-1 bg-slate-950/85 backdrop-blur-md border border-slate-800 rounded-xl p-1 pointer-events-auto">
+          <button data-cam="iso" class="cam-btn px-2 py-1 rounded-lg text-[11px] font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">Iso</button>
+          <button data-cam="xy" class="cam-btn px-2 py-1 rounded-lg text-[11px] font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">Top XY</button>
+          <button data-cam="xz" class="cam-btn px-2 py-1 rounded-lg text-[11px] font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">Front XZ</button>
+          <button data-cam="yz" class="cam-btn px-2 py-1 rounded-lg text-[11px] font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">Side YZ</button>
+          <div class="w-px h-4 bg-slate-700 mx-0.5"></div>
+          <button id="btn-auto-orbit" class="px-2 py-1 rounded-lg text-[11px] font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition flex items-center gap-1">
+            <span id="orbit-dot" class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
+            <span>Orbit</span>
+          </button>
+          <button id="btn-toggle-grid" class="px-2 py-1 rounded-lg text-[11px] font-medium bg-indigo-500/20 text-indigo-300 hover:bg-indigo-500/30 transition">Grid</button>
+          <button id="btn-reset-cam" class="px-2 py-1 rounded-lg text-[11px] font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">Reset</button>
+        </div>
+
+        <div class="bg-slate-950/75 backdrop-blur-sm border border-slate-800/80 rounded-lg px-2.5 py-1 text-[10px] text-slate-400 hidden sm:block">
+          Drag to orbit · Scroll / pinch to zoom · Box [-5, 5]³
+        </div>
+      </div>
+    </section>
+
+    <!-- Right: Controls & Mathematical Readout Inspector -->
+    <aside class="lg:col-span-5 xl:col-span-4 flex flex-col rounded-2xl border border-slate-800/90 bg-slate-900/75 backdrop-blur-sm overflow-hidden lg:max-h-[calc(100vh-88px)]">
+      <div id="inspector-panel" class="p-3.5 sm:p-4 overflow-y-auto panel-scroll space-y-3.5 flex-1">
+        <!-- Dynamically rendered per active tab -->
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // ============================================================
+      // 1. VECTOR & LINEAR ALGEBRA UTILITIES (Exact R³ Math)
+      // ============================================================
+      const EPS = 1e-6;
+      const BOX = 5; // Bounding cube [-5, 5]^3
+
+      const vAdd = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+      const vSub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+      const vScale = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
+      const vDot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+      const vCross = (a, b) => [
+        a[1] * b[2] - a[2] * b[1],
+        a[2] * b[0] - a[0] * b[2],
+        a[0] * b[1] - a[1] * b[0]
+      ];
+      const vLen = (a) => Math.hypot(a[0], a[1], a[2]);
+      const vNorm = (a) => {
+        const l = vLen(a);
+        return l < EPS ? [0, 0, 0] : [a[0] / l, a[1] / l, a[2] / l];
+      };
+
+      function fmt(n, digits = 2) {
+        if (!Number.isFinite(n)) return '—';
+        const r = Math.abs(n) < 1e-9 ? 0 : n;
+        if (Math.abs(r - Math.round(r)) < 1e-5) return String(Math.round(r));
+        return Number(r.toFixed(digits)).toString();
+      }
+
+      function fmtSigned(n, first = false) {
+        const val = Math.abs(n) < 1e-9 ? 0 : n;
+        if (first) return fmt(val);
+        return val >= 0 ? `+ ${fmt(val)}` : `− ${fmt(Math.abs(val))}`;
+      }
+
+      function fmtCoord(v) {
+        return `(${fmt(v[0])}, ${fmt(v[1])}, ${fmt(v[2])})`;
+      }
+
+      function fmtPlaneEq(A, B, C, D) {
+        const terms = [];
+        const vars = ['x', 'y', 'z'];
+        const coeffs = [A, B, C];
+        coeffs.forEach((c, i) => {
+          if (Math.abs(c) < EPS) return;
+          const absC = Math.abs(c);
+          const cStr = Math.abs(absC - 1) < EPS ? '' : fmt(absC);
+          if (terms.length === 0) {
+            terms.push((c < 0 ? '−' : '') + cStr + vars[i]);
+          } else {
+            terms.push((c < 0 ? ' − ' : ' + ') + cStr + vars[i]);
+          }
+        });
+        if (Math.abs(D) >= EPS || terms.length === 0) {
+          if (terms.length === 0) {
+            terms.push(fmt(D));
+          } else {
+            terms.push((D < 0 ? ' − ' : ' + ') + fmt(Math.abs(D)));
+          }
+        }
+        return terms.join('') + ' = 0';
+      }
+
+      // Clip a 3D line r(t) = p + t*m to the cube [-B, B]^3 using Liang-Barsky
+      function clipLineToBox(p, m, B = BOX) {
+        if (vLen(m) < EPS) return null;
+        let tMin = -Infinity;
+        let tMax = Infinity;
+        for (let i = 0; i < 3; i++) {
+          if (Math.abs(m[i]) < EPS) {
+            if (p[i] < -B - EPS || p[i] > B + EPS) return null;
+          } else {
+            const t1 = (-B - p[i]) / m[i];
+            const t2 = (B - p[i]) / m[i];
+            tMin = Math.max(tMin, Math.min(t1, t2));
+            tMax = Math.min(tMax, Math.max(t1, t2));
+          }
+        }
+        if (tMin > tMax) return null;
+        return {
+          tMin,
+          tMax,
+          start: vAdd(p, vScale(m, tMin)),
+          end: vAdd(p, vScale(m, tMax))
+        };
+      }
+
+      // Intersect plane Ax+By+Cz+D=0 with cube [-B, B]^3 and return ordered polygon vertices
+      function clipPlaneToBox(A, B, C, D, bound = BOX) {
+        const n = [A, B, C];
+        const nLen = vLen(n);
+        if (nLen < EPS) return null;
+
+        const corners = [
+          [-bound, -bound, -bound], [bound, -bound, -bound],
+          [bound, bound, -bound], [-bound, bound, -bound],
+          [-bound, -bound, bound], [bound, -bound, bound],
+          [bound, bound, bound], [-bound, bound, bound]
+        ];
+        const edges = [
+          [0,1],[1,2],[2,3],[3,0],
+          [4,5],[5,6],[6,7],[7,4],
+          [0,4],[1,5],[2,6],[3,7]
+        ];
+        const pts = [];
+        for (const [i, j] of edges) {
+          const p0 = corners[i];
+          const p1 = corners[j];
+          const f0 = vDot(n, p0) + D;
+          const f1 = vDot(n, p1) + D;
+          if (Math.abs(f0) < EPS && Math.abs(f1) < EPS) {
+            pts.push(p0, p1);
+          } else if (Math.abs(f0) < EPS) {
+            pts.push(p0);
+          } else if (Math.abs(f1) < EPS) {
+            pts.push(p1);
+          } else if ((f0 < 0 && f1 > 0) || (f0 > 0 && f1 < 0)) {
+            const t = -f0 / (f1 - f0);
+            pts.push(vAdd(p0, vScale(vSub(p1, p0), t)));
+          }
+        }
+
+        // Deduplicate points
+        const unique = [];
+        for (const pt of pts) {
+          if (!unique.some(u => vLen(vSub(u, pt)) < 1e-4)) {
+            unique.push(pt);
+          }
+        }
+        if (unique.length < 3) return null;
+
+        // Compute centroid and orthonormal basis (u, v) on the plane
+        const centroid = unique.reduce((acc, p) => vAdd(acc, p), [0, 0, 0]).map(c => c / unique.length);
+        const nHat = vNorm(n);
+        const ref = Math.abs(nHat[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0];
+        const u = vNorm(vCross(ref, nHat));
+        const v = vCross(nHat, u);
+
+        // Sort cyclically around centroid
+        unique.sort((a, b) => {
+          const da = vSub(a, centroid);
+          const db = vSub(b, centroid);
+          return Math.atan2(vDot(da, v), vDot(da, u)) - Math.atan2(vDot(db, v), vDot(db, u));
+        });
+
+        return { vertices: unique, centroid, nHat, u, v };
+      }
+
+      // Classify two 3D lines L1: p1 + t*m1, L2: p2 + s*m2
+      function analyzeTwoLines(p1, m1, p2, m2) {
+        const l1 = vLen(m1);
+        const l2 = vLen(m2);
+        if (l1 < EPS || l2 < EPS) {
+          return { type: 'degenerate', label: 'Invalid Zero Direction Vector', color: 'rose' };
+        }
+        const cross = vCross(m1, m2);
+        const crossLen = vLen(cross);
+        const diff = vSub(p2, p1);
+
+        if (crossLen < 1e-4) {
+          // Parallel or coincident
+          const distVec = vCross(diff, m1);
+          const dist = vLen(distVec) / l1;
+          // Foot of perpendicular from p2 onto L1
+          const tFoot = vDot(diff, m1) / (l1 * l1);
+          const footOnL1 = vAdd(p1, vScale(m1, tFoot));
+          if (dist < 1e-4) {
+            return {
+              type: 'coincident',
+              label: 'Coincident Lines',
+              subtitle: 'Parallel & share every point (infinite intersections)',
+              color: 'emerald',
+              parallel: true,
+              coplanar: true,
+              triple: 0,
+              distance: 0
+            };
+          }
+          return {
+            type: 'parallel',
+            label: 'Parallel & Distinct',
+            subtitle: 'Same direction, never intersect (constant separation)',
+            color: 'amber',
+            parallel: true,
+            coplanar: true,
+            triple: 0,
+            distance: dist,
+            closestA: footOnL1,
+            closestB: p2
+          };
+        }
+
+        // Non-parallel: solve closest points via 2x2 normal equations
+        // Minimize ||(p1 + t m1) - (p2 + s m2)||^2
+        const a = vDot(m1, m1);
+        const b = vDot(m1, m2);
+        const c = vDot(m2, m2);
+        const d = vDot(m1, vSub(p1, p2));
+        const e = vDot(m2, vSub(p1, p2));
+        const denom = a * c - b * b;
+        const t = (b * e - c * d) / denom;
+        const s = (a * e - b * d) / denom;
+        const closestA = vAdd(p1, vScale(m1, t));
+        const closestB = vAdd(p2, vScale(m2, s));
+        const dist = vLen(vSub(closestA, closestB));
+        const triple = vDot(diff, cross);
+
+        if (dist < 1e-4) {
+          return {
+            type: 'intersecting',
+            label: 'Intersecting at a Point',
+            subtitle: 'Non-parallel & coplanar — unique common point',
+            color: 'cyan',
+            parallel: false,
+            coplanar: true,
+            triple: 0,
+            distance: 0,
+            t,
+            s,
+            point: closestA
+          };
+        }
+
+        return {
+          type: 'skew',
+          label: 'Skew Lines',
+          subtitle: 'Not parallel & never intersect (non-coplanar in R³)',
+          color: 'rose',
+          parallel: false,
+          coplanar: false,
+          triple,
+          distance: dist,
+          t,
+          s,
+          closestA,
+          closestB
+        };
+      }
+
+      // Compute pairwise intersection line of two planes A1x+B1y+C1z+D1=0 and A2x+B2y+C2z+D2=0
+      function intersectTwoPlanes(pl1, pl2) {
+        const n1 = [pl1.A, pl1.B, pl1.C];
+        const n2 = [pl2.A, pl2.B, pl2.C];
+        const dir = vCross(n1, n2);
+        const dLen2 = vDot(dir, dir);
+        if (dLen2 < 1e-6) return null; // parallel or coincident
+        // Point closest to origin on intersection line:
+        // p0 = (( -D1 * n2 + D2 * n1 ) x dir ) / |dir|^2 ... standard formula:
+        // Solve n1.p = -D1, n2.p = -D2, dir.p = 0
+        const c1 = -pl1.D;
+        const c2 = -pl2.D;
+        const n1n1 = vDot(n1, n1);
+        const n2n2 = vDot(n2, n2);
+        const n1n2 = vDot(n1, n2);
+        const det = n1n1 * n2n2 - n1n2 * n1n2;
+        if (Math.abs(det) < EPS) return null;
+        const a = (c1 * n2n2 - c2 * n1n2) / det;
+        const b = (c2 * n1n1 - c1 * n1n2) / det;
+        const p0 = vAdd(vScale(n1, a), vScale(n2, b));
+        return { p0, dir: vNorm(dir) };
+      }
+
+      // Exact RREF for 3x4 augmented matrix [A | b] where Ax + By + Cz = -D
+      function computeRREF(rows) {
+        const M = rows.map(r => r.slice());
+        const numRows = M.length;
+        const numCols = 4;
+        let lead = 0;
+        for (let r = 0; r < numRows; r++) {
+          if (lead >= 3) break;
+          let i = r;
+          while (Math.abs(M[i][lead]) < 1e-7) {
+            i++;
+            if (i === numRows) {
+              i = r;
+              lead++;
+              if (lead === 3) break;
+            }
+          }
+          if (lead === 3) break;
+          if (i !== r) {
+            const tmp = M[i];
+            M[i] = M[r];
+            M[r] = tmp;
+          }
+          const lv = M[r][lead];
+          for (let j = 0; j < numCols; j++) M[r][j] /= lv;
+          for (let k = 0; k < numRows; k++) {
+            if (k !== r) {
+              const factor = M[k][lead];
+              for (let j = 0; j < numCols; j++) M[k][j] -= factor * M[r][j];
+            }
+          }
+          lead++;
+        }
+        // Clean near-zeros
+        for (let r = 0; r < numRows; r++) {
+          for (let c = 0; c < numCols; c++) {
+            if (Math.abs(M[r][c]) < 1e-6) M[r][c] = 0;
+          }
+        }
+        // Compute ranks & consistency
+        let rankA = 0;
+        let rankAb = 0;
+        let inconsistentRow = -1;
+        for (let r = 0; r < numRows; r++) {
+          const nzA = Math.abs(M[r][0]) > 1e-5 || Math.abs(M[r][1]) > 1e-5 || Math.abs(M[r][2]) > 1e-5;
+          const nzB = Math.abs(M[r][3]) > 1e-5;
+          if (nzA) rankA++;
+          if (nzA || nzB) rankAb++;
+          if (!nzA && nzB && inconsistentRow === -1) inconsistentRow = r;
+        }
+        return {
+          matrix: M,
+          rankA,
+          rankAb,
+          consistent: rankA === rankAb,
+          inconsistentRow
+        };
+      }
+
+      // ============================================================
+      // 2. APPLICATION STATE & PRESETS
+      // ============================================================
+      const VALID_TABS = ['line3d', 'plane3d', 'line_plane', 'planes'];
+
+      const TWO_LINE_PRESETS = {
+        intersecting: {
+          name: 'Intersecting at a Point',
+          p1: [-1, 0, 0], m1: [2, 2, 1],
+          p2: [3, 1, -1], m2: [-2, 1, 2]
+        },
+        parallel: {
+          name: 'Parallel & Distinct',
+          p1: [-1, -1, 0], m1: [2, 1, 1],
+          p2: [1, 1, 2], m2: [4, 2, 2]
+        },
+        coincident: {
+          name: 'Coincident',
+          p1: [-1, 0, 1], m1: [2, 1, -1],
+          p2: [1, 1, 0], m2: [-2, -1, 1]
+        },
+        skew: {
+          name: 'Skew Lines',
+          p1: [-2, -1, -1], m1: [2, 1, 1],
+          p2: [1, -2, 2], m2: [-1, 2, 1]
+        }
+      };
+
+      const PLANE_PRESETS = {
+        oblique: { name: 'Oblique Plane', A: 2, B: 1.5, C: 2, D: -4 },
+        origin: { name: 'Through Origin', A: 1, B: -2, C: 1.5, D: 0 },
+        zparallel: { name: 'Parallel to z-axis', A: 2, B: 2, C: 0, D: -4 },
+        horizontal: { name: 'Horizontal (z = 2)', A: 0, B: 0, C: 1, D: -2 }
+      };
+
+      const LINE_PLANE_PRESETS = {
+        pierce: {
+          name: 'Pierces Plane (1 Pt)',
+          A: 1, B: 2, C: 1, D: -4,
+          r0: [0, 0, -1], m: [1, 1, 2]
+        },
+        parallel: {
+          name: 'Parallel & Distinct',
+          A: 1, B: 2, C: 1, D: -2,
+          r0: [0, 1, 2], m: [2, -1, 0]
+        },
+        inside: {
+          name: 'Line Inside Plane',
+          A: 1, B: 2, C: 1, D: -2,
+          r0: [0, 1, 0], m: [2, -1, 0]
+        }
+      };
+
+      const THREE_PLANE_PRESETS = {
+        point: {
+          name: '1. Single Point',
+          shortLabel: 'Single Point of Intersection',
+          badge: 'Consistent · Unique Solution',
+          planes: [
+            { A: 1, B: 1, C: 1, D: -3 },
+            { A: 1, B: -1, C: 0, D: 0 },
+            { A: 0, B: 1, C: -1, D: 0 }
+          ],
+          note: 'Normals are non-coplanar (triple product ≠ 0), so the 3 planes meet at a single unique point.'
+        },
+        line: {
+          name: '2. Common Line',
+          shortLabel: 'Common Line (Sheaf / Book Pages)',
+          badge: 'Consistent · ∞ Solutions (1 Param)',
+          planes: [
+            { A: 1, B: 1, C: -1, D: 0 },
+            { A: 1, B: -1, C: 1, D: 0 },
+            { A: 2, B: 1, C: -1, D: 0 }
+          ],
+          note: 'No two normals are parallel, yet all 3 normals are coplanar (triple product = 0) and the equations are consistent—forming a sheaf of planes along one shared line.'
+        },
+        prism: {
+          name: '3. Triangular Prism',
+          shortLabel: 'Triangular Prism (Pairwise Lines)',
+          badge: 'Inconsistent · No Common Point',
+          planes: [
+            { A: 1, B: 1, C: 0, D: -1.5 },
+            { A: 1, B: -1, C: 0, D: -1.5 },
+            { A: 1, B: 0, C: 0, D: 1.5 }
+          ],
+          note: 'No two normals are parallel, yet all 3 normals are coplanar (triple product = 0). Each pair intersects in a parallel line, forming a hollow triangular prism with NO common point!'
+        },
+        two_parallel: {
+          name: '4. 2 Parallel + 1 Cut',
+          shortLabel: 'Two Parallel + One Cutting Plane',
+          badge: 'Inconsistent · No Solution',
+          planes: [
+            { A: 1, B: 1, C: 1, D: -2.5 },
+            { A: 1, B: 1, C: 1, D: 2.5 },
+            { A: 1, B: -1, C: 0, D: 0 }
+          ],
+          note: 'π₁ ∥ π₂ (distinct parallel planes) while π₃ slices through both along two parallel lines. Because π₁ and π₂ never meet, there is no common solution.'
+        },
+        three_parallel: {
+          name: '5. Three Parallel',
+          shortLabel: 'Three Parallel Distinct Planes',
+          badge: 'Inconsistent · No Solution',
+          planes: [
+            { A: 1, B: 1, C: 1, D: -3.5 },
+            { A: 1, B: 1, C: 1, D: 0 },
+            { A: 1, B: 1, C: 1, D: 3.5 }
+          ],
+          note: 'All three normal vectors are scalar multiples (n₁ ∥ n₂ ∥ n₃) with distinct constant terms, giving three parallel planes with zero intersections.'
+        }
+      };
+
+      const state = {
+        activeTab: 'line3d',
+        showGrid: true,
+        autoOrbit: false,
+
+        // Tab 1: line3d
+        line3d: {
+          mode: 'single', // 'single' | 'compare'
+          r0: [1, -1, 0.5],
+          m: [2, 1.5, 1],
+          t: 1.0,
+          animating: false,
+          comparePreset: 'skew',
+          p1: [...TWO_LINE_PRESETS.skew.p1],
+          m1: [...TWO_LINE_PRESETS.skew.m1],
+          p2: [...TWO_LINE_PRESETS.skew.p2],
+          m2: [...TWO_LINE_PRESETS.skew.m2]
+        },
+
+        // Tab 2: plane3d
+        plane3d: {
+          A: 2, B: 1.5, C: 2, D: -4,
+          showTestPoint: true,
+          Q: [2.5, 2, 3],
+          showIntercepts: true
+        },
+
+        // Tab 3: line_plane
+        line_plane: {
+          preset: 'pierce',
+          A: 1, B: 2, C: 1, D: -4,
+          r0: [0, 0, -1],
+          m: [1, 1, 2]
+        },
+
+        // Tab 4: planes
+        planes: {
+          preset: 'prism',
+          visible: [true, true, true],
+          showNormals: true,
+          showPairwiseLines: true,
+          d3Offset: 0
+        }
+      };
+
+      // Read ?tab= parameter on load
+      function getInitialTab() {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const t = params.get('tab');
+          if (t && VALID_TABS.includes(t)) return t;
+          const h = (window.location.hash || '').replace(/^#\/?/, '');
+          if (h && VALID_TABS.includes(h)) return h;
+        } catch (e) { /* ignore */ }
+        return 'line3d';
+      }
+
+      // ============================================================
+      // 3. THREE.JS 3D ENGINE (Right-Handed Z-Up Mathematical Space)
+      // ============================================================
+      const viewportEl = document.getElementById('viewport-container');
+      const labelsOverlay = document.getElementById('labels-overlay');
+
+      let renderer = null;
+      let scene = null;
+      let camera = null;
+      let sceneGroup = null;
+      let gridGroup = null;
+      let useFallback2D = false;
+      let fallbackCanvas = null;
+      let fallbackCtx = null;
+
+      // Orbit camera spherical state (Z-up: theta = azimuth in XY from +X, phi = elevation from XY)
+      const camState = {
+        theta: 0.72,
+        phi: 0.44,
+        radius: 15.5,
+        targetTheta: 0.72,
+        targetPhi: 0.44,
+        targetRadius: 15.5,
+        isDragging: false,
+        lastX: 0,
+        lastY: 0,
+        pinchDist: 0
+      };
+
+      // Active 3D labels to project each frame: { pos: [x,y,z], text, bg, color }
+      let activeLabels = [];
+      let labelNodes = [];
+
+      function init3D() {
+        try {
+          scene = new THREE.Scene();
+          scene.background = new THREE.Color(0x0b1120);
+
+          const w = viewportEl.clientWidth || 720;
+          const h = viewportEl.clientHeight || 500;
+          camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 200);
+          camera.up.set(0, 0, 1);
+
+          renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          renderer.setSize(w, h);
+          renderer.sortObjects = true;
+          viewportEl.innerHTML = '';
+          viewportEl.appendChild(renderer.domElement);
+
+          // Lighting
+          const amb = new THREE.AmbientLight(0xffffff, 0.75);
+          scene.add(amb);
+          const dir1 = new THREE.DirectionalLight(0xe0e7ff, 0.65);
+          dir1.position.set(10, 12, 16);
+          scene.add(dir1);
+          const dir2 = new THREE.DirectionalLight(0x94a3b8, 0.35);
+          dir2.position.set(-10, -8, -6);
+          scene.add(dir2);
+
+          // Static Axes & Bounding Grid Group
+          gridGroup = new THREE.Group();
+          buildAxesAndBox(gridGroup);
+          scene.add(gridGroup);
+
+          // Dynamic Geometry Group
+          sceneGroup = new THREE.Group();
+          scene.add(sceneGroup);
+        } catch (err) {
+          useFallback2D = true;
+          fallbackCanvas = document.createElement('canvas');
+          fallbackCanvas.style.width = '100%';
+          fallbackCanvas.style.height = '100%';
+          viewportEl.innerHTML = '';
+          viewportEl.appendChild(fallbackCanvas);
+          fallbackCtx = fallbackCanvas.getContext('2d');
+        }
+
+        setupCameraControls();
+        resizeViewport();
+        if (typeof ResizeObserver !== 'undefined') {
+          new ResizeObserver(resizeViewport).observe(viewportEl);
+        } else {
+          window.addEventListener('resize', resizeViewport);
+        }
+      }
+
+      function buildAxesAndBox(group) {
+        // Subtle bounding cube wireframe [-5, 5]^3
+        const boxGeo = new THREE.BoxGeometry(BOX * 2, BOX * 2, BOX * 2);
+        const edgesGeo = new THREE.EdgesGeometry(boxGeo);
+        const boxMat = new THREE.LineBasicMaterial({ color: 0x1e293b, transparent: true, opacity: 0.85 });
+        group.add(new THREE.LineSegments(edgesGeo, boxMat));
+
+        // XY floor grid at z = 0
+        const gridPts = [];
+        for (let i = -BOX; i <= BOX; i++) {
+          if (i === 0) continue;
+          gridPts.push(i, -BOX, 0, i, BOX, 0);
+          gridPts.push(-BOX, i, 0, BOX, i, 0);
+        }
+        const gGeo = new THREE.BufferGeometry();
+        gGeo.setAttribute('position', new THREE.Float32BufferAttribute(gridPts, 3));
+        const gMat = new THREE.LineBasicMaterial({ color: 0x1e293b, transparent: true, opacity: 0.55 });
+        group.add(new THREE.LineSegments(gGeo, gMat));
+
+        // Coordinate Axes (X = red-rose, Y = emerald, Z = sky-blue)
+        const addAxis = (dir, color) => {
+          const pts = [
+            new THREE.Vector3(-dir[0] * BOX, -dir[1] * BOX, -dir[2] * BOX),
+            new THREE.Vector3(dir[0] * BOX, dir[1] * BOX, dir[2] * BOX)
+          ];
+          const geo = new THREE.BufferGeometry().setFromPoints(pts);
+          const mat = new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.85 });
+          group.add(new THREE.Line(geo, mat));
+
+          // Small arrowhead cone at positive end
+          const coneGeo = new THREE.ConeGeometry(0.12, 0.36, 12);
+          const coneMat = new THREE.MeshBasicMaterial({ color });
+          const cone = new THREE.Mesh(coneGeo, coneMat);
+          cone.position.set(dir[0] * BOX, dir[1] * BOX, dir[2] * BOX);
+          const q = new THREE.Quaternion().setFromUnitVectors(
+            new THREE.Vector3(0, 1, 0),
+            new THREE.Vector3(dir[0], dir[1], dir[2])
+          );
+          cone.quaternion.copy(q);
+          group.add(cone);
+        };
+
+        addAxis([1, 0, 0], 0xf43f5e); // +X
+        addAxis([0, 1, 0], 0x10b981); // +Y
+        addAxis([0, 0, 1], 0x38bdf8); // +Z
+
+        // Origin dot
+        const oGeo = new THREE.SphereGeometry(0.09, 12, 12);
+        const oMat = new THREE.MeshBasicMaterial({ color: 0x94a3b8 });
+        group.add(new THREE.Mesh(oGeo, oMat));
+      }
+
+      // Helper 3D primitives
+      function addCylinderSegment(group, p1, p2, radius, color, opacity = 1) {
+        const a = new THREE.Vector3(...p1);
+        const b = new THREE.Vector3(...p2);
+        const diff = new THREE.Vector3().subVectors(b, a);
+        const len = diff.length();
+        if (len < 1e-5) return;
+        const geo = new THREE.CylinderGeometry(radius, radius, len, 14, 1);
+        const mat = new THREE.MeshPhongMaterial({
+          color,
+          emissive: color,
+          emissiveIntensity: 0.35,
+          transparent: opacity < 1,
+          opacity
+        });
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.position.copy(a).addScaledVector(diff, 0.5);
+        mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), diff.clone().normalize());
+        group.add(mesh);
+      }
+
+      function addDashedSegment(group, p1, p2, color, dashSize = 0.2, gapSize = 0.14) {
+        const geo = new THREE.BufferGeometry().setFromPoints([
+          new THREE.Vector3(...p1),
+          new THREE.Vector3(...p2)
+        ]);
+        const mat = new THREE.LineDashedMaterial({ color, dashSize, gapSize, transparent: true, opacity: 0.92 });
+        const line = new THREE.Line(geo, mat);
+        line.computeLineDistances();
+        group.add(line);
+      }
+
+      function addVectorArrow(group, origin, vec, color, radius = 0.055, headLen = 0.34, headRad = 0.14) {
+        const len = vLen(vec);
+        if (len < 1e-4) return;
+        const dir = vNorm(vec);
+        const shaftLen = Math.max(0.01, len - headLen);
+        const shaftEnd = vAdd(origin, vScale(dir, shaftLen));
+        addCylinderSegment(group, origin, shaftEnd, radius, color);
+
+        const coneGeo = new THREE.ConeGeometry(headRad, Math.min(headLen, len), 16);
+        const coneMat = new THREE.MeshPhongMaterial({ color, emissive: color, emissiveIntensity: 0.4 });
+        const cone = new THREE.Mesh(coneGeo, coneMat);
+        const coneCenter = vAdd(origin, vScale(dir, shaftLen + Math.min(headLen, len) * 0.5));
+        cone.position.set(...coneCenter);
+        cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(...dir));
+        group.add(cone);
+      }
+
+      function addPointSphere(group, pos, radius, color, halo = false) {
+        const geo = new THREE.SphereGeometry(radius, 20, 20);
+        const mat = new THREE.MeshPhongMaterial({ color, emissive: color, emissiveIntensity: 0.45 });
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.position.set(...pos);
+        group.add(mesh);
+
+        if (halo) {
+          const hGeo = new THREE.SphereGeometry(radius * 1.75, 16, 16);
+          const hMat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.24, depthWrite: false });
+          const hMesh = new THREE.Mesh(hGeo, hMat);
+          hMesh.position.set(...pos);
+          group.add(hMesh);
+        }
+      }
+
+      function addRightAngleMarker(group, vertex, dir1, dir2, size = 0.32, color = 0xf8fafc) {
+        const u = vNorm(dir1);
+        const v = vNorm(dir2);
+        if (vLen(u) < EPS || vLen(v) < EPS) return;
+        const p1 = vAdd(vertex, vScale(u, size));
+        const p2 = vAdd(p1, vScale(v, size));
+        const p3 = vAdd(vertex, vScale(v, size));
+        const geo = new THREE.BufferGeometry().setFromPoints([
+          new THREE.Vector3(...p1),
+          new THREE.Vector3(...p2),
+          new THREE.Vector3(...p3)
+        ]);
+        const mat = new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.9 });
+        group.add(new THREE.Line(geo, mat));
+      }
+
+      // Draw a translucent clipped plane patch with border and internal grid lines
+      function addPlanePatch(group, A, B, C, D, colorHex, opacity = 0.34, showInternalGrid = true) {
+        const clipped = clipPlaneToBox(A, B, C, D, BOX);
+        if (!clipped) return null;
+        const { vertices, centroid, u, v } = clipped;
+
+        // Fan triangulation
+        const positions = [];
+        for (let i = 1; i < vertices.length - 1; i++) {
+          positions.push(...vertices[0], ...vertices[i], ...vertices[i + 1]);
+        }
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+        geo.computeVertexNormals();
+
+        const mat = new THREE.MeshPhongMaterial({
+          color: colorHex,
+          emissive: colorHex,
+          emissiveIntensity: 0.14,
+          transparent: true,
+          opacity,
+          side: THREE.DoubleSide,
+          depthWrite: false
+        });
+        const mesh = new THREE.Mesh(geo, mat);
+        group.add(mesh);
+
+        // Crisp border outline
+        const borderPts = vertices.map(pt => new THREE.Vector3(...pt));
+        borderPts.push(new THREE.Vector3(...vertices[0]));
+        const bGeo = new THREE.BufferGeometry().setFromPoints(borderPts);
+        const bMat = new THREE.LineBasicMaterial({ color: colorHex, transparent: true, opacity: 0.9 });
+        group.add(new THREE.Line(bGeo, bMat));
+
+        // Internal clipped grid lines on the plane
+        if (showInternalGrid) {
+          // Project polygon to 2D (u, v) around centroid
+          const poly2D = vertices.map(pt => {
+            const d = vSub(pt, centroid);
+            return [vDot(d, u), vDot(d, v)];
+          });
+          const minU = Math.min(...poly2D.map(p => p[0]));
+          const maxU = Math.max(...poly2D.map(p => p[0]));
+          const minV = Math.min(...poly2D.map(p => p[1]));
+          const maxV = Math.max(...poly2D.map(p => p[1]));
+
+          const gridCoords = [];
+          const step = 1.25;
+
+          // Clip constant-u and constant-v lines against convex polygon poly2D
+          const clipIsoLine = (isU, val) => {
+            const hits = [];
+            for (let i = 0; i < poly2D.length; i++) {
+              const a = poly2D[i];
+              const b = poly2D[(i + 1) % poly2D.length];
+              const va = isU ? a[0] : a[1];
+              const vb = isU ? b[0] : b[1];
+              if ((va <= val && vb >= val) || (vb <= val && va >= val)) {
+                if (Math.abs(vb - va) < EPS) continue;
+                const t = (val - va) / (vb - va);
+                const other = isU ? a[1] + t * (b[1] - a[1]) : a[0] + t * (b[0] - a[0]);
+                hits.push(isU ? [val, other] : [other, val]);
+              }
+            }
+            if (hits.length >= 2) {
+              const pA = vAdd(centroid, vAdd(vScale(u, hits[0][0]), vScale(v, hits[0][1])));
+              const pB = vAdd(centroid, vAdd(vScale(u, hits[1][0]), vScale(v, hits[1][1])));
+              gridCoords.push(...pA, ...pB);
+            }
+          };
+
+          for (let g = Math.ceil(minU / step) * step; g < maxU; g += step) clipIsoLine(true, g);
+          for (let g = Math.ceil(minV / step) * step; g < maxV; g += step) clipIsoLine(false, g);
+
+          if (gridCoords.length > 0) {
+            const igGeo = new THREE.BufferGeometry();
+            igGeo.setAttribute('position', new THREE.Float32BufferAttribute(gridCoords, 3));
+            const igMat = new THREE.LineBasicMaterial({ color: colorHex, transparent: true, opacity: 0.35 });
+            group.add(new THREE.LineSegments(igGeo, igMat));
+          }
+        }
+
+        return clipped;
+      }
+
+      function clearGroup(group) {
+        if (!group) return;
+        while (group.children.length > 0) {
+          const obj = group.children[0];
+          group.remove(obj);
+          if (obj.geometry) obj.geometry.dispose();
+          if (obj.material) {
+            if (Array.isArray(obj.material)) obj.material.forEach(m => m.dispose());
+            else obj.material.dispose();
+          }
+        }
+      }
+
+      // ============================================================
+      // 4. CAMERA ORBIT & INTERACTION
+      // ============================================================
+      function setupCameraControls() {
+        viewportEl.addEventListener('pointerdown', (e) => {
+          camState.isDragging = true;
+          camState.lastX = e.clientX;
+          camState.lastY = e.clientY;
+          if (state.autoOrbit) {
+            state.autoOrbit = false;
+            syncOrbitButton();
+          }
+          try { viewportEl.setPointerCapture(e.pointerId); } catch (_) {}
+        });
+
+        viewportEl.addEventListener('pointermove', (e) => {
+          if (!camState.isDragging) return;
+          const dx = e.clientX - camState.lastX;
+          const dy = e.clientY - camState.lastY;
+          camState.lastX = e.clientX;
+          camState.lastY = e.clientY;
+          camState.targetTheta -= dx * 0.0085;
+          camState.targetPhi = Math.max(-1.48, Math.min(1.48, camState.targetPhi + dy * 0.0085));
+        });
+
+        const endDrag = () => { camState.isDragging = false; };
+        viewportEl.addEventListener('pointerup', endDrag);
+        viewportEl.addEventListener('pointercancel', endDrag);
+
+        viewportEl.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          camState.targetRadius = Math.max(7, Math.min(28, camState.targetRadius + e.deltaY * 0.012));
+        }, { passive: false });
+
+        // Camera preset buttons
+        document.querySelectorAll('.cam-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const view = btn.dataset.cam;
+            state.autoOrbit = false;
+            syncOrbitButton();
+            if (view === 'iso') { camState.targetTheta = 0.72; camState.targetPhi = 0.44; camState.targetRadius = 15.5; }
+            if (view === 'xy') { camState.targetTheta = 0.001; camState.targetPhi = 1.48; camState.targetRadius = 15.5; }
+            if (view === 'xz') { camState.targetTheta = -Math.PI / 2; camState.targetPhi = 0.02; camState.targetRadius = 15.5; }
+            if (view === 'yz') { camState.targetTheta = 0.001; camState.targetPhi = 0.02; camState.targetRadius = 15.5; }
+          });
+        });
+
+        document.getElementById('btn-reset-cam').addEventListener('click', () => {
+          camState.targetTheta = 0.72;
+          camState.targetPhi = 0.44;
+          camState.targetRadius = 15.5;
+          state.autoOrbit = false;
+          syncOrbitButton();
+        });
+
+        document.getElementById('btn-auto-orbit').addEventListener('click', () => {
+          state.autoOrbit = !state.autoOrbit;
+          syncOrbitButton();
+        });
+
+        document.getElementById('btn-toggle-grid').addEventListener('click', () => {
+          state.showGrid = !state.showGrid;
+          if (gridGroup) gridGroup.visible = state.showGrid;
+          const btn = document.getElementById('btn-toggle-grid');
+          btn.className = state.showGrid
+            ? 'px-2 py-1 rounded-lg text-[11px] font-medium bg-indigo-500/20 text-indigo-300 hover:bg-indigo-500/30 transition'
+            : 'px-2 py-1 rounded-lg text-[11px] font-medium text-slate-400 hover:bg-slate-800 hover:text-white transition';
+        });
+      }
+
+      function syncOrbitButton() {
+        const dot = document.getElementById('orbit-dot');
+        const btn = document.getElementById('btn-auto-orbit');
+        if (state.autoOrbit) {
+          dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse';
+          btn.classList.add('bg-emerald-500/15', 'text-emerald-300');
+        } else {
+          dot.className = 'w-1.5 h-1.5 rounded-full bg-slate-500';
+          btn.classList.remove('bg-emerald-500/15', 'text-emerald-300');
+        }
+      }
+
+      function resizeViewport() {
+        const w = viewportEl.clientWidth || 640;
+        const h = viewportEl.clientHeight || 440;
+        if (!useFallback2D && renderer && camera) {
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+          renderer.setSize(w, h);
+        } else if (fallbackCanvas) {
+          fallbackCanvas.width = w;
+          fallbackCanvas.height = h;
+        }
+      }
+
+      // Sync projected HTML labels
+      function updateLabelsDOM() {
+        const w = viewportEl.clientWidth;
+        const h = viewportEl.clientHeight;
+        while (labelNodes.length < activeLabels.length) {
+          const el = document.createElement('div');
+          el.className = 'label-3d';
+          labelsOverlay.appendChild(el);
+          labelNodes.push(el);
+        }
+        for (let i = 0; i < labelNodes.length; i++) {
+          const el = labelNodes[i];
+          if (i >= activeLabels.length) {
+            el.style.display = 'none';
+            continue;
+          }
+          const lbl = activeLabels[i];
+          const proj = projectPointToScreen(lbl.pos, w, h);
+          if (!proj || proj.behind) {
+            el.style.display = 'none';
+            continue;
+          }
+          el.style.display = 'block';
+          el.style.left = proj.x + 'px';
+          el.style.top = proj.y + 'px';
+          el.style.color = lbl.color || '#f8fafc';
+          el.style.background = lbl.bg || 'rgba(15, 23, 42, 0.78)';
+          el.style.border = lbl.border || '1px solid rgba(148,163,184,0.28)';
+          el.textContent = lbl.text;
+        }
+      }
+
+      function projectPointToScreen(pos, w, h) {
+        if (!useFallback2D && camera) {
+          const v = new THREE.Vector3(pos[0], pos[1], pos[2]);
+          v.project(camera);
+          if (v.z > 1) return { behind: true };
+          return {
+            x: (v.x * 0.5 + 0.5) * w,
+            y: (-v.y * 0.5 + 0.5) * h,
+            behind: false
+          };
+        }
+        // Fallback 2D perspective projection
+        const cx = camState.radius * Math.cos(camState.phi) * Math.cos(camState.theta);
+        const cy = camState.radius * Math.cos(camState.phi) * Math.sin(camState.theta);
+        const cz = camState.radius * Math.sin(camState.phi);
+        const camPos = [cx, cy, cz];
+        const fwd = vNorm(vScale(camPos, -1));
+        const right = vNorm(vCross(fwd, [0, 0, 1]));
+        const up = vCross(right, fwd);
+        const rel = vSub(pos, camPos);
+        const z = vDot(rel, fwd);
+        if (z < 0.2) return { behind: true };
+        const scale = (Math.min(w, h) * 0.95) / z;
+        return {
+          x: w / 2 + vDot(rel, right) * scale,
+          y: h / 2 - vDot(rel, up) * scale,
+          behind: false
+        };
+      }
+
+      // ============================================================
+      // 5. SCENE BUILDERS FOR EACH TAB
+      // ============================================================
+      function rebuildScene() {
+        activeLabels = [
+          { pos: [BOX + 0.45, 0, 0], text: '+X', color: '#fb7185', bg: 'transparent', border: 'none' },
+          { pos: [0, BOX + 0.45, 0], text: '+Y', color: '#34d399', bg: 'transparent', border: 'none' },
+          { pos: [0, 0, BOX + 0.45], text: '+Z', color: '#38bdf8', bg: 'transparent', border: 'none' }
+        ];
+
+        if (!useFallback2D && sceneGroup) {
+          clearGroup(sceneGroup);
+          if (state.activeTab === 'line3d') buildLine3DScene();
+          else if (state.activeTab === 'plane3d') buildPlane3DScene();
+          else if (state.activeTab === 'line_plane') buildLinePlaneScene();
+          else if (state.activeTab === 'planes') buildPlanesScene();
+        }
+        updateHUD();
+      }
+
+      function buildLine3DScene() {
+        const s = state.line3d;
+        if (s.mode === 'single') {
+          const clip = clipLineToBox(s.r0, s.m);
+          if (clip) {
+            addCylinderSegment(sceneGroup, clip.start, clip.end, 0.045, 0x6366f1);
+          }
+          // Position vector from origin to r0
+          addDashedSegment(sceneGroup, [0, 0, 0], s.r0, 0xf59e0b, 0.18, 0.12);
+          addPointSphere(sceneGroup, s.r0, 0.16, 0xf59e0b, true);
+          activeLabels.push({ pos: vAdd(s.r0, [0, 0, 0.85]), text: `r₀ ${fmtCoord(s.r0)}`, color: '#fcd34d' });
+
+          // Direction vector m from r0
+          if (vLen(s.m) > EPS) {
+            addVectorArrow(sceneGroup, s.r0, s.m, 0x10b981, 0.055, 0.34, 0.14);
+            const mTip = vAdd(s.r0, vScale(s.m, 1.12));
+            activeLabels.push({ pos: vAdd(mTip, [0, 0, 0.42]), text: `m = ${fmtCoord(s.m)}`, color: '#6ee7b7' });
+
+            // Moving point P(t)
+            const pt = vAdd(s.r0, vScale(s.m, s.t));
+            addDashedSegment(sceneGroup, [0, 0, 0], pt, 0x38bdf8, 0.16, 0.14);
+            addPointSphere(sceneGroup, pt, 0.19, 0x22d3ee, true);
+            activeLabels.push({
+              pos: vAdd(pt, [0, 0, -0.72]),
+              text: `P(t=${fmt(s.t)}) ${fmtCoord(pt)}`,
+              color: '#67e8f9',
+              border: '1px solid rgba(34,211,238,0.5)'
+            });
+          }
+        } else {
+          // Compare two lines
+          const clip1 = clipLineToBox(s.p1, s.m1);
+          const clip2 = clipLineToBox(s.p2, s.m2);
+          if (clip1) addCylinderSegment(sceneGroup, clip1.start, clip1.end, 0.05, 0x6366f1);
+          if (clip2) addCylinderSegment(sceneGroup, clip2.start, clip2.end, 0.045, 0xf59e0b);
+
+          addPointSphere(sceneGroup, s.p1, 0.13, 0x818cf8);
+          addVectorArrow(sceneGroup, s.p1, vScale(vNorm(s.m1), Math.min(2, vLen(s.m1))), 0x818cf8, 0.05, 0.3, 0.13);
+          activeLabels.push({ pos: vAdd(s.p1, [0, 0, 0.38]), text: 'L₁', color: '#a5b4fc' });
+
+          addPointSphere(sceneGroup, s.p2, 0.13, 0xfbbf24);
+          addVectorArrow(sceneGroup, s.p2, vScale(vNorm(s.m2), Math.min(2, vLen(s.m2))), 0xf59e0b, 0.05, 0.3, 0.13);
+          activeLabels.push({ pos: vAdd(s.p2, [0, 0, 0.38]), text: 'L₂', color: '#fcd34d' });
+
+          const res = analyzeTwoLines(s.p1, s.m1, s.p2, s.m2);
+          if (res.type === 'intersecting' && res.point) {
+            addPointSphere(sceneGroup, res.point, 0.22, 0x22d3ee, true);
+            activeLabels.push({
+              pos: vAdd(res.point, [0, 0, 0.5]),
+              text: `Intersection ${fmtCoord(res.point)}`,
+              color: '#67e8f9',
+              border: '1px solid rgba(34,211,238,0.6)'
+            });
+          } else if ((res.type === 'skew' || res.type === 'parallel') && res.closestA && res.closestB) {
+            // Draw glowing shortest perpendicular distance segment
+            addCylinderSegment(sceneGroup, res.closestA, res.closestB, 0.06, 0xf43f5e);
+            addPointSphere(sceneGroup, res.closestA, 0.15, 0xf43f5e, true);
+            addPointSphere(sceneGroup, res.closestB, 0.15, 0xf43f5e, true);
+            const perpDir = vSub(res.closestB, res.closestA);
+            addRightAngleMarker(sceneGroup, res.closestA, s.m1, perpDir, 0.35, 0xfda4af);
+            addRightAngleMarker(sceneGroup, res.closestB, s.m2, vScale(perpDir, -1), 0.35, 0xfda4af);
+            const mid = vScale(vAdd(res.closestA, res.closestB), 0.5);
+            activeLabels.push({
+              pos: vAdd(mid, [0, 0, 0.38]),
+              text: `Shortest d = ${fmt(res.distance)}`,
+              color: '#fda4af',
+              border: '1px solid rgba(244,63,94,0.6)'
+            });
+          }
+        }
+      }
+
+      function buildPlane3DScene() {
+        const s = state.plane3d;
+        const n = [s.A, s.B, s.C];
+        const nLen = vLen(n);
+        if (nLen < EPS) return;
+
+        const patch = addPlanePatch(sceneGroup, s.A, s.B, s.C, s.D, 0x6366f1, 0.36, true);
+        if (patch) {
+          // Normal vector sticking straight out from plane centroid
+          const displayNormal = vScale(vNorm(n), Math.min(3.0, Math.max(1.6, nLen * 0.65)));
+          addPointSphere(sceneGroup, patch.centroid, 0.11, 0xe0e7ff);
+          addVectorArrow(sceneGroup, patch.centroid, displayNormal, 0xf43f5e, 0.065, 0.36, 0.15);
+          addRightAngleMarker(sceneGroup, patch.centroid, patch.u, displayNormal, 0.36, 0xfda4af);
+          activeLabels.push({
+            pos: vAdd(patch.centroid, vScale(displayNormal, 1.12)),
+            text: `n = ${fmtCoord(n)}`,
+            color: '#fda4af',
+            border: '1px solid rgba(244,63,94,0.55)'
+          });
+        }
+
+        // Intercept markers
+        if (s.showIntercepts) {
+          const ints = [
+            { axis: 'x', val: Math.abs(s.A) > EPS ? -s.D / s.A : null, pos: (v) => [v, 0, 0], color: 0xf43f5e, txt: '#fda4af' },
+            { axis: 'y', val: Math.abs(s.B) > EPS ? -s.D / s.B : null, pos: (v) => [0, v, 0], color: 0x10b981, txt: '#6ee7b7' },
+            { axis: 'z', val: Math.abs(s.C) > EPS ? -s.D / s.C : null, pos: (v) => [0, 0, v], color: 0x38bdf8, txt: '#7dd3fc' }
+          ];
+          for (const it of ints) {
+            if (it.val !== null && Math.abs(it.val) <= BOX + 0.01) {
+              const p = it.pos(it.val);
+              addPointSphere(sceneGroup, p, 0.15, it.color, true);
+              activeLabels.push({
+                pos: vAdd(p, [0, 0, 0.36]),
+                text: `${it.axis}-int (${fmt(it.val)})`,
+                color: it.txt
+              });
+            }
+          }
+        }
+
+        // Test Point Q and perpendicular distance
+        if (s.showTestPoint) {
+          const valQ = vDot(n, s.Q) + s.D;
+          const tFoot = -valQ / (nLen * nLen);
+          const foot = vAdd(s.Q, vScale(n, tFoot));
+          const dist = Math.abs(valQ) / nLen;
+
+          addPointSphere(sceneGroup, s.Q, 0.18, 0xf59e0b, true);
+          activeLabels.push({
+            pos: vAdd(s.Q, [0, 0, 0.42]),
+            text: `Q ${fmtCoord(s.Q)}`,
+            color: '#fcd34d',
+            border: '1px solid rgba(245,158,11,0.55)'
+          });
+
+          if (dist > 1e-3) {
+            addPointSphere(sceneGroup, foot, 0.13, 0x22d3ee);
+            addDashedSegment(sceneGroup, s.Q, foot, 0xf59e0b, 0.18, 0.12);
+            if (patch) addRightAngleMarker(sceneGroup, foot, patch.u, vSub(s.Q, foot), 0.32, 0xfde68a);
+            const mid = vScale(vAdd(s.Q, foot), 0.5);
+            activeLabels.push({
+              pos: vAdd(mid, [0.2, 0.2, 0.15]),
+              text: `d = ${fmt(dist)}`,
+              color: '#fde68a'
+            });
+          } else {
+            activeLabels.push({
+              pos: vAdd(s.Q, [0, 0, -0.4]),
+              text: 'Q lies on π (d = 0)',
+              color: '#6ee7b7'
+            });
+          }
+        }
+      }
+
+      function buildLinePlaneScene() {
+        const s = state.line_plane;
+        const n = [s.A, s.B, s.C];
+        const nLen = vLen(n);
+
+        // Plane
+        let patch = null;
+        if (nLen > EPS) {
+          patch = addPlanePatch(sceneGroup, s.A, s.B, s.C, s.D, 0x6366f1, 0.34, true);
+          if (patch) {
+            const dn = vScale(vNorm(n), 2.1);
+            addVectorArrow(sceneGroup, patch.centroid, dn, 0xf43f5e, 0.055, 0.32, 0.13);
+            addRightAngleMarker(sceneGroup, patch.centroid, patch.u, dn, 0.32, 0xfda4af);
+            activeLabels.push({
+              pos: vAdd(patch.centroid, vScale(dn, 1.15)),
+              text: `n = ${fmtCoord(n)}`,
+              color: '#fda4af'
+            });
+          }
+        }
+
+        // Line
+        const clip = clipLineToBox(s.r0, s.m);
+        if (clip) {
+          addCylinderSegment(sceneGroup, clip.start, clip.end, 0.05, 0x10b981);
+        }
+        addPointSphere(sceneGroup, s.r0, 0.14, 0x34d399);
+        if (vLen(s.m) > EPS) {
+          addVectorArrow(sceneGroup, s.r0, vScale(vNorm(s.m), Math.min(2.0, vLen(s.m))), 0x34d399, 0.05, 0.3, 0.13);
+        }
+        activeLabels.push({ pos: vAdd(s.r0, [0, 0, 0.38]), text: `r₀ ${fmtCoord(s.r0)}`, color: '#6ee7b7' });
+
+        // Intersection calculation
+        if (nLen > EPS && vLen(s.m) > EPS) {
+          const denom = vDot(s.m, n);
+          const num = vDot(n, s.r0) + s.D;
+          if (Math.abs(denom) > EPS) {
+            const tStar = -num / denom;
+            const pInt = vAdd(s.r0, vScale(s.m, tStar));
+            addPointSphere(sceneGroup, pInt, 0.22, 0xfacc15, true);
+            activeLabels.push({
+              pos: vAdd(pInt, [0, 0, 0.48]),
+              text: `Pierces at ${fmtCoord(pInt)} (t=${fmt(tStar)})`,
+              color: '#fef08a',
+              border: '1px solid rgba(250,204,21,0.65)'
+            });
+          } else if (Math.abs(num) > EPS) {
+            // Parallel & distinct: show perpendicular drop from r0 to plane
+            const foot = vAdd(s.r0, vScale(n, -num / (nLen * nLen)));
+            const dist = Math.abs(num) / nLen;
+            addDashedSegment(sceneGroup, s.r0, foot, 0xf59e0b, 0.18, 0.12);
+            addPointSphere(sceneGroup, foot, 0.12, 0xf59e0b);
+            const mid = vScale(vAdd(s.r0, foot), 0.5);
+            activeLabels.push({
+              pos: vAdd(mid, [0.25, 0, 0.15]),
+              text: `Parallel gap d = ${fmt(dist)}`,
+              color: '#fcd34d'
+            });
+          } else {
+            // Lies inside plane
+            activeLabels.push({
+              pos: vAdd(s.r0, [0, 0, -0.42]),
+              text: 'Line lies inside π (∞ solutions)',
+              color: '#6ee7b7',
+              border: '1px solid rgba(16,185,129,0.55)'
+            });
+          }
+        }
+      }
+
+      function getActiveThreePlanes() {
+        const preset = THREE_PLANE_PRESETS[state.planes.preset];
+        return preset.planes.map((pl, idx) => ({
+          A: pl.A,
+          B: pl.B,
+          C: pl.C,
+          D: idx === 2 ? pl.D + state.planes.d3Offset : pl.D
+        }));
+      }
+
+      function buildPlanesScene() {
+        const s = state.planes;
+        const pls = getActiveThreePlanes();
+        const colors = [0x6366f1, 0x10b981, 0xf59e0b]; // Indigo, Emerald, Amber
+        const textColors = ['#a5b4fc', '#6ee7b7', '#fcd34d'];
+        const names = ['π₁', 'π₂', 'π₃'];
+
+        const patches = pls.map((pl, idx) => {
+          if (!s.visible[idx]) return null;
+          const p = addPlanePatch(sceneGroup, pl.A, pl.B, pl.C, pl.D, colors[idx], 0.30, true);
+          if (p && s.showNormals) {
+            const n = [pl.A, pl.B, pl.C];
+            const dn = vScale(vNorm(n), 1.8);
+            addVectorArrow(sceneGroup, p.centroid, dn, colors[idx], 0.05, 0.28, 0.12);
+            activeLabels.push({
+              pos: vAdd(p.centroid, vScale(dn, 1.15)),
+              text: `n${idx + 1} (${names[idx]})`,
+              color: textColors[idx]
+            });
+          }
+          return p;
+        });
+
+        // Pairwise intersection lines
+        const pairs = [[0, 1], [1, 2], [0, 2]];
+        const rref = computeRREF(pls.map(p => [p.A, p.B, p.C, -p.D]));
+        const isCommonLine = rref.consistent && rref.rankA === 2;
+
+        if (s.showPairwiseLines) {
+          for (const [i, j] of pairs) {
+            if (!s.visible[i] || !s.visible[j]) continue;
+            const inter = intersectTwoPlanes(pls[i], pls[j]);
+            if (!inter) continue;
+            const clip = clipLineToBox(inter.p0, inter.dir);
+            if (!clip) continue;
+            if (isCommonLine) {
+              addCylinderSegment(sceneGroup, clip.start, clip.end, 0.065, 0x38bdf8);
+            } else {
+              addDashedSegment(sceneGroup, clip.start, clip.end, 0xf8fafc, 0.22, 0.14);
+            }
+          }
+        }
+
+        // Highlight unique intersection point if rankA === 3
+        if (rref.consistent && rref.rankA === 3) {
+          const pt = [rref.matrix[0][3], rref.matrix[1][3], rref.matrix[2][3]];
+          addPointSphere(sceneGroup, pt, 0.24, 0xfef08a, true);
+          activeLabels.push({
+            pos: vAdd(pt, [0, 0, 0.52]),
+            text: `Unique Point ${fmtCoord(pt)}`,
+            color: '#fef08a',
+            border: '1px solid rgba(250,204,21,0.7)'
+          });
+        } else if (isCommonLine && s.visible[0] && s.visible[1] && s.visible[2]) {
+          const inter = intersectTwoPlanes(pls[0], pls[1]) || intersectTwoPlanes(pls[0], pls[2]);
+          if (inter) {
+            activeLabels.push({
+              pos: vAdd(inter.p0, [0, 0, 0.55]),
+              text: 'Common Line of Intersection',
+              color: '#7dd3fc',
+              border: '1px solid rgba(56,189,248,0.6)'
+            });
+          }
+        }
+      }
+
+      // ============================================================
+      // 6. FALLBACK 2D CANVAS RENDERER (If WebGL unavailable)
+      // ============================================================
+      function renderFallback2D() {
+        if (!fallbackCtx || !fallbackCanvas) return;
+        const w = fallbackCanvas.width;
+        const h = fallbackCanvas.height;
+        const ctx = fallbackCtx;
+        ctx.fillStyle = '#0b1120';
+        ctx.fillRect(0, 0, w, h);
+
+        const drawSeg = (a, b, color, width = 1.5) => {
+          const pa = projectPointToScreen(a, w, h);
+          const pb = projectPointToScreen(b, w, h);
+          if (pa.behind || pb.behind) return;
+          ctx.strokeStyle = color;
+          ctx.lineWidth = width;
+          ctx.beginPath();
+          ctx.moveTo(pa.x, pa.y);
+          ctx.lineTo(pb.x, pb.y);
+          ctx.stroke();
+        };
+
+        // Axes
+        drawSeg([-BOX, 0, 0], [BOX, 0, 0], '#f43f5e', 2);
+        drawSeg([0, -BOX, 0], [0, BOX, 0], '#10b981', 2);
+        drawSeg([0, 0, -BOX], [0, 0, BOX], '#38bdf8', 2);
+
+        if (state.activeTab === 'line3d') {
+          const s = state.line3d;
+          if (s.mode === 'single') {
+            const c = clipLineToBox(s.r0, s.m);
+            if (c) drawSeg(c.start, c.end, '#6366f1', 3);
+          } else {
+            const c1 = clipLineToBox(s.p1, s.m1);
+            const c2 = clipLineToBox(s.p2, s.m2);
+            if (c1) drawSeg(c1.start, c1.end, '#6366f1', 3);
+            if (c2) drawSeg(c2.start, c2.end, '#f59e0b', 3);
+          }
+        } else if (state.activeTab === 'plane3d') {
+          const s = state.plane3d;
+          const p = clipPlaneToBox(s.A, s.B, s.C, s.D, BOX);
+          if (p) {
+            ctx.fillStyle = 'rgba(99, 102, 241, 0.35)';
+            ctx.strokeStyle = '#818cf8';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            p.vertices.forEach((v, idx) => {
+              const pr = projectPointToScreen(v, w, h);
+              if (idx === 0) ctx.moveTo(pr.x, pr.y);
+              else ctx.lineTo(pr.x, pr.y);
+            });
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          }
+        }
+      }
+
+      // ============================================================
+      // 7. HUD & INSPECTOR UI RENDERING
+      // ============================================================
+      function updateHUD() {
+        const titleEl = document.getElementById('hud-title');
+        const legendEl = document.getElementById('hud-legend');
+        const statusEl = document.getElementById('hud-status-pill');
+
+        const dot = (hex, txt) => `<span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background:${hex}"></span>${txt}</span>`;
+
+        if (state.activeTab === 'line3d') {
+          const s = state.line3d;
+          if (s.mode === 'single') {
+            titleEl.textContent = '3D Line Builder: r = r₀ + t·m';
+            legendEl.innerHTML = [
+              dot('#6366f1', 'Line r(t)'),
+              dot('#f59e0b', 'Base r₀'),
+              dot('#10b981', 'Direction m'),
+              dot('#22d3ee', 'Point P(t)')
+            ].join('');
+            const pt = vAdd(s.r0, vScale(s.m, s.t));
+            statusEl.textContent = `t = ${fmt(s.t)} → P ${fmtCoord(pt)}`;
+            statusEl.className = 'bg-slate-950/85 backdrop-blur-md border border-cyan-500/40 rounded-xl px-3 py-1.5 text-xs font-semibold text-cyan-300 pointer-events-auto shadow-lg';
+          } else {
+            titleEl.textContent = 'Two-Line Relationship Classifier in R³';
+            const res = analyzeTwoLines(s.p1, s.m1, s.p2, s.m2);
+            legendEl.innerHTML = [
+              dot('#6366f1', 'Line L₁'),
+              dot('#f59e0b', 'Line L₂'),
+              res.type === 'intersecting' ? dot('#22d3ee', 'Intersection') : dot('#f43f5e', 'Shortest Gap d')
+            ].join('');
+            statusEl.textContent = res.label;
+            const colorMap = {
+              cyan: 'border-cyan-500/40 text-cyan-300',
+              amber: 'border-amber-500/40 text-amber-300',
+              emerald: 'border-emerald-500/40 text-emerald-300',
+              rose: 'border-rose-500/40 text-rose-300'
+            };
+            statusEl.className = `bg-slate-950/85 backdrop-blur-md border rounded-xl px-3 py-1.5 text-xs font-semibold pointer-events-auto shadow-lg ${colorMap[res.color] || 'border-slate-700 text-slate-200'}`;
+          }
+        } else if (state.activeTab === 'plane3d') {
+          const s = state.plane3d;
+          titleEl.textContent = 'Plane Builder & Normal Vector Explorer';
+          legendEl.innerHTML = [
+            dot('#6366f1', 'Plane π'),
+            dot('#f43f5e', 'Normal n = (A,B,C)'),
+            dot('#f59e0b', 'Test Point Q')
+          ].join('');
+          statusEl.textContent = fmtPlaneEq(s.A, s.B, s.C, s.D);
+          statusEl.className = 'bg-slate-950/85 backdrop-blur-md border border-indigo-500/40 rounded-xl px-3 py-1.5 text-xs font-mono-math font-semibold text-indigo-300 pointer-events-auto shadow-lg';
+        } else if (state.activeTab === 'line_plane') {
+          const s = state.line_plane;
+          titleEl.textContent = 'Line–Plane Intersection Lab';
+          legendEl.innerHTML = [
+            dot('#6366f1', 'Plane π'),
+            dot('#f43f5e', 'Normal n'),
+            dot('#10b981', 'Line L'),
+            dot('#facc15', 'Piercing Pt')
+          ].join('');
+          const n = [s.A, s.B, s.C];
+          const denom = vDot(s.m, n);
+          const num = vDot(n, s.r0) + s.D;
+          if (Math.abs(denom) > EPS) {
+            statusEl.textContent = `Pierces at 1 Point (t = ${fmt(-num / denom)})`;
+            statusEl.className = 'bg-slate-950/85 backdrop-blur-md border border-amber-400/45 rounded-xl px-3 py-1.5 text-xs font-semibold text-amber-300 pointer-events-auto shadow-lg';
+          } else if (Math.abs(num) > EPS) {
+            statusEl.textContent = 'Parallel & Distinct (No Solution)';
+            statusEl.className = 'bg-slate-950/85 backdrop-blur-md border border-rose-500/45 rounded-xl px-3 py-1.5 text-xs font-semibold text-rose-300 pointer-events-auto shadow-lg';
+          } else {
+            statusEl.textContent = 'Line Lies Inside Plane (∞ Solutions)';
+            statusEl.className = 'bg-slate-950/85 backdrop-blur-md border border-emerald-500/45 rounded-xl px-3 py-1.5 text-xs font-semibold text-emerald-300 pointer-events-auto shadow-lg';
+          }
+        } else if (state.activeTab === 'planes') {
+          const pls = getActiveThreePlanes();
+          const rref = computeRREF(pls.map(p => [p.A, p.B, p.C, -p.D]));
+          titleEl.textContent = '2- & 3-Plane Intersection Classifier';
+          legendEl.innerHTML = [
+            dot('#6366f1', 'π₁ Indigo'),
+            dot('#10b981', 'π₂ Emerald'),
+            dot('#f59e0b', 'π₃ Amber')
+          ].join('');
+          let txt = 'Inconsistent · No Common Point';
+          let cls = 'border-rose-500/45 text-rose-300';
+          if (rref.consistent && rref.rankA === 3) {
+            txt = 'Consistent · Unique Point';
+            cls = 'border-emerald-500/45 text-emerald-300';
+          } else if (rref.consistent && rref.rankA === 2) {
+            txt = 'Consistent · Common Line (∞)';
+            cls = 'border-cyan-500/45 text-cyan-300';
+          } else if (rref.consistent && rref.rankA === 1) {
+            txt = 'Consistent · Coincident Plane (∞)';
+            cls = 'border-indigo-500/45 text-indigo-300';
+          }
+          statusEl.textContent = txt;
+          statusEl.className = `bg-slate-950/85 backdrop-blur-md border rounded-xl px-3 py-1.5 text-xs font-semibold pointer-events-auto shadow-lg ${cls}`;
+        }
+      }
+
+      // Reusable slider HTML builder
+      function sliderRow(id, label, value, min, max, step, colorClass = '') {
+        return `
+          <div class="flex items-center gap-2">
+            <label for="${id}" class="w-10 text-[11px] font-mono-math text-slate-300 shrink-0">${label}</label>
+            <input id="${id}" type="range" min="${min}" max="${max}" step="${step}" value="${value}" class="flex-1 ${colorClass}" />
+            <span id="${id}-val" class="w-10 text-right text-[11px] font-mono-math font-semibold text-white shrink-0">${fmt(value)}</span>
+          </div>
+        `;
+      }
+
+      function buildSymmetricHTML(r0, m) {
+        const vars = ['x', 'y', 'z'];
+        const fracs = [];
+        const fixed = [];
+        for (let i = 0; i < 3; i++) {
+          if (Math.abs(m[i]) > EPS) {
+            const num = Math.abs(r0[i]) < EPS
+              ? vars[i]
+              : `${vars[i]} ${r0[i] > 0 ? '−' : '+'} ${fmt(Math.abs(r0[i]))}`;
+            fracs.push(`<span class="math-frac"><span class="num">${num}</span><span class="den">${fmt(m[i])}</span></span>`);
+          } else {
+            fixed.push(`${vars[i]} = ${fmt(r0[i])}`);
+          }
+        }
+        if (fracs.length === 0) return `<span class="text-rose-400">Undefined (m = 0)</span>`;
+        const main = fracs.join(' <span class="text-slate-400">=</span> ');
+        return fixed.length > 0
+          ? `${main}<span class="text-slate-400">,&nbsp; </span>${fixed.join(', ')}`
+          : main;
+      }
+
+      function renderInspector() {
+        const panel = document.getElementById('inspector-panel');
+        if (state.activeTab === 'line3d') renderLine3DPanel(panel);
+        else if (state.activeTab === 'plane3d') renderPlane3DPanel(panel);
+        else if (state.activeTab === 'line_plane') renderLinePlanePanel(panel);
+        else if (state.activeTab === 'planes') renderPlanesPanel(panel);
+      }
+
+      // ---------- TAB 1 PANEL: line3d ----------
+      function renderLine3DPanel(panel) {
+        const s = state.line3d;
+        const isSingle = s.mode === 'single';
+
+        panel.innerHTML = `
+          <!-- Mode Toggle -->
+          <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-950/80 rounded-xl border border-slate-800">
+            <button id="mode-single" class="py-1.5 px-2.5 rounded-lg text-xs font-semibold transition ${isSingle ? 'bg-indigo-600 text-white shadow' : 'text-slate-400 hover:text-white'}">
+              Single Line Builder
+            </button>
+            <button id="mode-compare" class="py-1.5 px-2.5 rounded-lg text-xs font-semibold transition ${!isSingle ? 'bg-indigo-600 text-white shadow' : 'text-slate-400 hover:text-white'}">
+              Compare Two Lines
+            </button>
+          </div>
+
+          <div id="line3d-body" class="space-y-3.5"></div>
+        `;
+
+        document.getElementById('mode-single').addEventListener('click', () => {
+          s.mode = 'single';
+          renderInspector();
+          rebuildScene();
+        });
+        document.getElementById('mode-compare').addEventListener('click', () => {
+          s.mode = 'compare';
+          s.animating = false;
+          renderInspector();
+          rebuildScene();
+        });
+
+        const body = document.getElementById('line3d-body');
+        if (isSingle) {
+          const pt = vAdd(s.r0, vScale(s.m, s.t));
+          const zeroM = vLen(s.m) < EPS;
+          body.innerHTML = `
+            <!-- Parameter t Live Slider -->
+            <div class="p-3 rounded-xl bg-cyan-950/30 border border-cyan-500/30 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-cyan-300">Parameter t → Point P(t)</span>
+                <button id="btn-anim-t" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold ${s.animating ? 'bg-rose-500/25 text-rose-300 border border-rose-500/40' : 'bg-cyan-500/20 text-cyan-200 border border-cyan-500/40'} hover:opacity-90 transition">
+                  ${s.animating ? '⏸ Pause' : '▶ Animate t'}
+                </button>
+              </div>
+              ${sliderRow('sl-t', 't', s.t, -3, 3, 0.1, 'slider-cyan')}
+              <div class="text-[11px] font-mono-math text-cyan-200 bg-slate-950/60 rounded-lg px-2.5 py-1.5 flex items-center justify-between">
+                <span>P(${fmt(s.t)}) =</span>
+                <span id="pt-readout" class="font-bold text-white">${fmtCoord(pt)}</span>
+              </div>
+            </div>
+
+            <!-- Base Point r0 & Direction m Sliders -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
+              <div class="p-3 rounded-xl bg-slate-950/60 border border-slate-800 space-y-1.5">
+                <div class="text-xs font-bold tracking-tight text-amber-300">Base Point r₀ = (x₀, y₀, z₀)</div>
+                ${sliderRow('sl-x0', 'x₀', s.r0[0], -4, 4, 0.5, 'slider-amber')}
+                ${sliderRow('sl-y0', 'y₀', s.r0[1], -4, 4, 0.5, 'slider-amber')}
+                ${sliderRow('sl-z0', 'z₀', s.r0[2], -4, 4, 0.5, 'slider-amber')}
+              </div>
+
+              <div class="p-3 rounded-xl bg-slate-950/60 border border-slate-800 space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold tracking-tight text-emerald-300">Direction Vector m = (a, b, c)</span>
+                  ${zeroM ? '<span class="text-[10px] text-rose-400 font-semibold">m ≠ 0 required</span>' : ''}
+                </div>
+                ${sliderRow('sl-a', 'a', s.m[0], -4, 4, 0.5, 'slider-emerald')}
+                ${sliderRow('sl-b', 'b', s.m[1], -4, 4, 0.5, 'slider-emerald')}
+                ${sliderRow('sl-c', 'c', s.m[2], -4, 4, 0.5, 'slider-emerald')}
+              </div>
+            </div>
+
+            <!-- 3 Simultaneous Equation Forms -->
+            <div class="p-3 rounded-xl bg-slate-950/80 border border-indigo-500/30 space-y-2.5">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-300">Simultaneous Line Equations</div>
+
+              <div class="space-y-1">
+                <div class="text-[10px] uppercase tracking-wider text-slate-400">Vector Equation</div>
+                <div id="eq-vector" class="font-mono-math text-xs text-white bg-slate-900/90 px-2.5 py-2 rounded-lg border border-slate-800">
+                  r = ${fmtCoord(s.r0)} + t${fmtCoord(s.m)},&nbsp; t ∈ ℝ
+                </div>
+              </div>
+
+              <div class="space-y-1">
+                <div class="text-[10px] uppercase tracking-wider text-slate-400">Parametric Equations</div>
+                <div id="eq-param" class="font-mono-math text-xs text-slate-100 bg-slate-900/90 px-2.5 py-2 rounded-lg border border-slate-800 grid grid-cols-3 gap-1.5">
+                  <div>x = ${fmt(s.r0[0])} ${fmtSigned(s.m[0])}t</div>
+                  <div>y = ${fmt(s.r0[1])} ${fmtSigned(s.m[1])}t</div>
+                  <div>z = ${fmt(s.r0[2])} ${fmtSigned(s.m[2])}t</div>
+                </div>
+              </div>
+
+              <div class="space-y-1">
+                <div class="text-[10px] uppercase tracking-wider text-slate-400">Symmetric Equations</div>
+                <div id="eq-sym" class="font-mono-math text-xs text-slate-100 bg-slate-900/90 px-2.5 py-2.5 rounded-lg border border-slate-800 overflow-x-auto">
+                  ${buildSymmetricHTML(s.r0, s.m)}
+                </div>
+              </div>
+            </div>
+          `;
+
+          const bind = (id, setter) => {
+            const el = document.getElementById(id);
+            el.addEventListener('input', () => {
+              const val = parseFloat(el.value);
+              setter(val);
+              document.getElementById(id + '-val').textContent = fmt(val);
+              updateSingleLineReadouts();
+              rebuildScene();
+            });
+          };
+          bind('sl-t', v => { s.t = v; s.animating = false; });
+          bind('sl-x0', v => { s.r0[0] = v; });
+          bind('sl-y0', v => { s.r0[1] = v; });
+          bind('sl-z0', v => { s.r0[2] = v; });
+          bind('sl-a', v => { s.m[0] = v; });
+          bind('sl-b', v => { s.m[1] = v; });
+          bind('sl-c', v => { s.m[2] = v; });
+
+          document.getElementById('btn-anim-t').addEventListener('click', () => {
+            s.animating = !s.animating;
+            renderInspector();
+          });
+        } else {
+          // Compare Two Lines mode
+          const res = analyzeTwoLines(s.p1, s.m1, s.p2, s.m2);
+          const badgeStyle = {
+            cyan: 'bg-cyan-500/15 border-cyan-500/40 text-cyan-200',
+            amber: 'bg-amber-500/15 border-amber-500/40 text-amber-200',
+            emerald: 'bg-emerald-500/15 border-emerald-500/40 text-emerald-200',
+            rose: 'bg-rose-500/15 border-rose-500/40 text-rose-200'
+          }[res.color] || 'bg-slate-800 border-slate-700 text-slate-200';
+
+          body.innerHTML = `
+            <!-- 4 Clickable Presets -->
+            <div class="space-y-1.5">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">4 MCV4U Two-Line Presets</div>
+              <div class="grid grid-cols-2 gap-1.5">
+                ${Object.entries(TWO_LINE_PRESETS).map(([key, p]) => `
+                  <button data-preset="${key}" class="preset-2line px-2.5 py-2 rounded-xl text-left text-xs font-semibold border transition ${s.comparePreset === key ? 'bg-indigo-600/25 border-indigo-400 text-white' : 'bg-slate-950/60 border-slate-800 text-slate-300 hover:border-slate-600'}">
+                    ${p.name}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Live Classification Card -->
+            <div id="two-line-verdict" class="p-3 rounded-xl border ${badgeStyle} space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <div class="text-sm font-bold">${res.label}</div>
+                <span class="text-[10px] font-mono-math px-2 py-0.5 rounded bg-slate-950/60">
+                  ${res.type === 'skew' ? 'Orbit to see gap!' : res.type.toUpperCase()}
+                </span>
+              </div>
+              <p class="text-[11px] opacity-90 leading-relaxed">${res.subtitle || ''}</p>
+              <div class="grid grid-cols-2 gap-1.5 pt-1 text-[11px] font-mono-math">
+                <div class="bg-slate-950/60 rounded-lg px-2 py-1.5">
+                  <div class="text-[10px] text-slate-400">m₁ ∥ m₂?</div>
+                  <div class="font-semibold text-white">${res.parallel ? 'Yes (m₁×m₂ = 0)' : 'No (m₁×m₂ ≠ 0)'}</div>
+                </div>
+                <div class="bg-slate-950/60 rounded-lg px-2 py-1.5">
+                  <div class="text-[10px] text-slate-400">${res.type === 'intersecting' ? 'Intersection Pt' : 'Shortest Distance d'}</div>
+                  <div class="font-semibold text-white">${res.type === 'intersecting' ? fmtCoord(res.point) : fmt(res.distance, 3)}</div>
+                </div>
+              </div>
+              ${res.type === 'skew' ? `
+                <div class="text-[11px] bg-slate-950/65 rounded-lg p-2 font-mono-math text-rose-200 space-y-0.5">
+                  <div>|(p₂−p₁)·(m₁×m₂)| = ${fmt(Math.abs(res.triple))} ≠ 0</div>
+                  <div>Closest A∈L₁: ${fmtCoord(res.closestA)}</div>
+                  <div>Closest B∈L₂: ${fmtCoord(res.closestB)}</div>
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- Editable Line 1 & Line 2 -->
+            <div class="p-3 rounded-xl bg-slate-950/60 border border-indigo-500/25 space-y-1.5">
+              <div id="l1-eq-label" class="text-[11px] font-bold text-indigo-300 font-mono-math">L₁: r = ${fmtCoord(s.p1)} + t${fmtCoord(s.m1)}</div>
+              ${sliderRow('l1-pz', 'p₁z', s.p1[2], -3, 3, 0.5)}
+              ${sliderRow('l1-mx', 'm₁x', s.m1[0], -4, 4, 0.5)}
+            </div>
+            <div class="p-3 rounded-xl bg-slate-950/60 border border-amber-500/25 space-y-1.5">
+              <div id="l2-eq-label" class="text-[11px] font-bold text-amber-300 font-mono-math">L₂: r = ${fmtCoord(s.p2)} + s${fmtCoord(s.m2)}</div>
+              ${sliderRow('l2-pz', 'p₂z', s.p2[2], -3, 3, 0.5, 'slider-amber')}
+              ${sliderRow('l2-mx', 'm₂x', s.m2[0], -4, 4, 0.5, 'slider-amber')}
+            </div>
+          `;
+
+          body.querySelectorAll('.preset-2line').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const key = btn.dataset.preset;
+              const p = TWO_LINE_PRESETS[key];
+              s.comparePreset = key;
+              s.p1 = [...p.p1];
+              s.m1 = [...p.m1];
+              s.p2 = [...p.p2];
+              s.m2 = [...p.m2];
+              renderInspector();
+              rebuildScene();
+            });
+          });
+
+          const bindCompare = (id, setter) => {
+            const el = document.getElementById(id);
+            el.addEventListener('input', () => {
+              const val = parseFloat(el.value);
+              setter(val);
+              s.comparePreset = 'custom';
+              const valEl = document.getElementById(id + '-val');
+              if (valEl) valEl.textContent = fmt(val);
+              const l1Eq = document.getElementById('l1-eq-label');
+              if (l1Eq) l1Eq.textContent = `L₁: r = ${fmtCoord(s.p1)} + t${fmtCoord(s.m1)}`;
+              const l2Eq = document.getElementById('l2-eq-label');
+              if (l2Eq) l2Eq.textContent = `L₂: r = ${fmtCoord(s.p2)} + s${fmtCoord(s.m2)}`;
+              const r2 = analyzeTwoLines(s.p1, s.m1, s.p2, s.m2);
+              const vBox = document.getElementById('two-line-verdict');
+              if (vBox) {
+                const bs = {
+                  cyan: 'bg-cyan-500/15 border-cyan-500/40 text-cyan-200',
+                  amber: 'bg-amber-500/15 border-amber-500/40 text-amber-200',
+                  emerald: 'bg-emerald-500/15 border-emerald-500/40 text-emerald-200',
+                  rose: 'bg-rose-500/15 border-rose-500/40 text-rose-200'
+                }[r2.color] || 'bg-slate-800 border-slate-700 text-slate-200';
+                vBox.className = `p-3 rounded-xl border ${bs} space-y-2`;
+                vBox.innerHTML = `
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="text-sm font-bold">${r2.label}</div>
+                    <span class="text-[10px] font-mono-math px-2 py-0.5 rounded bg-slate-950/60">${r2.type === 'skew' ? 'Orbit to see gap!' : r2.type.toUpperCase()}</span>
+                  </div>
+                  <p class="text-[11px] opacity-90 leading-relaxed">${r2.subtitle || ''}</p>
+                  <div class="grid grid-cols-2 gap-1.5 pt-1 text-[11px] font-mono-math">
+                    <div class="bg-slate-950/60 rounded-lg px-2 py-1.5">
+                      <div class="text-[10px] text-slate-400">m₁ ∥ m₂?</div>
+                      <div class="font-semibold text-white">${r2.parallel ? 'Yes (m₁×m₂ = 0)' : 'No (m₁×m₂ ≠ 0)'}</div>
+                    </div>
+                    <div class="bg-slate-950/60 rounded-lg px-2 py-1.5">
+                      <div class="text-[10px] text-slate-400">${r2.type === 'intersecting' ? 'Intersection Pt' : 'Shortest Distance d'}</div>
+                      <div class="font-semibold text-white">${r2.type === 'intersecting' ? fmtCoord(r2.point) : fmt(r2.distance, 3)}</div>
+                    </div>
+                  </div>
+                `;
+              }
+              rebuildScene();
+            });
+          };
+          bindCompare('l1-pz', v => { s.p1[2] = v; });
+          bindCompare('l1-mx', v => { s.m1[0] = v; });
+          bindCompare('l2-pz', v => { s.p2[2] = v; });
+          bindCompare('l2-mx', v => { s.m2[0] = v; });
+        }
+      }
+
+      function updateSingleLineReadouts() {
+        const s = state.line3d;
+        const pt = vAdd(s.r0, vScale(s.m, s.t));
+        const ptEl = document.getElementById('pt-readout');
+        if (ptEl) ptEl.textContent = fmtCoord(pt);
+        const vecEl = document.getElementById('eq-vector');
+        if (vecEl) vecEl.innerHTML = `r = ${fmtCoord(s.r0)} + t${fmtCoord(s.m)},&nbsp; t ∈ ℝ`;
+        const parEl = document.getElementById('eq-param');
+        if (parEl) {
+          parEl.innerHTML = `
+            <div>x = ${fmt(s.r0[0])} ${fmtSigned(s.m[0])}t</div>
+            <div>y = ${fmt(s.r0[1])} ${fmtSigned(s.m[1])}t</div>
+            <div>z = ${fmt(s.r0[2])} ${fmtSigned(s.m[2])}t</div>
+          `;
+        }
+        const symEl = document.getElementById('eq-sym');
+        if (symEl) symEl.innerHTML = buildSymmetricHTML(s.r0, s.m);
+      }
+
+      // ---------- TAB 2 PANEL: plane3d ----------
+      function renderPlane3DPanel(panel) {
+        const s = state.plane3d;
+        const n = [s.A, s.B, s.C];
+        const nLen = vLen(n);
+        const valQ = vDot(n, s.Q) + s.D;
+        const distQ = nLen > EPS ? Math.abs(valQ) / nLen : 0;
+
+        const fmtInt = (coeff, axis) => {
+          if (Math.abs(coeff) < EPS) return Math.abs(s.D) < EPS ? `${axis}-axis in π` : 'None (∥ axis)';
+          const v = -s.D / coeff;
+          if (axis === 'x') return `(${fmt(v)}, 0, 0)`;
+          if (axis === 'y') return `(0, ${fmt(v)}, 0)`;
+          return `(0, 0, ${fmt(v)})`;
+        };
+
+        panel.innerHTML = `
+          <!-- Scalar Equation Banner -->
+          <div class="p-3 rounded-xl bg-indigo-950/40 border border-indigo-500/35 space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-300">Scalar Equation (Ax + By + Cz + D = 0)</span>
+              <span id="plane-norm-readout" class="text-[10px] font-mono-math text-rose-300">n = ${fmtCoord(n)}</span>
+            </div>
+            <div id="plane-eq-readout" class="text-sm font-mono-math font-bold text-white">${fmtPlaneEq(s.A, s.B, s.C, s.D)}</div>
+            ${nLen < EPS ? '<div class="text-[11px] text-rose-400">Normal vector n cannot be (0, 0, 0).</div>' : ''}
+          </div>
+
+          <!-- Quick Presets -->
+          <div class="grid grid-cols-2 gap-1.5">
+            ${Object.entries(PLANE_PRESETS).map(([k, p]) => `
+              <button data-ppreset="${k}" class="plane-preset-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-950/70 border border-slate-800 text-slate-300 hover:border-indigo-400 hover:text-white transition">
+                ${p.name}
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- A, B, C, D Sliders -->
+          <div class="p-3 rounded-xl bg-slate-950/60 border border-slate-800 space-y-1.5">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-300">Plane Coefficients</div>
+            ${sliderRow('pl-A', 'A (nₓ)', s.A, -5, 5, 0.5, 'slider-rose')}
+            ${sliderRow('pl-B', 'B (nᵧ)', s.B, -5, 5, 0.5, 'slider-emerald')}
+            ${sliderRow('pl-C', 'C (n_z)', s.C, -5, 5, 0.5, 'slider-cyan')}
+            ${sliderRow('pl-D', 'D', s.D, -10, 10, 0.5)}
+          </div>
+
+          <!-- Intercepts -->
+          <div class="p-3 rounded-xl bg-slate-950/60 border border-slate-800 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-300">Axis Intercepts</span>
+              <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer">
+                <input id="chk-intercepts" type="checkbox" ${s.showIntercepts ? 'checked' : ''} class="accent-indigo-500 rounded" />
+                <span>Show Markers</span>
+              </label>
+            </div>
+            <div id="plane-intercepts-grid" class="grid grid-cols-3 gap-1.5 text-[11px] font-mono-math">
+              <div class="bg-slate-900 rounded-lg p-1.5 border border-rose-500/20">
+                <div class="text-[10px] text-rose-300">x-int</div>
+                <div class="text-white truncate">${fmtInt(s.A, 'x')}</div>
+              </div>
+              <div class="bg-slate-900 rounded-lg p-1.5 border border-emerald-500/20">
+                <div class="text-[10px] text-emerald-300">y-int</div>
+                <div class="text-white truncate">${fmtInt(s.B, 'y')}</div>
+              </div>
+              <div class="bg-slate-900 rounded-lg p-1.5 border border-sky-500/20">
+                <div class="text-[10px] text-sky-300">z-int</div>
+                <div class="text-white truncate">${fmtInt(s.C, 'z')}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Test Point Q(x,y,z) Distance Tool -->
+          <div class="p-3 rounded-xl bg-amber-950/20 border border-amber-500/30 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Test Point Q(x, y, z) Distance</span>
+              <label class="inline-flex items-center gap-1.5 text-[11px] text-amber-200 cursor-pointer">
+                <input id="chk-testq" type="checkbox" ${s.showTestPoint ? 'checked' : ''} class="accent-amber-500 rounded" />
+                <span>Active</span>
+              </label>
+            </div>
+            <div class="space-y-1.5 ${s.showTestPoint ? '' : 'opacity-45 pointer-events-none'}">
+              ${sliderRow('q-x', 'Qx', s.Q[0], -4, 4, 0.5, 'slider-amber')}
+              ${sliderRow('q-y', 'Qy', s.Q[1], -4, 4, 0.5, 'slider-amber')}
+              ${sliderRow('q-z', 'Qz', s.Q[2], -4, 4, 0.5, 'slider-amber')}
+              <div id="q-dist-formula" class="bg-slate-950/75 rounded-lg p-2 font-mono-math text-[11px] text-amber-100 space-y-1">
+                <div class="text-slate-400">d = |Ax₀ + By₀ + Cz₀ + D| / √(A² + B² + C²)</div>
+                <div class="flex items-center justify-between">
+                  <span>= |${fmt(valQ)}| / √${fmt(nLen * nLen)}</span>
+                  <span class="text-sm font-bold text-amber-300">d = ${fmt(distQ, 3)}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        panel.querySelectorAll('.plane-preset-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const p = PLANE_PRESETS[btn.dataset.ppreset];
+            s.A = p.A; s.B = p.B; s.C = p.C; s.D = p.D;
+            renderInspector();
+            rebuildScene();
+          });
+        });
+
+        const bindP = (id, setter) => {
+          document.getElementById(id).addEventListener('input', (e) => {
+            const v = parseFloat(e.target.value);
+            setter(v);
+            document.getElementById(id + '-val').textContent = fmt(v);
+            rebuildScene();
+            // Lightweight readout update without destroying active slider drag
+            const n2 = [s.A, s.B, s.C];
+            const nl = vLen(n2);
+            const vq = vDot(n2, s.Q) + s.D;
+            const dq = nl > EPS ? Math.abs(vq) / nl : 0;
+            const eqEl = document.getElementById('plane-eq-readout');
+            if (eqEl) eqEl.textContent = fmtPlaneEq(s.A, s.B, s.C, s.D);
+            const nmEl = document.getElementById('plane-norm-readout');
+            if (nmEl) nmEl.textContent = `n = ${fmtCoord(n2)}`;
+            const igEl = document.getElementById('plane-intercepts-grid');
+            if (igEl) {
+              igEl.innerHTML = `
+                <div class="bg-slate-900 rounded-lg p-1.5 border border-rose-500/20">
+                  <div class="text-[10px] text-rose-300">x-int</div>
+                  <div class="text-white truncate">${fmtInt(s.A, 'x')}</div>
+                </div>
+                <div class="bg-slate-900 rounded-lg p-1.5 border border-emerald-500/20">
+                  <div class="text-[10px] text-emerald-300">y-int</div>
+                  <div class="text-white truncate">${fmtInt(s.B, 'y')}</div>
+                </div>
+                <div class="bg-slate-900 rounded-lg p-1.5 border border-sky-500/20">
+                  <div class="text-[10px] text-sky-300">z-int</div>
+                  <div class="text-white truncate">${fmtInt(s.C, 'z')}</div>
+                </div>
+              `;
+            }
+            const qf = document.getElementById('q-dist-formula');
+            if (qf) {
+              qf.innerHTML = `
+                <div class="text-slate-400">d = |Ax₀ + By₀ + Cz₀ + D| / √(A² + B² + C²)</div>
+                <div class="flex items-center justify-between">
+                  <span>= |${fmt(vq)}| / √${fmt(nl * nl)}</span>
+                  <span class="text-sm font-bold text-amber-300">d = ${fmt(dq, 3)}</span>
+                </div>
+              `;
+            }
+          });
+        };
+        bindP('pl-A', v => { s.A = v; });
+        bindP('pl-B', v => { s.B = v; });
+        bindP('pl-C', v => { s.C = v; });
+        bindP('pl-D', v => { s.D = v; });
+        bindP('q-x', v => { s.Q[0] = v; });
+        bindP('q-y', v => { s.Q[1] = v; });
+        bindP('q-z', v => { s.Q[2] = v; });
+
+        document.getElementById('chk-intercepts').addEventListener('change', (e) => {
+          s.showIntercepts = e.target.checked;
+          rebuildScene();
+        });
+        document.getElementById('chk-testq').addEventListener('change', (e) => {
+          s.showTestPoint = e.target.checked;
+          renderInspector();
+          rebuildScene();
+        });
+      }
+
+      // ---------- TAB 3 PANEL: line_plane ----------
+      function renderLinePlanePanel(panel) {
+        const s = state.line_plane;
+
+        panel.innerHTML = `
+          <!-- 3 Presets -->
+          <div class="space-y-1.5">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">3 Line–Plane Cases</div>
+            <div class="grid grid-cols-3 gap-1.5">
+              ${Object.entries(LINE_PLANE_PRESETS).map(([k, p]) => `
+                <button data-lppreset="${k}" class="lp-preset-btn px-2 py-2 rounded-xl text-[11px] font-semibold border text-center transition ${s.preset === k ? 'bg-indigo-600/25 border-indigo-400 text-white' : 'bg-slate-950/60 border-slate-800 text-slate-300 hover:border-slate-600'}">
+                  ${p.name}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Live Algebraic Substitution Steps -->
+          <div id="lp-algebra-box" class="p-3 rounded-xl bg-slate-950/85 border border-indigo-500/35 space-y-2"></div>
+
+          <!-- Adjustable Line r0 & Direction m -->
+          <div class="p-3 rounded-xl bg-slate-950/60 border border-emerald-500/25 space-y-1.5">
+            <div class="text-xs font-bold tracking-tight text-emerald-300">Line r = r₀ + t·m</div>
+            ${sliderRow('lp-x0', 'x₀', s.r0[0], -3, 3, 0.5, 'slider-emerald')}
+            ${sliderRow('lp-y0', 'y₀', s.r0[1], -3, 3, 0.5, 'slider-emerald')}
+            ${sliderRow('lp-z0', 'z₀', s.r0[2], -3, 3, 0.5, 'slider-emerald')}
+            <div class="h-px bg-slate-800 my-1"></div>
+            ${sliderRow('lp-a', 'mₓ', s.m[0], -3, 3, 0.5, 'slider-cyan')}
+            ${sliderRow('lp-b', 'mᵧ', s.m[1], -3, 3, 0.5, 'slider-cyan')}
+            ${sliderRow('lp-c', 'm_z', s.m[2], -3, 3, 0.5, 'slider-cyan')}
+          </div>
+
+          <!-- Adjustable Plane D & Normal -->
+          <div class="p-3 rounded-xl bg-slate-950/60 border border-indigo-500/25 space-y-1.5">
+            <div id="lp-plane-title" class="text-xs font-bold tracking-tight text-indigo-300">Plane π: ${fmtPlaneEq(s.A, s.B, s.C, s.D)}</div>
+            ${sliderRow('lp-A', 'A', s.A, -3, 3, 0.5, 'slider-rose')}
+            ${sliderRow('lp-B', 'B', s.B, -3, 3, 0.5, 'slider-rose')}
+            ${sliderRow('lp-C', 'C', s.C, -3, 3, 0.5, 'slider-rose')}
+            ${sliderRow('lp-D', 'D', s.D, -6, 6, 0.5)}
+          </div>
+        `;
+
+        updateLinePlaneAlgebra();
+
+        panel.querySelectorAll('.lp-preset-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const k = btn.dataset.lppreset;
+            const p = LINE_PLANE_PRESETS[k];
+            s.preset = k;
+            s.A = p.A; s.B = p.B; s.C = p.C; s.D = p.D;
+            s.r0 = [...p.r0];
+            s.m = [...p.m];
+            renderInspector();
+            rebuildScene();
+          });
+        });
+
+        const bindLP = (id, setter) => {
+          document.getElementById(id).addEventListener('input', (e) => {
+            const v = parseFloat(e.target.value);
+            setter(v);
+            s.preset = 'custom';
+            document.getElementById(id + '-val').textContent = fmt(v);
+            updateLinePlaneAlgebra();
+            rebuildScene();
+          });
+        };
+        bindLP('lp-x0', v => { s.r0[0] = v; });
+        bindLP('lp-y0', v => { s.r0[1] = v; });
+        bindLP('lp-z0', v => { s.r0[2] = v; });
+        bindLP('lp-a', v => { s.m[0] = v; });
+        bindLP('lp-b', v => { s.m[1] = v; });
+        bindLP('lp-c', v => { s.m[2] = v; });
+        bindLP('lp-A', v => { s.A = v; });
+        bindLP('lp-B', v => { s.B = v; });
+        bindLP('lp-C', v => { s.C = v; });
+        bindLP('lp-D', v => { s.D = v; });
+      }
+
+      function updateLinePlaneAlgebra() {
+        const ptEl = document.getElementById('lp-plane-title');
+        if (ptEl) ptEl.textContent = `Plane π: ${fmtPlaneEq(state.line_plane.A, state.line_plane.B, state.line_plane.C, state.line_plane.D)}`;
+        const box = document.getElementById('lp-algebra-box');
+        if (!box) return;
+        const s = state.line_plane;
+        const n = [s.A, s.B, s.C];
+        const dotMN = vDot(s.m, n);
+        const constTerm = vDot(n, s.r0) + s.D;
+
+        let verdictHTML = '';
+        if (Math.abs(dotMN) > EPS) {
+          const tStar = -constTerm / dotMN;
+          const pInt = vAdd(s.r0, vScale(s.m, tStar));
+          verdictHTML = `
+            <div class="p-2 rounded-lg bg-amber-500/15 border border-amber-400/40 text-amber-200 font-mono-math text-[11px] space-y-0.5">
+              <div class="font-bold text-amber-300">✓ Pierces Plane at 1 Unique Point</div>
+              <div>t = ${fmt(-constTerm)} / ${fmt(dotMN)} = <strong class="text-white">${fmt(tStar, 3)}</strong></div>
+              <div>P = <strong class="text-white">${fmtCoord(pInt)}</strong></div>
+            </div>
+          `;
+        } else if (Math.abs(constTerm) > EPS) {
+          verdictHTML = `
+            <div class="p-2 rounded-lg bg-rose-500/15 border border-rose-500/40 text-rose-200 font-mono-math text-[11px] space-y-0.5">
+              <div class="font-bold text-rose-300">✕ Parallel &amp; Distinct (No Solution)</div>
+              <div>0·t ${fmtSigned(constTerm)} = 0 → ${fmt(constTerm)} = 0 (Contradiction)</div>
+              <div>m · n = 0, so L ∥ π with gap d = ${fmt(Math.abs(constTerm) / Math.max(EPS, vLen(n)), 3)}</div>
+            </div>
+          `;
+        } else {
+          verdictHTML = `
+            <div class="p-2 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-200 font-mono-math text-[11px] space-y-0.5">
+              <div class="font-bold text-emerald-300">∞ Line Lies Inside Plane</div>
+              <div>0·t + 0 = 0 → True for every t ∈ ℝ!</div>
+              <div>m · n = 0 and base point r₀ satisfies π.</div>
+            </div>
+          `;
+        }
+
+        box.innerHTML = `
+          <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-300">Live Algebraic Substitution</div>
+          <div class="text-[11px] font-mono-math text-slate-300 space-y-1.5 leading-relaxed">
+            <div><span class="text-slate-500">1. Parametric:</span> x=${fmt(s.r0[0])}${fmtSigned(s.m[0])}t, y=${fmt(s.r0[1])}${fmtSigned(s.m[1])}t, z=${fmt(s.r0[2])}${fmtSigned(s.m[2])}t</div>
+            <div><span class="text-slate-500">2. Dot test:</span> m · n = (${fmt(s.m[0])})(${fmt(s.A)}) + (${fmt(s.m[1])})(${fmt(s.B)}) + (${fmt(s.m[2])})(${fmt(s.C)}) = <strong class="text-white">${fmt(dotMN)}</strong></div>
+            <div class="bg-slate-900/90 p-2 rounded-lg border border-slate-800 overflow-x-auto">
+              <span class="text-slate-500">3. Sub into π:</span><br/>
+              ${fmt(s.A)}(${fmt(s.r0[0])}${fmtSigned(s.m[0])}t) ${fmtSigned(s.B)}(${fmt(s.r0[1])}${fmtSigned(s.m[1])}t) ${fmtSigned(s.C)}(${fmt(s.r0[2])}${fmtSigned(s.m[2])}t) ${fmtSigned(s.D)} = 0
+            </div>
+            <div><span class="text-slate-500">4. Collect t:</span> <strong class="text-cyan-300">${fmt(dotMN)}t ${fmtSigned(constTerm)} = 0</strong></div>
+          </div>
+          ${verdictHTML}
+        `;
+      }
+
+      // ---------- TAB 4 PANEL: planes ----------
+      function renderPlanesPanel(panel) {
+        const s = state.planes;
+        const preset = THREE_PLANE_PRESETS[s.preset];
+        const pls = getActiveThreePlanes();
+        const n1 = [pls[0].A, pls[0].B, pls[0].C];
+        const n2 = [pls[1].A, pls[1].B, pls[1].C];
+        const n3 = [pls[2].A, pls[2].B, pls[2].C];
+
+        const p12 = vLen(vCross(n1, n2)) < 1e-4;
+        const p23 = vLen(vCross(n2, n3)) < 1e-4;
+        const p13 = vLen(vCross(n1, n3)) < 1e-4;
+        const triple = vDot(n1, vCross(n2, n3));
+        const coplanar = Math.abs(triple) < 1e-4;
+
+        const initRows = pls.map(p => [p.A, p.B, p.C, -p.D]);
+        const rref = computeRREF(initRows);
+
+        const renderMatHTML = (rows, highlightInconsistent = -1) => {
+          return `
+            <div class="aug-matrix">
+              ${rows.map((r, ri) => {
+                const isBad = ri === highlightInconsistent;
+                const isZeroRow = Math.abs(r[0]) < 1e-5 && Math.abs(r[1]) < 1e-5 && Math.abs(r[2]) < 1e-5 && Math.abs(r[3]) < 1e-5;
+                const rowCls = isBad ? 'text-rose-400 font-bold' : isZeroRow ? 'text-emerald-400' : 'text-slate-200';
+                return `
+                  <span class="text-right ${rowCls}">${fmt(r[0])}</span>
+                  <span class="text-right ${rowCls}">${fmt(r[1])}</span>
+                  <span class="text-right ${rowCls}">${fmt(r[2])}</span>
+                  <span class="aug-bar"></span>
+                  <span class="text-right ${rowCls}">${fmt(r[3])}</span>
+                `;
+              }).join('')}
+            </div>
+          `;
+        };
+
+        const planeDots = ['bg-indigo-500', 'bg-emerald-500', 'bg-amber-500'];
+        const planeText = ['text-indigo-300', 'text-emerald-300', 'text-amber-300'];
+
+        panel.innerHTML = `
+          <!-- 5 MCV4U 3-Plane Configurations -->
+          <div class="space-y-1.5">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">5 Classic MCV4U 3-Plane Configurations</div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 gap-1.5">
+              ${Object.entries(THREE_PLANE_PRESETS).map(([k, p]) => `
+                <button data-3preset="${k}" class="p3-preset-btn px-2.5 py-2 rounded-xl text-left text-[11px] font-semibold border transition ${s.preset === k ? 'bg-indigo-600/25 border-indigo-400 text-white shadow' : 'bg-slate-950/60 border-slate-800 text-slate-300 hover:border-slate-600'}">
+                  ${p.name}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Plane Equations & Visibility Toggles -->
+          <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-300">Planes (Toggle 2- or 3-Plane View)</span>
+              <div class="flex items-center gap-2 text-[10px] text-slate-400">
+                <label class="inline-flex items-center gap-1 cursor-pointer">
+                  <input id="chk-p3-normals" type="checkbox" ${s.showNormals ? 'checked' : ''} class="accent-indigo-500" />
+                  <span>Normals</span>
+                </label>
+                <label class="inline-flex items-center gap-1 cursor-pointer">
+                  <input id="chk-p3-lines" type="checkbox" ${s.showPairwiseLines ? 'checked' : ''} class="accent-cyan-500" />
+                  <span>Lines</span>
+                </label>
+              </div>
+            </div>
+            <div class="space-y-1.5">
+              ${pls.map((pl, i) => `
+                <label class="flex items-center justify-between gap-2 bg-slate-900/90 px-2.5 py-1.5 rounded-lg border border-slate-800/90 cursor-pointer hover:border-slate-700">
+                  <span class="flex items-center gap-2 text-xs font-mono-math">
+                    <input type="checkbox" data-pvis="${i}" ${s.visible[i] ? 'checked' : ''} class="pvis-chk accent-indigo-500" />
+                    <span class="w-2.5 h-2.5 rounded-full ${planeDots[i]}"></span>
+                    <span class="font-bold ${planeText[i]}">π${i + 1}:</span>
+                    <span class="text-slate-100">${fmtPlaneEq(pl.A, pl.B, pl.C, pl.D)}</span>
+                  </span>
+                </label>
+              `).join('')}
+            </div>
+
+            <!-- Interactive D3 Shift Slider (Sheaf <-> Prism explorer!) -->
+            <div class="pt-1.5 border-t border-slate-800/80 space-y-1">
+              <div class="flex items-center justify-between text-[10px] text-amber-300">
+                <span class="font-semibold">Shift π₃ Constant (D₃ offset)</span>
+                <span class="text-slate-400">Watch Sheaf ↔ Prism!</span>
+              </div>
+              ${sliderRow('sl-d3shift', 'ΔD₃', s.d3Offset, -3, 3, 0.5, 'slider-amber')}
+            </div>
+          </div>
+
+          <!-- Normal Vector Relationship -->
+          <div class="p-3 rounded-xl bg-slate-950/75 border border-slate-800 space-y-2">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-300">Normal-Vector Analysis</div>
+            <div class="grid grid-cols-2 gap-1.5 text-[11px] font-mono-math">
+              <div class="bg-slate-900 rounded-lg p-2">
+                <div class="text-[10px] text-slate-400">Parallel Normals?</div>
+                <div class="text-white font-semibold">${p12 && p23 ? 'All 3 Parallel' : (p12 || p23 || p13) ? '2 Parallel (1 Pair)' : 'None Parallel'}</div>
+              </div>
+              <div class="bg-slate-900 rounded-lg p-2">
+                <div class="text-[10px] text-slate-400">n₁ · (n₂ × n₃)</div>
+                <div class="font-semibold ${coplanar ? 'text-amber-300' : 'text-emerald-300'}">${fmt(triple)} (${coplanar ? 'Coplanar' : 'Non-coplanar'})</div>
+              </div>
+            </div>
+            <p class="text-[11px] text-slate-300 leading-relaxed">${preset.note}</p>
+          </div>
+
+          <!-- Gaussian Elimination / RREF Summary -->
+          <div class="p-3 rounded-xl bg-slate-950/85 border ${rref.consistent ? 'border-emerald-500/35' : 'border-rose-500/35'} space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wider ${rref.consistent ? 'text-emerald-300' : 'text-rose-300'}">Gaussian Elimination (RREF)</span>
+              <span class="text-[10px] font-mono-math px-2 py-0.5 rounded ${rref.consistent ? 'bg-emerald-500/20 text-emerald-200' : 'bg-rose-500/20 text-rose-200'}">
+                rank(A)=${rref.rankA}, rank(A|b)=${rref.rankAb}
+              </span>
+            </div>
+            <div class="flex flex-wrap items-center justify-around gap-2 py-1">
+              <div class="text-center">
+                <div class="text-[10px] text-slate-400 mb-1">Augmented [A | b]</div>
+                ${renderMatHTML(initRows, -1)}
+              </div>
+              <span class="text-slate-500 font-bold">→</span>
+              <div class="text-center">
+                <div class="text-[10px] text-slate-400 mb-1">RREF</div>
+                ${renderMatHTML(rref.matrix, rref.inconsistentRow)}
+              </div>
+            </div>
+            <div class="text-[11px] font-mono-math bg-slate-900/90 rounded-lg px-2.5 py-2 ${rref.consistent ? 'text-emerald-200' : 'text-rose-200'}">
+              ${!rref.consistent
+                ? `✕ Inconsistent System: Row ${rref.inconsistentRow + 1} gives 0 = ${fmt(rref.matrix[rref.inconsistentRow][3])} (No common solution).`
+                : rref.rankA === 3
+                  ? `✓ Consistent (Unique Solution): (${fmt(rref.matrix[0][3])}, ${fmt(rref.matrix[1][3])}, ${fmt(rref.matrix[2][3])})`
+                  : rref.rankA === 2
+                    ? `✓ Consistent (1 Free Parameter): Infinite solutions along a common line.`
+                    : `✓ Consistent (2 Free Parameters): Coincident planes.`}
+            </div>
+          </div>
+        `;
+
+        panel.querySelectorAll('.p3-preset-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            s.preset = btn.dataset['3preset'];
+            s.d3Offset = 0;
+            s.visible = [true, true, true];
+            renderInspector();
+            rebuildScene();
+          });
+        });
+
+        panel.querySelectorAll('.pvis-chk').forEach(chk => {
+          chk.addEventListener('change', (e) => {
+            const idx = parseInt(e.target.dataset.pvis, 10);
+            s.visible[idx] = e.target.checked;
+            rebuildScene();
+          });
+        });
+
+        document.getElementById('chk-p3-normals').addEventListener('change', (e) => {
+          s.showNormals = e.target.checked;
+          rebuildScene();
+        });
+        document.getElementById('chk-p3-lines').addEventListener('change', (e) => {
+          s.showPairwiseLines = e.target.checked;
+          rebuildScene();
+        });
+        document.getElementById('sl-d3shift').addEventListener('input', (e) => {
+          s.d3Offset = parseFloat(e.target.value);
+          renderInspector();
+          rebuildScene();
+        });
+      }
+
+      // ============================================================
+      // 8. TAB SWITCHING & URL ?tab= SYNC
+      // ============================================================
+      function setTab(tabName, updateUrl = true) {
+        if (!VALID_TABS.includes(tabName)) tabName = 'line3d';
+        state.activeTab = tabName;
+        state.line3d.animating = false;
+
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          const active = btn.dataset.tab === tabName;
+          btn.className = active
+            ? 'tab-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap flex items-center gap-1.5 bg-indigo-600/25 text-white border border-indigo-400/50 shadow-sm'
+            : 'tab-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap flex items-center gap-1.5 text-slate-400 hover:text-white hover:bg-slate-800/70 border border-transparent';
+        });
+
+        if (updateUrl) {
+          try {
+            const url = new URL(window.location.href);
+            url.searchParams.set('tab', tabName);
+            window.history.replaceState(null, '', url.toString());
+          } catch (_) { /* sandboxed opaque origin safe */ }
+        }
+
+        renderInspector();
+        rebuildScene();
+      }
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => setTab(btn.dataset.tab, true));
+      });
+
+      // ============================================================
+      // 9. ANIMATION LOOP
+      // ============================================================
+      let animId = null;
+      let lastTime = performance.now();
+
+      function animate(now) {
+        animId = requestAnimationFrame(animate);
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        if (state.autoOrbit && !camState.isDragging) {
+          camState.targetTheta += dt * 0.42;
+        }
+
+        // Smooth camera damping
+        camState.theta += (camState.targetTheta - camState.theta) * 0.14;
+        camState.phi += (camState.targetPhi - camState.phi) * 0.14;
+        camState.radius += (camState.targetRadius - camState.radius) * 0.14;
+
+        // Animate parameter t on Tab 1
+        if (state.activeTab === 'line3d' && state.line3d.mode === 'single' && state.line3d.animating) {
+          state.line3d.t += dt * 1.1;
+          if (state.line3d.t > 3) state.line3d.t = -3;
+          const slT = document.getElementById('sl-t');
+          const slTVal = document.getElementById('sl-t-val');
+          if (slT) slT.value = state.line3d.t.toFixed(2);
+          if (slTVal) slTVal.textContent = fmt(state.line3d.t);
+          updateSingleLineReadouts();
+          rebuildScene();
+        }
+
+        if (!useFallback2D && renderer && camera) {
+          const x = camState.radius * Math.cos(camState.phi) * Math.cos(camState.theta);
+          const y = camState.radius * Math.cos(camState.phi) * Math.sin(camState.theta);
+          const z = camState.radius * Math.sin(camState.phi);
+          camera.position.set(x, y, z);
+          camera.lookAt(0, 0, 0);
+          renderer.render(scene, camera);
+        } else {
+          renderFallback2D();
+        }
+
+        updateLabelsDOM();
+      }
+
+      // Initialize app on load
+      window.addEventListener('DOMContentLoaded', () => {
+        init3D();
+        setTab(getInitialTab(), false);
+        if (animId) cancelAnimationFrame(animId);
+        animate(performance.now());
+      });
+    })();
+  </script>
+</body>
+</html>

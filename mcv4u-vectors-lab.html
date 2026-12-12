@@ -1,0 +1,2550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VectorForge 3D — MCV4U Vectors, Dot Product & Cross Product Studio</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+    :root {
+      color-scheme: dark;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #090e1a;
+      color: #e2e8f0;
+      margin: 0;
+      overflow-x: hidden;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    canvas.interactive-canvas {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Custom range slider styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 9999px;
+      background: #1e293b;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 2px solid #0f172a;
+      cursor: pointer;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+      background: #7dd3fc;
+    }
+    input[type="range"].accent-violet::-webkit-slider-thumb {
+      background: #a78bfa;
+      box-shadow: 0 0 0 2px rgba(167, 139, 250, 0.25);
+    }
+    input[type="range"].accent-amber::-webkit-slider-thumb {
+      background: #fbbf24;
+      box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.25);
+    }
+    input[type="range"].accent-emerald::-webkit-slider-thumb {
+      background: #34d399;
+      box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.25);
+    }
+    input[type="range"].accent-rose::-webkit-slider-thumb {
+      background: #fb7185;
+      box-shadow: 0 0 0 2px rgba(251, 113, 133, 0.25);
+    }
+
+    .panel-card {
+      background: linear-gradient(180deg, rgba(17, 24, 39, 0.92), rgba(15, 23, 42, 0.96));
+      border: 1px solid rgba(51, 65, 85, 0.75);
+      border-radius: 0.875rem;
+    }
+
+    .det-matrix {
+      display: inline-grid;
+      grid-template-columns: repeat(3, minmax(46px, 1fr));
+      gap: 4px 10px;
+      padding: 8px 14px;
+      border-left: 2px solid #94a3b8;
+      border-right: 2px solid #94a3b8;
+      border-radius: 2px;
+      text-align: center;
+    }
+
+    .tab-btn {
+      transition: all 0.15s ease;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.22), rgba(99, 102, 241, 0.22));
+      border-color: rgba(56, 189, 248, 0.65);
+      color: #f8fafc;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.15);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Header -->
+  <header class="border-b border-slate-800/90 bg-slate-950/85 backdrop-blur sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div class="flex items-center gap-3 flex-wrap">
+        <a href="./index.html"
+           class="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-emerald-500/40 bg-emerald-950/60 hover:bg-emerald-900/70 text-emerald-200 transition-all whitespace-nowrap shrink-0"
+           title="Back to Learning Hub">
+          ← Learning Hub
+        </a>
+        <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-sky-500 via-indigo-500 to-emerald-400 flex items-center justify-center shadow-lg shadow-sky-500/20 shrink-0">
+          <svg class="w-5 h-5 text-slate-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 20L20 4" />
+            <path d="M13 4h7v7" />
+            <path d="M4 20h12" />
+            <path d="M13 17l3 3-3 3" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-white leading-tight">VectorForge 3D</h1>
+            <span class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">MCV4U Studio</span>
+          </div>
+          <p class="text-xs text-slate-400">Vectors, Dot Product Projections, 3D Cross Products &amp; Force/Velocity Equilibrium</p>
+        </div>
+      </div>
+
+      <!-- 4 Tabs Navigation -->
+      <nav class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5" aria-label="Lab Modules">
+        <button id="tab-btn-add2d" data-tab="add2d" class="tab-btn px-3 py-1.5 rounded-lg border border-slate-800 bg-slate-900/70 text-xs sm:text-sm font-medium text-slate-300 hover:text-white hover:border-slate-700 text-left sm:text-center">
+          1. 2D Algebra
+        </button>
+        <button id="tab-btn-dot" data-tab="dot" class="tab-btn px-3 py-1.5 rounded-lg border border-slate-800 bg-slate-900/70 text-xs sm:text-sm font-medium text-slate-300 hover:text-white hover:border-slate-700 text-left sm:text-center">
+          2. Dot &amp; Shadow
+        </button>
+        <button id="tab-btn-cross3d" data-tab="cross3d" class="tab-btn px-3 py-1.5 rounded-lg border border-slate-800 bg-slate-900/70 text-xs sm:text-sm font-medium text-slate-300 hover:text-white hover:border-slate-700 text-left sm:text-center">
+          3. 3D Cross
+        </button>
+        <button id="tab-btn-apps" data-tab="apps" class="tab-btn px-3 py-1.5 rounded-lg border border-slate-800 bg-slate-900/70 text-xs sm:text-sm font-medium text-slate-300 hover:text-white hover:border-slate-700 text-left sm:text-center">
+          4. Velocity &amp; Tension
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-4">
+
+    <!-- ==================== TAB 1: 2D VECTOR ALGEBRA ==================== -->
+    <section id="panel-add2d" class="tab-panel hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <!-- Canvas Container -->
+        <div class="lg:col-span-7 xl:col-span-8 panel-card overflow-hidden flex flex-col">
+          <div class="px-4 py-2.5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-900/60">
+            <div class="flex items-center gap-2 text-xs text-slate-300">
+              <span class="inline-block w-2 h-2 rounded-full bg-sky-400"></span>
+              <span class="font-medium">Drag the glowing tips of <span class="text-sky-400 font-semibold">a</span> and <span class="text-violet-400 font-semibold">b</span> directly on the plane</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <label class="inline-flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer select-none">
+                <input id="add2d-snap" type="checkbox" checked class="rounded border-slate-600 bg-slate-800 text-sky-500 focus:ring-sky-500" />
+                <span>Grid Snap (0.5)</span>
+              </label>
+              <button id="add2d-reset" class="text-xs px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">Reset</button>
+            </div>
+          </div>
+          <div class="relative w-full h-[380px] sm:h-[480px] lg:h-[540px] bg-[#070c17]">
+            <canvas id="canvas-add2d" class="interactive-canvas"></canvas>
+            <!-- Floating Legend -->
+            <div class="absolute bottom-3 left-3 flex flex-wrap gap-2 pointer-events-none text-[11px] bg-slate-950/80 backdrop-blur px-2.5 py-1.5 rounded-lg border border-slate-800">
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>a</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-violet-400"></span>b</span>
+              <span id="add2d-legend-res" class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>a + b</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Controls & Math Readout -->
+        <div class="lg:col-span-5 xl:col-span-4 space-y-3.5">
+          <!-- Operation Mode -->
+          <div class="panel-card p-4 space-y-3">
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Operation Mode</h2>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button id="add2d-mode-add" data-op="add" class="add2d-op-btn px-2 py-2 rounded-lg text-xs font-semibold border border-sky-500/60 bg-sky-500/20 text-white">a + b</button>
+              <button id="add2d-mode-sub" data-op="sub" class="add2d-op-btn px-2 py-2 rounded-lg text-xs font-semibold border border-slate-700 bg-slate-800/70 text-slate-300 hover:text-white">a &minus; b</button>
+              <button id="add2d-mode-scale" data-op="scale" class="add2d-op-btn px-2 py-2 rounded-lg text-xs font-semibold border border-slate-700 bg-slate-800/70 text-slate-300 hover:text-white">k &middot; a</button>
+            </div>
+
+            <!-- Scalar k controls (shown in scale mode) -->
+            <div id="add2d-scalar-box" class="hidden pt-2 border-t border-slate-800 space-y-2">
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-slate-300 font-medium">Scalar Multiplier <span class="mono text-amber-300">k</span></span>
+                <span id="add2d-k-val" class="mono font-semibold text-amber-300">2.00</span>
+              </div>
+              <input id="add2d-k-slider" type="range" min="-3" max="3" step="0.25" value="2" class="w-full accent-amber" />
+              <div class="flex flex-wrap gap-1.5">
+                <button data-k="-2" class="add2d-k-preset text-[11px] mono px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300">-2</button>
+                <button data-k="-1" class="add2d-k-preset text-[11px] mono px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300">-1</button>
+                <button data-k="0" class="add2d-k-preset text-[11px] mono px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300">0</button>
+                <button data-k="0.5" class="add2d-k-preset text-[11px] mono px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300">0.5</button>
+                <button data-k="1.5" class="add2d-k-preset text-[11px] mono px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300">1.5</button>
+                <button data-k="2" class="add2d-k-preset text-[11px] mono px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300">2</button>
+              </div>
+            </div>
+
+            <!-- Difference interpretation note -->
+            <div id="add2d-sub-note" class="hidden pt-2 border-t border-slate-800 text-xs text-slate-300 space-y-1">
+              <div class="flex items-center gap-1.5 font-medium text-amber-300">
+                <span>Dual Difference Geometry Active:</span>
+              </div>
+              <p class="text-[11px] text-slate-400 leading-relaxed">
+                Solid <span class="text-rose-400 font-semibold">a &minus; b</span> from origin equals both the dashed <span class="text-amber-300 font-semibold">tip-to-tip</span> arrow (from tip of b to tip of a) and <span class="text-pink-300 font-semibold">a + (&minus;b)</span> tip-to-tail.
+              </p>
+            </div>
+
+            <!-- Ghost Overlays -->
+            <div class="pt-2 border-t border-slate-800 space-y-2">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 block">Visual Overlays</span>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-1.5 text-xs">
+                <label class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-900/70 border border-slate-800 cursor-pointer">
+                  <span class="text-slate-200">Tip-to-Tail Ghost</span>
+                  <input id="add2d-show-ttt" type="checkbox" checked class="rounded border-slate-600 bg-slate-800 text-sky-500" />
+                </label>
+                <label class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-900/70 border border-slate-800 cursor-pointer">
+                  <span class="text-slate-200">Parallelogram Ghost</span>
+                  <input id="add2d-show-para" type="checkbox" checked class="rounded border-slate-600 bg-slate-800 text-sky-500" />
+                </label>
+                <label class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-900/70 border border-slate-800 cursor-pointer">
+                  <span class="text-slate-200">Component Breakdown (a<sub>x</sub>, a<sub>y</sub>)</span>
+                  <input id="add2d-show-comp" type="checkbox" checked class="rounded border-slate-600 bg-slate-800 text-sky-500" />
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Vector Readout -->
+          <div class="panel-card p-4 space-y-3">
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Components, Magnitude &amp; Angle</h2>
+            <div class="space-y-2 text-xs">
+              <!-- Vector a -->
+              <div class="p-2.5 rounded-lg bg-sky-500/10 border border-sky-500/25">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="font-semibold text-sky-300">Vector a</span>
+                  <span id="add2d-a-vec" class="mono text-sky-200 font-semibold">(4.0, 2.0)</span>
+                </div>
+                <div class="flex items-center justify-between text-[11px] text-slate-300 mono">
+                  <span id="add2d-a-mag">|a| = 4.47</span>
+                  <span id="add2d-a-ang">&theta; = 26.6&deg;</span>
+                </div>
+              </div>
+
+              <!-- Vector b -->
+              <div id="add2d-b-card" class="p-2.5 rounded-lg bg-violet-500/10 border border-violet-500/25">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="font-semibold text-violet-300">Vector b</span>
+                  <span id="add2d-b-vec" class="mono text-violet-200 font-semibold">(-1.0, 3.0)</span>
+                </div>
+                <div class="flex items-center justify-between text-[11px] text-slate-300 mono">
+                  <span id="add2d-b-mag">|b| = 3.16</span>
+                  <span id="add2d-b-ang">&theta; = 108.4&deg;</span>
+                </div>
+              </div>
+
+              <!-- Resultant -->
+              <div id="add2d-r-card" class="p-3 rounded-lg bg-emerald-500/15 border border-emerald-500/35">
+                <div class="flex items-center justify-between mb-1">
+                  <span id="add2d-r-label" class="font-bold text-emerald-300">Resultant a + b</span>
+                  <span id="add2d-r-vec" class="mono text-emerald-200 font-bold">(3.0, 5.0)</span>
+                </div>
+                <div class="flex items-center justify-between text-[11px] text-emerald-100/90 mono">
+                  <span id="add2d-r-mag">|r| = 5.83</span>
+                  <span id="add2d-r-ang">&theta; = 59.0&deg;</span>
+                </div>
+                <div id="add2d-r-formula" class="mt-1.5 pt-1.5 border-t border-emerald-500/20 text-[11px] mono text-slate-300">
+                  (4.0 + -1.0, 2.0 + 3.0)
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: DOT PRODUCT & SHADOW LAB ==================== -->
+    <section id="panel-dot" class="tab-panel hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <!-- Canvas Container -->
+        <div class="lg:col-span-7 xl:col-span-8 panel-card overflow-hidden flex flex-col">
+          <div class="px-4 py-2.5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-900/60">
+            <div class="flex items-center gap-2 text-xs text-slate-300">
+              <span class="inline-block w-2 h-2 rounded-full bg-amber-400"></span>
+              <span class="font-medium">Drag <span class="text-sky-400 font-semibold">a</span> and <span class="text-violet-400 font-semibold">b</span> to cast the perpendicular shadow <span class="text-amber-300 font-semibold">proj<sub>b</sub>(a)</span></span>
+            </div>
+            <div class="flex items-center gap-2">
+              <label class="inline-flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer select-none">
+                <input id="dot-snap" type="checkbox" checked class="rounded border-slate-600 bg-slate-800 text-sky-500" />
+                <span>Grid Snap (0.5)</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer select-none">
+                <input id="dot-rays" type="checkbox" checked class="rounded border-slate-600 bg-slate-800 text-amber-500" />
+                <span>Sunlight Rays</span>
+              </label>
+            </div>
+          </div>
+          <div class="relative w-full h-[380px] sm:h-[480px] lg:h-[540px] bg-[#070c17]">
+            <canvas id="canvas-dot" class="interactive-canvas"></canvas>
+            <!-- Orthogonality Floating Pill -->
+            <div id="dot-status-pill" class="absolute top-3 right-3 px-3 py-1.5 rounded-full text-xs font-bold border shadow-lg backdrop-blur transition-colors">
+              ACUTE (&theta; &lt; 90&deg;)
+            </div>
+            <div class="absolute bottom-3 left-3 flex flex-wrap gap-2.5 pointer-events-none text-[11px] bg-slate-950/80 backdrop-blur px-2.5 py-1.5 rounded-lg border border-slate-800">
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>a</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-violet-400"></span>b</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>proj<sub>b</sub>(a) Shadow</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Readouts & Presets -->
+        <div class="lg:col-span-5 xl:col-span-4 space-y-3.5">
+          <!-- Orthogonality Detector Card -->
+          <div id="dot-detector-card" class="panel-card p-4 border transition-colors">
+            <div class="flex items-center justify-between">
+              <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Orthogonality Detector</h2>
+              <span id="dot-angle-badge" class="mono text-sm font-bold text-emerald-300">&theta; = 36.9&deg;</span>
+            </div>
+            <div id="dot-detector-title" class="mt-2 text-lg font-bold text-emerald-400">Acute Angle (a &middot; b &gt; 0)</div>
+            <p id="dot-detector-desc" class="mt-1 text-xs text-slate-300 leading-relaxed">
+              The shadow of a falls in the same direction as b. Positive dot product means &theta; is strictly between 0&deg; and 90&deg;.
+            </p>
+          </div>
+
+          <!-- Algebraic vs Geometric Comparison -->
+          <div class="panel-card p-4 space-y-3">
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Algebraic vs. Geometric Dot Product</h2>
+            <div class="p-3 rounded-lg bg-slate-900/90 border border-slate-800 space-y-1.5">
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-slate-400 font-medium">Algebraic: <span class="mono text-slate-200">a<sub>x</sub>b<sub>x</sub> + a<sub>y</sub>b<sub>y</sub></span></span>
+                <span id="dot-alg-val" class="mono font-bold text-white text-sm">18.00</span>
+              </div>
+              <div id="dot-alg-steps" class="mono text-[11px] text-slate-400">(3.0)(4.0) + (3.0)(2.0) = 12.00 + 6.00</div>
+            </div>
+
+            <div class="p-3 rounded-lg bg-slate-900/90 border border-slate-800 space-y-1.5">
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-slate-400 font-medium">Geometric: <span class="mono text-slate-200">|a||b|cos &theta;</span></span>
+                <span id="dot-geo-val" class="mono font-bold text-white text-sm">18.00</span>
+              </div>
+              <div id="dot-geo-steps" class="mono text-[11px] text-slate-400">(4.24)(4.47) cos(18.4&deg;) = 18.00</div>
+            </div>
+          </div>
+
+          <!-- Projection Readout -->
+          <div class="panel-card p-4 space-y-2.5">
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-amber-300/90">Projection Shadow Lab</h2>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/25">
+                <div class="text-[11px] text-slate-400">Scalar Projection</div>
+                <div class="mono text-[10px] text-amber-300/80">|a|cos &theta; = (a&middot;b)/|b|</div>
+                <div id="dot-scalar-proj" class="mono text-base font-bold text-amber-300 mt-1">4.02</div>
+              </div>
+              <div class="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/25">
+                <div class="text-[11px] text-slate-400">Vector Projection</div>
+                <div class="mono text-[10px] text-amber-300/80">proj<sub>b</sub>(a)</div>
+                <div id="dot-vec-proj" class="mono text-sm font-bold text-amber-200 mt-1">(3.60, 1.80)</div>
+              </div>
+            </div>
+            <!-- Presets -->
+            <div class="pt-2 border-t border-slate-800">
+              <span class="text-[11px] text-slate-400 block mb-1.5">Quick Presets</span>
+              <div class="flex flex-wrap gap-1.5">
+                <button data-preset="acute" class="dot-preset-btn text-xs px-2.5 py-1 rounded-md bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30">Acute</button>
+                <button data-preset="ortho" class="dot-preset-btn text-xs px-2.5 py-1 rounded-md bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30">Orthogonal (90&deg;)</button>
+                <button data-preset="obtuse" class="dot-preset-btn text-xs px-2.5 py-1 rounded-md bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30">Obtuse</button>
+                <button data-preset="parallel" class="dot-preset-btn text-xs px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700">Parallel (0&deg;)</button>
+                <button data-preset="anti" class="dot-preset-btn text-xs px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700">Opposite (180&deg;)</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: 3D CROSS PRODUCT ==================== -->
+    <section id="panel-cross3d" class="tab-panel hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <!-- 3D Canvas Container -->
+        <div class="lg:col-span-7 xl:col-span-8 panel-card overflow-hidden flex flex-col">
+          <div class="px-4 py-2.5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-900/60">
+            <div class="flex items-center gap-2 text-xs text-slate-300">
+              <span class="inline-block w-2 h-2 rounded-full bg-emerald-400"></span>
+              <span class="font-medium">Drag to orbit 3D space &middot; Right-Hand Rule: curl fingers from first vector to second</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="cross-swap-btn" class="text-xs px-3 py-1 rounded-md bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 font-semibold transition">
+                Swap to b &times; a
+              </button>
+              <button id="cross-auto-orbit" class="text-xs px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">Auto-Orbit</button>
+              <button id="cross-reset-cam" class="text-xs px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">Reset View</button>
+            </div>
+          </div>
+          <div class="relative w-full h-[380px] sm:h-[480px] lg:h-[560px] bg-[#060a14]">
+            <canvas id="canvas-cross3d" class="interactive-canvas cursor-grab active:cursor-grabbing"></canvas>
+            <!-- Zoom controls -->
+            <div class="absolute top-3 right-3 flex flex-col gap-1">
+              <button id="cross-zoom-in" class="w-8 h-8 rounded-lg bg-slate-900/85 hover:bg-slate-800 border border-slate-700 text-slate-200 font-bold text-sm flex items-center justify-center" aria-label="Zoom in">+</button>
+              <button id="cross-zoom-out" class="w-8 h-8 rounded-lg bg-slate-900/85 hover:bg-slate-800 border border-slate-700 text-slate-200 font-bold text-sm flex items-center justify-center" aria-label="Zoom out">&minus;</button>
+            </div>
+            <!-- Floating Legend -->
+            <div class="absolute bottom-3 left-3 flex flex-wrap gap-2.5 pointer-events-none text-[11px] bg-slate-950/85 backdrop-blur px-3 py-1.5 rounded-lg border border-slate-800">
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>a</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-violet-400"></span>b</span>
+              <span id="cross-legend-c" class="flex items-center gap-1 font-semibold text-emerald-300"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>c = a &times; b</span>
+              <span class="flex items-center gap-1 text-slate-400"><span class="w-2.5 h-2.5 rounded-sm bg-sky-400/30 border border-sky-400/60"></span>Area = |a &times; b|</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3D Controls & Determinant -->
+        <div class="lg:col-span-5 xl:col-span-4 space-y-3.5">
+          <!-- Presets -->
+          <div class="panel-card p-4 space-y-2.5">
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">3D Presets</h2>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button data-preset="ijk" class="cross-preset-btn text-xs px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium">i &times; j = k</button>
+              <button data-preset="oblique" class="cross-preset-btn text-xs px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium">Oblique Pair</button>
+              <button data-preset="parallel" class="cross-preset-btn text-xs px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium">Parallel (a&times;b = 0)</button>
+              <button data-preset="skew" class="cross-preset-btn text-xs px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium">3D Tilted Plane</button>
+            </div>
+          </div>
+
+          <!-- Sliders for a and b -->
+          <div class="panel-card p-4 space-y-3">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-semibold text-sky-400">Vector a = (a<sub>x</sub>, a<sub>y</sub>, a<sub>z</sub>)</span>
+                <span id="cross-a-label" class="mono text-sky-200 font-semibold">(2, 0, 0)</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2 text-[11px]">
+                <div>
+                  <div class="flex justify-between text-slate-400 mono"><span>a<sub>x</sub></span><span id="cross-ax-v">2</span></div>
+                  <input id="cross-ax" type="range" min="-4" max="4" step="0.5" value="2" class="w-full" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-slate-400 mono"><span>a<sub>y</sub></span><span id="cross-ay-v">0</span></div>
+                  <input id="cross-ay" type="range" min="-4" max="4" step="0.5" value="0" class="w-full" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-slate-400 mono"><span>a<sub>z</sub></span><span id="cross-az-v">0</span></div>
+                  <input id="cross-az" type="range" min="-4" max="4" step="0.5" value="0" class="w-full" />
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-2.5 border-t border-slate-800 space-y-2">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-semibold text-violet-400">Vector b = (b<sub>x</sub>, b<sub>y</sub>, b<sub>z</sub>)</span>
+                <span id="cross-b-label" class="mono text-violet-200 font-semibold">(0, 2, 0)</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2 text-[11px]">
+                <div>
+                  <div class="flex justify-between text-slate-400 mono"><span>b<sub>x</sub></span><span id="cross-bx-v">0</span></div>
+                  <input id="cross-bx" type="range" min="-4" max="4" step="0.5" value="0" class="w-full accent-violet" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-slate-400 mono"><span>b<sub>y</sub></span><span id="cross-by-v">2</span></div>
+                  <input id="cross-by" type="range" min="-4" max="4" step="0.5" value="2" class="w-full accent-violet" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-slate-400 mono"><span>b<sub>z</sub></span><span id="cross-bz-v">0</span></div>
+                  <input id="cross-bz" type="range" min="-4" max="4" step="0.5" value="0" class="w-full accent-violet" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Determinant & Orthogonality Verification -->
+          <div class="panel-card p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 id="cross-det-title" class="text-xs font-semibold uppercase tracking-wider text-emerald-300">Determinant: c = a &times; b</h2>
+              <span id="cross-area-badge" class="mono text-xs font-semibold px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30">Area = 4.00</span>
+            </div>
+
+            <div class="flex justify-center py-1">
+              <div class="det-matrix mono text-xs">
+                <span class="text-rose-400 font-bold">i</span>
+                <span class="text-emerald-400 font-bold">j</span>
+                <span class="text-sky-400 font-bold">k</span>
+                <span id="det-r1c1" class="text-sky-200">2</span>
+                <span id="det-r1c2" class="text-sky-200">0</span>
+                <span id="det-r1c3" class="text-sky-200">0</span>
+                <span id="det-r2c1" class="text-violet-200">0</span>
+                <span id="det-r2c2" class="text-violet-200">2</span>
+                <span id="det-r2c3" class="text-violet-200">0</span>
+              </div>
+            </div>
+
+            <div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800 space-y-1 mono text-[11px]">
+              <div id="cross-comp-x" class="text-slate-300">c<sub>x</sub> = (0)(0) &minus; (0)(2) = 0.00</div>
+              <div id="cross-comp-y" class="text-slate-300">c<sub>y</sub> = (0)(0) &minus; (2)(0) = 0.00</div>
+              <div id="cross-comp-z" class="text-slate-300">c<sub>z</sub> = (2)(2) &minus; (0)(0) = 4.00</div>
+              <div class="pt-1.5 mt-1 border-t border-slate-800 flex items-center justify-between text-xs font-bold">
+                <span id="cross-result-name" class="text-emerald-400">a &times; b =</span>
+                <span id="cross-result-vec" class="text-emerald-300">(0.00, 0.00, 4.00)</span>
+              </div>
+            </div>
+
+            <!-- Orthogonality Verification -->
+            <div class="grid grid-cols-2 gap-2 text-[11px] mono">
+              <div class="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between">
+                <span class="text-slate-300">a &middot; c =</span>
+                <span id="cross-verify-a" class="font-bold text-emerald-300">0.00 &#10003;</span>
+              </div>
+              <div class="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between">
+                <span class="text-slate-300">b &middot; c =</span>
+                <span id="cross-verify-b" class="font-bold text-emerald-300">0.00 &#10003;</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: MCV4U VELOCITY & EQUILIBRIUM ==================== -->
+    <section id="panel-apps" class="tab-panel hidden">
+      <!-- Sub-mode Switcher -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div class="inline-flex rounded-xl bg-slate-900 border border-slate-800 p-1 gap-1">
+          <button id="apps-sub-nav" data-sub="nav" class="apps-sub-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-sky-500/20 text-sky-200 border border-sky-500/40">
+            Sub-mode A: Airplane &amp; Wind / Boat &amp; River
+          </button>
+          <button id="apps-sub-tension" data-sub="tension" class="apps-sub-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-400 hover:text-white border border-transparent">
+            Sub-mode B: Hanging Sign Tension Equilibrium
+          </button>
+        </div>
+      </div>
+
+      <!-- SUB-MODE A: NAVIGATION -->
+      <div id="apps-panel-nav" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <div class="lg:col-span-7 xl:col-span-8 panel-card overflow-hidden flex flex-col">
+          <div class="px-4 py-2.5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-900/60">
+            <div class="flex items-center gap-2">
+              <button id="nav-vehicle-plane" class="text-xs px-2.5 py-1 rounded-md bg-sky-500/20 text-sky-300 border border-sky-500/40 font-semibold">Airplane &amp; Wind</button>
+              <button id="nav-vehicle-boat" class="text-xs px-2.5 py-1 rounded-md bg-slate-800 text-slate-300 border border-slate-700 font-medium hover:text-white">Boat &amp; River</button>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="nav-toggle-play" class="text-xs px-2.5 py-1 rounded-md bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 font-semibold">Pause</button>
+              <button id="nav-reset-pos" class="text-xs px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700">Re-center</button>
+            </div>
+          </div>
+          <div class="relative w-full h-[380px] sm:h-[480px] lg:h-[530px] bg-[#060c18]">
+            <canvas id="canvas-nav" class="interactive-canvas"></canvas>
+            <div class="absolute bottom-3 left-3 flex flex-wrap gap-2.5 pointer-events-none text-[11px] bg-slate-950/85 backdrop-blur px-3 py-1.5 rounded-lg border border-slate-800">
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span><span id="nav-leg-air">Airspeed v<sub>air</sub></span></span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span><span id="nav-leg-wind">Wind v<sub>w</sub></span></span>
+              <span class="flex items-center gap-1 font-semibold text-emerald-300"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>Ground Track v<sub>g</sub></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 xl:col-span-4 space-y-3.5">
+          <!-- Navigation Controls -->
+          <div class="panel-card p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Navigation Parameters</h2>
+              <span class="text-[11px] text-slate-400">Bearings: 0&deg; = N, 90&deg; = E</span>
+            </div>
+
+            <div class="space-y-2.5 text-xs">
+              <div>
+                <div class="flex justify-between mb-1">
+                  <span id="nav-lbl-airspd" class="text-sky-300 font-medium">Airspeed |v<sub>air</sub>|</span>
+                  <span id="nav-val-airspd" class="mono font-semibold text-sky-200">300 km/h</span>
+                </div>
+                <input id="nav-airspd" type="range" min="50" max="600" step="10" value="300" class="w-full" />
+              </div>
+
+              <div>
+                <div class="flex justify-between mb-1">
+                  <span id="nav-lbl-heading" class="text-sky-300 font-medium">Heading (Nose Bearing)</span>
+                  <span id="nav-val-heading" class="mono font-semibold text-sky-200">000&deg; (N)</span>
+                </div>
+                <input id="nav-heading" type="range" min="0" max="359" step="1" value="0" class="w-full" />
+              </div>
+
+              <div class="pt-2 border-t border-slate-800">
+                <div class="flex justify-between mb-1">
+                  <span id="nav-lbl-windspd" class="text-amber-300 font-medium">Wind Speed |v<sub>w</sub>|</span>
+                  <span id="nav-val-windspd" class="mono font-semibold text-amber-200">90 km/h</span>
+                </div>
+                <input id="nav-windspd" type="range" min="0" max="250" step="5" value="90" class="w-full accent-amber" />
+              </div>
+
+              <div>
+                <div class="flex justify-between mb-1">
+                  <span id="nav-lbl-winddir" class="text-amber-300 font-medium">Wind Blowing Toward</span>
+                  <span id="nav-val-winddir" class="mono font-semibold text-amber-200">090&deg; (E)</span>
+                </div>
+                <input id="nav-winddir" type="range" min="0" max="359" step="1" value="90" class="w-full accent-amber" />
+              </div>
+            </div>
+
+            <button id="nav-crab-btn" class="w-full mt-2 py-2.5 px-3 rounded-lg bg-gradient-to-r from-sky-500 to-indigo-500 hover:from-sky-400 hover:to-indigo-400 text-slate-950 font-bold text-xs shadow-lg shadow-sky-500/20 transition">
+              Compute Crab Heading to Fly Due North
+            </button>
+
+            <div id="nav-crab-msg" class="hidden text-xs p-2.5 rounded-lg border"></div>
+          </div>
+
+          <!-- Ground Velocity Readout -->
+          <div class="panel-card p-4 space-y-2.5">
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-emerald-300">True Ground Velocity (v<sub>g</sub> = v<sub>air</sub> + v<sub>w</sub>)</h2>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30">
+                <div class="text-[11px] text-slate-400">Ground Speed</div>
+                <div id="nav-out-gspd" class="mono text-base font-bold text-emerald-300 mt-0.5">313.2 km/h</div>
+              </div>
+              <div class="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30">
+                <div class="text-[11px] text-slate-400">True Track Bearing</div>
+                <div id="nav-out-track" class="mono text-base font-bold text-emerald-300 mt-0.5">016.7&deg;</div>
+              </div>
+            </div>
+            <div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800 mono text-[11px] space-y-1 text-slate-300">
+              <div class="flex justify-between"><span>Drift Angle:</span><span id="nav-out-drift" class="text-amber-300 font-semibold">+16.7&deg;</span></div>
+              <div class="flex justify-between"><span>v<sub>air</sub> (E, N):</span><span id="nav-out-vair" class="text-sky-300">(0.0, 300.0)</span></div>
+              <div class="flex justify-between"><span>v<sub>w</sub> (E, N):</span><span id="nav-out-vwind" class="text-amber-300">(90.0, 0.0)</span></div>
+              <div class="flex justify-between pt-1 border-t border-slate-800 font-semibold"><span>v<sub>g</sub> (E, N):</span><span id="nav-out-vg" class="text-emerald-300">(90.0, 300.0)</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-MODE B: HANGING SIGN TENSION EQUILIBRIUM -->
+      <div id="apps-panel-tension" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <div class="lg:col-span-7 xl:col-span-8 panel-card overflow-hidden flex flex-col">
+          <div class="px-4 py-2.5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-900/60">
+            <span class="text-xs font-medium text-slate-300">Physical Rig (Left) &amp; Closed Force Triangle T<sub>1</sub> + T<sub>2</sub> + F<sub>g</sub> = 0 (Right)</span>
+            <div class="flex flex-wrap gap-1.5">
+              <button data-tpreset="sym" class="tension-preset-btn text-[11px] px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200">45&deg; / 45&deg;</button>
+              <button data-tpreset="asym" class="tension-preset-btn text-[11px] px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200">30&deg; / 60&deg;</button>
+              <button data-tpreset="shallow" class="tension-preset-btn text-[11px] px-2 py-1 rounded bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-300">Shallow 15&deg; / 15&deg;</button>
+            </div>
+          </div>
+          <div class="relative w-full h-[380px] sm:h-[460px] lg:h-[520px] bg-[#070c17]">
+            <canvas id="canvas-tension" class="interactive-canvas"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 xl:col-span-4 space-y-3.5">
+          <!-- Sliders -->
+          <div class="panel-card p-4 space-y-3 text-xs">
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Sign &amp; Cable Parameters</h2>
+            <div>
+              <div class="flex justify-between mb-1">
+                <span class="text-rose-300 font-medium">Sign Mass (m)</span>
+                <span id="ten-val-m" class="mono font-semibold text-rose-200">20 kg (F<sub>g</sub> = 196.0 N)</span>
+              </div>
+              <input id="ten-m" type="range" min="1" max="50" step="1" value="20" class="w-full accent-rose" />
+            </div>
+
+            <div>
+              <div class="flex justify-between mb-1">
+                <span class="text-sky-300 font-medium">Left Cable Angle (&theta;<sub>1</sub> from ceiling)</span>
+                <span id="ten-val-t1" class="mono font-semibold text-sky-200">35&deg;</span>
+              </div>
+              <input id="ten-th1" type="range" min="10" max="80" step="1" value="35" class="w-full" />
+            </div>
+
+            <div>
+              <div class="flex justify-between mb-1">
+                <span class="text-violet-300 font-medium">Right Cable Angle (&theta;<sub>2</sub> from ceiling)</span>
+                <span id="ten-val-t2" class="mono font-semibold text-violet-200">55&deg;</span>
+              </div>
+              <input id="ten-th2" type="range" min="10" max="80" step="1" value="55" class="w-full accent-violet" />
+            </div>
+          </div>
+
+          <!-- Live Tensions -->
+          <div class="panel-card p-4 space-y-3">
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-emerald-300">Equilibrium Cable Tensions (g = 9.8 m/s&sup2;)</h2>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="p-3 rounded-lg bg-sky-500/10 border border-sky-500/30">
+                <div class="text-[11px] text-slate-400">Left Tension |T<sub>1</sub>|</div>
+                <div id="ten-out-T1" class="mono text-lg font-bold text-sky-300 mt-0.5">112.4 N</div>
+              </div>
+              <div class="p-3 rounded-lg bg-violet-500/10 border border-violet-500/30">
+                <div class="text-[11px] text-slate-400">Right Tension |T<sub>2</sub>|</div>
+                <div id="ten-out-T2" class="mono text-lg font-bold text-violet-300 mt-0.5">160.6 N</div>
+              </div>
+            </div>
+
+            <div class="p-3 rounded-lg bg-slate-900/90 border border-slate-800 mono text-[11px] space-y-1 text-slate-300">
+              <div class="flex justify-between"><span>F<sub>g</sub> = (0, &minus;mg):</span><span id="ten-out-Fg" class="text-rose-300">(0.0, &minus;196.0) N</span></div>
+              <div class="flex justify-between"><span>T<sub>1</sub> = (&minus;T<sub>1</sub>cos&theta;<sub>1</sub>, T<sub>1</sub>sin&theta;<sub>1</sub>):</span><span id="ten-out-T1v" class="text-sky-300">(&minus;92.1, 64.5) N</span></div>
+              <div class="flex justify-between"><span>T<sub>2</sub> = (T<sub>2</sub>cos&theta;<sub>2</sub>, T<sub>2</sub>sin&theta;<sub>2</sub>):</span><span id="ten-out-T2v" class="text-violet-300">(92.1, 131.5) N</span></div>
+              <div class="pt-1.5 mt-1 border-t border-slate-800 flex justify-between text-emerald-300 font-bold">
+                <span>&Sigma;F = T<sub>1</sub> + T<sub>2</sub> + F<sub>g</sub>:</span>
+                <span id="ten-out-sum">(0.00, 0.00) N &#10003;</span>
+              </div>
+            </div>
+
+            <div id="ten-insight" class="text-[11px] text-slate-400 bg-slate-900/60 border border-slate-800 rounded-lg p-2.5 leading-relaxed">
+              The steeper cable carries more of the vertical load. Notice how horizontal pulls cancel out exactly: T<sub>1x</sub> + T<sub>2x</sub> = 0.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // SHARED MATH & CANVAS HELPERS
+      // =========================================================================
+      const RAD = Math.PI / 180;
+      const DEG = 180 / Math.PI;
+
+      function fmt(n, digits = 2) {
+        const clean = Math.abs(n) < 1e-9 ? 0 : n;
+        return clean.toFixed(digits);
+      }
+
+      function clamp(val, min, max) {
+        return Math.max(min, Math.min(max, val));
+      }
+
+      function mag2(v) {
+        return Math.hypot(v.x, v.y);
+      }
+
+      function angleDeg2(v) {
+        if (mag2(v) < 1e-9) return 0;
+        let a = Math.atan2(v.y, v.x) * DEG;
+        if (a < 0) a += 360;
+        return a;
+      }
+
+      function sizeCanvas(canvas) {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(200, Math.floor(rect.width));
+        const h = Math.max(200, Math.floor(rect.height));
+        if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+          canvas.width = Math.floor(w * dpr);
+          canvas.height = Math.floor(h * dpr);
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx, w, h };
+      }
+
+      function drawArrow(ctx, x1, y1, x2, y2, color, lineWidth = 3, headLen = 11, dashed = null) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const len = Math.hypot(dx, dy);
+        if (len < 1.5) return;
+        const ang = Math.atan2(dy, dx);
+        const actualHead = Math.min(headLen, len * 0.45);
+
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = lineWidth;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        if (dashed) ctx.setLineDash(dashed);
+
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2 - Math.cos(ang) * (actualHead * 0.72), y2 - Math.sin(ang) * (actualHead * 0.72));
+        ctx.stroke();
+
+        ctx.setLineDash([]);
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - actualHead * Math.cos(ang - Math.PI / 6.5), y2 - actualHead * Math.sin(ang - Math.PI / 6.5));
+        ctx.lineTo(x2 - actualHead * Math.cos(ang + Math.PI / 6.5), y2 - actualHead * Math.sin(ang + Math.PI / 6.5));
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawHandle(ctx, x, y, color, isHovered) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(x, y, isHovered ? 12 : 9, 0, Math.PI * 2);
+        ctx.fillStyle = color + '33';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(x, y, isHovered ? 6 : 5, 0, Math.PI * 2);
+        ctx.fillStyle = '#0f172a';
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = color;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawLabelPill(ctx, text, x, y, bgColor, textColor = '#f8fafc') {
+        ctx.save();
+        ctx.font = '600 11px "JetBrains Mono", monospace';
+        const padX = 6;
+        const w = ctx.measureText(text).width + padX * 2;
+        const h = 20;
+        const rx = x - w / 2;
+        const ry = y - h / 2;
+        ctx.fillStyle = bgColor;
+        ctx.beginPath();
+        ctx.roundRect(rx, ry, w, h, 5);
+        ctx.fill();
+        ctx.fillStyle = textColor;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, x, y + 0.5);
+        ctx.restore();
+      }
+
+      function draw2DGrid(ctx, w, h, scale, ox, oy) {
+        ctx.fillStyle = '#070c17';
+        ctx.fillRect(0, 0, w, h);
+
+        const minX = Math.floor(-ox / scale) - 1;
+        const maxX = Math.ceil((w - ox) / scale) + 1;
+        const minY = Math.floor(-(h - oy) / scale) - 1;
+        const maxY = Math.ceil(oy / scale) + 1;
+
+        // Minor grid lines
+        ctx.strokeStyle = 'rgba(51, 65, 85, 0.28)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let gx = minX; gx <= maxX; gx++) {
+          const sx = ox + gx * scale;
+          ctx.moveTo(sx, 0);
+          ctx.lineTo(sx, h);
+        }
+        for (let gy = minY; gy <= maxY; gy++) {
+          const sy = oy - gy * scale;
+          ctx.moveTo(0, sy);
+          ctx.lineTo(w, sy);
+        }
+        ctx.stroke();
+
+        // Axes
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(0, oy);
+        ctx.lineTo(w, oy);
+        ctx.moveTo(ox, 0);
+        ctx.lineTo(ox, h);
+        ctx.stroke();
+
+        // Axis ticks & numbers
+        ctx.fillStyle = '#64748b';
+        ctx.font = '500 10px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        for (let gx = minX; gx <= maxX; gx++) {
+          if (gx === 0) continue;
+          const sx = ox + gx * scale;
+          if (sx > 14 && sx < w - 14) {
+            ctx.fillText(String(gx), sx, oy + 5);
+          }
+        }
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        for (let gy = minY; gy <= maxY; gy++) {
+          if (gy === 0) continue;
+          const sy = oy - gy * scale;
+          if (sy > 12 && sy < h - 12) {
+            ctx.fillText(String(gy), ox - 6, sy);
+          }
+        }
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 11px Inter, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText('x', w - 10, oy - 14);
+        ctx.textAlign = 'left';
+        ctx.fillText('y', ox + 8, 14);
+      }
+
+      // =========================================================================
+      // TAB ROUTING (?tab=add2d|dot|cross3d|apps)
+      // =========================================================================
+      const VALID_TABS = ['add2d', 'dot', 'cross3d', 'apps'];
+      let activeTab = 'add2d';
+
+      function getInitialTab() {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const t = params.get('tab');
+          if (t && VALID_TABS.includes(t)) return t;
+        } catch (_) {}
+        return 'add2d';
+      }
+
+      function switchTab(tab, updateUrl = true) {
+        if (!VALID_TABS.includes(tab)) tab = 'add2d';
+        activeTab = tab;
+        VALID_TABS.forEach((t) => {
+          const panel = document.getElementById('panel-' + t);
+          const btn = document.getElementById('tab-btn-' + t);
+          if (panel) panel.classList.toggle('hidden', t !== tab);
+          if (btn) btn.classList.toggle('active', t === tab);
+        });
+        if (updateUrl) {
+          try {
+            const url = new URL(window.location.href);
+            url.searchParams.set('tab', tab);
+            window.history.replaceState({}, '', url.toString());
+          } catch (_) {}
+        }
+        // Trigger render for newly visible canvas
+        requestAnimationFrame(() => {
+          if (tab === 'add2d') renderAdd2D();
+          else if (tab === 'dot') renderDot();
+          else if (tab === 'cross3d') renderCross3D();
+          else if (tab === 'apps') {
+            if (appsState.sub === 'nav') renderNav();
+            else renderTension();
+          }
+        });
+      }
+
+      document.querySelectorAll('[data-tab]').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // =========================================================================
+      // TAB 1: 2D VECTOR ALGEBRA
+      // =========================================================================
+      const add2dState = {
+        a: { x: 4, y: 2 },
+        b: { x: -1, y: 3 },
+        op: 'add', // 'add' | 'sub' | 'scale'
+        k: 2,
+        snap: true,
+        showTTT: true,
+        showPara: true,
+        showComp: true,
+        dragging: null, // 'a' | 'b' | null
+        hover: null,
+        geom: { ox: 0, oy: 0, scale: 36 }
+      };
+
+      const canvasAdd2D = document.getElementById('canvas-add2d');
+
+      function toScreen2D(geom, vx, vy) {
+        return { x: geom.ox + vx * geom.scale, y: geom.oy - vy * geom.scale };
+      }
+      function toWorld2D(geom, sx, sy) {
+        return { x: (sx - geom.ox) / geom.scale, y: (geom.oy - sy) / geom.scale };
+      }
+
+      function renderAdd2D() {
+        const { ctx, w, h } = sizeCanvas(canvasAdd2D);
+        const scale = Math.max(24, Math.min(w, h) / 14);
+        const ox = w / 2;
+        const oy = h / 2;
+        add2dState.geom = { ox, oy, scale };
+
+        draw2DGrid(ctx, w, h, scale, ox, oy);
+
+        const { a, b, op, k, showTTT, showPara, showComp } = add2dState;
+        const oPt = { x: ox, y: oy };
+        const aPt = toScreen2D(add2dState.geom, a.x, a.y);
+        const bPt = toScreen2D(add2dState.geom, b.x, b.y);
+
+        let r;
+        let resColor = '#34d399';
+        let resLabel = 'a + b';
+
+        if (op === 'add') {
+          r = { x: a.x + b.x, y: a.y + b.y };
+          resColor = '#34d399';
+          resLabel = 'a + b';
+        } else if (op === 'sub') {
+          r = { x: a.x - b.x, y: a.y - b.y };
+          resColor = '#fb7185';
+          resLabel = 'a − b';
+        } else {
+          r = { x: k * a.x, y: k * a.y };
+          resColor = '#fbbf24';
+          resLabel = `${fmt(k, 2)}a`;
+        }
+        const rPt = toScreen2D(add2dState.geom, r.x, r.y);
+
+        // Component breakdown dashed lines
+        if (showComp) {
+          ctx.save();
+          ctx.setLineDash([4, 4]);
+          ctx.lineWidth = 1.4;
+          // a components
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.5)';
+          ctx.beginPath();
+          ctx.moveTo(aPt.x, oy);
+          ctx.lineTo(aPt.x, aPt.y);
+          ctx.moveTo(ox, aPt.y);
+          ctx.lineTo(aPt.x, aPt.y);
+          ctx.stroke();
+
+          if (op !== 'scale') {
+            ctx.strokeStyle = 'rgba(167, 139, 250, 0.45)';
+            ctx.beginPath();
+            ctx.moveTo(bPt.x, oy);
+            ctx.lineTo(bPt.x, bPt.y);
+            ctx.moveTo(ox, bPt.y);
+            ctx.lineTo(bPt.x, bPt.y);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // Parallelogram & Tip-to-Tail Overlays
+        if (op === 'add') {
+          if (showPara) {
+            ctx.save();
+            ctx.fillStyle = 'rgba(52, 211, 153, 0.10)';
+            ctx.beginPath();
+            ctx.moveTo(oPt.x, oPt.y);
+            ctx.lineTo(aPt.x, aPt.y);
+            ctx.lineTo(rPt.x, rPt.y);
+            ctx.lineTo(bPt.x, bPt.y);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+            drawArrow(ctx, bPt.x, bPt.y, rPt.x, rPt.y, 'rgba(56, 189, 248, 0.55)', 2, 9, [5, 5]);
+          }
+          if (showTTT || showPara) {
+            drawArrow(ctx, aPt.x, aPt.y, rPt.x, rPt.y, 'rgba(167, 139, 250, 0.65)', 2, 9, [5, 5]);
+          }
+        } else if (op === 'sub') {
+          // -b vector from origin
+          const negBPt = toScreen2D(add2dState.geom, -b.x, -b.y);
+          if (showPara) {
+            ctx.save();
+            ctx.fillStyle = 'rgba(251, 113, 133, 0.09)';
+            ctx.beginPath();
+            ctx.moveTo(oPt.x, oPt.y);
+            ctx.lineTo(aPt.x, aPt.y);
+            ctx.lineTo(rPt.x, rPt.y);
+            ctx.lineTo(negBPt.x, negBPt.y);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+            drawArrow(ctx, oPt.x, oPt.y, negBPt.x, negBPt.y, 'rgba(244, 114, 182, 0.55)', 2, 9, [5, 4]);
+            drawArrow(ctx, negBPt.x, negBPt.y, rPt.x, rPt.y, 'rgba(56, 189, 248, 0.45)', 1.8, 8, [5, 5]);
+            drawLabelPill(ctx, '-b', (oPt.x + negBPt.x) / 2, (oPt.y + negBPt.y) / 2, 'rgba(131, 24, 67, 0.85)', '#fbcfe8');
+          }
+          if (showTTT) {
+            // a + (-b) from tip of a to r
+            drawArrow(ctx, aPt.x, aPt.y, rPt.x, rPt.y, 'rgba(244, 114, 182, 0.7)', 2.2, 9, [5, 4]);
+            // Tip-to-tip from tip of b to tip of a
+            drawArrow(ctx, bPt.x, bPt.y, aPt.x, aPt.y, '#fbbf24', 2.4, 10, [6, 4]);
+            drawLabelPill(ctx, 'tip-to-tip (a−b)', (bPt.x + aPt.x) / 2, (bPt.y + aPt.y) / 2 - 12, 'rgba(120, 53, 15, 0.88)', '#fde68a');
+          }
+        } else if (op === 'scale') {
+          // Guide line along span(a)
+          if (mag2(a) > 0.05) {
+            const ux = a.x / mag2(a);
+            const uy = a.y / mag2(a);
+            const p1 = toScreen2D(add2dState.geom, -ux * 20, -uy * 20);
+            const p2 = toScreen2D(add2dState.geom, ux * 20, uy * 20);
+            ctx.save();
+            ctx.strokeStyle = 'rgba(251, 191, 36, 0.18)';
+            ctx.setLineDash([4, 6]);
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(p1.x, p1.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+
+        // Draw Resultant first if scale and |k| > 1 so 'a' stays visible on top
+        if (op === 'scale' && Math.abs(k) >= 1) {
+          drawArrow(ctx, oPt.x, oPt.y, rPt.x, rPt.y, resColor, 4.5, 13);
+        }
+
+        // Draw Vector a
+        drawArrow(ctx, oPt.x, oPt.y, aPt.x, aPt.y, '#38bdf8', 3.2, 11);
+        drawHandle(ctx, aPt.x, aPt.y, '#38bdf8', add2dState.hover === 'a' || add2dState.dragging === 'a');
+        drawLabelPill(ctx, `a (${fmt(a.x, 1)}, ${fmt(a.y, 1)})`, aPt.x + 12, aPt.y - 16, 'rgba(12, 74, 110, 0.9)', '#bae6fd');
+
+        // Draw Vector b (unless scalar mode)
+        if (op !== 'scale') {
+          drawArrow(ctx, oPt.x, oPt.y, bPt.x, bPt.y, '#a78bfa', 3.2, 11);
+          drawHandle(ctx, bPt.x, bPt.y, '#a78bfa', add2dState.hover === 'b' || add2dState.dragging === 'b');
+          drawLabelPill(ctx, `b (${fmt(b.x, 1)}, ${fmt(b.y, 1)})`, bPt.x - 10, bPt.y - 16, 'rgba(76, 29, 149, 0.9)', '#ddd6fe');
+        }
+
+        // Draw Resultant (on top for add/sub or |k| < 1)
+        if (!(op === 'scale' && Math.abs(k) >= 1)) {
+          drawArrow(ctx, oPt.x, oPt.y, rPt.x, rPt.y, resColor, 3.6, 12);
+        }
+        if (mag2(r) > 0.05) {
+          drawLabelPill(ctx, `${resLabel} (${fmt(r.x, 1)}, ${fmt(r.y, 1)})`, rPt.x + 10, rPt.y + 18, 'rgba(15, 23, 42, 0.92)', resColor);
+        } else {
+          drawLabelPill(ctx, `${resLabel} = (0, 0)`, ox, oy + 22, 'rgba(15, 23, 42, 0.92)', resColor);
+        }
+
+        // Update DOM Readouts
+        document.getElementById('add2d-a-vec').textContent = `(${fmt(a.x, 1)}, ${fmt(a.y, 1)})`;
+        document.getElementById('add2d-a-mag').textContent = `|a| = ${fmt(mag2(a), 2)}`;
+        document.getElementById('add2d-a-ang').textContent = `θ = ${fmt(angleDeg2(a), 1)}°`;
+
+        document.getElementById('add2d-b-vec').textContent = `(${fmt(b.x, 1)}, ${fmt(b.y, 1)})`;
+        document.getElementById('add2d-b-mag').textContent = `|b| = ${fmt(mag2(b), 2)}`;
+        document.getElementById('add2d-b-ang').textContent = `θ = ${fmt(angleDeg2(b), 1)}°`;
+        document.getElementById('add2d-b-card').classList.toggle('opacity-40', op === 'scale');
+
+        const rLabelEl = document.getElementById('add2d-r-label');
+        const rFormulaEl = document.getElementById('add2d-r-formula');
+        const legendRes = document.getElementById('add2d-legend-res');
+        if (op === 'add') {
+          rLabelEl.textContent = 'Resultant a + b';
+          rFormulaEl.textContent = `(${fmt(a.x, 1)} + ${fmt(b.x, 1)}, ${fmt(a.y, 1)} + ${fmt(b.y, 1)})`;
+          legendRes.innerHTML = '<span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>a + b';
+        } else if (op === 'sub') {
+          rLabelEl.textContent = 'Difference a − b';
+          rFormulaEl.textContent = `(${fmt(a.x, 1)} − ${fmt(b.x, 1)}, ${fmt(a.y, 1)} − ${fmt(b.y, 1)})`;
+          legendRes.innerHTML = '<span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>a − b';
+        } else {
+          rLabelEl.textContent = `Scalar Multiple (${fmt(k, 2)})·a`;
+          rFormulaEl.textContent = `(${fmt(k, 2)}×${fmt(a.x, 1)}, ${fmt(k, 2)}×${fmt(a.y, 1)})`;
+          legendRes.innerHTML = '<span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>k·a';
+        }
+        document.getElementById('add2d-r-vec').textContent = `(${fmt(r.x, 1)}, ${fmt(r.y, 1)})`;
+        document.getElementById('add2d-r-mag').textContent = `|r| = ${fmt(mag2(r), 2)}`;
+        document.getElementById('add2d-r-ang').textContent = `θ = ${fmt(angleDeg2(r), 1)}°`;
+      }
+
+      // Pointer drag for Tab 1
+      function setup2DDrag(canvas, state, renderFn, allowBCheck) {
+        function getPos(e) {
+          const rect = canvas.getBoundingClientRect();
+          const pt = e.touches ? e.touches[0] : e;
+          return { x: pt.clientX - rect.left, y: pt.clientY - rect.top };
+        }
+
+        function hitTest(pos) {
+          const aPt = toScreen2D(state.geom, state.a.x, state.a.y);
+          const bPt = toScreen2D(state.geom, state.b.x, state.b.y);
+          const da = Math.hypot(pos.x - aPt.x, pos.y - aPt.y);
+          const db = allowBCheck() ? Math.hypot(pos.x - bPt.x, pos.y - bPt.y) : Infinity;
+          if (da < 24 && da <= db) return 'a';
+          if (db < 24) return 'b';
+          return null;
+        }
+
+        function onDown(e) {
+          const pos = getPos(e);
+          const hit = hitTest(pos);
+          if (hit) {
+            state.dragging = hit;
+            canvas.style.cursor = 'grabbing';
+            e.preventDefault();
+            renderFn();
+          }
+        }
+
+        function onMove(e) {
+          const pos = getPos(e);
+          if (state.dragging) {
+            e.preventDefault();
+            const wPt = toWorld2D(state.geom, pos.x, pos.y);
+            let wx = clamp(wPt.x, -8, 8);
+            let wy = clamp(wPt.y, -8, 8);
+            if (state.snap) {
+              wx = Math.round(wx * 2) / 2;
+              wy = Math.round(wy * 2) / 2;
+            }
+            state[state.dragging].x = wx;
+            state[state.dragging].y = wy;
+            renderFn();
+          } else {
+            const hit = hitTest(pos);
+            if (hit !== state.hover) {
+              state.hover = hit;
+              canvas.style.cursor = hit ? 'grab' : 'default';
+              renderFn();
+            }
+          }
+        }
+
+        function onUp() {
+          if (state.dragging) {
+            state.dragging = null;
+            canvas.style.cursor = state.hover ? 'grab' : 'default';
+            renderFn();
+          }
+        }
+
+        canvas.addEventListener('mousedown', onDown);
+        window.addEventListener('mousemove', onMove);
+        window.addEventListener('mouseup', onUp);
+        canvas.addEventListener('touchstart', onDown, { passive: false });
+        window.addEventListener('touchmove', onMove, { passive: false });
+        window.addEventListener('touchend', onUp);
+      }
+
+      setup2DDrag(canvasAdd2D, add2dState, renderAdd2D, () => add2dState.op !== 'scale');
+
+      // Tab 1 UI Controls
+      document.querySelectorAll('.add2d-op-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          add2dState.op = btn.dataset.op;
+          document.querySelectorAll('.add2d-op-btn').forEach((b) => {
+            const active = b.dataset.op === add2dState.op;
+            b.className = active
+              ? 'add2d-op-btn px-2 py-2 rounded-lg text-xs font-semibold border border-sky-500/60 bg-sky-500/20 text-white'
+              : 'add2d-op-btn px-2 py-2 rounded-lg text-xs font-semibold border border-slate-700 bg-slate-800/70 text-slate-300 hover:text-white';
+          });
+          document.getElementById('add2d-scalar-box').classList.toggle('hidden', add2dState.op !== 'scale');
+          document.getElementById('add2d-sub-note').classList.toggle('hidden', add2dState.op !== 'sub');
+          renderAdd2D();
+        });
+      });
+
+      document.getElementById('add2d-k-slider').addEventListener('input', (e) => {
+        add2dState.k = parseFloat(e.target.value);
+        document.getElementById('add2d-k-val').textContent = fmt(add2dState.k, 2);
+        renderAdd2D();
+      });
+
+      document.querySelectorAll('.add2d-k-preset').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          add2dState.k = parseFloat(btn.dataset.k);
+          document.getElementById('add2d-k-slider').value = add2dState.k;
+          document.getElementById('add2d-k-val').textContent = fmt(add2dState.k, 2);
+          renderAdd2D();
+        });
+      });
+
+      document.getElementById('add2d-snap').addEventListener('change', (e) => {
+        add2dState.snap = e.target.checked;
+      });
+      document.getElementById('add2d-show-ttt').addEventListener('change', (e) => {
+        add2dState.showTTT = e.target.checked;
+        renderAdd2D();
+      });
+      document.getElementById('add2d-show-para').addEventListener('change', (e) => {
+        add2dState.showPara = e.target.checked;
+        renderAdd2D();
+      });
+      document.getElementById('add2d-show-comp').addEventListener('change', (e) => {
+        add2dState.showComp = e.target.checked;
+        renderAdd2D();
+      });
+      document.getElementById('add2d-reset').addEventListener('click', () => {
+        add2dState.a = { x: 4, y: 2 };
+        add2dState.b = { x: -1, y: 3 };
+        add2dState.k = 2;
+        document.getElementById('add2d-k-slider').value = 2;
+        document.getElementById('add2d-k-val').textContent = '2.00';
+        renderAdd2D();
+      });
+
+      // =========================================================================
+      // TAB 2: DOT PRODUCT & PROJECTION SHADOW LAB
+      // =========================================================================
+      const dotState = {
+        a: { x: 3, y: 4 },
+        b: { x: 5, y: 1 },
+        snap: true,
+        showRays: true,
+        dragging: null,
+        hover: null,
+        geom: { ox: 0, oy: 0, scale: 36 }
+      };
+
+      const canvasDot = document.getElementById('canvas-dot');
+
+      function renderDot() {
+        const { ctx, w, h } = sizeCanvas(canvasDot);
+        const scale = Math.max(26, Math.min(w, h) / 13.5);
+        const ox = w / 2;
+        const oy = h / 2;
+        dotState.geom = { ox, oy, scale };
+
+        draw2DGrid(ctx, w, h, scale, ox, oy);
+
+        const { a, b, showRays } = dotState;
+        const magA = mag2(a);
+        const magB = mag2(b);
+        const dotVal = a.x * b.x + a.y * b.y;
+        const hasBoth = magA > 1e-6 && magB > 1e-6;
+        const cosTheta = hasBoth ? clamp(dotVal / (magA * magB), -1, 1) : 0;
+        const thetaDeg = hasBoth ? Math.acos(cosTheta) * DEG : 0;
+        const isOrtho = hasBoth && Math.abs(dotVal) < 0.08;
+        const isAcute = hasBoth && !isOrtho && dotVal > 0;
+        const isObtuse = hasBoth && !isOrtho && dotVal < 0;
+
+        const oPt = { x: ox, y: oy };
+        const aPt = toScreen2D(dotState.geom, a.x, a.y);
+        const bPt = toScreen2D(dotState.geom, b.x, b.y);
+
+        // Projection math
+        const scalarProj = magB > 1e-6 ? dotVal / magB : 0;
+        const projScale = magB > 1e-6 ? dotVal / (magB * magB) : 0;
+        const proj = { x: b.x * projScale, y: b.y * projScale };
+        const projPt = toScreen2D(dotState.geom, proj.x, proj.y);
+
+        // Infinite line along b
+        if (magB > 1e-6) {
+          const ubx = b.x / magB;
+          const uby = b.y / magB;
+          const l1 = toScreen2D(dotState.geom, -ubx * 20, -uby * 20);
+          const l2 = toScreen2D(dotState.geom, ubx * 20, uby * 20);
+          ctx.save();
+          ctx.strokeStyle = 'rgba(167, 139, 250, 0.25)';
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([6, 6]);
+          ctx.beginPath();
+          ctx.moveTo(l1.x, l1.y);
+          ctx.lineTo(l2.x, l2.y);
+          ctx.stroke();
+          ctx.restore();
+
+          // Optional sunlight rays perpendicular to b pointing from a's side toward line of b
+          if (showRays) {
+            // Perpendicular unit vector pointing from proj to a
+            const dropX = a.x - proj.x;
+            const dropY = a.y - proj.y;
+            const dropLen = Math.hypot(dropX, dropY);
+            if (dropLen > 0.2) {
+              const nx = dropX / dropLen;
+              const ny = dropY / dropLen;
+              ctx.save();
+              ctx.strokeStyle = 'rgba(251, 191, 36, 0.16)';
+              ctx.lineWidth = 1.2;
+              for (let t = -3; t <= 4; t += 1.75) {
+                const startW = { x: proj.x + ubx * t + nx * (dropLen + 1.4), y: proj.y + uby * t + ny * (dropLen + 1.4) };
+                const endW = { x: proj.x + ubx * t + nx * 0.25, y: proj.y + uby * t + ny * 0.25 };
+                const s1 = toScreen2D(dotState.geom, startW.x, startW.y);
+                const s2 = toScreen2D(dotState.geom, endW.x, endW.y);
+                drawArrow(ctx, s1.x, s1.y, s2.x, s2.y, 'rgba(251, 191, 36, 0.22)', 1.2, 6);
+              }
+              ctx.restore();
+            }
+          }
+
+          // Perpendicular "sunlight drop" from tip of a onto line of b
+          ctx.save();
+          ctx.strokeStyle = 'rgba(251, 191, 36, 0.85)';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([5, 4]);
+          ctx.beginPath();
+          ctx.moveTo(aPt.x, aPt.y);
+          ctx.lineTo(projPt.x, projPt.y);
+          ctx.stroke();
+          ctx.restore();
+
+          // Right-angle square at foot of perpendicular
+          const dropDx = aPt.x - projPt.x;
+          const dropDy = aPt.y - projPt.y;
+          const dropPxLen = Math.hypot(dropDx, dropDy);
+          if (dropPxLen > 14) {
+            const sq = 10;
+            const uxS = (bPt.x - oPt.x) / Math.hypot(bPt.x - oPt.x, bPt.y - oPt.y);
+            const uyS = (bPt.y - oPt.y) / Math.hypot(bPt.x - oPt.x, bPt.y - oPt.y);
+            const dirSign = scalarProj >= 0 ? -1 : 1;
+            const bxS = uxS * dirSign * sq;
+            const byS = uyS * dirSign * sq;
+            const dxS = (dropDx / dropPxLen) * sq;
+            const dyS = (dropDy / dropPxLen) * sq;
+            ctx.save();
+            ctx.strokeStyle = 'rgba(251, 191, 36, 0.75)';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(projPt.x + bxS, projPt.y + byS);
+            ctx.lineTo(projPt.x + bxS + dxS, projPt.y + byS + dyS);
+            ctx.lineTo(projPt.x + dxS, projPt.y + dyS);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+
+        // Angle arc or Golden Right-Angle Square at origin
+        if (hasBoth) {
+          if (isOrtho) {
+            const sq = 18;
+            const uax = (aPt.x - ox) / Math.hypot(aPt.x - ox, aPt.y - oy);
+            const uay = (aPt.y - oy) / Math.hypot(aPt.x - ox, aPt.y - oy);
+            const ubx = (bPt.x - ox) / Math.hypot(bPt.x - ox, bPt.y - oy);
+            const uby = (bPt.y - oy) / Math.hypot(bPt.x - ox, bPt.y - oy);
+            ctx.save();
+            ctx.fillStyle = 'rgba(245, 158, 11, 0.25)';
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.moveTo(ox, oy);
+            ctx.lineTo(ox + uax * sq, oy + uay * sq);
+            ctx.lineTo(ox + (uax + ubx) * sq, oy + (uay + uby) * sq);
+            ctx.lineTo(ox + ubx * sq, oy + uby * sq);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          } else {
+            const angA = Math.atan2(aPt.y - oy, aPt.x - ox);
+            const angB = Math.atan2(bPt.y - oy, bPt.x - ox);
+            let diff = angA - angB;
+            while (diff > Math.PI) diff -= Math.PI * 2;
+            while (diff < -Math.PI) diff += Math.PI * 2;
+            const arcColor = isAcute ? '#10b981' : '#f43f5e';
+            ctx.save();
+            ctx.strokeStyle = arcColor;
+            ctx.fillStyle = arcColor + '22';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(ox, oy);
+            ctx.arc(ox, oy, 28, angB, angB + diff, diff < 0);
+            ctx.closePath();
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(ox, oy, 28, angB, angB + diff, diff < 0);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+
+        // Vector b
+        drawArrow(ctx, oPt.x, oPt.y, bPt.x, bPt.y, '#a78bfa', 3.4, 11);
+
+        // Glowing Shadow Bar proj_b(a) along b
+        if (magB > 1e-6 && mag2(proj) > 0.06) {
+          ctx.save();
+          ctx.shadowColor = '#f59e0b';
+          ctx.shadowBlur = 14;
+          drawArrow(ctx, oPt.x, oPt.y, projPt.x, projPt.y, '#fbbf24', 5.5, 13);
+          ctx.restore();
+          drawLabelPill(ctx, `proj_b(a) = ${fmt(scalarProj, 2)}`, (ox + projPt.x) / 2, (oy + projPt.y) / 2 + 18, 'rgba(120, 53, 15, 0.92)', '#fde68a');
+        }
+
+        // Vector a
+        drawArrow(ctx, oPt.x, oPt.y, aPt.x, aPt.y, '#38bdf8', 3.4, 11);
+
+        // Draggable Handles
+        drawHandle(ctx, aPt.x, aPt.y, '#38bdf8', dotState.hover === 'a' || dotState.dragging === 'a');
+        drawHandle(ctx, bPt.x, bPt.y, '#a78bfa', dotState.hover === 'b' || dotState.dragging === 'b');
+        drawLabelPill(ctx, `a (${fmt(a.x, 1)}, ${fmt(a.y, 1)})`, aPt.x + 10, aPt.y - 16, 'rgba(12, 74, 110, 0.9)', '#bae6fd');
+        drawLabelPill(ctx, `b (${fmt(b.x, 1)}, ${fmt(b.y, 1)})`, bPt.x + 10, bPt.y - 16, 'rgba(76, 29, 149, 0.9)', '#ddd6fe');
+
+        // Update DOM Readouts
+        const pill = document.getElementById('dot-status-pill');
+        const card = document.getElementById('dot-detector-card');
+        const title = document.getElementById('dot-detector-title');
+        const desc = document.getElementById('dot-detector-desc');
+        const angleBadge = document.getElementById('dot-angle-badge');
+
+        angleBadge.textContent = hasBoth ? `θ = ${fmt(thetaDeg, 1)}°` : 'θ = —';
+
+        if (!hasBoth) {
+          pill.textContent = 'ZERO VECTOR';
+          pill.className = 'absolute top-3 right-3 px-3 py-1.5 rounded-full text-xs font-bold border shadow-lg backdrop-blur bg-slate-800/90 text-slate-300 border-slate-600';
+          card.style.borderColor = 'rgba(100,116,139,0.5)';
+          title.className = 'mt-2 text-lg font-bold text-slate-300';
+          title.textContent = 'Zero Vector (a · b = 0)';
+          desc.textContent = 'Move both vectors away from the origin to measure the angle and projection.';
+        } else if (isOrtho) {
+          pill.textContent = 'ORTHOGONAL (90°)';
+          pill.className = 'absolute top-3 right-3 px-3 py-1.5 rounded-full text-xs font-bold border shadow-lg backdrop-blur bg-amber-500/20 text-amber-300 border-amber-400/70';
+          card.style.borderColor = 'rgba(245, 158, 11, 0.65)';
+          title.className = 'mt-2 text-lg font-bold text-amber-300';
+          title.textContent = 'Orthogonal / Perpendicular (a · b = 0)';
+          desc.textContent = 'Golden right-angle square! Vector a casts zero shadow onto b because cos(90°) = 0.';
+          angleBadge.className = 'mono text-sm font-bold text-amber-300';
+        } else if (isAcute) {
+          pill.textContent = 'ACUTE (a · b > 0)';
+          pill.className = 'absolute top-3 right-3 px-3 py-1.5 rounded-full text-xs font-bold border shadow-lg backdrop-blur bg-emerald-500/20 text-emerald-300 border-emerald-400/70';
+          card.style.borderColor = 'rgba(16, 185, 129, 0.55)';
+          title.className = 'mt-2 text-lg font-bold text-emerald-400';
+          title.textContent = 'Acute Angle (a · b > 0)';
+          desc.textContent = 'The shadow proj_b(a) points in the same direction as b, producing a positive scalar projection.';
+          angleBadge.className = 'mono text-sm font-bold text-emerald-300';
+        } else {
+          pill.textContent = 'OBTUSE (a · b < 0)';
+          pill.className = 'absolute top-3 right-3 px-3 py-1.5 rounded-full text-xs font-bold border shadow-lg backdrop-blur bg-rose-500/20 text-rose-300 border-rose-400/70';
+          card.style.borderColor = 'rgba(244, 63, 94, 0.55)';
+          title.className = 'mt-2 text-lg font-bold text-rose-400';
+          title.textContent = 'Obtuse Angle (a · b < 0)';
+          desc.textContent = 'The shadow proj_b(a) falls behind the origin (opposite to b), giving a negative scalar projection.';
+          angleBadge.className = 'mono text-sm font-bold text-rose-300';
+        }
+
+        const geoVal = hasBoth ? magA * magB * Math.cos(thetaDeg * RAD) : 0;
+        document.getElementById('dot-alg-val').textContent = fmt(dotVal, 2);
+        document.getElementById('dot-alg-steps').textContent = `(${fmt(a.x, 1)})(${fmt(b.x, 1)}) + (${fmt(a.y, 1)})(${fmt(b.y, 1)}) = ${fmt(a.x * b.x, 2)} + ${fmt(a.y * b.y, 2)}`;
+
+        document.getElementById('dot-geo-val').textContent = fmt(geoVal, 2);
+        document.getElementById('dot-geo-steps').textContent = hasBoth
+          ? `(${fmt(magA, 2)})(${fmt(magB, 2)}) cos(${fmt(thetaDeg, 1)}°) = ${fmt(geoVal, 2)}`
+          : 'Undefined angle for zero vector';
+
+        document.getElementById('dot-scalar-proj').textContent = magB > 1e-6 ? fmt(scalarProj, 2) : '—';
+        document.getElementById('dot-vec-proj').textContent = magB > 1e-6 ? `(${fmt(proj.x, 2)}, ${fmt(proj.y, 2)})` : '—';
+      }
+
+      setup2DDrag(canvasDot, dotState, renderDot, () => true);
+
+      document.getElementById('dot-snap').addEventListener('change', (e) => {
+        dotState.snap = e.target.checked;
+      });
+      document.getElementById('dot-rays').addEventListener('change', (e) => {
+        dotState.showRays = e.target.checked;
+        renderDot();
+      });
+
+      document.querySelectorAll('.dot-preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const p = btn.dataset.preset;
+          if (p === 'acute') { dotState.a = { x: 3, y: 4 }; dotState.b = { x: 5, y: 1 }; }
+          else if (p === 'ortho') { dotState.a = { x: -2, y: 4 }; dotState.b = { x: 4, y: 2 }; }
+          else if (p === 'obtuse') { dotState.a = { x: -3, y: 3 }; dotState.b = { x: 4, y: 1 }; }
+          else if (p === 'parallel') { dotState.a = { x: 2, y: 1 }; dotState.b = { x: 5, y: 2.5 }; }
+          else if (p === 'anti') { dotState.a = { x: -3, y: -1.5 }; dotState.b = { x: 4, y: 2 }; }
+          renderDot();
+        });
+      });
+
+      // =========================================================================
+      // TAB 3: CUSTOM 3D PERSPECTIVE CROSS PRODUCT ENGINE (NO THREE.JS)
+      // =========================================================================
+      const crossState = {
+        a: { x: 2, y: 0, z: 0 },
+        b: { x: 0, y: 2, z: 0 },
+        swapped: false, // false => a x b, true => b x a
+        yaw: 0.68,
+        pitch: 0.42,
+        dist: 12.5,
+        autoOrbit: false,
+        dragging: false,
+        lastPt: null
+      };
+
+      const canvasCross = document.getElementById('canvas-cross3d');
+
+      function cross3(u, v) {
+        return {
+          x: u.y * v.z - u.z * v.y,
+          y: u.z * v.x - u.x * v.z,
+          z: u.x * v.y - u.y * v.x
+        };
+      }
+      function dot3(u, v) {
+        return u.x * v.x + u.y * v.y + u.z * v.z;
+      }
+      function mag3(u) {
+        return Math.hypot(u.x, u.y, u.z);
+      }
+
+      // Right-handed 3D camera projection (z is UP, x x y = z)
+      function makeProjector(w, h, yaw, pitch, dist) {
+        const cp = Math.cos(pitch), sp = Math.sin(pitch);
+        const cy = Math.cos(yaw), sy = Math.sin(yaw);
+        const camX = dist * cp * cy;
+        const camY = dist * cp * sy;
+        const camZ = dist * sp;
+
+        // Forward (into screen), Right (+screenX), Up (-screenY)
+        const fx = -cp * cy, fy = -cp * sy, fz = -sp;
+        const rx = -sy, ry = cy, rz = 0;
+        const ux = -sp * cy, uy = -sp * sy, uz = cp;
+
+        const focal = Math.min(w, h) * 0.92;
+
+        return function project(p) {
+          const dx = p.x - camX;
+          const dy = p.y - camY;
+          const dz = p.z - camZ;
+          const depth = dx * fx + dy * fy + dz * fz;
+          const px = dx * rx + dy * ry + dz * rz;
+          const py = dx * ux + dy * uy + dz * uz;
+          const safeDepth = Math.max(0.5, depth);
+          const s = focal / safeDepth;
+          return {
+            x: w / 2 + px * s,
+            y: h / 2 - py * s,
+            depth
+          };
+        };
+      }
+
+      function renderCross3D() {
+        const { ctx, w, h } = sizeCanvas(canvasCross);
+        ctx.fillStyle = '#060a14';
+        ctx.fillRect(0, 0, w, h);
+
+        const proj = makeProjector(w, h, crossState.yaw, crossState.pitch, crossState.dist);
+        const u = crossState.swapped ? crossState.b : crossState.a;
+        const v = crossState.swapped ? crossState.a : crossState.b;
+        const c = cross3(u, v);
+        const area = mag3(c);
+
+        // Subtle XY ground plane grid
+        ctx.save();
+        ctx.strokeStyle = 'rgba(51, 65, 85, 0.28)';
+        ctx.lineWidth = 1;
+        for (let g = -4; g <= 4; g++) {
+          const a1 = proj({ x: g, y: -4, z: 0 });
+          const a2 = proj({ x: g, y: 4, z: 0 });
+          ctx.beginPath();
+          ctx.moveTo(a1.x, a1.y);
+          ctx.lineTo(a2.x, a2.y);
+          ctx.stroke();
+
+          const b1 = proj({ x: -4, y: g, z: 0 });
+          const b2 = proj({ x: 4, y: g, z: 0 });
+          ctx.beginPath();
+          ctx.moveTo(b1.x, b1.y);
+          ctx.lineTo(b2.x, b2.y);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 3D Coordinate Axes
+        const axes = [
+          { from: { x: -4.5, y: 0, z: 0 }, to: { x: 4.5, y: 0, z: 0 }, color: '#f87171', label: '+x' },
+          { from: { x: 0, y: -4.5, z: 0 }, to: { x: 0, y: 4.5, z: 0 }, color: '#4ade80', label: '+y' },
+          { from: { x: 0, y: 0, z: -4.5 }, to: { x: 0, y: 0, z: 4.5 }, color: '#60a5fa', label: '+z' }
+        ];
+        const oS = proj({ x: 0, y: 0, z: 0 });
+
+        axes.forEach((ax) => {
+          const pNeg = proj(ax.from);
+          const pPos = proj(ax.to);
+          ctx.save();
+          ctx.strokeStyle = ax.color + '44';
+          ctx.setLineDash([4, 4]);
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(oS.x, oS.y);
+          ctx.lineTo(pNeg.x, pNeg.y);
+          ctx.stroke();
+          ctx.restore();
+
+          drawArrow(ctx, oS.x, oS.y, pPos.x, pPos.y, ax.color + 'cc', 1.8, 8);
+          ctx.save();
+          ctx.fillStyle = ax.color;
+          ctx.font = '700 12px "JetBrains Mono", monospace';
+          ctx.fillText(ax.label, pPos.x + 6, pPos.y + 4);
+          ctx.restore();
+        });
+
+        // Shaded Parallelogram spanned by a and b
+        const a3 = crossState.a;
+        const b3 = crossState.b;
+        const ab3 = { x: a3.x + b3.x, y: a3.y + b3.y, z: a3.z + b3.z };
+        const pO = oS;
+        const pA = proj(a3);
+        const pB = proj(b3);
+        const pAB = proj(ab3);
+
+        if (area > 0.01) {
+          ctx.save();
+          ctx.fillStyle = crossState.swapped ? 'rgba(251, 191, 36, 0.16)' : 'rgba(56, 189, 248, 0.18)';
+          ctx.strokeStyle = crossState.swapped ? 'rgba(251, 191, 36, 0.55)' : 'rgba(56, 189, 248, 0.55)';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(pO.x, pO.y);
+          ctx.lineTo(pA.x, pA.y);
+          ctx.lineTo(pAB.x, pAB.y);
+          ctx.lineTo(pB.x, pB.y);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+
+          // Right-Hand Rule curl arc from u to v
+          const mu = mag3(u);
+          const mv = mag3(v);
+          if (mu > 0.2 && mv > 0.2) {
+            const steps = 16;
+            const arcPts = [];
+            const rArc = Math.min(1.1, mu * 0.45, mv * 0.45);
+            for (let i = 0; i <= steps; i++) {
+              const t = i / steps;
+              const ix = (u.x / mu) * (1 - t) + (v.x / mv) * t;
+              const iy = (u.y / mu) * (1 - t) + (v.y / mv) * t;
+              const iz = (u.z / mu) * (1 - t) + (v.z / mv) * t;
+              const il = Math.hypot(ix, iy, iz) || 1;
+              arcPts.push(proj({ x: (ix / il) * rArc, y: (iy / il) * rArc, z: (iz / il) * rArc }));
+            }
+            ctx.save();
+            ctx.strokeStyle = crossState.swapped ? '#fbbf24' : '#34d399';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            arcPts.forEach((pt, idx) => (idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)));
+            ctx.stroke();
+            const last = arcPts[arcPts.length - 1];
+            const prev = arcPts[arcPts.length - 2];
+            drawArrow(ctx, prev.x, prev.y, last.x, last.y, crossState.swapped ? '#fbbf24' : '#34d399', 2, 7);
+            ctx.restore();
+          }
+        }
+
+        // Depth-sort vectors a, b, and c so nearer arrows draw on top
+        const cDisplayScale = area > 5.5 ? 5.5 / area : 1; // keep huge cross products visible in frame
+        const cDraw = { x: c.x * cDisplayScale, y: c.y * cDisplayScale, z: c.z * cDisplayScale };
+        const pC = proj(cDraw);
+
+        const drawList = [
+          {
+            depth: pA.depth,
+            draw: () => {
+              drawArrow(ctx, pO.x, pO.y, pA.x, pA.y, '#38bdf8', 3.4, 11);
+              if (mag3(a3) > 0.1) drawLabelPill(ctx, 'a', pA.x + 12, pA.y - 10, 'rgba(12, 74, 110, 0.9)', '#bae6fd');
+            }
+          },
+          {
+            depth: pB.depth,
+            draw: () => {
+              drawArrow(ctx, pO.x, pO.y, pB.x, pB.y, '#a78bfa', 3.4, 11);
+              if (mag3(b3) > 0.1) drawLabelPill(ctx, 'b', pB.x + 12, pB.y - 10, 'rgba(76, 29, 149, 0.9)', '#ddd6fe');
+            }
+          },
+          {
+            depth: pC.depth,
+            draw: () => {
+              const cColor = crossState.swapped ? '#fbbf24' : '#34d399';
+              const cLabel = crossState.swapped ? 'b×a = −c' : 'c = a×b';
+              if (area > 0.05) {
+                ctx.save();
+                ctx.shadowColor = cColor;
+                ctx.shadowBlur = 10;
+                drawArrow(ctx, pO.x, pO.y, pC.x, pC.y, cColor, 4, 13);
+                ctx.restore();
+                drawLabelPill(ctx, cDisplayScale < 1 ? `${cLabel} (scaled)` : cLabel, pC.x, pC.y - 16, 'rgba(15, 23, 42, 0.92)', cColor);
+              } else {
+                drawLabelPill(ctx, 'a × b = 0 (Parallel / Zero Area)', pO.x, pO.y - 24, 'rgba(153, 27, 27, 0.9)', '#fecaca');
+              }
+            }
+          }
+        ];
+
+        drawList.sort((m, n) => n.depth - m.depth);
+        drawList.forEach((item) => item.draw());
+
+        // Update DOM Readouts
+        document.getElementById('cross-a-label').textContent = `(${fmt(a3.x, 1)}, ${fmt(a3.y, 1)}, ${fmt(a3.z, 1)})`;
+        document.getElementById('cross-b-label').textContent = `(${fmt(b3.x, 1)}, ${fmt(b3.y, 1)}, ${fmt(b3.z, 1)})`;
+
+        document.getElementById('det-r1c1').textContent = fmt(u.x, 1);
+        document.getElementById('det-r1c2').textContent = fmt(u.y, 1);
+        document.getElementById('det-r1c3').textContent = fmt(u.z, 1);
+        document.getElementById('det-r2c1').textContent = fmt(v.x, 1);
+        document.getElementById('det-r2c2').textContent = fmt(v.y, 1);
+        document.getElementById('det-r2c3').textContent = fmt(v.z, 1);
+
+        document.getElementById('cross-det-title').textContent = crossState.swapped ? 'Determinant: b × a = −c' : 'Determinant: c = a × b';
+        document.getElementById('cross-area-badge').textContent = `Area = ${fmt(area, 2)}`;
+        document.getElementById('cross-comp-x').textContent = `c_x = (${fmt(u.y, 1)})(${fmt(v.z, 1)}) − (${fmt(u.z, 1)})(${fmt(v.y, 1)}) = ${fmt(c.x, 2)}`;
+        document.getElementById('cross-comp-y').textContent = `c_y = (${fmt(u.z, 1)})(${fmt(v.x, 1)}) − (${fmt(u.x, 1)})(${fmt(v.z, 1)}) = ${fmt(c.y, 2)}`;
+        document.getElementById('cross-comp-z').textContent = `c_z = (${fmt(u.x, 1)})(${fmt(v.y, 1)}) − (${fmt(u.y, 1)})(${fmt(v.x, 1)}) = ${fmt(c.z, 2)}`;
+
+        const resNameEl = document.getElementById('cross-result-name');
+        const resVecEl = document.getElementById('cross-result-vec');
+        resNameEl.textContent = crossState.swapped ? 'b × a =' : 'a × b =';
+        resNameEl.className = crossState.swapped ? 'text-amber-400' : 'text-emerald-400';
+        resVecEl.textContent = `(${fmt(c.x, 2)}, ${fmt(c.y, 2)}, ${fmt(c.z, 2)})`;
+        resVecEl.className = crossState.swapped ? 'text-amber-300' : 'text-emerald-300';
+
+        const dotAC = dot3(a3, c);
+        const dotBC = dot3(b3, c);
+        document.getElementById('cross-verify-a').textContent = `${fmt(dotAC, 2)} ✓`;
+        document.getElementById('cross-verify-b').textContent = `${fmt(dotBC, 2)} ✓`;
+
+        const swapBtn = document.getElementById('cross-swap-btn');
+        swapBtn.textContent = crossState.swapped ? 'Swap back to a × b' : 'Swap to b × a';
+        const legendC = document.getElementById('cross-legend-c');
+        legendC.innerHTML = crossState.swapped
+          ? '<span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>b × a = −c'
+          : '<span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>c = a × b';
+      }
+
+      // 3D Orbit drag & wheel
+      function getPointerXY(e) {
+        const pt = e.touches ? e.touches[0] : e;
+        return { x: pt.clientX, y: pt.clientY };
+      }
+      canvasCross.addEventListener('mousedown', (e) => {
+        crossState.dragging = true;
+        crossState.autoOrbit = false;
+        crossState.lastPt = getPointerXY(e);
+      });
+      canvasCross.addEventListener('touchstart', (e) => {
+        crossState.dragging = true;
+        crossState.autoOrbit = false;
+        crossState.lastPt = getPointerXY(e);
+        e.preventDefault();
+      }, { passive: false });
+      window.addEventListener('mousemove', (e) => {
+        if (!crossState.dragging) return;
+        const pt = getPointerXY(e);
+        const dx = pt.x - crossState.lastPt.x;
+        const dy = pt.y - crossState.lastPt.y;
+        crossState.lastPt = pt;
+        crossState.yaw -= dx * 0.0085;
+        crossState.pitch = clamp(crossState.pitch + dy * 0.0085, -1.42, 1.42);
+        renderCross3D();
+      });
+      window.addEventListener('touchmove', (e) => {
+        if (!crossState.dragging) return;
+        const pt = getPointerXY(e);
+        const dx = pt.x - crossState.lastPt.x;
+        const dy = pt.y - crossState.lastPt.y;
+        crossState.lastPt = pt;
+        crossState.yaw -= dx * 0.0095;
+        crossState.pitch = clamp(crossState.pitch + dy * 0.0095, -1.42, 1.42);
+        e.preventDefault();
+        renderCross3D();
+      }, { passive: false });
+      window.addEventListener('mouseup', () => { crossState.dragging = false; });
+      window.addEventListener('touchend', () => { crossState.dragging = false; });
+      canvasCross.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        crossState.dist = clamp(crossState.dist + e.deltaY * 0.01, 6, 24);
+        renderCross3D();
+      }, { passive: false });
+
+      // 3D Sliders & Buttons
+      const crossInputs = [
+        ['cross-ax', 'cross-ax-v', 'a', 'x'],
+        ['cross-ay', 'cross-ay-v', 'a', 'y'],
+        ['cross-az', 'cross-az-v', 'a', 'z'],
+        ['cross-bx', 'cross-bx-v', 'b', 'x'],
+        ['cross-by', 'cross-by-v', 'b', 'y'],
+        ['cross-bz', 'cross-bz-v', 'b', 'z']
+      ];
+      function syncCrossSliders() {
+        crossInputs.forEach(([id, vId, vec, comp]) => {
+          document.getElementById(id).value = crossState[vec][comp];
+          document.getElementById(vId).textContent = crossState[vec][comp];
+        });
+      }
+      crossInputs.forEach(([id, vId, vec, comp]) => {
+        document.getElementById(id).addEventListener('input', (e) => {
+          const val = parseFloat(e.target.value);
+          crossState[vec][comp] = val;
+          document.getElementById(vId).textContent = val;
+          renderCross3D();
+        });
+      });
+
+      document.getElementById('cross-swap-btn').addEventListener('click', () => {
+        crossState.swapped = !crossState.swapped;
+        renderCross3D();
+      });
+      document.getElementById('cross-reset-cam').addEventListener('click', () => {
+        crossState.yaw = 0.68;
+        crossState.pitch = 0.42;
+        crossState.dist = 12.5;
+        crossState.autoOrbit = false;
+        renderCross3D();
+      });
+      document.getElementById('cross-zoom-in').addEventListener('click', () => {
+        crossState.dist = clamp(crossState.dist - 1.5, 6, 24);
+        renderCross3D();
+      });
+      document.getElementById('cross-zoom-out').addEventListener('click', () => {
+        crossState.dist = clamp(crossState.dist + 1.5, 6, 24);
+        renderCross3D();
+      });
+      document.getElementById('cross-auto-orbit').addEventListener('click', (e) => {
+        crossState.autoOrbit = !crossState.autoOrbit;
+        e.target.classList.toggle('bg-sky-500/20', crossState.autoOrbit);
+        e.target.classList.toggle('text-sky-300', crossState.autoOrbit);
+      });
+
+      document.querySelectorAll('.cross-preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const p = btn.dataset.preset;
+          crossState.swapped = false;
+          if (p === 'ijk') {
+            crossState.a = { x: 1, y: 0, z: 0 };
+            crossState.b = { x: 0, y: 1, z: 0 };
+          } else if (p === 'oblique') {
+            crossState.a = { x: 3, y: 1, z: 0 };
+            crossState.b = { x: 1, y: 2.5, z: 1 };
+          } else if (p === 'parallel') {
+            crossState.a = { x: 2, y: 1, z: -1 };
+            crossState.b = { x: 4, y: 2, z: -2 };
+          } else if (p === 'skew') {
+            crossState.a = { x: 2, y: -1, z: 2 };
+            crossState.b = { x: -1, y: 2, z: 2 };
+          }
+          syncCrossSliders();
+          renderCross3D();
+        });
+      });
+
+      // =========================================================================
+      // TAB 4: MCV4U VELOCITY & EQUILIBRIUM SIMULATOR
+      // =========================================================================
+      const appsState = {
+        sub: 'nav', // 'nav' | 'tension'
+        vehicle: 'plane', // 'plane' | 'boat'
+        airSpd: 300,
+        heading: 0, // compass bearing deg (0=N, 90=E)
+        windSpd: 90,
+        windDir: 90, // blowing toward bearing deg
+        playing: true,
+        posX: 0,
+        posY: 0,
+        streamPhase: 0,
+        // Tension
+        mass: 20,
+        th1: 35,
+        th2: 55
+      };
+
+      function bearingToVec(speed, bearingDeg) {
+        // East = +x, North = +y
+        const r = bearingDeg * RAD;
+        return { x: speed * Math.sin(r), y: speed * Math.cos(r) };
+      }
+      function vecToBearing(vx, vy) {
+        if (Math.hypot(vx, vy) < 1e-6) return 0;
+        let b = Math.atan2(vx, vy) * DEG;
+        if (b < 0) b += 360;
+        return b;
+      }
+      function cardinalLabel(deg) {
+        const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+        return dirs[Math.round(((deg % 360) / 45)) % 8];
+      }
+      function padBearing(deg) {
+        const d = ((Math.round(deg) % 360) + 360) % 360;
+        return String(d).padStart(3, '0') + '°';
+      }
+
+      const canvasNav = document.getElementById('canvas-nav');
+
+      function renderNav() {
+        const { ctx, w, h } = sizeCanvas(canvasNav);
+        const isBoat = appsState.vehicle === 'boat';
+        const unit = isBoat ? 'm/s' : 'km/h';
+
+        // Background
+        ctx.fillStyle = isBoat ? '#061524' : '#060c18';
+        ctx.fillRect(0, 0, w, h);
+
+        // If boat, draw river banks on top/bottom or left/right? Flow direction is arbitrary, so draw compass grid + streamlines
+        const cx = w / 2;
+        const cy = h / 2;
+
+        // Subtle radar / compass rings
+        ctx.save();
+        ctx.strokeStyle = isBoat ? 'rgba(56, 189, 248, 0.12)' : 'rgba(148, 163, 184, 0.12)';
+        ctx.lineWidth = 1;
+        for (let r = 60; r <= Math.max(w, h) * 0.6; r += 65) {
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.beginPath();
+        ctx.moveTo(cx, 18); ctx.lineTo(cx, h - 18);
+        ctx.moveTo(18, cy); ctx.lineTo(w - 18, cy);
+        ctx.stroke();
+        ctx.restore();
+
+        // Compass labels
+        ctx.save();
+        ctx.fillStyle = '#64748b';
+        ctx.font = '700 12px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('N (000°)', cx, 16);
+        ctx.fillText('S (180°)', cx, h - 8);
+        ctx.textAlign = 'right';
+        ctx.fillText('E (090°)', w - 10, cy - 6);
+        ctx.textAlign = 'left';
+        ctx.fillText('W (270°)', 10, cy - 6);
+        ctx.restore();
+
+        const vAir = bearingToVec(appsState.airSpd, appsState.heading);
+        const vWind = bearingToVec(appsState.windSpd, appsState.windDir);
+        const vG = { x: vAir.x + vWind.x, y: vAir.y + vWind.y };
+        const gSpd = Math.hypot(vG.x, vG.y);
+        const trackDeg = vecToBearing(vG.x, vG.y);
+
+        // Animated wind / river streamlines
+        if (appsState.windSpd > 0.1) {
+          const wux = vWind.x / appsState.windSpd;
+          const wuy = -vWind.y / appsState.windSpd; // screen y inverted
+          const px = -wuy;
+          const py = wux;
+          ctx.save();
+          ctx.strokeStyle = isBoat ? 'rgba(56, 189, 248, 0.22)' : 'rgba(251, 191, 36, 0.18)';
+          ctx.lineWidth = 1.5;
+          const spacing = 52;
+          const count = Math.ceil(Math.hypot(w, h) / spacing);
+          const phase = (appsState.streamPhase * (isBoat ? 45 : 0.65) * appsState.windSpd) % 90;
+          for (let i = -count; i <= count; i++) {
+            const bx = cx + px * i * spacing;
+            const by = cy + py * i * spacing;
+            for (let s = -4; s <= 4; s++) {
+              const d = s * 90 + phase;
+              const x1 = bx + wux * d;
+              const y1 = by + wuy * d;
+              const x2 = x1 + wux * 26;
+              const y2 = y1 + wuy * 26;
+              ctx.beginPath();
+              ctx.moveTo(x1, y1);
+              ctx.lineTo(x2, y2);
+              ctx.stroke();
+            }
+          }
+          ctx.restore();
+        }
+
+        // Vector triangle anchored at vehicle position
+        const maxSpd = Math.max(appsState.airSpd + appsState.windSpd, isBoat ? 12 : 350);
+        const vecScale = (Math.min(w, h) * 0.34) / maxSpd;
+
+        const vx = cx + appsState.posX;
+        const vy = cy + appsState.posY;
+
+        // Ground track dashed reference line through vehicle
+        if (gSpd > 0.05) {
+          const gux = vG.x / gSpd;
+          const guy = -vG.y / gSpd;
+          ctx.save();
+          ctx.strokeStyle = 'rgba(52, 211, 153, 0.25)';
+          ctx.setLineDash([6, 6]);
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(vx - gux * 600, vy - guy * 600);
+          ctx.lineTo(vx + gux * 600, vy + guy * 600);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        const airEndX = vx + vAir.x * vecScale;
+        const airEndY = vy - vAir.y * vecScale;
+        const gEndX = vx + vG.x * vecScale;
+        const gEndY = vy - vG.y * vecScale;
+
+        // Draw v_air, v_wind (tip-to-tail), and v_ground
+        drawArrow(ctx, vx, vy, airEndX, airEndY, '#38bdf8', 3, 10);
+        drawArrow(ctx, airEndX, airEndY, gEndX, gEndY, '#fbbf24', 2.8, 10, [5, 3]);
+        drawArrow(ctx, vx, vy, gEndX, gEndY, '#34d399', 3.6, 12);
+
+        // Draw Airplane or Boat rotated to heading (nose points along v_air!)
+        ctx.save();
+        ctx.translate(vx, vy);
+        ctx.rotate(appsState.heading * RAD);
+        if (!isBoat) {
+          // Sleek plane silhouette pointing UP (-y is North)
+          ctx.fillStyle = '#e0f2fe';
+          ctx.strokeStyle = '#0284c7';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(0, -18);
+          ctx.lineTo(4, -5);
+          ctx.lineTo(17, 3);
+          ctx.lineTo(17, 7);
+          ctx.lineTo(4, 3);
+          ctx.lineTo(3, 13);
+          ctx.lineTo(9, 17);
+          ctx.lineTo(9, 19);
+          ctx.lineTo(0, 16);
+          ctx.lineTo(-9, 19);
+          ctx.lineTo(-9, 17);
+          ctx.lineTo(-3, 13);
+          ctx.lineTo(-4, 3);
+          ctx.lineTo(-17, 7);
+          ctx.lineTo(-17, 3);
+          ctx.lineTo(-4, -5);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        } else {
+          // Sleek boat hull pointing UP
+          ctx.fillStyle = '#e0f2fe';
+          ctx.strokeStyle = '#0284c7';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(0, -18);
+          ctx.quadraticCurveTo(10, -4, 8, 14);
+          ctx.lineTo(-8, 14);
+          ctx.quadraticCurveTo(-10, -4, 0, -18);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#38bdf8';
+          ctx.fillRect(-4, -3, 8, 9);
+        }
+        ctx.restore();
+
+        // Update DOM Readouts
+        let drift = trackDeg - appsState.heading;
+        if (drift > 180) drift -= 360;
+        if (drift < -180) drift += 360;
+
+        document.getElementById('nav-val-airspd').textContent = `${fmt(appsState.airSpd, isBoat ? 1 : 0)} ${unit}`;
+        document.getElementById('nav-val-heading').textContent = `${padBearing(appsState.heading)} (${cardinalLabel(appsState.heading)})`;
+        document.getElementById('nav-val-windspd').textContent = `${fmt(appsState.windSpd, isBoat ? 1 : 0)} ${unit}`;
+        document.getElementById('nav-val-winddir').textContent = `${padBearing(appsState.windDir)} (${cardinalLabel(appsState.windDir)})`;
+
+        document.getElementById('nav-out-gspd').textContent = `${fmt(gSpd, 1)} ${unit}`;
+        document.getElementById('nav-out-track').textContent = gSpd > 0.05 ? `${fmt(trackDeg, 1)}° (${cardinalLabel(trackDeg)})` : 'Stationary';
+        document.getElementById('nav-out-drift').textContent = gSpd > 0.05 ? `${drift >= 0 ? '+' : ''}${fmt(drift, 1)}°` : '0.0°';
+        document.getElementById('nav-out-vair').textContent = `(${fmt(vAir.x, 1)}, ${fmt(vAir.y, 1)})`;
+        document.getElementById('nav-out-vwind').textContent = `(${fmt(vWind.x, 1)}, ${fmt(vWind.y, 1)})`;
+        document.getElementById('nav-out-vg').textContent = `(${fmt(vG.x, 1)}, ${fmt(vG.y, 1)})`;
+      }
+
+      // Compute Crab Heading to Fly Due North
+      document.getElementById('nav-crab-btn').addEventListener('click', () => {
+        const vWind = bearingToVec(appsState.windSpd, appsState.windDir);
+        const msgEl = document.getElementById('nav-crab-msg');
+        // We need vAir.x + vWind.x = 0 and vAir.y + vWind.y > 0
+        // sin(heading) = -vWind.x / airSpd
+        const ratio = -vWind.x / appsState.airSpd;
+        if (Math.abs(ratio) >= 1) {
+          msgEl.className = 'text-xs p-2.5 rounded-lg border bg-rose-500/15 border-rose-500/40 text-rose-200';
+          msgEl.textContent = `Impossible to fly Due North: crosswind (${fmt(Math.abs(vWind.x), 1)}) exceeds or equals vehicle speed (${fmt(appsState.airSpd, 1)}). Increase speed or reduce wind.`;
+          msgEl.classList.remove('hidden');
+          return;
+        }
+        let crabRad = Math.asin(ratio); // in (-pi/2, pi/2), cos > 0 (Northward)
+        let crabDeg = crabRad * DEG;
+        if (crabDeg < 0) crabDeg += 360;
+        const northVel = appsState.airSpd * Math.cos(crabRad) + vWind.y;
+        if (northVel <= 0) {
+          msgEl.className = 'text-xs p-2.5 rounded-lg border bg-amber-500/15 border-amber-500/40 text-amber-200';
+          msgEl.textContent = `Headwind is too strong (${fmt(-vWind.y, 1)} southward) to make northward headway even at crab heading ${fmt(crabDeg, 1)}°.`;
+          msgEl.classList.remove('hidden');
+          return;
+        }
+        appsState.heading = Math.round(crabDeg) % 360;
+        document.getElementById('nav-heading').value = appsState.heading;
+        msgEl.className = 'text-xs p-2.5 rounded-lg border bg-emerald-500/15 border-emerald-500/40 text-emerald-200';
+        msgEl.textContent = `Crab heading set to ${fmt(crabDeg, 1)}°! East/West drift cancels out so true ground track is Due North (000°) at ${fmt(northVel, 1)} ${appsState.vehicle === 'boat' ? 'm/s' : 'km/h'}.`;
+        msgEl.classList.remove('hidden');
+        renderNav();
+      });
+
+      function setNavVehicle(mode) {
+        appsState.vehicle = mode;
+        const isBoat = mode === 'boat';
+        const airSlider = document.getElementById('nav-airspd');
+        const windSlider = document.getElementById('nav-windspd');
+
+        document.getElementById('nav-vehicle-plane').className = !isBoat
+          ? 'text-xs px-2.5 py-1 rounded-md bg-sky-500/20 text-sky-300 border border-sky-500/40 font-semibold'
+          : 'text-xs px-2.5 py-1 rounded-md bg-slate-800 text-slate-300 border border-slate-700 font-medium hover:text-white';
+        document.getElementById('nav-vehicle-boat').className = isBoat
+          ? 'text-xs px-2.5 py-1 rounded-md bg-sky-500/20 text-sky-300 border border-sky-500/40 font-semibold'
+          : 'text-xs px-2.5 py-1 rounded-md bg-slate-800 text-slate-300 border border-slate-700 font-medium hover:text-white';
+
+        if (isBoat) {
+          airSlider.min = 1; airSlider.max = 15; airSlider.step = 0.5; appsState.airSpd = 6; airSlider.value = 6;
+          windSlider.min = 0; windSlider.max = 8; windSlider.step = 0.5; appsState.windSpd = 2.5; windSlider.value = 2.5;
+          document.getElementById('nav-lbl-airspd').innerHTML = 'Boat Speed |v<sub>boat</sub>|';
+          document.getElementById('nav-lbl-windspd').innerHTML = 'River Current |v<sub>river</sub>|';
+          document.getElementById('nav-lbl-winddir').textContent = 'Current Flowing Toward';
+          document.getElementById('nav-leg-air').innerHTML = 'Boat v<sub>boat</sub>';
+          document.getElementById('nav-leg-wind').innerHTML = 'Current v<sub>river</sub>';
+          document.getElementById('nav-crab-btn').textContent = 'Compute Crab Heading to Cross Due North';
+        } else {
+          airSlider.min = 50; airSlider.max = 600; airSlider.step = 10; appsState.airSpd = 300; airSlider.value = 300;
+          windSlider.min = 0; windSlider.max = 250; windSlider.step = 5; appsState.windSpd = 90; windSlider.value = 90;
+          document.getElementById('nav-lbl-airspd').innerHTML = 'Airspeed |v<sub>air</sub>|';
+          document.getElementById('nav-lbl-windspd').innerHTML = 'Wind Speed |v<sub>w</sub>|';
+          document.getElementById('nav-lbl-winddir').textContent = 'Wind Blowing Toward';
+          document.getElementById('nav-leg-air').innerHTML = 'Airspeed v<sub>air</sub>';
+          document.getElementById('nav-leg-wind').innerHTML = 'Wind v<sub>w</sub>';
+          document.getElementById('nav-crab-btn').textContent = 'Compute Crab Heading to Fly Due North';
+        }
+        appsState.posX = 0;
+        appsState.posY = 0;
+        document.getElementById('nav-crab-msg').classList.add('hidden');
+        renderNav();
+      }
+
+      document.getElementById('nav-vehicle-plane').addEventListener('click', () => setNavVehicle('plane'));
+      document.getElementById('nav-vehicle-boat').addEventListener('click', () => setNavVehicle('boat'));
+      document.getElementById('nav-airspd').addEventListener('input', (e) => {
+        appsState.airSpd = parseFloat(e.target.value);
+        document.getElementById('nav-crab-msg').classList.add('hidden');
+        renderNav();
+      });
+      document.getElementById('nav-heading').addEventListener('input', (e) => {
+        appsState.heading = parseFloat(e.target.value);
+        document.getElementById('nav-crab-msg').classList.add('hidden');
+        renderNav();
+      });
+      document.getElementById('nav-windspd').addEventListener('input', (e) => {
+        appsState.windSpd = parseFloat(e.target.value);
+        document.getElementById('nav-crab-msg').classList.add('hidden');
+        renderNav();
+      });
+      document.getElementById('nav-winddir').addEventListener('input', (e) => {
+        appsState.windDir = parseFloat(e.target.value);
+        document.getElementById('nav-crab-msg').classList.add('hidden');
+        renderNav();
+      });
+      document.getElementById('nav-toggle-play').addEventListener('click', (e) => {
+        appsState.playing = !appsState.playing;
+        e.target.textContent = appsState.playing ? 'Pause' : 'Play';
+      });
+      document.getElementById('nav-reset-pos').addEventListener('click', () => {
+        appsState.posX = 0;
+        appsState.posY = 0;
+        renderNav();
+      });
+
+      // SUB-MODE B: TENSION / HANGING SIGN EQUILIBRIUM
+      const canvasTension = document.getElementById('canvas-tension');
+
+      function renderTension() {
+        const { ctx, w, h } = sizeCanvas(canvasTension);
+        ctx.fillStyle = '#070c17';
+        ctx.fillRect(0, 0, w, h);
+
+        const g = 9.8;
+        const m = appsState.mass;
+        const Fg = m * g;
+        const th1 = appsState.th1 * RAD;
+        const th2 = appsState.th2 * RAD;
+        const denom = Math.sin(th1 + th2);
+        const T1 = (Fg * Math.cos(th2)) / denom;
+        const T2 = (Fg * Math.cos(th1)) / denom;
+
+        const T1x = -T1 * Math.cos(th1);
+        const T1y = T1 * Math.sin(th1);
+        const T2x = T2 * Math.cos(th2);
+        const T2y = T2 * Math.sin(th2);
+
+        // Split canvas: Left 54% Physical Rig, Right 46% Closed Force Triangle
+        const splitX = w * 0.54;
+        ctx.strokeStyle = 'rgba(51, 65, 85, 0.55)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([4, 6]);
+        ctx.beginPath();
+        ctx.moveTo(splitX, 16);
+        ctx.lineTo(splitX, h - 16);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // ---- LEFT: PHYSICAL RIG ----
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 11px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('PHYSICAL RIG', splitX / 2, 24);
+
+        const ceilY = 64;
+        const rigLeft = 24;
+        const rigRight = splitX - 24;
+        // Ceiling beam
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(rigLeft, ceilY - 12, rigRight - rigLeft, 12);
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(rigLeft, ceilY);
+        ctx.lineTo(rigRight, ceilY);
+        ctx.stroke();
+
+        // Knot position
+        const knotX = splitX * 0.5;
+        const maxDrop = Math.min(180, h * 0.38);
+        // Keep anchors inside [rigLeft + 14, rigRight - 14]
+        const maxLeftDx = knotX - (rigLeft + 14);
+        const maxRightDx = (rigRight - 14) - knotX;
+        const drop1 = maxLeftDx * Math.tan(th1);
+        const drop2 = maxRightDx * Math.tan(th2);
+        const drop = Math.max(42, Math.min(maxDrop, drop1, drop2));
+        const knotY = ceilY + drop;
+
+        const anc1X = knotX - drop / Math.tan(th1);
+        const anc2X = knotX + drop / Math.tan(th2);
+
+        // Draw cables (thickness scales with tension ratio)
+        const w1 = clamp(2 + (T1 / Fg) * 2.2, 2.2, 7);
+        const w2 = clamp(2 + (T2 / Fg) * 2.2, 2.2, 7);
+
+        ctx.save();
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = w1;
+        ctx.beginPath();
+        ctx.moveTo(anc1X, ceilY);
+        ctx.lineTo(knotX, knotY);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#a78bfa';
+        ctx.lineWidth = w2;
+        ctx.beginPath();
+        ctx.moveTo(anc2X, ceilY);
+        ctx.lineTo(knotX, knotY);
+        ctx.stroke();
+        ctx.restore();
+
+        // Angle arcs at ceiling
+        ctx.save();
+        ctx.strokeStyle = '#38bdf8aa';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(anc1X, ceilY, 22, 0, th1);
+        ctx.stroke();
+        ctx.fillStyle = '#bae6fd';
+        ctx.font = '600 10px "JetBrains Mono", monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText(`θ₁=${appsState.th1}°`, anc1X + 24, ceilY + 14);
+
+        ctx.strokeStyle = '#a78bfaaa';
+        ctx.beginPath();
+        ctx.arc(anc2X, ceilY, 22, Math.PI - th2, Math.PI);
+        ctx.stroke();
+        ctx.fillStyle = '#ddd6fe';
+        ctx.textAlign = 'right';
+        ctx.fillText(`θ₂=${appsState.th2}°`, anc2X - 24, ceilY + 14);
+        ctx.restore();
+
+        // Anchor pins
+        [anc1X, anc2X].forEach((ax) => {
+          ctx.beginPath();
+          ctx.arc(ax, ceilY, 4.5, 0, Math.PI * 2);
+          ctx.fillStyle = '#e2e8f0';
+          ctx.fill();
+        });
+
+        // Short vertical chain + Hanging Sign
+        const signTop = knotY + 22;
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(knotX, knotY);
+        ctx.lineTo(knotX, signTop);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(knotX, knotY, 5, 0, Math.PI * 2);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fill();
+
+        const signW = 92;
+        const signH = 44;
+        ctx.fillStyle = '#1e293b';
+        ctx.strokeStyle = '#fb7185';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(knotX - signW / 2, signTop, signW, signH, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '700 12px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${m} kg`, knotX, signTop + 19);
+        ctx.fillStyle = '#fda4af';
+        ctx.font = '600 10px "JetBrains Mono", monospace';
+        ctx.fillText(`Fg = ${fmt(Fg, 1)} N`, knotX, signTop + 34);
+
+        // Downward gravity arrow from sign
+        drawArrow(ctx, knotX, signTop + signH + 2, knotX, Math.min(h - 24, signTop + signH + 54), '#fb7185', 3, 10);
+
+        // ---- RIGHT: CLOSED FORCE TRIANGLE (T1 + T2 + Fg = 0) ----
+        const triCx = splitX + (w - splitX) / 2;
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 11px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('CLOSED FORCE TRIANGLE (ΣF = 0)', triCx, 24);
+
+        // Vertices in force space:
+        // P0 = (0, 0)
+        // P1 = P0 + T1 = (T1x, T1y)
+        // P2 = P1 + T2 = (0, Fg)
+        // P3 = P2 + Fg_vec = (0, 0) = P0!
+        const minFx = Math.min(0, T1x);
+        const maxFx = Math.max(0, T1x);
+        const minFy = 0;
+        const maxFy = Fg;
+        const spanFx = Math.max(maxFx - minFx, 1);
+        const spanFy = Math.max(maxFy - minFy, 1);
+
+        const availW = (w - splitX) - 76;
+        const availH = h - 130;
+        const fScale = Math.min(availW / spanFx, availH / spanFy);
+
+        const midFx = (minFx + maxFx) / 2;
+        const midFy = (minFy + maxFy) / 2;
+        const triCy = h * 0.54;
+
+        function fToS(fx, fy) {
+          return {
+            x: triCx + (fx - midFx) * fScale,
+            y: triCy - (fy - midFy) * fScale
+          };
+        }
+
+        const p0 = fToS(0, 0);
+        const p1 = fToS(T1x, T1y);
+        const p2 = fToS(0, Fg);
+
+        // Shaded triangle
+        ctx.save();
+        ctx.fillStyle = 'rgba(52, 211, 153, 0.08)';
+        ctx.beginPath();
+        ctx.moveTo(p0.x, p0.y);
+        ctx.lineTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        // Tip-to-tail vectors: T1 (p0->p1), T2 (p1->p2), Fg (p2->p0)
+        drawArrow(ctx, p0.x, p0.y, p1.x, p1.y, '#38bdf8', 3.4, 11);
+        drawArrow(ctx, p1.x, p1.y, p2.x, p2.y, '#a78bfa', 3.4, 11);
+        drawArrow(ctx, p2.x, p2.y, p0.x, p0.y, '#fb7185', 3.4, 11);
+
+        drawLabelPill(ctx, `T₁ ${fmt(T1, 1)}N`, (p0.x + p1.x) / 2 - 12, (p0.y + p1.y) / 2 + 12, 'rgba(12, 74, 110, 0.92)', '#bae6fd');
+        drawLabelPill(ctx, `T₂ ${fmt(T2, 1)}N`, (p1.x + p2.x) / 2 - 10, (p1.y + p2.y) / 2 - 12, 'rgba(76, 29, 149, 0.92)', '#ddd6fe');
+        drawLabelPill(ctx, `Fg ${fmt(Fg, 1)}N`, (p2.x + p0.x) / 2 + 34, (p2.y + p0.y) / 2, 'rgba(136, 19, 55, 0.92)', '#fecdd3');
+
+        // Update DOM Readouts
+        document.getElementById('ten-val-m').innerHTML = `${m} kg (F<sub>g</sub> = ${fmt(Fg, 1)} N)`;
+        document.getElementById('ten-val-t1').textContent = `${appsState.th1}°`;
+        document.getElementById('ten-val-t2').textContent = `${appsState.th2}°`;
+        document.getElementById('ten-out-T1').textContent = `${fmt(T1, 1)} N`;
+        document.getElementById('ten-out-T2').textContent = `${fmt(T2, 1)} N`;
+        document.getElementById('ten-out-Fg').textContent = `(0.0, −${fmt(Fg, 1)}) N`;
+        document.getElementById('ten-out-T1v').textContent = `(${fmt(T1x, 1)}, ${fmt(T1y, 1)}) N`;
+        document.getElementById('ten-out-T2v').textContent = `(${fmt(T2x, 1)}, ${fmt(T2y, 1)}) N`;
+        document.getElementById('ten-out-sum').textContent = `(${fmt(T1x + T2x, 2)}, ${fmt(T1y + T2y - Fg, 2)}) N ✓`;
+
+        const insight = document.getElementById('ten-insight');
+        if (appsState.th1 <= 20 && appsState.th2 <= 20) {
+          insight.innerHTML = `<span class="text-rose-300 font-semibold">High-Tension Warning!</span> Shallow cables must pull enormously hard horizontally just to supply enough vertical lift (|T<sub>1</sub>| = ${fmt(T1, 0)} N &gt; F<sub>g</sub>).`;
+        } else if (appsState.th1 > appsState.th2) {
+          insight.innerHTML = `Left cable (&theta;<sub>1</sub>=${appsState.th1}&deg;) is steeper, so it carries the larger tension (${fmt(T1, 1)} N vs ${fmt(T2, 1)} N).`;
+        } else if (appsState.th2 > appsState.th1) {
+          insight.innerHTML = `Right cable (&theta;<sub>2</sub>=${appsState.th2}&deg;) is steeper, so it carries the larger tension (${fmt(T2, 1)} N vs ${fmt(T1, 1)} N).`;
+        } else {
+          insight.innerHTML = `Symmetric cables (&theta;<sub>1</sub> = &theta;<sub>2</sub> = ${appsState.th1}&deg;) share the load equally: T<sub>1</sub> = T<sub>2</sub> = ${fmt(T1, 1)} N.`;
+        }
+      }
+
+      // Sub-mode switching in Tab 4
+      document.querySelectorAll('.apps-sub-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          appsState.sub = btn.dataset.sub;
+          document.getElementById('apps-panel-nav').classList.toggle('hidden', appsState.sub !== 'nav');
+          document.getElementById('apps-panel-tension').classList.toggle('hidden', appsState.sub !== 'tension');
+          document.querySelectorAll('.apps-sub-btn').forEach((b) => {
+            const act = b.dataset.sub === appsState.sub;
+            b.className = act
+              ? 'apps-sub-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-sky-500/20 text-sky-200 border border-sky-500/40'
+              : 'apps-sub-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-400 hover:text-white border border-transparent';
+          });
+          requestAnimationFrame(() => {
+            if (appsState.sub === 'nav') renderNav();
+            else renderTension();
+          });
+        });
+      });
+
+      document.getElementById('ten-m').addEventListener('input', (e) => {
+        appsState.mass = parseFloat(e.target.value);
+        renderTension();
+      });
+      document.getElementById('ten-th1').addEventListener('input', (e) => {
+        appsState.th1 = parseFloat(e.target.value);
+        renderTension();
+      });
+      document.getElementById('ten-th2').addEventListener('input', (e) => {
+        appsState.th2 = parseFloat(e.target.value);
+        renderTension();
+      });
+
+      document.querySelectorAll('.tension-preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const p = btn.dataset.tpreset;
+          if (p === 'sym') { appsState.th1 = 45; appsState.th2 = 45; }
+          else if (p === 'asym') { appsState.th1 = 30; appsState.th2 = 60; }
+          else if (p === 'shallow') { appsState.th1 = 15; appsState.th2 = 15; }
+          document.getElementById('ten-th1').value = appsState.th1;
+          document.getElementById('ten-th2').value = appsState.th2;
+          renderTension();
+        });
+      });
+
+      // =========================================================================
+      // ANIMATION LOOP (3D Auto-Orbit & Navigation Motion)
+      // =========================================================================
+      let lastTs = performance.now();
+      function animate(now) {
+        const dt = Math.min(0.05, (now - lastTs) / 1000);
+        lastTs = now;
+
+        if (activeTab === 'cross3d' && crossState.autoOrbit && !crossState.dragging) {
+          crossState.yaw += dt * 0.55;
+          renderCross3D();
+        }
+
+        if (activeTab === 'apps' && appsState.sub === 'nav' && appsState.playing) {
+          const vAir = bearingToVec(appsState.airSpd, appsState.heading);
+          const vWind = bearingToVec(appsState.windSpd, appsState.windDir);
+          const vG = { x: vAir.x + vWind.x, y: vAir.y + vWind.y };
+          const speedScale = appsState.vehicle === 'boat' ? 14 : 0.24;
+          appsState.posX += vG.x * speedScale * dt;
+          appsState.posY -= vG.y * speedScale * dt;
+          appsState.streamPhase += dt;
+
+          // Wrap smoothly inside canvas bounds
+          const rect = canvasNav.parentElement.getBoundingClientRect();
+          const limX = Math.max(120, rect.width / 2 - 20);
+          const limY = Math.max(120, rect.height / 2 - 20);
+          if (appsState.posX > limX) appsState.posX = -limX;
+          if (appsState.posX < -limX) appsState.posX = limX;
+          if (appsState.posY > limY) appsState.posY = -limY;
+          if (appsState.posY < -limY) appsState.posY = limY;
+
+          renderNav();
+        }
+
+        requestAnimationFrame(animate);
+      }
+
+      // Responsive Resize
+      window.addEventListener('resize', () => {
+        if (activeTab === 'add2d') renderAdd2D();
+        else if (activeTab === 'dot') renderDot();
+        else if (activeTab === 'cross3d') renderCross3D();
+        else if (activeTab === 'apps') {
+          if (appsState.sub === 'nav') renderNav();
+          else renderTension();
+        }
+      });
+
+      // Initialize
+      syncCrossSliders();
+      switchTab(getInitialTab(), false);
+      requestAnimationFrame(animate);
+    })();
+  </script>
+</body>
+</html>

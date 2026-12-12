@@ -330,6 +330,7 @@
         // =========================================================================
         const STRAND_ORDER = [
             "Advanced Functions (MHF4U)",
+            "Calculus & Vectors (MCV4U)",
             "Functions & Transformations (MCR3U)",
             "Quadratic Relations (QR)",
             "Exponent Laws",
@@ -346,6 +347,12 @@
                 accentBg: "bg-leaf-50",
                 accentText: "text-leaf-900",
                 accentBorder: "border-leaf-200"
+            },
+            "Calculus & Vectors (MCV4U)": {
+                subtitle: "Limits, Derivatives, Curve Sketching, Optimization, 3D Vectors, Dot/Cross Products & Planes",
+                accentBg: "bg-sky-50",
+                accentText: "text-sky-950",
+                accentBorder: "border-sky-200"
             },
             "Functions & Transformations (MCR3U)": {
                 subtitle: "Parent Functions, Mapping Notation, Asymptotes, Domain & Range",
@@ -563,6 +570,111 @@
                     { label: "Exponential & Log Claims (4 Cards)", emoji: "🪞", url: "mhf4u-asn-warmup.html?strand=explog" },
                     { label: "Radians & Trig Claims (4 Cards)", emoji: "📐", url: "mhf4u-asn-warmup.html?strand=trig" },
                     { label: "Rates & Combinations Claims (4 Cards)", emoji: "📈", url: "mhf4u-asn-warmup.html?strand=rates" }
+                ]
+            },
+
+            // --- Calculus & Vectors (MCV4U) ---
+            {
+                id: "mcv4u-limits-lab",
+                title: "LimitScope Studio: MCV4U Limits, Continuity & Derivative Rules",
+                subtitle: "Shrink δ → 0 with twin left/right probes to separate lim f(x) from f(a), zoom 50× into corners, cusps, jumps & holes to distinguish continuity from differentiability, visually prove Product & Chain rules, and expose 4 classic derivative traps.",
+                badge: "MCV4U · Limits & Derivative Rules",
+                emoji: "🔍",
+                url: "mcv4u-limits-lab.html",
+                courses: ["MCV4U", "MHF4U"],
+                strand: "Calculus & Vectors (MCV4U)",
+                role: "discover",
+                audience: "student",
+                order: 1,
+                keywords: [
+                    "math", "mcv4u", "mhf4u", "grade 12", "calculus", "limit", "limits",
+                    "one-sided limit", "continuity", "continuous", "differentiability", "differentiable",
+                    "corner", "cusp", "jump", "hole", "removable discontinuity", "product rule",
+                    "quotient rule", "chain rule", "derivative rules", "traps", "first principles"
+                ],
+                sublinks: [
+                    { label: "Interactive Limit Microscope (L⁻ vs L⁺)", emoji: "🔬", url: "mcv4u-limits-lab.html?tab=limits" },
+                    { label: "Continuity vs. Differentiability Clinic", emoji: "🩺", url: "mcv4u-limits-lab.html?tab=continuity" },
+                    { label: "Visual Proofs: Product & Chain Rules", emoji: "⚙️", url: "mcv4u-limits-lab.html?tab=rules" },
+                    { label: "Classic Derivative Rule Trap Clinic", emoji: "⚠️", url: "mcv4u-limits-lab.html?tab=traps" }
+                ]
+            },
+            {
+                id: "mcv4u-curve-sketch",
+                title: "DerivSketch Studio: MCV4U Curve Sketching & Optimization Lab",
+                subtitle: "Scrub a single crosshair across a synchronized f(x) ↔ f′(x) ↔ f″(x) triple-stack, connect 1st & 2nd derivative sign charts to concavity and extrema, explore 3 visual geometry optimization labs, and test your skills in 6 Match-f′ rounds.",
+                badge: "MCV4U · Curve Sketching & Optimization",
+                emoji: "〰️",
+                url: "mcv4u-curve-sketch.html",
+                courses: ["MCV4U"],
+                strand: "Calculus & Vectors (MCV4U)",
+                role: "workbench",
+                audience: "student",
+                order: 2,
+                keywords: [
+                    "math", "mcv4u", "grade 12", "calculus", "curve sketching", "derivative",
+                    "first derivative", "second derivative", "f prime", "f double prime",
+                    "critical points", "local max", "local min", "extrema", "concavity",
+                    "concave up", "concave down", "point of inflection", "sign chart",
+                    "optimization", "open top box", "river fence", "inscribed rectangle"
+                ],
+                sublinks: [
+                    { label: "Triple-Stack f(x) ↔ f′(x) ↔ f″(x)", emoji: "📊", url: "mcv4u-curve-sketch.html?tab=stack" },
+                    { label: "Derivative Sign Chart & Concavity", emoji: "➕", url: "mcv4u-curve-sketch.html?tab=features" },
+                    { label: "Visual Geometry Optimization Lab", emoji: "📦", url: "mcv4u-curve-sketch.html?tab=optimize" },
+                    { label: "Match f′(x) from f(x) Challenge", emoji: "🎯", url: "mcv4u-curve-sketch.html?tab=match" }
+                ]
+            },
+            {
+                id: "mcv4u-vectors-lab",
+                title: "VectorForge 3D: MCV4U Vectors, Dot & Cross Product Studio",
+                subtitle: "Drag 2D vectors for tip-to-tail & parallelogram algebra, project sunlight shadows to visualize dot products and orthogonality, orbit a rotatable 3D cross-product & right-hand-rule canvas, and simulate airplane wind & hanging-sign equilibrium.",
+                badge: "MCV4U · 2D & 3D Vectors Studio",
+                emoji: "🧭",
+                url: "mcv4u-vectors-lab.html",
+                courses: ["MCV4U"],
+                strand: "Calculus & Vectors (MCV4U)",
+                role: "workbench",
+                audience: "student",
+                order: 3,
+                keywords: [
+                    "math", "mcv4u", "grade 12", "vectors", "vector", "resultant", "tip to tail",
+                    "parallelogram", "components", "magnitude", "dot product", "scalar projection",
+                    "vector projection", "orthogonal", "perpendicular", "cross product", "3d",
+                    "right hand rule", "area of parallelogram", "torque", "velocity", "wind",
+                    "airplane", "river", "equilibrium", "tension", "force triangle"
+                ],
+                sublinks: [
+                    { label: "2D Vector Algebra (Tip-to-Tail)", emoji: "↗️", url: "mcv4u-vectors-lab.html?tab=add2d" },
+                    { label: "Dot Product & Projection Shadow", emoji: "☀️", url: "mcv4u-vectors-lab.html?tab=dot" },
+                    { label: "Rotatable 3D Cross Product & RHR", emoji: "🧊", url: "mcv4u-vectors-lab.html?tab=cross3d" },
+                    { label: "Airplane Wind & Force Equilibrium", emoji: "✈️", url: "mcv4u-vectors-lab.html?tab=apps" }
+                ]
+            },
+            {
+                id: "mcv4u-lines-planes",
+                title: "SpaceGeom 3D: MCV4U Lines & Planes in ℝ³ Visual Studio",
+                subtitle: "Orbit 3D lines to see skew vs. intersecting relationships and shortest distance, explore plane scalar equations & normal vectors, test line–plane piercing algebraically, and classify all 2- & 3-plane intersections including the triangular prism.",
+                badge: "MCV4U · Lines & Planes in ℝ³",
+                emoji: "🧊",
+                url: "mcv4u-lines-planes.html",
+                courses: ["MCV4U"],
+                strand: "Calculus & Vectors (MCV4U)",
+                role: "workbench",
+                audience: "student",
+                order: 4,
+                keywords: [
+                    "math", "mcv4u", "grade 12", "vectors", "3d", "r3", "lines and planes",
+                    "vector equation", "parametric equation", "symmetric equation", "skew lines",
+                    "scalar equation of a plane", "normal vector", "distance from point to plane",
+                    "line plane intersection", "three planes", "triangular prism", "consistent",
+                    "inconsistent", "gaussian elimination", "coplanar normals"
+                ],
+                sublinks: [
+                    { label: "3D Lines & Skew vs. Intersecting", emoji: "📏", url: "mcv4u-lines-planes.html?tab=line3d" },
+                    { label: "Plane Builder & Normal Vector", emoji: "📐", url: "mcv4u-lines-planes.html?tab=plane3d" },
+                    { label: "Line–Plane Intersection Lab", emoji: "🎯", url: "mcv4u-lines-planes.html?tab=line_plane" },
+                    { label: "2- & 3-Plane Intersection Classifier", emoji: "🧊", url: "mcv4u-lines-planes.html?tab=planes" }
                 ]
             },
 

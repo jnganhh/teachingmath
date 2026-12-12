@@ -1,0 +1,2170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DerivSketch Studio: MCV4U Curve Sketching &amp; Optimization Lab</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    :root {
+      --indigo: #4f46e5;
+      --emerald: #059669;
+      --amber: #d97706;
+      --rose: #e11d48;
+      --sky: #0284c7;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    input[type="range"] {
+      accent-color: #4f46e5;
+    }
+    .svg-interactive {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .tab-btn {
+      transition: all 0.16s ease;
+    }
+    .tab-btn.active {
+      background-color: #4f46e5;
+      color: #ffffff;
+      box-shadow: 0 1px 3px rgba(79, 70, 229, 0.35);
+    }
+    .preset-btn.active {
+      background-color: #eef2ff;
+      border-color: #4f46e5;
+      color: #3730a3;
+      font-weight: 600;
+    }
+    .interval-cell {
+      transition: background-color 0.14s ease, transform 0.14s ease;
+    }
+    .interval-cell.hovered {
+      background-color: #eef2ff;
+      box-shadow: inset 0 0 0 2px #4f46e5;
+    }
+    .choice-card {
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .choice-card:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: #6366f1;
+      box-shadow: 0 6px 18px -4px rgba(79, 70, 229, 0.16);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation Header -->
+  <header class="bg-white border-b border-[#d5e0d7] sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div class="flex items-center gap-3 flex-wrap">
+        <a href="./index.html"
+           class="text-xs font-bold px-2.5 py-1.5 rounded-lg border-2 border-[#1b4332] bg-[#f2f8f4] hover:bg-[#dfeee4] text-[#153427] shadow-[2px_2px_0px_#1b4332] transition-all whitespace-nowrap shrink-0"
+           title="Back to Learning Hub">
+          ← Learning Hub
+        </a>
+        <div class="w-9 h-9 rounded-xl bg-[#2d6a4f] text-white flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 17c3-10 6-10 9 0s6 10 9 0" />
+            <circle cx="7.5" cy="9.5" r="1.5" fill="currentColor" />
+            <circle cx="16.5" cy="14.5" r="1.5" fill="currentColor" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-[#14241c] leading-tight">DerivSketch Studio</h1>
+            <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#f2f8f4] text-[#1b4332] border border-[#c0ddc9]">MCV4U</span>
+          </div>
+          <p class="text-xs text-slate-500">MCV4U Curve Sketching &amp; Optimization Lab</p>
+        </div>
+      </div>
+
+      <nav class="flex flex-wrap items-center gap-1.5 bg-slate-100 p-1 rounded-xl" role="tablist" aria-label="Lab sections">
+        <button id="tab-btn-stack" data-tab="stack" role="tab" aria-selected="true" class="tab-btn active px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-700 hover:text-slate-900">
+          1. Triple-Stack
+        </button>
+        <button id="tab-btn-features" data-tab="features" role="tab" aria-selected="false" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-700 hover:text-slate-900">
+          2. Sign Chart
+        </button>
+        <button id="tab-btn-optimize" data-tab="optimize" role="tab" aria-selected="false" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-700 hover:text-slate-900">
+          3. Optimization
+        </button>
+        <button id="tab-btn-match" data-tab="match" role="tab" aria-selected="false" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-700 hover:text-slate-900">
+          4. Match Challenge
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 flex-1">
+
+    <!-- ==================== TAB 1: STACK ==================== -->
+    <section id="panel-stack" class="space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Synchronized Triple-Stack: f(x) &harr; f'(x) &harr; f''(x)</h2>
+            <p class="text-xs sm:text-sm text-slate-500">Drag anywhere on the graphs or move the slider to inspect the tangent slope and concavity across all three aligned axes.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-xs">
+            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none text-slate-700">
+              <input id="stack-toggle-droplines" type="checkbox" checked class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+              <span>Drop-lines</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none text-slate-700">
+              <input id="stack-toggle-tangent" type="checkbox" checked class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+              <span>Tangent line</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Presets -->
+        <div id="stack-presets" class="mt-3 flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- Main Grid: SVG Stack + Live Inspector -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 p-3 sm:p-4 shadow-sm">
+          <div class="w-full overflow-hidden">
+            <svg id="stack-svg" viewBox="0 0 800 570" class="w-full h-auto svg-interactive cursor-ew-resize" aria-label="Synchronized graphs of f, f prime, and f double prime"></svg>
+          </div>
+
+          <!-- Crosshair Slider & Snap Points -->
+          <div class="mt-3 pt-3 border-t border-slate-100 space-y-2.5">
+            <div class="flex items-center gap-3">
+              <span class="text-xs font-semibold text-slate-600 shrink-0 mono">x = c</span>
+              <input id="stack-slider" type="range" step="0.01" class="w-full" aria-label="Crosshair x position" />
+              <span id="stack-slider-val" class="text-xs font-bold text-indigo-700 mono w-14 text-right">0.00</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[11px] font-medium text-slate-500 mr-1">Snap to feature:</span>
+              <div id="stack-snap-buttons" class="flex flex-wrap gap-1.5"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Telemetry & Badges -->
+        <div class="lg:col-span-4 space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Selected Function</span>
+              <span id="stack-preset-tag" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">Cubic</span>
+            </div>
+            <div class="space-y-1.5 text-sm mono bg-slate-50 rounded-xl p-3 border border-slate-100">
+              <div class="flex items-baseline justify-between gap-2">
+                <span class="text-indigo-700 font-semibold">f(x)</span>
+                <span id="stack-eq-f" class="text-slate-800 text-right"></span>
+              </div>
+              <div class="flex items-baseline justify-between gap-2">
+                <span class="text-emerald-700 font-semibold">f'(x)</span>
+                <span id="stack-eq-fp" class="text-slate-800 text-right"></span>
+              </div>
+              <div class="flex items-baseline justify-between gap-2">
+                <span class="text-amber-700 font-semibold">f''(x)</span>
+                <span id="stack-eq-fpp" class="text-slate-800 text-right"></span>
+              </div>
+            </div>
+
+            <!-- Live Values at x = c -->
+            <div class="grid grid-cols-3 gap-2 pt-1">
+              <div class="rounded-xl border border-indigo-100 bg-indigo-50/50 p-2.5 text-center">
+                <div class="text-[11px] font-semibold text-indigo-600">f(c)</div>
+                <div id="stack-val-f" class="text-sm font-bold text-slate-900 mono mt-0.5">0.00</div>
+              </div>
+              <div class="rounded-xl border border-emerald-100 bg-emerald-50/50 p-2.5 text-center">
+                <div class="text-[11px] font-semibold text-emerald-700">f'(c)</div>
+                <div id="stack-val-fp" class="text-sm font-bold text-slate-900 mono mt-0.5">0.00</div>
+              </div>
+              <div class="rounded-xl border border-amber-100 bg-amber-50/50 p-2.5 text-center">
+                <div class="text-[11px] font-semibold text-amber-700">f''(c)</div>
+                <div id="stack-val-fpp" class="text-sm font-bold text-slate-900 mono mt-0.5">0.00</div>
+              </div>
+            </div>
+
+            <!-- Live Diagnostic Badges -->
+            <div class="pt-1 space-y-2">
+              <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Live Behavior at x = c</div>
+              <div id="stack-badges" class="flex flex-wrap gap-1.5"></div>
+              <p id="stack-narrative" class="text-xs text-slate-600 leading-relaxed pt-1"></p>
+            </div>
+          </div>
+
+          <!-- Visual Key Card -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2.5">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500">Vertical Alignment Key</h3>
+            <ul class="space-y-2 text-xs text-slate-600">
+              <li class="flex items-start gap-2">
+                <span class="w-3 h-3 rounded-full bg-emerald-500 mt-0.5 shrink-0"></span>
+                <span><strong class="text-slate-800">Emerald dashed lines:</strong> Zeros of <span class="mono">f'(x)</span> align directly with horizontal tangents (local extrema or plateaus) on <span class="mono">f(x)</span>.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="w-3 h-3 rounded-sm rotate-45 bg-amber-500 mt-0.5 shrink-0"></span>
+                <span><strong class="text-slate-800">Amber dashed lines:</strong> Zeros of <span class="mono">f''(x)</span> align with inflection points on <span class="mono">f(x)</span> and steepest slopes on <span class="mono">f'(x)</span>.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="w-3 h-0.5 bg-rose-500 mt-2 shrink-0"></span>
+                <span><strong class="text-slate-800">Rose vertical line:</strong> Vertical asymptote where <span class="mono">f, f', f''</span> are undefined (sign can still flip!).</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: FEATURES ==================== -->
+    <section id="panel-features" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Sign-Chart &amp; Derivative Tests Workbench</h2>
+            <p class="text-xs sm:text-sm text-slate-500">Hover or tap any interval on the sign chart or shaded curve to isolate its monotonic &amp; concavity shape.</p>
+          </div>
+          <div id="features-hover-pill" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 text-xs font-semibold text-slate-700 self-start md:self-auto">
+            Hover an interval to inspect
+          </div>
+        </div>
+        <div id="features-presets" class="mt-3 flex flex-wrap gap-2"></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <!-- Shaded f(x) Graph + Synchronized 2-Row Sign Chart -->
+        <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-4">
+          <div class="w-full overflow-hidden">
+            <svg id="features-svg" viewBox="0 0 780 310" class="w-full h-auto select-none" aria-label="Shaded f(x) curve by derivative intervals"></svg>
+          </div>
+
+          <!-- 2-Row Synchronized Sign Chart -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Synchronized Sign Chart (f' and f'')</h3>
+              <span class="text-[11px] text-slate-400">Hover or tap any column</span>
+            </div>
+            <div id="features-sign-chart" class="overflow-x-auto"></div>
+          </div>
+
+          <!-- Derivative Tests Summary -->
+          <div class="pt-2 border-t border-slate-100">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Critical Numbers &amp; Inflection Points</h3>
+            <div id="features-points-table" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+          </div>
+        </div>
+
+        <!-- Second Derivative Test Trap Callout -->
+        <div class="lg:col-span-4 space-y-4">
+          <div class="bg-amber-50/70 rounded-2xl border-2 border-amber-300 p-4 shadow-sm space-y-3">
+            <div class="flex items-start gap-2.5">
+              <div class="w-8 h-8 rounded-lg bg-amber-500 text-white flex items-center justify-center font-bold shrink-0">!</div>
+              <div>
+                <h3 class="text-sm font-bold text-amber-950">Second Derivative Test Trap</h3>
+                <p class="text-xs text-amber-900/90 mt-0.5 leading-relaxed">
+                  When <span class="mono font-semibold">f'(c) = 0</span> AND <span class="mono font-semibold">f''(c) = 0</span>, the Second Derivative Test is <strong>inconclusive</strong>. Different curves give completely different outcomes!
+                </p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <!-- Trap 1: x^4 -->
+              <div class="bg-white rounded-xl border border-amber-200 p-2.5 flex flex-col">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-xs font-bold text-indigo-700 mono">f(x) = x&sup4;</span>
+                  <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">Local Min</span>
+                </div>
+                <svg id="trap-x4-svg" viewBox="0 0 160 110" class="w-full h-auto"></svg>
+                <div class="mt-1.5 text-[11px] text-slate-600 space-y-0.5 leading-snug">
+                  <div class="mono text-[10px] text-slate-500">f'(0)=0, f''(0)=0</div>
+                  <div><strong class="text-emerald-700">1st Deriv Test:</strong> <span class="mono">f'</span> goes <span class="text-rose-600 font-bold">&minus;</span> &rarr; <span class="text-emerald-600 font-bold">+</span>.</div>
+                </div>
+              </div>
+
+              <!-- Trap 2: x^3 -->
+              <div class="bg-white rounded-xl border border-amber-200 p-2.5 flex flex-col">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-xs font-bold text-indigo-700 mono">f(x) = x&sup3;</span>
+                  <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">POI (Neither)</span>
+                </div>
+                <svg id="trap-x3-svg" viewBox="0 0 160 110" class="w-full h-auto"></svg>
+                <div class="mt-1.5 text-[11px] text-slate-600 space-y-0.5 leading-snug">
+                  <div class="mono text-[10px] text-slate-500">f'(0)=0, f''(0)=0</div>
+                  <div><strong class="text-amber-700">1st Deriv Test:</strong> <span class="mono">f'</span> stays <span class="text-emerald-600 font-bold">+</span> &rarr; <span class="text-emerald-600 font-bold">+</span>.</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-white/90 rounded-xl p-2.5 border border-amber-200 text-xs text-slate-700 leading-relaxed">
+              <strong class="text-slate-900">MCV4U Exam Rule:</strong> If <span class="mono">f''(c) = 0</span> (or DNE), never conclude "inflection point" automatically—always check the sign change of <span class="mono">f'(x)</span> on both sides of <span class="mono">c</span>.
+            </div>
+          </div>
+
+          <!-- Shape Legend -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2.5">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Four Curve-Sketching Shapes</h3>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="rounded-xl bg-emerald-50/70 border border-emerald-200 p-2.5">
+                <div class="font-bold text-emerald-800">&#8599; Concave Up</div>
+                <div class="mono text-[11px] text-slate-600">f' &gt; 0, f'' &gt; 0</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">Rising faster</div>
+              </div>
+              <div class="rounded-xl bg-sky-50/70 border border-sky-200 p-2.5">
+                <div class="font-bold text-sky-800">&#8599; Concave Down</div>
+                <div class="mono text-[11px] text-slate-600">f' &gt; 0, f'' &lt; 0</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">Rising slower</div>
+              </div>
+              <div class="rounded-xl bg-amber-50/70 border border-amber-200 p-2.5">
+                <div class="font-bold text-amber-800">&#8600; Concave Up</div>
+                <div class="mono text-[11px] text-slate-600">f' &lt; 0, f'' &gt; 0</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">Falling slower</div>
+              </div>
+              <div class="rounded-xl bg-rose-50/70 border border-rose-200 p-2.5">
+                <div class="font-bold text-rose-800">&#8600; Concave Down</div>
+                <div class="mono text-[11px] text-slate-600">f' &lt; 0, f'' &lt; 0</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">Falling faster</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: OPTIMIZE ==================== -->
+    <section id="panel-optimize" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Visual Geometry Optimization Lab</h2>
+            <p class="text-xs sm:text-sm text-slate-500">Drag the geometric parameter <span class="mono">x</span> to watch the shape morph alongside its objective function and derivative.</p>
+          </div>
+          <div id="opt-problem-buttons" class="flex flex-wrap gap-2"></div>
+        </div>
+      </div>
+
+      <!-- Controls Bar -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col lg:flex-row lg:items-center gap-4">
+        <div class="flex-1 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label for="opt-slider" id="opt-slider-label" class="text-xs font-bold text-slate-700"></label>
+            <span id="opt-x-readout" class="text-sm font-bold text-indigo-700 mono"></span>
+          </div>
+          <input id="opt-slider" type="range" step="0.01" class="w-full" />
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button id="opt-snap-btn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-1.5">
+            <span>Snap to Optimum (f'(x) = 0)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Visual Geometry + Graphs -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <!-- Left: Geometry Preview -->
+        <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 id="opt-geom-title" class="text-sm font-bold text-slate-900"></h3>
+            <span id="opt-status-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700"></span>
+          </div>
+          <div class="w-full overflow-hidden rounded-xl bg-slate-50 border border-slate-100 p-2">
+            <svg id="opt-geom-svg" viewBox="0 0 540 310" class="w-full h-auto select-none"></svg>
+          </div>
+          <div id="opt-metrics-grid" class="grid grid-cols-3 gap-2"></div>
+        </div>
+
+        <!-- Right: Objective & Derivative Graphs -->
+        <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 id="opt-graph-title" class="text-sm font-bold text-slate-900"></h3>
+            <span class="text-[11px] text-slate-500">Drag graph or slider</span>
+          </div>
+          <div class="w-full overflow-hidden">
+            <svg id="opt-graph-svg" viewBox="0 0 540 350" class="w-full h-auto svg-interactive cursor-ew-resize"></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Full Step-by-Step Calculus Solution Card -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-bold text-slate-900">Step-by-Step MCV4U Calculus Solution</h3>
+          <span id="opt-exact-pill" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 mono"></span>
+        </div>
+        <div id="opt-solution-steps" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: MATCH ==================== -->
+    <section id="panel-match" class="hidden space-y-4">
+      <!-- Score & Progress Header -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Match f'(x) &harr; f(x) Visual Challenge</h2>
+          <p class="text-xs sm:text-sm text-slate-500">Use zeros of f', sign changes, and concavity to match the target curve in 6 rounds.</p>
+        </div>
+        <div class="flex items-center gap-3 shrink-0">
+          <div class="px-3 py-1.5 rounded-xl bg-slate-100 text-xs font-semibold text-slate-700">
+            Round <span id="match-round-num" class="mono font-bold text-slate-900">1</span> / 6
+          </div>
+          <div class="px-3 py-1.5 rounded-xl bg-indigo-50 text-xs font-semibold text-indigo-800">
+            Score: <span id="match-score" class="mono font-bold">0</span>
+          </div>
+          <div class="px-3 py-1.5 rounded-xl bg-amber-50 text-xs font-semibold text-amber-800">
+            Streak: <span id="match-streak" class="mono font-bold">0</span> &#128293;
+          </div>
+        </div>
+      </div>
+
+      <!-- Progress Dots -->
+      <div id="match-progress-dots" class="flex items-center gap-2"></div>
+
+      <!-- Active Round Arena -->
+      <div id="match-arena" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <!-- Target Graph -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <span id="match-mode-badge" class="text-xs font-bold px-2.5 py-1 rounded-full"></span>
+            <span class="text-xs text-slate-400">Target Graph</span>
+          </div>
+          <p id="match-prompt" class="text-sm font-semibold text-slate-800"></p>
+          <div class="rounded-xl bg-slate-50 border border-slate-100 p-2">
+            <svg id="match-target-svg" viewBox="0 0 380 240" class="w-full h-auto"></svg>
+          </div>
+          <!-- Diagnostic Feedback Box -->
+          <div id="match-feedback" class="hidden rounded-xl p-3.5 text-xs leading-relaxed border"></div>
+          <div id="match-next-wrap" class="hidden pt-1">
+            <button id="match-next-btn" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition">
+              Next Round &rarr;
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 Candidate Options -->
+        <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3" id="match-options-grid"></div>
+      </div>
+
+      <!-- Final Summary Card -->
+      <div id="match-summary" class="hidden bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm text-center max-w-xl mx-auto space-y-4">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-2xl font-bold">&#9733;</div>
+        <h3 class="text-xl font-bold text-slate-900">Challenge Complete!</h3>
+        <p id="match-summary-msg" class="text-sm text-slate-600"></p>
+        <div class="grid grid-cols-3 gap-3 max-w-md mx-auto pt-2">
+          <div class="rounded-xl bg-indigo-50 p-3">
+            <div class="text-xs text-indigo-600 font-semibold">Final Score</div>
+            <div id="match-final-score" class="text-xl font-bold text-indigo-900 mono mt-0.5">0/6</div>
+          </div>
+          <div class="rounded-xl bg-emerald-50 p-3">
+            <div class="text-xs text-emerald-700 font-semibold">Accuracy</div>
+            <div id="match-final-acc" class="text-xl font-bold text-emerald-900 mono mt-0.5">0%</div>
+          </div>
+          <div class="rounded-xl bg-amber-50 p-3">
+            <div class="text-xs text-amber-700 font-semibold">Best Streak</div>
+            <div id="match-final-streak" class="text-xl font-bold text-amber-900 mono mt-0.5">0</div>
+          </div>
+        </div>
+        <div class="pt-2">
+          <button id="match-restart-btn" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition">
+            Play Again (Reshuffle)
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // ============================================================
+      // 1. SHARED PRESETS FOR TAB 1 (STACK) & TAB 2 (FEATURES)
+      // ============================================================
+      const PRESETS = [
+        {
+          id: 'cubic',
+          name: 'Cubic',
+          shortLabel: 'Cubic',
+          eqF: '⅓x³ − x² − 3x + 2',
+          eqFp: 'x² − 2x − 3',
+          eqFpp: '2x − 2',
+          xMin: -3.5,
+          xMax: 5.5,
+          yF: [-9, 7],
+          yFp: [-6, 10],
+          yFpp: [-9, 9],
+          initX: 0.4,
+          va: [],
+          f: x => (x * x * x) / 3 - x * x - 3 * x + 2,
+          fp: x => x * x - 2 * x - 3,
+          fpp: x => 2 * x - 2,
+          fpZeros: [
+            { x: -1, kind: 'Local Max', test: "f'(-1) = 0, f''(-1) = -4 < 0 → Local Maximum at (-1, 3.67)" },
+            { x: 3, kind: 'Local Min', test: "f'(3) = 0, f''(3) = 4 > 0 → Local Minimum at (3, -7)" }
+          ],
+          fppZeros: [
+            { x: 1, kind: 'POI', test: "f''(1) = 0 and f'' changes − to + → Point of Inflection at (1, -1.67)" }
+          ]
+        },
+        {
+          id: 'quartic',
+          name: 'Quartic (W-shape)',
+          shortLabel: 'Quartic W',
+          eqF: '¼x⁴ − 2x² + 2',
+          eqFp: 'x³ − 4x',
+          eqFpp: '3x² − 4',
+          xMin: -3.2,
+          xMax: 3.2,
+          yF: [-3.5, 6],
+          yFp: [-7, 7],
+          yFpp: [-6, 12],
+          initX: -0.7,
+          va: [],
+          f: x => 0.25 * Math.pow(x, 4) - 2 * x * x + 2,
+          fp: x => Math.pow(x, 3) - 4 * x,
+          fpp: x => 3 * x * x - 4,
+          fpZeros: [
+            { x: -2, kind: 'Local Min', test: "f'(-2) = 0, f''(-2) = 8 > 0 → Local Minimum at (-2, -2)" },
+            { x: 0, kind: 'Local Max', test: "f'(0) = 0, f''(0) = -4 < 0 → Local Maximum at (0, 2)" },
+            { x: 2, kind: 'Local Min', test: "f'(2) = 0, f''(2) = 8 > 0 → Local Minimum at (2, -2)" }
+          ],
+          fppZeros: [
+            { x: -2 / Math.sqrt(3), kind: 'POI', test: "f''(-1.15) = 0, f'' changes + to − → POI at (-1.15, -0.22)" },
+            { x: 2 / Math.sqrt(3), kind: 'POI', test: "f''(1.15) = 0, f'' changes − to + → POI at (1.15, -0.22)" }
+          ]
+        },
+        {
+          id: 'plateau',
+          name: 'Inflection-Plateau (x³)',
+          shortLabel: 'x³ Plateau',
+          eqF: 'x³',
+          eqFp: '3x²',
+          eqFpp: '6x',
+          xMin: -2.4,
+          xMax: 2.4,
+          yF: [-10, 10],
+          yFp: [-2, 14],
+          yFpp: [-14, 14],
+          initX: -0.9,
+          va: [],
+          f: x => x * x * x,
+          fp: x => 3 * x * x,
+          fpp: x => 6 * x,
+          fpZeros: [
+            { x: 0, kind: 'Plateau (POI)', test: "f'(0) = 0, f''(0) = 0 → 2nd Deriv Test inconclusive; f' stays + → + (Stationary Inflection)" }
+          ],
+          fppZeros: [
+            { x: 0, kind: 'POI', test: "f''(0) = 0 and f'' changes − to + → Point of Inflection at (0, 0)" }
+          ]
+        },
+        {
+          id: 'rational',
+          name: 'Rational with VA (x + 1/x)',
+          shortLabel: 'x + 1/x (VA)',
+          eqF: 'x + 1/x',
+          eqFp: '1 − 1/x²',
+          eqFpp: '2/x³',
+          xMin: -4.5,
+          xMax: 4.5,
+          yF: [-6, 6],
+          yFp: [-5, 3],
+          yFpp: [-6, 6],
+          initX: 1.6,
+          va: [0],
+          f: x => Math.abs(x) < 1e-4 ? NaN : x + 1 / x,
+          fp: x => Math.abs(x) < 1e-4 ? NaN : 1 - 1 / (x * x),
+          fpp: x => Math.abs(x) < 1e-4 ? NaN : 2 / (x * x * x),
+          fpZeros: [
+            { x: -1, kind: 'Local Max', test: "f'(-1) = 0, f''(-1) = -2 < 0 → Local Maximum at (-1, -2)" },
+            { x: 1, kind: 'Local Min', test: "f'(1) = 0, f''(1) = 2 > 0 → Local Minimum at (1, 2)" }
+          ],
+          fppZeros: []
+        },
+        {
+          id: 'expprod',
+          name: 'Exponential-Product (x·e^(−x/2))',
+          shortLabel: 'x·e^(−x/2)',
+          eqF: 'x · e^(−x/2)',
+          eqFp: '(1 − x/2) · e^(−x/2)',
+          eqFpp: '(x/4 − 1) · e^(−x/2)',
+          xMin: -1.5,
+          xMax: 8.5,
+          yF: [-2.5, 1.4],
+          yFp: [-0.8, 2.5],
+          yFpp: [-2.4, 0.8],
+          initX: 1.2,
+          va: [],
+          f: x => x * Math.exp(-x / 2),
+          fp: x => (1 - x / 2) * Math.exp(-x / 2),
+          fpp: x => (x / 4 - 1) * Math.exp(-x / 2),
+          fpZeros: [
+            { x: 2, kind: 'Local Max', test: "f'(2) = 0, f''(2) = -0.18 < 0 → Local Maximum at (2, 0.74)" }
+          ],
+          fppZeros: [
+            { x: 4, kind: 'POI', test: "f''(4) = 0 and f'' changes − to + → Point of Inflection at (4, 0.54)" }
+          ]
+        }
+      ];
+
+      // ============================================================
+      // 2. HELPERS
+      // ============================================================
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+      function el(tag, attrs = {}, text = null) {
+        const node = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          node.setAttribute(k, String(v));
+        }
+        if (text !== null) node.textContent = text;
+        return node;
+      }
+
+      function fmt(val, digits = 2) {
+        if (!Number.isFinite(val)) return 'UND';
+        const clean = Math.abs(val) < 1e-9 ? 0 : val;
+        return clean.toFixed(digits);
+      }
+
+      function clamp(v, lo, hi) {
+        return Math.max(lo, Math.min(hi, v));
+      }
+
+      function buildCurvePaths(fn, xMin, xMax, yMin, yMax, xToPx, yToPx, vaList = [], steps = 360) {
+        const paths = [];
+        let current = [];
+        const dx = (xMax - xMin) / steps;
+        const yPad = (yMax - yMin) * 0.4;
+        for (let i = 0; i <= steps; i++) {
+          const x = xMin + i * dx;
+          let nearVA = false;
+          for (const va of vaList) {
+            if (Math.abs(x - va) < dx * 1.1) { nearVA = true; break; }
+          }
+          const y = nearVA ? NaN : fn(x);
+          if (!Number.isFinite(y) || y < yMin - yPad || y > yMax + yPad) {
+            if (current.length > 1) paths.push(current);
+            current = [];
+          } else {
+            current.push([xToPx(x), yToPx(clamp(y, yMin - yPad, yMax + yPad))]);
+          }
+        }
+        if (current.length > 1) paths.push(current);
+        return paths.map(pts =>
+          'M ' + pts.map(p => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' L ')
+        );
+      }
+
+      function niceTicks(min, max, count = 5) {
+        const span = max - min;
+        const rough = span / count;
+        const pow10 = Math.pow(10, Math.floor(Math.log10(rough)));
+        const frac = rough / pow10;
+        let step = pow10;
+        if (frac >= 5) step = 5 * pow10;
+        else if (frac >= 2) step = 2 * pow10;
+        const start = Math.ceil(min / step) * step;
+        const ticks = [];
+        for (let t = start; t <= max + 1e-9; t += step) {
+          ticks.push(Math.abs(t) < 1e-9 ? 0 : Number(t.toFixed(4)));
+        }
+        return ticks;
+      }
+
+      // ============================================================
+      // 3. TAB ROUTING WITH ?tab= SUPPORT
+      // ============================================================
+      const VALID_TABS = ['stack', 'features', 'optimize', 'match'];
+      let activeTab = 'stack';
+
+      function getInitialTab() {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const t = (params.get('tab') || '').toLowerCase();
+          if (VALID_TABS.includes(t)) return t;
+        } catch (e) {}
+        return 'stack';
+      }
+
+      function switchTab(tab, updateUrl = true) {
+        if (!VALID_TABS.includes(tab)) tab = 'stack';
+        activeTab = tab;
+        VALID_TABS.forEach(t => {
+          const btn = document.getElementById(`tab-btn-${t}`);
+          const panel = document.getElementById(`panel-${t}`);
+          const isAct = t === tab;
+          btn.classList.toggle('active', isAct);
+          btn.setAttribute('aria-selected', isAct ? 'true' : 'false');
+          panel.classList.toggle('hidden', !isAct);
+        });
+        if (updateUrl) {
+          try {
+            const url = new URL(window.location.href);
+            url.searchParams.set('tab', tab);
+            window.history.replaceState({}, '', url.toString());
+          } catch (e) {}
+        }
+        if (tab === 'stack') renderStack();
+        if (tab === 'features') renderFeatures();
+        if (tab === 'optimize') renderOptimize();
+        if (tab === 'match') renderMatch();
+      }
+
+      document.querySelectorAll('[data-tab]').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab, true));
+      });
+
+      // ============================================================
+      // 4. TAB 1: SYNCHRONIZED TRIPLE-STACK
+      // ============================================================
+      const stackState = {
+        presetId: 'cubic',
+        x: 0.4,
+        showDroplines: true,
+        showTangent: true,
+        dragging: false
+      };
+
+      const STACK_LAYOUT = {
+        w: 800,
+        h: 570,
+        left: 62,
+        right: 774,
+        bands: [
+          { key: 'f', label: 'f(x)', color: '#4f46e5', top: 18, bottom: 184 },
+          { key: 'fp', label: "f'(x)", color: '#059669', top: 204, bottom: 368 },
+          { key: 'fpp', label: "f''(x)", color: '#d97706', top: 388, bottom: 544 }
+        ]
+      };
+
+      function getStackPreset() {
+        return PRESETS.find(p => p.id === stackState.presetId) || PRESETS[0];
+      }
+
+      function initStackPresetButtons() {
+        const container = document.getElementById('stack-presets');
+        container.innerHTML = '';
+        PRESETS.forEach(p => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'preset-btn px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:border-indigo-300 transition';
+          b.textContent = p.name;
+          b.dataset.preset = p.id;
+          b.addEventListener('click', () => {
+            stackState.presetId = p.id;
+            stackState.x = p.initX;
+            renderStack();
+          });
+          container.appendChild(b);
+        });
+      }
+
+      function renderStack() {
+        const p = getStackPreset();
+        // Update preset button active states
+        document.querySelectorAll('#stack-presets button').forEach(b => {
+          b.classList.toggle('active', b.dataset.preset === p.id);
+        });
+
+        // Update slider range
+        const slider = document.getElementById('stack-slider');
+        slider.min = p.xMin;
+        slider.max = p.xMax;
+        slider.value = stackState.x;
+        document.getElementById('stack-slider-val').textContent = fmt(stackState.x);
+
+        // Update snap buttons
+        const snapWrap = document.getElementById('stack-snap-buttons');
+        snapWrap.innerHTML = '';
+        const snapTargets = [];
+        p.fpZeros.forEach(z => snapTargets.push({ x: z.x, label: `${z.kind} (${fmt(z.x)})`, style: 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100' }));
+        p.fppZeros.forEach(z => {
+          if (!snapTargets.some(t => Math.abs(t.x - z.x) < 0.05)) {
+            snapTargets.push({ x: z.x, label: `POI (${fmt(z.x)})`, style: 'bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100' });
+          }
+        });
+        p.va.forEach(v => snapTargets.push({ x: v, label: `VA (x=${fmt(v, 0)})`, style: 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100' }));
+        snapTargets.sort((a, b) => a.x - b.x);
+        snapTargets.forEach(t => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `px-2 py-0.5 rounded-lg border text-[11px] font-medium transition ${t.style}`;
+          btn.textContent = t.label;
+          btn.addEventListener('click', () => {
+            stackState.x = t.x;
+            renderStack();
+          });
+          snapWrap.appendChild(btn);
+        });
+
+        // Equations & Preset tag
+        document.getElementById('stack-preset-tag').textContent = p.shortLabel;
+        document.getElementById('stack-eq-f').textContent = p.eqF;
+        document.getElementById('stack-eq-fp').textContent = p.eqFp;
+        document.getElementById('stack-eq-fpp').textContent = p.eqFpp;
+
+        // Draw SVG
+        const svg = document.getElementById('stack-svg');
+        svg.innerHTML = '';
+        const { left, right, bands } = STACK_LAYOUT;
+        const xToPx = x => left + ((x - p.xMin) / (p.xMax - p.xMin)) * (right - left);
+        const xTicks = niceTicks(p.xMin, p.xMax, 8);
+
+        // Defs for clipping each band
+        const defs = el('defs');
+        bands.forEach((b, idx) => {
+          const cp = el('clipPath', { id: `stack-clip-${idx}` });
+          cp.appendChild(el('rect', { x: left, y: b.top, width: right - left, height: b.bottom - b.top }));
+          defs.appendChild(cp);
+        });
+        svg.appendChild(defs);
+
+        const yScales = {};
+        bands.forEach((b, idx) => {
+          const yRange = b.key === 'f' ? p.yF : b.key === 'fp' ? p.yFp : p.yFpp;
+          const yToPx = y => b.bottom - ((y - yRange[0]) / (yRange[1] - yRange[0])) * (b.bottom - b.top);
+          yScales[b.key] = { yMin: yRange[0], yMax: yRange[1], yToPx };
+
+          // Band background
+          svg.appendChild(el('rect', {
+            x: left, y: b.top, width: right - left, height: b.bottom - b.top,
+            rx: 8, fill: '#fbfdff', stroke: '#e2e8f0', 'stroke-width': 1
+          }));
+
+          // Vertical grid lines
+          xTicks.forEach(xt => {
+            const px = xToPx(xt);
+            svg.appendChild(el('line', {
+              x1: px, y1: b.top, x2: px, y2: b.bottom,
+              stroke: xt === 0 ? '#cbd5e1' : '#f1f5f9', 'stroke-width': xt === 0 ? 1.3 : 1
+            }));
+          });
+
+          // Horizontal grid lines & y labels
+          const yTicks = niceTicks(yRange[0], yRange[1], 4);
+          yTicks.forEach(yt => {
+            const py = yToPx(yt);
+            if (py < b.top + 4 || py > b.bottom - 4) return;
+            svg.appendChild(el('line', {
+              x1: left, y1: py, x2: right, y2: py,
+              stroke: yt === 0 ? '#94a3b8' : '#f1f5f9', 'stroke-width': yt === 0 ? 1.4 : 1
+            }));
+            svg.appendChild(el('text', {
+              x: left - 8, y: py + 3.5, 'text-anchor': 'end',
+              fill: '#64748b', 'font-size': 10, class: 'mono'
+            }, String(yt)));
+          });
+
+          // Band title pill
+          svg.appendChild(el('rect', {
+            x: left + 8, y: b.top + 8, width: 48, height: 20, rx: 6,
+            fill: b.color, opacity: 0.12
+          }));
+          svg.appendChild(el('text', {
+            x: left + 32, y: b.top + 21.5, 'text-anchor': 'middle',
+            fill: b.color, 'font-size': 11, 'font-weight': 700, class: 'mono'
+          }, b.label));
+
+          // Vertical asymptotes inside band
+          p.va.forEach(va => {
+            const px = xToPx(va);
+            svg.appendChild(el('line', {
+              x1: px, y1: b.top, x2: px, y2: b.bottom,
+              stroke: '#e11d48', 'stroke-width': 1.5, 'stroke-dasharray': '5 4'
+            }));
+            if (idx === 0) {
+              svg.appendChild(el('text', {
+                x: px + 5, y: b.top + 18, fill: '#e11d48', 'font-size': 10, 'font-weight': 700
+              }, `VA x=${va}`));
+            }
+          });
+        });
+
+        // Shared x-axis tick labels at bottom
+        xTicks.forEach(xt => {
+          const px = xToPx(xt);
+          svg.appendChild(el('text', {
+            x: px, y: 562, 'text-anchor': 'middle',
+            fill: '#475569', 'font-size': 11, class: 'mono'
+          }, String(xt)));
+        });
+
+        // Automatic vertical dashed drop-lines linking zeros of f' and f''
+        if (stackState.showDroplines) {
+          // Zeros of f' -> extrema of f
+          p.fpZeros.forEach(z => {
+            const px = xToPx(z.x);
+            const yFVal = p.f(z.x);
+            const pyF = yScales.f.yToPx(yFVal);
+            const pyFpZero = yScales.fp.yToPx(0);
+            svg.appendChild(el('line', {
+              x1: px, y1: pyF, x2: px, y2: pyFpZero,
+              stroke: '#059669', 'stroke-width': 1.5, 'stroke-dasharray': '4 4', opacity: 0.78
+            }));
+            // Marker on f'(x) = 0
+            svg.appendChild(el('circle', { cx: px, cy: pyFpZero, r: 4.5, fill: '#059669', stroke: '#fff', 'stroke-width': 1.5 }));
+            // Marker on f(x)
+            svg.appendChild(el('circle', { cx: px, cy: pyF, r: 4.5, fill: '#4f46e5', stroke: '#fff', 'stroke-width': 1.5 }));
+            svg.appendChild(el('text', {
+              x: px, y: pyF - 9, 'text-anchor': 'middle',
+              fill: '#047857', 'font-size': 10, 'font-weight': 700
+            }, z.kind));
+          });
+
+          // Zeros of f'' -> POIs of f
+          p.fppZeros.forEach(z => {
+            const px = xToPx(z.x);
+            const yFVal = p.f(z.x);
+            const pyF = yScales.f.yToPx(yFVal);
+            const pyFppZero = yScales.fpp.yToPx(0);
+            svg.appendChild(el('line', {
+              x1: px, y1: pyF, x2: px, y2: pyFppZero,
+              stroke: '#d97706', 'stroke-width': 1.5, 'stroke-dasharray': '3 4', opacity: 0.75
+            }));
+            // Diamond on f''(x) = 0
+            svg.appendChild(el('rect', {
+              x: px - 4, y: pyFppZero - 4, width: 8, height: 8,
+              transform: `rotate(45 ${px} ${pyFppZero})`,
+              fill: '#d97706', stroke: '#fff', 'stroke-width': 1.2
+            }));
+            // Diamond on f(x)
+            svg.appendChild(el('rect', {
+              x: px - 4, y: pyF - 4, width: 8, height: 8,
+              transform: `rotate(45 ${px} ${pyF})`,
+              fill: '#d97706', stroke: '#fff', 'stroke-width': 1.2
+            }));
+            const alreadyLabeled = p.fpZeros.some(fz => Math.abs(fz.x - z.x) < 0.08);
+            if (!alreadyLabeled) {
+              svg.appendChild(el('text', {
+                x: px + 8, y: pyF - 6, 'text-anchor': 'start',
+                fill: '#b45309', 'font-size': 10, 'font-weight': 700
+              }, 'POI'));
+            }
+          });
+        }
+
+        // Draw curves inside clipped groups
+        bands.forEach((b, idx) => {
+          const fn = b.key === 'f' ? p.f : b.key === 'fp' ? p.fp : p.fpp;
+          const sc = yScales[b.key];
+          const g = el('g', { 'clip-path': `url(#stack-clip-${idx})` });
+          const ds = buildCurvePaths(fn, p.xMin, p.xMax, sc.yMin, sc.yMax, xToPx, sc.yToPx, p.va);
+          ds.forEach(d => {
+            g.appendChild(el('path', {
+              d, fill: 'none', stroke: b.color, 'stroke-width': 2.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'
+            }));
+          });
+          svg.appendChild(g);
+        });
+
+        // Crosshair x = c
+        const c = stackState.x;
+        const cx = xToPx(c);
+        svg.appendChild(el('line', {
+          x1: cx, y1: bands[0].top, x2: cx, y2: bands[2].bottom,
+          stroke: '#334155', 'stroke-width': 1.5, 'stroke-dasharray': '2 2'
+        }));
+        // Top handle badge
+        svg.appendChild(el('rect', { x: cx - 24, y: 2, width: 48, height: 16, rx: 5, fill: '#1e293b' }));
+        svg.appendChild(el('text', { x: cx, y: 13.5, 'text-anchor': 'middle', fill: '#fff', 'font-size': 10, class: 'mono' }, `c=${fmt(c)}`));
+
+        const nearVA = p.va.some(v => Math.abs(c - v) < 0.06);
+        const fv = nearVA ? NaN : p.f(c);
+        const fpv = nearVA ? NaN : p.fp(c);
+        const fppv = nearVA ? NaN : p.fpp(c);
+
+        if (!nearVA) {
+          // Tangent line on f(x)
+          if (stackState.showTangent && Number.isFinite(fv) && Number.isFinite(fpv)) {
+            const gTan = el('g', { 'clip-path': 'url(#stack-clip-0)' });
+            const span = (p.xMax - p.xMin) * 0.16;
+            const x1 = c - span, y1 = fv + fpv * (x1 - c);
+            const x2 = c + span, y2 = fv + fpv * (x2 - c);
+            const tanColor = Math.abs(fpv) < 0.08 ? '#475569' : fpv > 0 ? '#059669' : '#e11d48';
+            gTan.appendChild(el('line', {
+              x1: xToPx(x1), y1: yScales.f.yToPx(y1),
+              x2: xToPx(x2), y2: yScales.f.yToPx(y2),
+              stroke: tanColor, 'stroke-width': 2.4, 'stroke-linecap': 'round'
+            }));
+            svg.appendChild(gTan);
+          }
+
+          // Height stems on f'(x) and f''(x)
+          const drawPointAndStem = (bandIdx, key, val, color, drawStem) => {
+            const sc = yScales[key];
+            const g = el('g', { 'clip-path': `url(#stack-clip-${bandIdx})` });
+            const py = sc.yToPx(val);
+            if (drawStem) {
+              const py0 = sc.yToPx(0);
+              g.appendChild(el('line', {
+                x1: cx, y1: py0, x2: cx, y2: py,
+                stroke: color, 'stroke-width': 5, opacity: 0.35, 'stroke-linecap': 'round'
+              }));
+            }
+            g.appendChild(el('circle', {
+              cx, cy: py, r: 5.5, fill: color, stroke: '#ffffff', 'stroke-width': 2
+            }));
+            svg.appendChild(g);
+          };
+
+          drawPointAndStem(0, 'f', fv, '#4f46e5', false);
+          drawPointAndStem(1, 'fp', fpv, '#059669', true);
+          drawPointAndStem(2, 'fpp', fppv, '#d97706', true);
+        }
+
+        // Update numeric readouts
+        document.getElementById('stack-val-f').textContent = fmt(fv);
+        document.getElementById('stack-val-fp').textContent = fmt(fpv);
+        document.getElementById('stack-val-fpp').textContent = fmt(fppv);
+
+        // Live badges
+        const badges = [];
+        let narrative = '';
+        if (nearVA) {
+          badges.push({ text: 'Vertical Asymptote (UND)', cls: 'bg-rose-100 text-rose-800 border-rose-200' });
+          narrative = 'At a vertical asymptote, f(x), f\'(x), and f\'\'(x) are all undefined—yet concavity or monotonicity can still change across it.';
+        } else {
+          // Check proximity to special points
+          const nearFpZero = p.fpZeros.find(z => Math.abs(c - z.x) < 0.08);
+          const nearFppZero = p.fppZeros.find(z => Math.abs(c - z.x) < 0.08);
+
+          if (Math.abs(fpv) < 0.08) {
+            badges.push({ text: "Horizontal Tangent (f' ≈ 0)", cls: 'bg-slate-200 text-slate-800 border-slate-300' });
+          } else if (fpv > 0) {
+            badges.push({ text: "Increasing (f' > 0)", cls: 'bg-emerald-100 text-emerald-800 border-emerald-200' });
+          } else {
+            badges.push({ text: "Decreasing (f' < 0)", cls: 'bg-rose-100 text-rose-800 border-rose-200' });
+          }
+
+          if (Math.abs(fppv) < 0.1) {
+            badges.push({ text: "f'' ≈ 0 (Inflection check)", cls: 'bg-amber-100 text-amber-800 border-amber-200' });
+          } else if (fppv > 0) {
+            badges.push({ text: "Concave Up (f'' > 0)", cls: 'bg-amber-100 text-amber-900 border-amber-200' });
+          } else {
+            badges.push({ text: "Concave Down (f'' < 0)", cls: 'bg-sky-100 text-sky-900 border-sky-200' });
+          }
+
+          if (nearFpZero) {
+            badges.push({ text: nearFpZero.kind, cls: 'bg-indigo-600 text-white border-indigo-700' });
+          }
+          if (nearFppZero && (!nearFpZero || nearFpZero.kind !== 'Plateau (POI)')) {
+            badges.push({ text: 'Point of Inflection', cls: 'bg-amber-500 text-white border-amber-600' });
+          }
+
+          const slopeWord = Math.abs(fpv) < 0.08 ? 'flat (slope ≈ 0)' : fpv > 0 ? `rising with slope ${fmt(fpv)}` : `falling with slope ${fmt(fpv)}`;
+          const concWord = Math.abs(fppv) < 0.1 ? 'changing concavity' : fppv > 0 ? 'curving upward (slopes are increasing)' : 'curving downward (slopes are decreasing)';
+          narrative = `At x = ${fmt(c)}, the tangent to f(x) is ${slopeWord}, which matches the signed height of f'(c). Because f''(c) = ${fmt(fppv)}, the curve is ${concWord}.`;
+        }
+
+        const badgeWrap = document.getElementById('stack-badges');
+        badgeWrap.innerHTML = '';
+        badges.forEach(b => {
+          const span = document.createElement('span');
+          span.className = `px-2.5 py-1 rounded-lg border text-[11px] font-semibold ${b.cls}`;
+          span.textContent = b.text;
+          badgeWrap.appendChild(span);
+        });
+        document.getElementById('stack-narrative').textContent = narrative;
+      }
+
+      // Pointer drag for Stack SVG
+      function setupStackInteractions() {
+        const svg = document.getElementById('stack-svg');
+        const updateFromEvent = e => {
+          const rect = svg.getBoundingClientRect();
+          const svgX = ((e.clientX - rect.left) / rect.width) * STACK_LAYOUT.w;
+          const p = getStackPreset();
+          const frac = clamp((svgX - STACK_LAYOUT.left) / (STACK_LAYOUT.right - STACK_LAYOUT.left), 0, 1);
+          stackState.x = p.xMin + frac * (p.xMax - p.xMin);
+          renderStack();
+        };
+
+        svg.addEventListener('pointerdown', e => {
+          stackState.dragging = true;
+          svg.setPointerCapture(e.pointerId);
+          updateFromEvent(e);
+        });
+        svg.addEventListener('pointermove', e => {
+          if (stackState.dragging) updateFromEvent(e);
+        });
+        svg.addEventListener('pointerup', () => { stackState.dragging = false; });
+        svg.addEventListener('pointercancel', () => { stackState.dragging = false; });
+
+        document.getElementById('stack-slider').addEventListener('input', e => {
+          stackState.x = parseFloat(e.target.value);
+          renderStack();
+        });
+        document.getElementById('stack-toggle-droplines').addEventListener('change', e => {
+          stackState.showDroplines = e.target.checked;
+          renderStack();
+        });
+        document.getElementById('stack-toggle-tangent').addEventListener('change', e => {
+          stackState.showTangent = e.target.checked;
+          renderStack();
+        });
+      }
+
+      // ============================================================
+      // 5. TAB 2: SIGN-CHART & DERIVATIVE TESTS WORKBENCH
+      // ============================================================
+      const featuresState = {
+        presetId: 'cubic',
+        hoveredInterval: -1
+      };
+
+      function getFeaturesPreset() {
+        return PRESETS.find(p => p.id === featuresState.presetId) || PRESETS[0];
+      }
+
+      function computeIntervals(p) {
+        const rawPts = [];
+        p.fpZeros.forEach(z => rawPts.push({ x: z.x, tag: "f'=0" }));
+        p.fppZeros.forEach(z => rawPts.push({ x: z.x, tag: "f''=0" }));
+        p.va.forEach(v => rawPts.push({ x: v, tag: 'VA' }));
+        rawPts.sort((a, b) => a.x - b.x);
+
+        // Deduplicate close partition points
+        const pts = [];
+        rawPts.forEach(pt => {
+          const prev = pts[pts.length - 1];
+          if (prev && Math.abs(prev.x - pt.x) < 0.03) {
+            if (!prev.tags.includes(pt.tag)) prev.tags.push(pt.tag);
+          } else {
+            pts.push({ x: pt.x, tags: [pt.tag] });
+          }
+        });
+
+        const bounds = [p.xMin, ...pts.map(pt => pt.x), p.xMax];
+        const intervals = [];
+        for (let i = 0; i < bounds.length - 1; i++) {
+          const a = bounds[i], b = bounds[i + 1];
+          const mid = (a + b) / 2;
+          const fpVal = p.fp(mid);
+          const fppVal = p.fpp(mid);
+          const fpSign = fpVal > 0 ? '+' : '−';
+          const fppSign = fppVal > 0 ? '+' : '−';
+          let shapeLabel = '', shortShape = '', fillColor = '', strokeColor = '', textColor = '';
+          if (fpVal > 0 && fppVal > 0) {
+            shapeLabel = '↗ Concave Up'; shortShape = '↗ CU';
+            fillColor = 'rgba(16, 185, 129, 0.14)'; strokeColor = '#059669'; textColor = 'text-emerald-800';
+          } else if (fpVal > 0 && fppVal < 0) {
+            shapeLabel = '↗ Concave Down'; shortShape = '↗ CD';
+            fillColor = 'rgba(2, 132, 199, 0.14)'; strokeColor = '#0284c7'; textColor = 'text-sky-800';
+          } else if (fpVal < 0 && fppVal > 0) {
+            shapeLabel = '↘ Concave Up'; shortShape = '↘ CU';
+            fillColor = 'rgba(217, 119, 6, 0.14)'; strokeColor = '#d97706'; textColor = 'text-amber-800';
+          } else {
+            shapeLabel = '↘ Concave Down'; shortShape = '↘ CD';
+            fillColor = 'rgba(225, 29, 72, 0.13)'; strokeColor = '#e11d48'; textColor = 'text-rose-800';
+          }
+          const leftStr = i === 0 ? '−∞' : fmt(a);
+          const rightStr = i === bounds.length - 2 ? '+∞' : fmt(b);
+          intervals.push({
+            idx: i, a, b,
+            label: `(${leftStr}, ${rightStr})`,
+            fpSign, fppSign, fpPos: fpVal > 0, fppPos: fppVal > 0,
+            shapeLabel, shortShape, fillColor, strokeColor, textColor
+          });
+        }
+        return { pts, intervals };
+      }
+
+      function miniShapeSvg(fpPos, fppPos, color) {
+        let d = '';
+        if (fpPos && fppPos) d = 'M 4 22 Q 20 22 28 4';
+        else if (fpPos && !fppPos) d = 'M 4 22 Q 12 4 28 4';
+        else if (!fpPos && fppPos) d = 'M 4 4 Q 12 22 28 22';
+        else d = 'M 4 4 Q 20 4 28 22';
+        return `<svg viewBox="0 0 32 26" class="w-7 h-5 mx-auto"><path d="${d}" fill="none" stroke="${color}" stroke-width="2.6" stroke-linecap="round"/></svg>`;
+      }
+
+      function initFeaturesPresets() {
+        const wrap = document.getElementById('features-presets');
+        wrap.innerHTML = '';
+        PRESETS.forEach(p => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'preset-btn px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:border-indigo-300 transition';
+          b.textContent = p.name;
+          b.dataset.preset = p.id;
+          b.addEventListener('click', () => {
+            featuresState.presetId = p.id;
+            featuresState.hoveredInterval = -1;
+            renderFeatures();
+          });
+          wrap.appendChild(b);
+        });
+      }
+
+      function renderTrapSvgs() {
+        const drawMini = (svgId, fn, yMin, yMax, badgeColor) => {
+          const svg = document.getElementById(svgId);
+          svg.innerHTML = '';
+          const w = 160, h = 110, pad = 14;
+          const xMin = -1.6, xMax = 1.6;
+          const xToPx = x => pad + ((x - xMin) / (xMax - xMin)) * (w - 2 * pad);
+          const yToPx = y => h - pad - ((y - yMin) / (yMax - yMin)) * (h - 2 * pad);
+          // Axes
+          svg.appendChild(el('line', { x1: pad, y1: yToPx(0), x2: w - pad, y2: yToPx(0), stroke: '#cbd5e1', 'stroke-width': 1 }));
+          svg.appendChild(el('line', { x1: xToPx(0), y1: pad, x2: xToPx(0), y2: h - pad, stroke: '#cbd5e1', 'stroke-width': 1 }));
+          // Horizontal tangent at 0
+          svg.appendChild(el('line', { x1: xToPx(-0.7), y1: yToPx(0), x2: xToPx(0.7), y2: yToPx(0), stroke: '#64748b', 'stroke-width': 1.4, 'stroke-dasharray': '3 2' }));
+          // Curve
+          const ds = buildCurvePaths(fn, xMin, xMax, yMin, yMax, xToPx, yToPx, [], 120);
+          ds.forEach(d => svg.appendChild(el('path', { d, fill: 'none', stroke: '#4f46e5', 'stroke-width': 2.5, 'stroke-linecap': 'round' })));
+          // Origin point
+          svg.appendChild(el('circle', { cx: xToPx(0), cy: yToPx(0), r: 4, fill: badgeColor, stroke: '#fff', 'stroke-width': 1.5 }));
+        };
+        drawMini('trap-x4-svg', x => x * x * x * x, -0.5, 4, '#059669');
+        drawMini('trap-x3-svg', x => x * x * x, -3.5, 3.5, '#d97706');
+      }
+
+      function renderFeatures() {
+        const p = getFeaturesPreset();
+        document.querySelectorAll('#features-presets button').forEach(b => {
+          b.classList.toggle('active', b.dataset.preset === p.id);
+        });
+
+        const { pts, intervals } = computeIntervals(p);
+        const hov = featuresState.hoveredInterval;
+
+        // Update hover pill
+        const pill = document.getElementById('features-hover-pill');
+        if (hov >= 0 && intervals[hov]) {
+          const iv = intervals[hov];
+          pill.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold shadow-sm';
+          pill.textContent = `Interval ${iv.label}: ${iv.shapeLabel} (f' ${iv.fpSign}, f'' ${iv.fppSign})`;
+        } else {
+          pill.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 text-xs font-semibold text-slate-700';
+          pill.textContent = 'Hover or tap an interval to isolate its shape';
+        }
+
+        // Render SVG of f(x) with shaded intervals
+        const svg = document.getElementById('features-svg');
+        svg.innerHTML = '';
+        const w = 780, h = 310, left = 56, right = 758, top = 22, bottom = 278;
+        const xToPx = x => left + ((x - p.xMin) / (p.xMax - p.xMin)) * (right - left);
+        const yToPx = y => bottom - ((y - p.yF[0]) / (p.yF[1] - p.yF[0])) * (bottom - top);
+
+        const defs = el('defs');
+        const cp = el('clipPath', { id: 'feat-clip' });
+        cp.appendChild(el('rect', { x: left, y: top, width: right - left, height: bottom - top }));
+        defs.appendChild(cp);
+        svg.appendChild(defs);
+
+        svg.appendChild(el('rect', { x: left, y: top, width: right - left, height: bottom - top, rx: 8, fill: '#ffffff', stroke: '#e2e8f0' }));
+
+        // Shaded interval bands (interactive!)
+        intervals.forEach(iv => {
+          const x1 = xToPx(iv.a), x2 = xToPx(iv.b);
+          const isHov = hov === iv.idx;
+          const rect = el('rect', {
+            x: x1, y: top, width: Math.max(0, x2 - x1), height: bottom - top,
+            fill: iv.fillColor,
+            opacity: hov === -1 ? 0.55 : isHov ? 1 : 0.16,
+            class: 'cursor-pointer transition-opacity'
+          });
+          rect.addEventListener('mouseenter', () => { featuresState.hoveredInterval = iv.idx; renderFeatures(); });
+          rect.addEventListener('click', () => {
+            featuresState.hoveredInterval = featuresState.hoveredInterval === iv.idx ? -1 : iv.idx;
+            renderFeatures();
+          });
+          svg.appendChild(rect);
+
+          if (isHov && (x2 - x1) > 48) {
+            const cx = (x1 + x2) / 2;
+            svg.appendChild(el('rect', { x: cx - 54, y: top + 8, width: 108, height: 22, rx: 6, fill: iv.strokeColor }));
+            svg.appendChild(el('text', { x: cx, y: top + 22.5, 'text-anchor': 'middle', fill: '#fff', 'font-size': 11, 'font-weight': 700 }, iv.shapeLabel));
+          }
+        });
+
+        // Axes & ticks
+        const xTicks = niceTicks(p.xMin, p.xMax, 8);
+        const yTicks = niceTicks(p.yF[0], p.yF[1], 5);
+        yTicks.forEach(yt => {
+          const py = yToPx(yt);
+          if (py < top + 4 || py > bottom - 4) return;
+          svg.appendChild(el('line', { x1: left, y1: py, x2: right, y2: py, stroke: yt === 0 ? '#94a3b8' : '#e2e8f0', 'stroke-width': yt === 0 ? 1.3 : 0.8 }));
+          svg.appendChild(el('text', { x: left - 8, y: py + 3.5, 'text-anchor': 'end', fill: '#64748b', 'font-size': 10, class: 'mono' }, String(yt)));
+        });
+        xTicks.forEach(xt => {
+          const px = xToPx(xt);
+          svg.appendChild(el('text', { x: px, y: bottom + 18, 'text-anchor': 'middle', fill: '#475569', 'font-size': 10.5, class: 'mono' }, String(xt)));
+        });
+
+        // Partition vertical lines
+        pts.forEach(pt => {
+          const px = xToPx(pt.x);
+          const isVA = pt.tags.includes('VA');
+          svg.appendChild(el('line', {
+            x1: px, y1: top, x2: px, y2: bottom,
+            stroke: isVA ? '#e11d48' : '#64748b',
+            'stroke-width': isVA ? 1.6 : 1.2,
+            'stroke-dasharray': isVA ? '5 4' : '3 3'
+          }));
+        });
+
+        // Base curve f(x)
+        const gCurve = el('g', { 'clip-path': 'url(#feat-clip)', 'pointer-events': 'none' });
+        const basePaths = buildCurvePaths(p.f, p.xMin, p.xMax, p.yF[0], p.yF[1], xToPx, yToPx, p.va);
+        basePaths.forEach(d => {
+          gCurve.appendChild(el('path', {
+            d, fill: 'none', stroke: '#4f46e5',
+            'stroke-width': hov === -1 ? 2.8 : 2,
+            opacity: hov === -1 ? 1 : 0.35,
+            'stroke-linecap': 'round'
+          }));
+        });
+
+        // Highlighted interval curve segment
+        if (hov >= 0 && intervals[hov]) {
+          const iv = intervals[hov];
+          const segPaths = buildCurvePaths(p.f, iv.a, iv.b, p.yF[0], p.yF[1], xToPx, yToPx, p.va, 160);
+          segPaths.forEach(d => {
+            gCurve.appendChild(el('path', {
+              d, fill: 'none', stroke: iv.strokeColor, 'stroke-width': 4.4, 'stroke-linecap': 'round'
+            }));
+          });
+        }
+        svg.appendChild(gCurve);
+
+        // Dots for extrema & POIs
+        p.fpZeros.forEach(z => {
+          const px = xToPx(z.x), py = yToPx(p.f(z.x));
+          svg.appendChild(el('circle', { cx: px, cy: py, r: 5, fill: '#059669', stroke: '#fff', 'stroke-width': 1.8, 'pointer-events': 'none' }));
+        });
+        p.fppZeros.forEach(z => {
+          const px = xToPx(z.x), py = yToPx(p.f(z.x));
+          svg.appendChild(el('rect', { x: px - 4, y: py - 4, width: 8, height: 8, transform: `rotate(45 ${px} ${py})`, fill: '#d97706', stroke: '#fff', 'stroke-width': 1.4, 'pointer-events': 'none' }));
+        });
+
+        // Build 2-Row Sign Chart Table
+        const scWrap = document.getElementById('features-sign-chart');
+        let html = `<table class="w-full border-collapse text-center text-xs"><thead><tr class="border-b border-slate-200 bg-slate-50"><th class="p-2 text-left font-bold text-slate-600 w-24">Test Row</th>`;
+        intervals.forEach((iv, i) => {
+          const isHov = hov === iv.idx;
+          html += `<th data-iv="${iv.idx}" class="interval-cell cursor-pointer p-2 font-mono font-semibold text-slate-700 border-l border-slate-200 ${isHov ? 'hovered' : ''}">${iv.label}</th>`;
+          if (i < pts.length) {
+            html += `<th class="p-1.5 bg-slate-100/80 border-l border-slate-200 font-mono text-[11px] text-slate-600 w-14">x=${fmt(pts[i].x)}</th>`;
+          }
+        });
+        html += `</tr></thead><tbody>`;
+
+        // Row 1: f'(x)
+        html += `<tr class="border-b border-slate-100"><td class="p-2.5 text-left font-bold text-emerald-700 mono">f'(x)</td>`;
+        intervals.forEach((iv, i) => {
+          const isHov = hov === iv.idx;
+          const badge = iv.fpPos
+            ? `<span class="inline-block w-6 h-6 leading-6 rounded-full bg-emerald-100 text-emerald-800 font-bold">+</span>`
+            : `<span class="inline-block w-6 h-6 leading-6 rounded-full bg-rose-100 text-rose-800 font-bold">&minus;</span>`;
+          html += `<td data-iv="${iv.idx}" class="interval-cell cursor-pointer p-2 border-l border-slate-200 ${isHov ? 'hovered' : ''}">${badge}</td>`;
+          if (i < pts.length) {
+            const pt = pts[i];
+            const val = pt.tags.includes('VA') ? '<span class="text-rose-600 font-bold">VA</span>' : pt.tags.includes("f'=0") ? '<span class="font-bold text-emerald-700">0</span>' : '<span class="text-slate-400">·</span>';
+            html += `<td class="p-1.5 bg-slate-50 border-l border-slate-200 mono text-[11px]">${val}</td>`;
+          }
+        });
+        html += `</tr>`;
+
+        // Row 2: f''(x)
+        html += `<tr class="border-b border-slate-100"><td class="p-2.5 text-left font-bold text-amber-700 mono">f''(x)</td>`;
+        intervals.forEach((iv, i) => {
+          const isHov = hov === iv.idx;
+          const badge = iv.fppPos
+            ? `<span class="inline-block w-6 h-6 leading-6 rounded-full bg-amber-100 text-amber-900 font-bold">+</span>`
+            : `<span class="inline-block w-6 h-6 leading-6 rounded-full bg-sky-100 text-sky-900 font-bold">&minus;</span>`;
+          html += `<td data-iv="${iv.idx}" class="interval-cell cursor-pointer p-2 border-l border-slate-200 ${isHov ? 'hovered' : ''}">${badge}</td>`;
+          if (i < pts.length) {
+            const pt = pts[i];
+            const val = pt.tags.includes('VA') ? '<span class="text-rose-600 font-bold">VA</span>' : pt.tags.includes("f''=0") ? '<span class="font-bold text-amber-700">0</span>' : '<span class="text-slate-400">·</span>';
+            html += `<td class="p-1.5 bg-slate-50 border-l border-slate-200 mono text-[11px]">${val}</td>`;
+          }
+        });
+        html += `</tr>`;
+
+        // Row 3: Curve Shape
+        html += `<tr><td class="p-2.5 text-left font-bold text-indigo-700">Shape of f</td>`;
+        intervals.forEach((iv, i) => {
+          const isHov = hov === iv.idx;
+          html += `<td data-iv="${iv.idx}" class="interval-cell cursor-pointer p-2 border-l border-slate-200 ${isHov ? 'hovered' : ''}">
+            ${miniShapeSvg(iv.fpPos, iv.fppPos, iv.strokeColor)}
+            <div class="text-[10.5px] font-bold mt-0.5 ${iv.textColor}">${iv.shortShape}</div>
+          </td>`;
+          if (i < pts.length) {
+            const pt = pts[i];
+            const lbl = pt.tags.includes('VA') ? 'Asymp.' : pt.tags.join(' & ');
+            html += `<td class="p-1 bg-slate-50 border-l border-slate-200 text-[10px] font-semibold text-slate-500">${lbl}</td>`;
+          }
+        });
+        html += `</tr></tbody></table>`;
+        scWrap.innerHTML = html;
+
+        // Attach hover & tap listeners to sign-chart cells
+        scWrap.querySelectorAll('[data-iv]').forEach(cell => {
+          const idx = parseInt(cell.dataset.iv, 10);
+          cell.addEventListener('mouseenter', () => {
+            if (featuresState.hoveredInterval !== idx) {
+              featuresState.hoveredInterval = idx;
+              renderFeatures();
+            }
+          });
+          cell.addEventListener('click', () => {
+            featuresState.hoveredInterval = featuresState.hoveredInterval === idx ? -1 : idx;
+            renderFeatures();
+          });
+        });
+
+        // Populate key points test cards
+        const ptWrap = document.getElementById('features-points-table');
+        ptWrap.innerHTML = '';
+        const cards = [];
+        p.fpZeros.forEach(z => cards.push({ badge: z.kind, cls: 'bg-emerald-100 text-emerald-800', text: z.test }));
+        p.fppZeros.forEach(z => cards.push({ badge: 'Inflection', cls: 'bg-amber-100 text-amber-800', text: z.test }));
+        p.va.forEach(v => cards.push({ badge: 'Vertical Asymptote', cls: 'bg-rose-100 text-rose-800', text: `x = ${v} is excluded from domain; f'' changes − to + across VA.` }));
+        cards.forEach(c => {
+          const div = document.createElement('div');
+          div.className = 'rounded-xl border border-slate-200 bg-slate-50/70 p-2.5 text-xs';
+          div.innerHTML = `<span class="inline-block px-2 py-0.5 rounded-md font-bold text-[10.5px] mb-1 ${c.cls}">${c.badge}</span><div class="text-slate-700 leading-snug">${c.text}</div>`;
+          ptWrap.appendChild(div);
+        });
+      }
+
+      // ============================================================
+      // 6. TAB 3: VISUAL GEOMETRY OPTIMIZATION LAB
+      // ============================================================
+      const OPT_PROBLEMS = [
+        {
+          id: 'box',
+          shortName: '1. Open-Top Box (12×12)',
+          geomTitle: '2D Cardboard Net & 3D Isometric Box Preview',
+          graphTitle: 'Volume V(x) & Derivative V\'(x)',
+          sliderLabel: 'Corner cut size x (cm)',
+          xMin: 0.15,
+          xMax: 5.85,
+          domMin: 0,
+          domMax: 6,
+          xOpt: 2,
+          initX: 0.85,
+          objSym: 'V',
+          objUnit: 'cm³',
+          val: x => x * Math.pow(12 - 2 * x, 2),
+          deriv: x => 12 * x * x - 96 * x + 144,
+          yVal: [0, 150],
+          yDeriv: [-60, 160],
+          exactPill: 'Optimum: x = 2 cm, Max V = 128 cm³',
+          metrics: x => [
+            { label: 'Cut Height (x)', val: `${fmt(x)} cm` },
+            { label: 'Base (12 − 2x)', val: `${fmt(12 - 2 * x)} × ${fmt(12 - 2 * x)} cm` },
+            { label: 'Volume V(x)', val: `${fmt(x * Math.pow(12 - 2 * x, 2))} cm³` }
+          ],
+          steps: [
+            { title: '1. Variables & Net', body: 'Cut x × x squares from all 4 corners of the 12 × 12 cm sheet. Base is (12 − 2x) by (12 − 2x); height is x.' },
+            { title: '2. Objective & Domain', body: 'V(x) = x(12 − 2x)² = 4x³ − 48x² + 144x on 0 < x < 6.' },
+            { title: '3. Differentiate', body: "V'(x) = 12x² − 96x + 144 = 12(x − 2)(x − 6). Setting V'(x) = 0 gives x = 2 (x = 6 is an endpoint)." },
+            { title: '4. Verify Maximum', body: "V''(x) = 24x − 96. At x = 2, V''(2) = −48 < 0 (Concave Down) → Absolute Max on (0, 6)." },
+            { title: '5. Conclusion', body: 'Cut 2 cm squares for an 8 × 8 × 2 cm box with maximum volume V(2) = 128 cm³.' }
+          ]
+        },
+        {
+          id: 'river',
+          shortName: '2. River Pen (24 m Fence)',
+          geomTitle: 'Rectangular Pen Along Straight River',
+          graphTitle: 'Area A(x) & Derivative A\'(x)',
+          sliderLabel: 'Pen width x perpendicular to river (m)',
+          xMin: 0.3,
+          xMax: 11.7,
+          domMin: 0,
+          domMax: 12,
+          xOpt: 6,
+          initX: 2.5,
+          objSym: 'A',
+          objUnit: 'm²',
+          val: x => x * (24 - 2 * x),
+          deriv: x => 24 - 4 * x,
+          yVal: [0, 84],
+          yDeriv: [-28, 28],
+          exactPill: 'Optimum: x = 6 m, y = 12 m, Max A = 72 m²',
+          metrics: x => [
+            { label: 'Width (x)', val: `${fmt(x)} m` },
+            { label: 'Length (24 − 2x)', val: `${fmt(24 - 2 * x)} m` },
+            { label: 'Area A(x)', val: `${fmt(x * (24 - 2 * x))} m²` }
+          ],
+          steps: [
+            { title: '1. Constraint', body: 'River forms one side, so 2 widths and 1 length use 24 m of fencing: 2x + y = 24 → y = 24 − 2x.' },
+            { title: '2. Objective & Domain', body: 'A(x) = x(24 − 2x) = 24x − 2x² on 0 < x < 12.' },
+            { title: '3. Differentiate', body: "A'(x) = 24 − 4x. Setting A'(x) = 0 gives 4x = 24 → x = 6 m." },
+            { title: '4. Verify Maximum', body: "A''(x) = −4 < 0 everywhere (downward parabola) → Global Maximum at x = 6." },
+            { title: '5. Conclusion', body: 'Dimensions 6 m × 12 m maximize the pen at A(6) = 72 m² (length is twice the width).' }
+          ]
+        },
+        {
+          id: 'parabola',
+          shortName: '3. Rectangle Under y = 9 − x²',
+          geomTitle: 'Inscribed Rectangle Under y = 9 − x²',
+          graphTitle: 'Area A(x) & Derivative A\'(x)',
+          sliderLabel: 'Corner x-coordinate (0 < x < 3)',
+          xMin: 0.1,
+          xMax: 2.9,
+          domMin: 0,
+          domMax: 3,
+          xOpt: Math.sqrt(3),
+          initX: 0.9,
+          objSym: 'A',
+          objUnit: 'sq u',
+          val: x => 2 * x * (9 - x * x),
+          deriv: x => 18 - 6 * x * x,
+          yVal: [0, 24],
+          yDeriv: [-38, 22],
+          exactPill: 'Optimum: x = √3 ≈ 1.73, Max A = 12√3 ≈ 20.78',
+          metrics: x => [
+            { label: 'Width (2x)', val: fmt(2 * x) },
+            { label: 'Height (9 − x²)', val: fmt(9 - x * x) },
+            { label: 'Area A(x)', val: fmt(2 * x * (9 - x * x)) }
+          ],
+          steps: [
+            { title: '1. Geometry', body: 'By symmetry, top corners are (−x, 9 − x²) and (x, 9 − x²). Total width is 2x; height is 9 − x².' },
+            { title: '2. Objective & Domain', body: 'A(x) = 2x(9 − x²) = 18x − 2x³ on 0 < x < 3.' },
+            { title: '3. Differentiate', body: "A'(x) = 18 − 6x² = 6(3 − x²). Setting A'(x) = 0 gives x = √3 ≈ 1.732 (since x > 0)." },
+            { title: '4. Verify Maximum', body: "A''(x) = −12x. At x = √3, A''(√3) = −12√3 < 0 (Concave Down) → Maximum." },
+            { title: '5. Conclusion', body: 'Width 2√3 ≈ 3.46, height 6, giving maximum area A(√3) = 12√3 ≈ 20.78 sq units.' }
+          ]
+        }
+      ];
+
+      const optState = {
+        problemId: 'box',
+        x: 0.85,
+        dragging: false
+      };
+
+      function getOptProblem() {
+        return OPT_PROBLEMS.find(p => p.id === optState.problemId) || OPT_PROBLEMS[0];
+      }
+
+      function initOptButtons() {
+        const wrap = document.getElementById('opt-problem-buttons');
+        wrap.innerHTML = '';
+        OPT_PROBLEMS.forEach(p => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'preset-btn px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:border-indigo-300 transition';
+          b.textContent = p.shortName;
+          b.dataset.prob = p.id;
+          b.addEventListener('click', () => {
+            optState.problemId = p.id;
+            optState.x = p.initX;
+            renderOptimize();
+          });
+          wrap.appendChild(b);
+        });
+      }
+
+      function renderOptGeometry(p, x) {
+        const svg = document.getElementById('opt-geom-svg');
+        svg.innerHTML = '';
+
+        if (p.id === 'box') {
+          // Left side: 2D Net (center at 135, 155, sheet size 190px = 12 cm)
+          const sheetPx = 192;
+          const ox = 38, oy = 56;
+          const cutPx = (x / 12) * sheetPx;
+          const innerPx = sheetPx - 2 * cutPx;
+
+          svg.appendChild(el('text', { x: ox + sheetPx / 2, y: 30, 'text-anchor': 'middle', fill: '#475569', 'font-size': 12, 'font-weight': 700 }, '2D Net (12 × 12 cm)'));
+          // Full cardboard sheet
+          svg.appendChild(el('rect', { x: ox, y: oy, width: sheetPx, height: sheetPx, fill: '#fef3c7', stroke: '#b45309', 'stroke-width': 1.6 }));
+          // 4 Corner cutouts
+          const corners = [
+            [ox, oy],
+            [ox + sheetPx - cutPx, oy],
+            [ox, oy + sheetPx - cutPx],
+            [ox + sheetPx - cutPx, oy + sheetPx - cutPx]
+          ];
+          corners.forEach(([cx, cy]) => {
+            svg.appendChild(el('rect', { x: cx, y: cy, width: cutPx, height: cutPx, fill: '#ffe4e6', stroke: '#e11d48', 'stroke-width': 1.2, 'stroke-dasharray': '3 2' }));
+          });
+          // Inner base fold lines
+          svg.appendChild(el('rect', { x: ox + cutPx, y: oy + cutPx, width: innerPx, height: innerPx, fill: '#fde68a', stroke: '#92400e', 'stroke-width': 1.4, 'stroke-dasharray': '4 3' }));
+          // Labels on net
+          if (innerPx > 32) {
+            svg.appendChild(el('text', { x: ox + sheetPx / 2, y: oy + sheetPx / 2 + 4, 'text-anchor': 'middle', fill: '#78350f', 'font-size': 11, 'font-weight': 700, class: 'mono' }, `${fmt(12 - 2 * x, 1)}×${fmt(12 - 2 * x, 1)}`));
+          }
+          svg.appendChild(el('text', { x: ox + cutPx / 2, y: oy - 6, 'text-anchor': 'middle', fill: '#e11d48', 'font-size': 10.5, 'font-weight': 700, class: 'mono' }, `x=${fmt(x, 1)}`));
+
+          // Right side: 3D Isometric Open-Top Box
+          svg.appendChild(el('text', { x: 400, y: 30, 'text-anchor': 'middle', fill: '#475569', 'font-size': 12, 'font-weight': 700 }, '3D Folded Open Box'));
+          const s = 12 - 2 * x; // base side in cm
+          const scale = 11.5;
+          const dx = s * scale * 0.866;
+          const dy = s * scale * 0.45;
+          const hPx = x * scale * 1.15;
+          const bx = 400, by = 248; // bottom-front corner
+
+          // Bottom corners: front(F), right(R), back(B), left(L)
+          const F = [bx, by];
+          const R = [bx + dx, by - dy];
+          const B = [bx, by - 2 * dy];
+          const L = [bx - dx, by - dy];
+          const Ft = [F[0], F[1] - hPx];
+          const Rt = [R[0], R[1] - hPx];
+          const Bt = [B[0], B[1] - hPx];
+          const Lt = [L[0], L[1] - hPx];
+          const poly = pts => pts.map(pt => `${pt[0].toFixed(1)},${pt[1].toFixed(1)}`).join(' ');
+
+          // Interior back-left and back-right faces
+          svg.appendChild(el('polygon', { points: poly([L, B, Bt, Lt]), fill: '#d97706', opacity: 0.45, stroke: '#92400e', 'stroke-width': 1 }));
+          svg.appendChild(el('polygon', { points: poly([B, R, Rt, Bt]), fill: '#b45309', opacity: 0.45, stroke: '#92400e', 'stroke-width': 1 }));
+          // Base interior
+          svg.appendChild(el('polygon', { points: poly([F, R, B, L]), fill: '#fcd34d', opacity: 0.75, stroke: '#92400e', 'stroke-width': 1 }));
+          // Front-left outer wall
+          svg.appendChild(el('polygon', { points: poly([L, F, Ft, Lt]), fill: '#f59e0b', opacity: 0.88, stroke: '#78350f', 'stroke-width': 1.4 }));
+          // Front-right outer wall
+          svg.appendChild(el('polygon', { points: poly([F, R, Rt, Ft]), fill: '#d97706', opacity: 0.9, stroke: '#78350f', 'stroke-width': 1.4 }));
+          // Height annotation
+          svg.appendChild(el('text', { x: R[0] + 10, y: (R[1] + Rt[1]) / 2 + 4, fill: '#4f46e5', 'font-size': 11, 'font-weight': 700, class: 'mono' }, `h=${fmt(x, 1)}`));
+          svg.appendChild(el('text', { x: 400, y: 286, 'text-anchor': 'middle', fill: '#1e293b', 'font-size': 11.5, 'font-weight': 700, class: 'mono' }, `V = ${fmt(p.val(x), 1)} cm³`));
+        } else if (p.id === 'river') {
+          // Straight River along top
+          svg.appendChild(el('rect', { x: 20, y: 18, width: 500, height: 52, rx: 10, fill: '#bae6fd', stroke: '#38bdf8', 'stroke-width': 1.5 }));
+          svg.appendChild(el('path', { d: 'M 40 38 Q 80 28 120 38 T 200 38 T 280 38 T 360 38 T 440 38 T 500 38', fill: 'none', stroke: '#0284c7', 'stroke-width': 2, opacity: 0.5 }));
+          svg.appendChild(el('text', { x: 270, y: 50, 'text-anchor': 'middle', fill: '#0369a1', 'font-size': 12, 'font-weight': 700 }, 'STRAIGHT RIVER (No Fence Needed)'));
+
+          const len = 24 - 2 * x;
+          const pxPerM = 17.5;
+          const penW = len * pxPerM;
+          const penH = x * pxPerM;
+          const px = 270 - penW / 2;
+          const py = 70;
+
+          // Grassy pen
+          svg.appendChild(el('rect', { x: px, y: py, width: penW, height: penH, fill: '#dcfce7', stroke: 'none' }));
+          // 3 Fenced sides (left, bottom, right)
+          svg.appendChild(el('path', {
+            d: `M ${px} ${py} L ${px} ${py + penH} L ${px + penW} ${py + penH} L ${px + penW} ${py}`,
+            fill: 'none', stroke: '#92400e', 'stroke-width': 4, 'stroke-linejoin': 'round'
+          }));
+          // Fence posts
+          [[px, py + penH], [px + penW, py + penH], [px, py], [px + penW, py]].forEach(([fx, fy]) => {
+            svg.appendChild(el('circle', { cx: fx, cy: fy, r: 4, fill: '#78350f' }));
+          });
+          // Dimension labels
+          svg.appendChild(el('text', { x: px - 10, y: py + penH / 2 + 4, 'text-anchor': 'end', fill: '#4f46e5', 'font-size': 12, 'font-weight': 700, class: 'mono' }, `x=${fmt(x, 1)}m`));
+          svg.appendChild(el('text', { x: px + penW + 10, y: py + penH / 2 + 4, 'text-anchor': 'start', fill: '#4f46e5', 'font-size': 12, 'font-weight': 700, class: 'mono' }, `x=${fmt(x, 1)}m`));
+          svg.appendChild(el('text', { x: 270, y: py + penH + 18, 'text-anchor': 'middle', fill: '#92400e', 'font-size': 12, 'font-weight': 700, class: 'mono' }, `y = 24 − 2x = ${fmt(len, 1)} m`));
+          if (penW > 70 && penH > 26) {
+            svg.appendChild(el('text', { x: 270, y: py + penH / 2 + 5, 'text-anchor': 'middle', fill: '#047857', 'font-size': 14, 'font-weight': 800, class: 'mono' }, `A = ${fmt(p.val(x), 1)} m²`));
+          }
+        } else {
+          // Inscribed rectangle under y = 9 - x^2
+          const left = 56, right = 490, top = 26, bottom = 272;
+          const xMin = -3.6, xMax = 3.6, yMin = -1, yMax = 10.2;
+          const xToPx = v => left + ((v - xMin) / (xMax - xMin)) * (right - left);
+          const yToPx = v => bottom - ((v - yMin) / (yMax - yMin)) * (bottom - top);
+
+          // Axes
+          svg.appendChild(el('line', { x1: left, y1: yToPx(0), x2: right, y2: yToPx(0), stroke: '#94a3b8', 'stroke-width': 1.4 }));
+          svg.appendChild(el('line', { x1: xToPx(0), y1: top, x2: xToPx(0), y2: bottom, stroke: '#94a3b8', 'stroke-width': 1.4 }));
+          [-3, -2, -1, 1, 2, 3].forEach(t => {
+            svg.appendChild(el('text', { x: xToPx(t), y: yToPx(0) + 15, 'text-anchor': 'middle', fill: '#64748b', 'font-size': 10.5, class: 'mono' }, String(t)));
+          });
+          [3, 6, 9].forEach(t => {
+            svg.appendChild(el('text', { x: xToPx(0) - 8, y: yToPx(t) + 3.5, 'text-anchor': 'end', fill: '#64748b', 'font-size': 10.5, class: 'mono' }, String(t)));
+          });
+
+          // Parabola y = 9 - x^2
+          const ds = buildCurvePaths(v => 9 - v * v, -3.2, 3.2, yMin, yMax, xToPx, yToPx, [], 180);
+          ds.forEach(d => svg.appendChild(el('path', { d, fill: 'none', stroke: '#334155', 'stroke-width': 2.5 })));
+          svg.appendChild(el('text', { x: xToPx(1.85), y: yToPx(8.6), fill: '#334155', 'font-size': 11.5, 'font-weight': 700, class: 'mono' }, 'y = 9 − x²'));
+
+          // Inscribed Rectangle
+          const hVal = 9 - x * x;
+          const rx1 = xToPx(-x), rx2 = xToPx(x), ryTop = yToPx(hVal), ryBot = yToPx(0);
+          svg.appendChild(el('rect', {
+            x: rx1, y: ryTop, width: rx2 - rx1, height: ryBot - ryTop,
+            fill: 'rgba(79, 70, 229, 0.22)', stroke: '#4f46e5', 'stroke-width': 2.2
+          }));
+          // Corner dots
+          svg.appendChild(el('circle', { cx: rx2, cy: ryTop, r: 5.5, fill: '#4f46e5', stroke: '#fff', 'stroke-width': 2 }));
+          svg.appendChild(el('circle', { cx: rx1, cy: ryTop, r: 4, fill: '#6366f1', stroke: '#fff', 'stroke-width': 1.5 }));
+          svg.appendChild(el('text', { x: rx2 + 8, y: ryTop - 4, fill: '#4f46e5', 'font-size': 11, 'font-weight': 700, class: 'mono' }, `(${fmt(x)}, ${fmt(hVal)})`));
+          if ((rx2 - rx1) > 74 && (ryBot - ryTop) > 28) {
+            svg.appendChild(el('text', { x: xToPx(0), y: (ryTop + ryBot) / 2 + 4, 'text-anchor': 'middle', fill: '#312e81', 'font-size': 12.5, 'font-weight': 800, class: 'mono' }, `A = ${fmt(p.val(x))}`));
+          }
+        }
+      }
+
+      const OPT_GRAPH_LAYOUT = { w: 540, h: 350, left: 52, right: 518, top1: 16, bot1: 166, top2: 188, bot2: 324 };
+
+      function renderOptGraphs(p, x) {
+        const svg = document.getElementById('opt-graph-svg');
+        svg.innerHTML = '';
+        const { left, right, top1, bot1, top2, bot2 } = OPT_GRAPH_LAYOUT;
+        const xToPx = v => left + ((v - p.domMin) / (p.domMax - p.domMin)) * (right - left);
+        const y1ToPx = v => bot1 - ((v - p.yVal[0]) / (p.yVal[1] - p.yVal[0])) * (bot1 - top1);
+        const y2ToPx = v => bot2 - ((v - p.yDeriv[0]) / (p.yDeriv[1] - p.yDeriv[0])) * (bot2 - top2);
+
+        const defs = el('defs');
+        [[top1, bot1, 'opt-c1'], [top2, bot2, 'opt-c2']].forEach(([t, b, id]) => {
+          const cp = el('clipPath', { id });
+          cp.appendChild(el('rect', { x: left, y: t, width: right - left, height: b - t }));
+          defs.appendChild(cp);
+        });
+        svg.appendChild(defs);
+
+        // Backgrounds
+        svg.appendChild(el('rect', { x: left, y: top1, width: right - left, height: bot1 - top1, rx: 8, fill: '#fbfdff', stroke: '#e2e8f0' }));
+        svg.appendChild(el('rect', { x: left, y: top2, width: right - left, height: bot2 - top2, rx: 8, fill: '#fbfdff', stroke: '#e2e8f0' }));
+
+        // Y-ticks & zero line
+        niceTicks(p.yVal[0], p.yVal[1], 4).forEach(t => {
+          const py = y1ToPx(t);
+          if (py < top1 + 4 || py > bot1 - 4) return;
+          svg.appendChild(el('line', { x1: left, y1: py, x2: right, y2: py, stroke: t === 0 ? '#94a3b8' : '#f1f5f9' }));
+          svg.appendChild(el('text', { x: left - 6, y: py + 3.5, 'text-anchor': 'end', fill: '#64748b', 'font-size': 10, class: 'mono' }, String(t)));
+        });
+        niceTicks(p.yDeriv[0], p.yDeriv[1], 4).forEach(t => {
+          const py = y2ToPx(t);
+          if (py < top2 + 4 || py > bot2 - 4) return;
+          svg.appendChild(el('line', { x1: left, y1: py, x2: right, y2: py, stroke: t === 0 ? '#94a3b8' : '#f1f5f9', 'stroke-width': t === 0 ? 1.4 : 1 }));
+          svg.appendChild(el('text', { x: left - 6, y: py + 3.5, 'text-anchor': 'end', fill: '#64748b', 'font-size': 10, class: 'mono' }, String(t)));
+        });
+        niceTicks(p.domMin, p.domMax, 6).forEach(t => {
+          const px = xToPx(t);
+          svg.appendChild(el('text', { x: px, y: 342, 'text-anchor': 'middle', fill: '#475569', 'font-size': 10.5, class: 'mono' }, String(t)));
+        });
+
+        // Labels
+        svg.appendChild(el('text', { x: left + 10, y: top1 + 18, fill: '#4f46e5', 'font-size': 11, 'font-weight': 700, class: 'mono' }, `${p.objSym}(x)`));
+        svg.appendChild(el('text', { x: left + 10, y: top2 + 18, fill: '#059669', 'font-size': 11, 'font-weight': 700, class: 'mono' }, `${p.objSym}'(x)`));
+
+        // Optimum vertical dashed line
+        const optPx = xToPx(p.xOpt);
+        svg.appendChild(el('line', { x1: optPx, y1: y1ToPx(p.val(p.xOpt)), x2: optPx, y2: y2ToPx(0), stroke: '#059669', 'stroke-width': 1.5, 'stroke-dasharray': '4 3', opacity: 0.8 }));
+        svg.appendChild(el('circle', { cx: optPx, cy: y1ToPx(p.val(p.xOpt)), r: 4, fill: '#059669', stroke: '#fff', 'stroke-width': 1.4 }));
+        svg.appendChild(el('circle', { cx: optPx, cy: y2ToPx(0), r: 4, fill: '#059669', stroke: '#fff', 'stroke-width': 1.4 }));
+        svg.appendChild(el('text', { x: optPx + 6, y: top1 + 18, fill: '#047857', 'font-size': 10.5, 'font-weight': 700, class: 'mono' }, `Max @ x=${fmt(p.xOpt)}`));
+
+        // Curves
+        const g1 = el('g', { 'clip-path': 'url(#opt-c1)' });
+        buildCurvePaths(p.val, p.domMin, p.domMax, p.yVal[0], p.yVal[1], xToPx, y1ToPx, [], 220).forEach(d => {
+          g1.appendChild(el('path', { d, fill: 'none', stroke: '#4f46e5', 'stroke-width': 2.6 }));
+        });
+        // Tangent at current x
+        const curV = p.val(x), curD = p.deriv(x);
+        const span = (p.domMax - p.domMin) * 0.16;
+        g1.appendChild(el('line', {
+          x1: xToPx(x - span), y1: y1ToPx(curV - curD * span),
+          x2: xToPx(x + span), y2: y1ToPx(curV + curD * span),
+          stroke: Math.abs(curD) < 0.6 ? '#059669' : curD > 0 ? '#0284c7' : '#e11d48',
+          'stroke-width': 2.2
+        }));
+        svg.appendChild(g1);
+
+        const g2 = el('g', { 'clip-path': 'url(#opt-c2)' });
+        buildCurvePaths(p.deriv, p.domMin, p.domMax, p.yDeriv[0], p.yDeriv[1], xToPx, y2ToPx, [], 220).forEach(d => {
+          g2.appendChild(el('path', { d, fill: 'none', stroke: '#059669', 'stroke-width': 2.6 }));
+        });
+        svg.appendChild(g2);
+
+        // Current crosshair
+        const cx = xToPx(x);
+        svg.appendChild(el('line', { x1: cx, y1: top1, x2: cx, y2: bot2, stroke: '#334155', 'stroke-width': 1.4, 'stroke-dasharray': '2 2' }));
+        svg.appendChild(el('circle', { cx, cy: y1ToPx(curV), r: 5.5, fill: '#4f46e5', stroke: '#fff', 'stroke-width': 2 }));
+        svg.appendChild(el('line', { x1: cx, y1: y2ToPx(0), x2: cx, y2: y2ToPx(curD), stroke: '#059669', 'stroke-width': 4.5, opacity: 0.35, 'stroke-linecap': 'round' }));
+        svg.appendChild(el('circle', { cx, cy: y2ToPx(curD), r: 5.5, fill: '#059669', stroke: '#fff', 'stroke-width': 2 }));
+      }
+
+      function renderOptimize() {
+        const p = getOptProblem();
+        document.querySelectorAll('#opt-problem-buttons button').forEach(b => {
+          b.classList.toggle('active', b.dataset.prob === p.id);
+        });
+
+        const slider = document.getElementById('opt-slider');
+        slider.min = p.xMin;
+        slider.max = p.xMax;
+        slider.value = optState.x;
+        document.getElementById('opt-slider-label').textContent = p.sliderLabel;
+        document.getElementById('opt-x-readout').textContent = `x = ${fmt(optState.x)}`;
+        document.getElementById('opt-geom-title').textContent = p.geomTitle;
+        document.getElementById('opt-graph-title').textContent = p.graphTitle;
+        document.getElementById('opt-exact-pill').textContent = p.exactPill;
+
+        const isOpt = Math.abs(optState.x - p.xOpt) < 0.04;
+        const badge = document.getElementById('opt-status-badge');
+        if (isOpt) {
+          badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200';
+          badge.textContent = `At Optimum (${p.objSym}'(x) ≈ 0)`;
+        } else {
+          const d = p.deriv(optState.x);
+          badge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 mono';
+          badge.textContent = `${p.objSym}'(x) = ${fmt(d)} (${d > 0 ? 'increase x' : 'decrease x'})`;
+        }
+
+        // Metrics
+        const mWrap = document.getElementById('opt-metrics-grid');
+        mWrap.innerHTML = '';
+        p.metrics(optState.x).forEach((m, idx) => {
+          const card = document.createElement('div');
+          card.className = idx === 2
+            ? 'rounded-xl border border-indigo-200 bg-indigo-50/70 p-2.5 text-center'
+            : 'rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-center';
+          card.innerHTML = `<div class="text-[11px] font-semibold text-slate-500">${m.label}</div><div class="text-xs sm:text-sm font-bold text-slate-900 mono mt-0.5">${m.val}</div>`;
+          mWrap.appendChild(card);
+        });
+
+        renderOptGeometry(p, optState.x);
+        renderOptGraphs(p, optState.x);
+
+        // Solution Steps
+        const stepsWrap = document.getElementById('opt-solution-steps');
+        stepsWrap.innerHTML = '';
+        p.steps.forEach(s => {
+          const card = document.createElement('div');
+          card.className = 'rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-1';
+          card.innerHTML = `<div class="text-xs font-bold text-indigo-700">${s.title}</div><p class="text-xs text-slate-700 leading-relaxed">${s.body}</p>`;
+          stepsWrap.appendChild(card);
+        });
+      }
+
+      function setupOptInteractions() {
+        document.getElementById('opt-slider').addEventListener('input', e => {
+          optState.x = parseFloat(e.target.value);
+          renderOptimize();
+        });
+        document.getElementById('opt-snap-btn').addEventListener('click', () => {
+          const p = getOptProblem();
+          optState.x = p.xOpt;
+          renderOptimize();
+        });
+
+        const svg = document.getElementById('opt-graph-svg');
+        const updateFromEvent = e => {
+          const rect = svg.getBoundingClientRect();
+          const svgX = ((e.clientX - rect.left) / rect.width) * OPT_GRAPH_LAYOUT.w;
+          const p = getOptProblem();
+          const frac = clamp((svgX - OPT_GRAPH_LAYOUT.left) / (OPT_GRAPH_LAYOUT.right - OPT_GRAPH_LAYOUT.left), 0, 1);
+          optState.x = clamp(p.domMin + frac * (p.domMax - p.domMin), p.xMin, p.xMax);
+          renderOptimize();
+        };
+        svg.addEventListener('pointerdown', e => {
+          optState.dragging = true;
+          svg.setPointerCapture(e.pointerId);
+          updateFromEvent(e);
+        });
+        svg.addEventListener('pointermove', e => {
+          if (optState.dragging) updateFromEvent(e);
+        });
+        svg.addEventListener('pointerup', () => { optState.dragging = false; });
+        svg.addEventListener('pointercancel', () => { optState.dragging = false; });
+      }
+
+      // ============================================================
+      // 7. TAB 4: MATCH f'(x) FROM f(x) CHALLENGE (6 ROUNDS)
+      // ============================================================
+      const MATCH_ROUNDS = [
+        {
+          mode: 'f_to_fp',
+          prompt: "Given f(x) below, which graph is its derivative f'(x)?",
+          xRange: [-2.5, 4.5],
+          target: { fn: x => 0.5 * (x - 1) * (x - 1) - 2, yRange: [-3, 6] },
+          options: [
+            { id: 'a', correct: true, fn: x => x - 1, yRange: [-4, 4], diag: "Correct! f(x) has a local min at x = 1, so f'(1) = 0, negative for x < 1 (decreasing) and positive for x > 1 (increasing). Constant upward concavity gives a linear f' with positive slope." },
+            { id: 'b', correct: false, fn: x => -(x - 1), yRange: [-4, 4], diag: "Sign is flipped! f(x) decreases on the left and increases on the right, so f'(x) must go from negative to positive across x = 1." },
+            { id: 'c', correct: false, fn: x => x + 1, yRange: [-4, 4], diag: "Wrong zero! The horizontal tangent of f(x) is at x = 1, not x = −1." },
+            { id: 'd', correct: false, fn: x => 0.4 * (x - 1) * (x - 1) - 1, yRange: [-4, 4], diag: "Wrong degree! The derivative of a quadratic parabola is linear (constant concavity f'' > 0), not another parabola." }
+          ]
+        },
+        {
+          mode: 'f_to_fp',
+          prompt: "Given the cubic f(x) below, pick its derivative f'(x).",
+          xRange: [-2.5, 2.5],
+          target: { fn: x => (x * x * x) / 3 - x, yRange: [-2.5, 2.5] },
+          options: [
+            { id: 'a', correct: true, fn: x => x * x - 1, yRange: [-2.5, 4.5], diag: "Spot on! f(x) has a local max at x = −1 and local min at x = 1, so f'(x) crosses 0 at −1 and 1, negative between them (where f decreases) and positive outside." },
+            { id: 'b', correct: false, fn: x => 1 - x * x, yRange: [-4.5, 2.5], diag: "Sign error! Between x = −1 and x = 1, f(x) is decreasing, so f'(x) must be BELOW the x-axis there." },
+            { id: 'c', correct: false, fn: x => x * x + 0.6, yRange: [-2.5, 4.5], diag: "Missing zeros! Because f(x) has two horizontal tangents at x = ±1, f'(x) must cross the x-axis twice." },
+            { id: 'd', correct: false, fn: x => 2 * x, yRange: [-4.5, 4.5], diag: "That's f''(x), not f'(x)! A cubic's first derivative is a parabola with two zeros matching the extrema." }
+          ]
+        },
+        {
+          mode: 'f_to_fp',
+          prompt: "Given this M-shaped quartic f(x), which graph matches f'(x)?",
+          xRange: [-2.8, 2.8],
+          target: { fn: x => -0.25 * Math.pow(x, 4) + 1.5 * x * x - 1, yRange: [-3, 2.5] },
+          options: [
+            { id: 'a', correct: true, fn: x => -Math.pow(x, 3) + 3 * x, yRange: [-4.5, 4.5], diag: "Excellent! Three extrema (−√3, 0, +√3) give three zeros for f'(x). Rising on the far left means f' starts positive, then flips −, +, −." },
+            { id: 'b', correct: false, fn: x => Math.pow(x, 3) - 3 * x, yRange: [-4.5, 4.5], diag: "Opposite sign! Look at the far left of f(x): the curve is rising, so f'(x) must be positive for x < −1.73." },
+            { id: 'c', correct: false, fn: x => -x * x + 2, yRange: [-4.5, 4.5], diag: "Only 2 zeros! Count the horizontal tangents on f(x): two peaks and one valley require 3 zeros on f'(x)." },
+            { id: 'd', correct: false, fn: x => -Math.pow(x, 3) - x, yRange: [-4.5, 4.5], diag: "Only crosses 0 once! f(x) has three turning points, so f'(x) must have three x-intercepts." }
+          ]
+        },
+        {
+          mode: 'fp_to_f',
+          prompt: "Reverse! Given the derivative f'(x) below, which graph is a valid f(x)?",
+          xRange: [-2.5, 4.5],
+          target: { fn: x => 1 - x, yRange: [-4, 4] },
+          options: [
+            { id: 'a', correct: true, fn: x => -0.5 * (x - 1) * (x - 1) + 2, yRange: [-4, 3.5], diag: "Nailed it! f'(x) > 0 for x < 1 and f'(x) < 0 for x > 1 means f(x) rises to a local maximum at x = 1 then falls. Since f' decreases everywhere, f'' < 0 (concave down)." },
+            { id: 'b', correct: false, fn: x => 0.5 * (x - 1) * (x - 1) - 2, yRange: [-3.5, 4], diag: "Upside down! Since f'(x) changes from + to − at x = 1, f(x) must have a local MAX (concave down), not a local min." },
+            { id: 'c', correct: false, fn: x => -0.5 * (x + 1) * (x + 1) + 2, yRange: [-4, 3.5], diag: "Shifted vertex! f'(x) = 0 at x = +1, so the peak of f(x) must occur at x = +1, not x = −1." },
+            { id: 'd', correct: false, fn: x => -0.5 * x + 1, yRange: [-4, 4], diag: "A linear f(x) would have a constant horizontal derivative, not a sloped line f'(x)." }
+          ]
+        },
+        {
+          mode: 'fp_to_f',
+          prompt: "Reverse! f'(x) touches 0 at x = 1 without crossing. Which graph is a valid f(x)?",
+          xRange: [-1.5, 3.5],
+          target: { fn: x => (x - 1) * (x - 1), yRange: [-1.5, 5.5] },
+          options: [
+            { id: 'a', correct: true, fn: x => Math.pow(x - 1, 3) / 3, yRange: [-3.5, 3.5], diag: "Masterful! Because f'(x) ≥ 0 everywhere and touches 0 at x = 1 without changing sign, f(x) always increases with a horizontal inflection plateau at x = 1." },
+            { id: 'b', correct: false, fn: x => (x - 1) * (x - 1) - 1, yRange: [-2.5, 4.5], diag: "Trap! A local min requires f' to change from − to +, but here f'(x) stays positive on both sides of x = 1." },
+            { id: 'c', correct: false, fn: x => -Math.pow(x - 1, 3) / 3, yRange: [-3.5, 3.5], diag: "Wrong direction! Since f'(x) ≥ 0 everywhere, f(x) must be increasing, not decreasing." },
+            { id: 'd', correct: false, fn: x => Math.pow(x - 1, 3) / 3 - (x - 1), yRange: [-3.5, 3.5], diag: "This curve decreases near x = 1, which would require f'(x) to dip below the x-axis." }
+          ]
+        },
+        {
+          mode: 'fp_to_f',
+          prompt: "Final Round! Given f'(x) = 1 − x² below, pick the matching original function f(x).",
+          xRange: [-2.6, 2.6],
+          target: { fn: x => 1 - x * x, yRange: [-4, 2] },
+          options: [
+            { id: 'a', correct: true, fn: x => x - (x * x * x) / 3, yRange: [-2.5, 2.5], diag: "Brilliant finish! f' changes − to + at x = −1 (Local Min) and + to − at x = 1 (Local Max), with f' peaking at x = 0 (steepest upward slope → POI)." },
+            { id: 'b', correct: false, fn: x => (x * x * x) / 3 - x, yRange: [-2.5, 2.5], diag: "Flipped signs! f'(x) is positive on (−1, 1), so f(x) must INCREASE between x = −1 and x = 1." },
+            { id: 'c', correct: false, fn: x => -2 * x, yRange: [-4, 4], diag: "That's the derivative of f' (i.e. f''), not the antiderivative f(x)!" },
+            { id: 'd', correct: false, fn: x => 1 - 0.5 * x * x, yRange: [-2.5, 2.5], diag: "This parabola only has one horizontal tangent (at x = 0), whereas f'(x) has two zeros at x = ±1." }
+          ]
+        }
+      ];
+
+      const matchState = {
+        roundIdx: 0,
+        score: 0,
+        streak: 0,
+        bestStreak: 0,
+        answered: false,
+        results: [], // 'correct' | 'wrong'
+        shuffledOptions: []
+      };
+
+      function shuffle(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function initMatchGame() {
+        matchState.roundIdx = 0;
+        matchState.score = 0;
+        matchState.streak = 0;
+        matchState.bestStreak = 0;
+        matchState.answered = false;
+        matchState.results = [];
+        matchState.shuffledOptions = MATCH_ROUNDS.map(r => shuffle(r.options));
+        renderMatch();
+      }
+
+      function drawMiniGraph(svg, fn, xRange, yRange, color, tag) {
+        svg.innerHTML = '';
+        const w = 380, h = 240, padL = 36, padR = 16, padT = 16, padB = 26;
+        const xToPx = x => padL + ((x - xRange[0]) / (xRange[1] - xRange[0])) * (w - padL - padR);
+        const yToPx = y => h - padB - ((y - yRange[0]) / (yRange[1] - yRange[0])) * (h - padT - padB);
+
+        const defs = el('defs');
+        const cid = 'mc-' + Math.random().toString(36).slice(2, 8);
+        const cp = el('clipPath', { id: cid });
+        cp.appendChild(el('rect', { x: padL, y: padT, width: w - padL - padR, height: h - padT - padB }));
+        defs.appendChild(cp);
+        svg.appendChild(defs);
+
+        svg.appendChild(el('rect', { x: padL, y: padT, width: w - padL - padR, height: h - padT - padB, rx: 6, fill: '#ffffff', stroke: '#e2e8f0' }));
+
+        // Grid & axes
+        const xTicks = niceTicks(xRange[0], xRange[1], 6);
+        xTicks.forEach(t => {
+          const px = xToPx(t);
+          svg.appendChild(el('line', { x1: px, y1: padT, x2: px, y2: h - padB, stroke: t === 0 ? '#94a3b8' : '#f1f5f9', 'stroke-width': t === 0 ? 1.3 : 1 }));
+          svg.appendChild(el('text', { x: px, y: h - 9, 'text-anchor': 'middle', fill: '#64748b', 'font-size': 10, class: 'mono' }, String(t)));
+        });
+        const yTicks = niceTicks(yRange[0], yRange[1], 4);
+        yTicks.forEach(t => {
+          const py = yToPx(t);
+          if (py < padT + 4 || py > h - padB - 4) return;
+          svg.appendChild(el('line', { x1: padL, y1: py, x2: w - padR, y2: py, stroke: t === 0 ? '#94a3b8' : '#f1f5f9', 'stroke-width': t === 0 ? 1.4 : 1 }));
+          svg.appendChild(el('text', { x: padL - 6, y: py + 3.5, 'text-anchor': 'end', fill: '#64748b', 'font-size': 10, class: 'mono' }, String(t)));
+        });
+
+        const g = el('g', { 'clip-path': `url(#${cid})` });
+        buildCurvePaths(fn, xRange[0], xRange[1], yRange[0], yRange[1], xToPx, yToPx, [], 200).forEach(d => {
+          g.appendChild(el('path', { d, fill: 'none', stroke: color, 'stroke-width': 3, 'stroke-linecap': 'round' }));
+        });
+        svg.appendChild(g);
+
+        if (tag) {
+          svg.appendChild(el('rect', { x: padL + 8, y: padT + 8, width: 42, height: 20, rx: 6, fill: color, opacity: 0.14 }));
+          svg.appendChild(el('text', { x: padL + 29, y: padT + 21.5, 'text-anchor': 'middle', fill: color, 'font-size': 11, 'font-weight': 700, class: 'mono' }, tag));
+        }
+      }
+
+      function renderMatch() {
+        document.getElementById('match-score').textContent = String(matchState.score);
+        document.getElementById('match-streak').textContent = String(matchState.streak);
+
+        // Progress dots
+        const dotsWrap = document.getElementById('match-progress-dots');
+        dotsWrap.innerHTML = '';
+        for (let i = 0; i < MATCH_ROUNDS.length; i++) {
+          const dot = document.createElement('div');
+          let cls = 'h-2 flex-1 rounded-full transition-colors ';
+          if (matchState.results[i] === 'correct') cls += 'bg-emerald-500';
+          else if (matchState.results[i] === 'wrong') cls += 'bg-rose-500';
+          else if (i === matchState.roundIdx) cls += 'bg-indigo-600';
+          else cls += 'bg-slate-200';
+          dot.className = cls;
+          dotsWrap.appendChild(dot);
+        }
+
+        const arena = document.getElementById('match-arena');
+        const summary = document.getElementById('match-summary');
+
+        if (matchState.roundIdx >= MATCH_ROUNDS.length) {
+          arena.classList.add('hidden');
+          summary.classList.remove('hidden');
+          document.getElementById('match-round-num').textContent = String(MATCH_ROUNDS.length);
+          document.getElementById('match-final-score').textContent = `${matchState.score}/${MATCH_ROUNDS.length}`;
+          const acc = Math.round((matchState.score / MATCH_ROUNDS.length) * 100);
+          document.getElementById('match-final-acc').textContent = `${acc}%`;
+          document.getElementById('match-final-streak').textContent = String(matchState.bestStreak);
+          document.getElementById('match-summary-msg').textContent =
+            acc === 100 ? 'Flawless derivative fluency! You read zeros, sign changes, and concavity like a pro.' :
+            acc >= 67 ? 'Strong visual intuition! Review any missed sign changes or plateau cases to lock in 100%.' :
+            'Good practice run! Try using the Triple-Stack tab to connect horizontal tangents with zeros of f\'(x), then play again.';
+          return;
+        }
+
+        arena.classList.remove('hidden');
+        summary.classList.add('hidden');
+        document.getElementById('match-round-num').textContent = String(matchState.roundIdx + 1);
+
+        const round = MATCH_ROUNDS[matchState.roundIdx];
+        const isFtoFp = round.mode === 'f_to_fp';
+        const modeBadge = document.getElementById('match-mode-badge');
+        modeBadge.className = isFtoFp
+          ? 'text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-800'
+          : 'text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800';
+        modeBadge.textContent = isFtoFp ? "Find f'(x) from f(x)" : "Reverse: Find f(x) from f'(x)";
+        document.getElementById('match-prompt').textContent = round.prompt;
+
+        drawMiniGraph(
+          document.getElementById('match-target-svg'),
+          round.target.fn,
+          round.xRange,
+          round.target.yRange,
+          isFtoFp ? '#4f46e5' : '#059669',
+          isFtoFp ? 'f(x)' : "f'(x)"
+        );
+
+        const fb = document.getElementById('match-feedback');
+        const nextWrap = document.getElementById('match-next-wrap');
+        if (!matchState.answered) {
+          fb.classList.add('hidden');
+          nextWrap.classList.add('hidden');
+        }
+
+        const opts = matchState.shuffledOptions[matchState.roundIdx];
+        const grid = document.getElementById('match-options-grid');
+        grid.innerHTML = '';
+        const letters = ['A', 'B', 'C', 'D'];
+
+        opts.forEach((opt, i) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'choice-card text-left bg-white rounded-2xl border-2 border-slate-200 p-3 shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500';
+          btn.disabled = matchState.answered;
+          btn.dataset.optId = opt.id;
+
+          if (matchState.answered) {
+            if (opt.correct) {
+              btn.classList.remove('border-slate-200');
+              btn.classList.add('border-emerald-500', 'bg-emerald-50/40');
+            } else if (matchState.pickedId === opt.id) {
+              btn.classList.remove('border-slate-200');
+              btn.classList.add('border-rose-500', 'bg-rose-50/40');
+            } else {
+              btn.classList.add('opacity-55');
+            }
+          }
+
+          const head = document.createElement('div');
+          head.className = 'flex items-center justify-between mb-1.5';
+          head.innerHTML = `<span class="text-xs font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">Option ${letters[i]}</span>` +
+            (matchState.answered && opt.correct ? `<span class="text-[11px] font-bold text-emerald-700">&#10003; Correct</span>` :
+             matchState.answered && matchState.pickedId === opt.id ? `<span class="text-[11px] font-bold text-rose-700">&#10007; Your Pick</span>` : '');
+          btn.appendChild(head);
+
+          const svg = el('svg', { viewBox: '0 0 380 240', class: 'w-full h-auto rounded-lg bg-slate-50' });
+          drawMiniGraph(svg, opt.fn, round.xRange, opt.yRange, isFtoFp ? '#059669' : '#4f46e5', isFtoFp ? "f'(x)" : 'f(x)');
+          btn.appendChild(svg);
+
+          btn.addEventListener('click', () => {
+            if (matchState.answered) return;
+            matchState.answered = true;
+            matchState.pickedId = opt.id;
+            if (opt.correct) {
+              matchState.score += 1;
+              matchState.streak += 1;
+              if (matchState.streak > matchState.bestStreak) matchState.bestStreak = matchState.streak;
+              matchState.results[matchState.roundIdx] = 'correct';
+              fb.className = 'rounded-xl p-3.5 text-xs leading-relaxed border bg-emerald-50 border-emerald-200 text-emerald-950';
+            } else {
+              matchState.streak = 0;
+              matchState.results[matchState.roundIdx] = 'wrong';
+              fb.className = 'rounded-xl p-3.5 text-xs leading-relaxed border bg-rose-50 border-rose-200 text-rose-950';
+            }
+            const correctOpt = opts.find(o => o.correct);
+            fb.innerHTML = `<div class="font-bold mb-1">${opt.correct ? 'Correct Diagnosis!' : 'Not quite — here is why:'}</div>` +
+              `<p>${opt.diag}</p>` +
+              (!opt.correct ? `<p class="mt-1.5 text-emerald-900 font-medium">Correct graph key: ${correctOpt.diag}</p>` : '');
+            fb.classList.remove('hidden');
+            nextWrap.classList.remove('hidden');
+            document.getElementById('match-next-btn').textContent =
+              matchState.roundIdx === MATCH_ROUNDS.length - 1 ? 'View Final Score →' : 'Next Round →';
+            renderMatch();
+          });
+
+          grid.appendChild(btn);
+        });
+      }
+
+      document.getElementById('match-next-btn').addEventListener('click', () => {
+        matchState.roundIdx += 1;
+        matchState.answered = false;
+        matchState.pickedId = null;
+        renderMatch();
+      });
+
+      document.getElementById('match-restart-btn').addEventListener('click', () => {
+        initMatchGame();
+      });
+
+      // ============================================================
+      // 8. BOOTSTRAP
+      // ============================================================
+      initStackPresetButtons();
+      setupStackInteractions();
+      initFeaturesPresets();
+      renderTrapSvgs();
+      initOptButtons();
+      setupOptInteractions();
+      initMatchGame();
+      switchTab(getInitialTab(), false);
+    })();
+  </script>
+</body>
+</html>
