@@ -206,9 +206,9 @@
       font-variant-numeric: tabular-nums;
     }
     .angle-pill.active {
-      background: var(--forest-800);
-      color: #ffffff;
-      border-color: var(--forest-800);
+      background: var(--forest-800) !important;
+      color: #ffffff !important;
+      border-color: var(--forest-800) !important;
       font-weight: 700;
     }
 
@@ -262,7 +262,7 @@
             <h1 class="font-display text-xl sm:text-2xl font-bold text-sage-900 tracking-tight leading-none">
               TrigWave Studio
             </h1>
-            <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sage-100 text-forest border border-sage-200">
+            <span id="header-curriculum-badge" class="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sage-100 text-forest border border-sage-200">
               Ontario MCR3U · Degrees
             </span>
           </div>
@@ -272,21 +272,32 @@
         </div>
       </div>
 
-      <!-- Primary 4-Mode Navigation -->
-      <nav aria-label="Explorer Modes" class="flex flex-wrap gap-1.5 bg-sage-100/80 p-1 rounded-2xl border border-sage-200">
-        <button id="tab-btn-unit" class="tab-btn active px-3.5 py-2 text-xs sm:text-sm flex items-center gap-1.5" data-tab="unit">
-          <span>1. Unit Circle &amp; CAST</span>
-        </button>
-        <button id="tab-btn-wave" class="tab-btn px-3.5 py-2 text-xs sm:text-sm flex items-center gap-1.5" data-tab="wave">
-          <span>2. Wave Unroller</span>
-        </button>
-        <button id="tab-btn-transform" class="tab-btn px-3.5 py-2 text-xs sm:text-sm flex items-center gap-1.5" data-tab="transform">
-          <span>3. Transformations</span>
-        </button>
-        <button id="tab-btn-practice" class="tab-btn px-3.5 py-2 text-xs sm:text-sm flex items-center gap-1.5" data-tab="practice">
-          <span>4. Practice Lab</span>
-        </button>
-      </nav>
+      <!-- Angle Unit Extension Toggle + Primary 4-Mode Navigation -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        <div role="group" aria-label="Angle Unit" class="inline-flex items-center bg-amberwarm-50 p-1 rounded-xl border border-amberwarm-500/30">
+          <button id="unit-deg-btn" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-forest text-white shadow-sm transition" data-unit="deg" title="Standard Ontario MCR3U (Degrees)">
+            Deg <span class="hidden sm:inline opacity-80">(MCR3U)</span>
+          </button>
+          <button id="unit-rad-btn" class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-amberwarm-700 hover:bg-amberwarm-100 transition" data-unit="rad" title="MCR3U Extension / MHF4U Bridge (Radians)">
+            Rad <span class="opacity-85">(Ext.)</span>
+          </button>
+        </div>
+
+        <nav aria-label="Explorer Modes" class="flex flex-wrap gap-1.5 bg-sage-100/80 p-1 rounded-2xl border border-sage-200">
+          <button id="tab-btn-unit" class="tab-btn active px-3.5 py-2 text-xs sm:text-sm flex items-center gap-1.5" data-tab="unit">
+            <span>1. Unit Circle &amp; CAST</span>
+          </button>
+          <button id="tab-btn-wave" class="tab-btn px-3.5 py-2 text-xs sm:text-sm flex items-center gap-1.5" data-tab="wave">
+            <span>2. Wave Unroller</span>
+          </button>
+          <button id="tab-btn-transform" class="tab-btn px-3.5 py-2 text-xs sm:text-sm flex items-center gap-1.5" data-tab="transform">
+            <span>3. Transformations</span>
+          </button>
+          <button id="tab-btn-practice" class="tab-btn px-3.5 py-2 text-xs sm:text-sm flex items-center gap-1.5" data-tab="practice">
+            <span>4. Practice Lab</span>
+          </button>
+        </nav>
+      </div>
     </div>
   </header>
 
@@ -356,7 +367,7 @@
 
           <!-- Special Angles Quick-Jump Grid -->
           <div>
-            <div class="text-[11px] font-bold uppercase tracking-wider text-sage-500 mb-1.5">
+            <div id="uc-special-heading" class="text-[11px] font-bold uppercase tracking-wider text-sage-500 mb-1.5">
               Special Angles (0° to 360°)
             </div>
             <div id="uc-special-buttons" class="flex flex-wrap gap-1.5"></div>
@@ -511,7 +522,7 @@
               <span id="wave-readout-cos">cos θ = 1.000</span>
             </span>
           </div>
-          <span class="text-xs text-sage-600 font-medium">
+          <span id="wave-range-hint" class="text-xs text-sage-600 font-medium">
             Horizontal projection links height on the wheel directly to the wave (0° to 720°)
           </span>
         </div>
@@ -523,7 +534,7 @@
         <!-- Angle Scrubber -->
         <div class="space-y-1.5 pt-1">
           <div class="flex items-center justify-between text-xs font-bold text-sage-600">
-            <span>Manual Angle Scrubber (0° to 720° — 2 Full Rotations)</span>
+            <span id="wave-scrubber-label">Manual Angle Scrubber (0° to 720° — 2 Full Rotations)</span>
             <div class="flex gap-1.5">
               <button class="wave-jump px-2 py-0.5 rounded bg-sage-100 hover:bg-sage-200 text-sage-800 font-mono" data-deg="90">90°</button>
               <button class="wave-jump px-2 py-0.5 rounded bg-sage-100 hover:bg-sage-200 text-sage-800 font-mono" data-deg="180">180°</button>
@@ -533,7 +544,7 @@
             </div>
           </div>
           <input type="range" id="wave-scrubber" min="0" max="720" step="1" value="45" />
-          <div class="flex justify-between font-mono text-[11px] text-sage-500 px-0.5">
+          <div id="wave-scrubber-ticks" class="flex justify-between font-mono text-[11px] text-sage-500 px-0.5">
             <span>0°</span><span>90°</span><span>180°</span><span>270°</span><span>360°</span><span>450°</span><span>540°</span><span>630°</span><span>720°</span>
           </div>
         </div>
@@ -635,7 +646,7 @@
                 <div id="tf-prop-refl" class="text-[11px] text-terracotta-600 font-semibold"></div>
               </div>
               <div class="bg-sage-50 rounded-xl p-2.5 border border-sage-200/80">
-                <div class="text-[11px] font-bold uppercase tracking-wider text-sage-500">Period (360°/|k|)</div>
+                <div id="tf-period-formula-label" class="text-[11px] font-bold uppercase tracking-wider text-sage-500">Period (360°/|k|)</div>
                 <div id="tf-prop-period" class="font-mono text-base font-bold text-forest mt-0.5">360°</div>
               </div>
               <div class="bg-sage-50 rounded-xl p-2.5 border border-sage-200/80">
@@ -700,17 +711,18 @@
 
           <!-- Parameter d -->
           <div class="space-y-1.5">
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-2">
               <label for="tf-num-d" class="text-sm font-bold text-sage-900">
-                <span class="font-mono text-forest">d</span> — Phase Shift (degrees)
+                <span class="font-mono text-forest">d</span> — <span id="tf-d-label">Phase Shift (degrees)</span>
               </label>
               <div class="flex items-center gap-1">
                 <input type="number" id="tf-num-d" min="-180" max="180" step="15" value="0" class="w-20 px-2 py-1 text-right font-mono text-sm font-bold rounded-lg border border-sage-300 bg-sage-50 focus:outline-none focus:border-forest" />
-                <span class="font-mono font-bold text-sage-600">°</span>
+                <span id="tf-d-unit" class="font-mono font-bold text-sage-600">°</span>
+                <span id="tf-d-rad-pill" class="hidden font-mono text-xs font-bold px-2 py-0.5 rounded-md bg-amberwarm-100 text-amberwarm-700">0</span>
               </div>
             </div>
             <input type="range" id="tf-slider-d" min="-180" max="180" step="15" value="0" />
-            <div class="flex justify-between text-[11px] font-mono text-sage-500"><span>−180°</span><span>0°</span><span>+180°</span></div>
+            <div id="tf-d-ticks" class="flex justify-between text-[11px] font-mono text-sage-500"><span>−180°</span><span>0°</span><span>+180°</span></div>
           </div>
 
           <!-- Parameter c -->
@@ -744,7 +756,7 @@
           <button class="drill-mode-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-forest text-white transition" data-drill="exact">
             1. Exact Value &amp; CAST
           </button>
-          <button class="drill-mode-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sage-100 text-sage-800 border border-sage-200 hover:bg-sage-200 transition" data-drill="solve">
+          <button id="drill-btn-solve" class="drill-mode-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sage-100 text-sage-800 border border-sage-200 hover:bg-sage-200 transition" data-drill="solve">
             2. Solve for θ ∈ [0°, 360°]
           </button>
           <button class="drill-mode-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sage-100 text-sage-800 border border-sage-200 hover:bg-sage-200 transition" data-drill="wave">
@@ -806,34 +818,37 @@
       <div id="drill-solve" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start panel-hidden">
         <div class="lg:col-span-7 card p-6 space-y-5">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold uppercase tracking-wider text-sage-500">Solve for θ ∈ [0°, 360°]</span>
+            <span id="d2-domain-header" class="text-xs font-bold uppercase tracking-wider text-sage-500">Solve for θ ∈ [0°, 360°]</span>
             <button id="d2-next" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-sage-100 text-forest border border-sage-200 hover:bg-sage-200 transition">
               New Question →
             </button>
           </div>
 
           <div class="bg-sage-50 border border-sage-200 rounded-2xl p-6 text-center">
-            <p class="text-sm font-semibold text-sage-600 mb-2">Find both values of θ in [0°, 360°] where:</p>
+            <p id="d2-prompt-text" class="text-sm font-semibold text-sage-600 mb-2">Find both values of θ in [0°, 360°] where:</p>
             <div id="d2-question" class="text-3xl sm:text-4xl font-bold text-forest"></div>
           </div>
 
           <form id="d2-form" class="space-y-4">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label for="d2-ans1" class="block text-xs font-bold uppercase tracking-wider text-sage-600 mb-1">First Angle θ₁ (degrees)</label>
+                <label for="d2-ans1" id="d2-label1" class="block text-xs font-bold uppercase tracking-wider text-sage-600 mb-1">First Angle θ₁ (degrees)</label>
                 <div class="flex items-center gap-1.5">
-                  <input type="number" id="d2-ans1" placeholder="e.g. 225" class="w-full px-3.5 py-2.5 rounded-xl border border-sage-300 bg-white font-mono text-base font-bold focus:outline-none focus:border-forest" required />
-                  <span class="font-mono font-bold text-lg text-sage-600">°</span>
+                  <input type="text" id="d2-ans1" placeholder="e.g. 225" class="w-full px-3.5 py-2.5 rounded-xl border border-sage-300 bg-white font-mono text-base font-bold focus:outline-none focus:border-forest" required />
+                  <span id="d2-unit1" class="font-mono font-bold text-lg text-sage-600">°</span>
                 </div>
               </div>
               <div>
-                <label for="d2-ans2" class="block text-xs font-bold uppercase tracking-wider text-sage-600 mb-1">Second Angle θ₂ (degrees)</label>
+                <label for="d2-ans2" id="d2-label2" class="block text-xs font-bold uppercase tracking-wider text-sage-600 mb-1">Second Angle θ₂ (degrees)</label>
                 <div class="flex items-center gap-1.5">
-                  <input type="number" id="d2-ans2" placeholder="e.g. 315" class="w-full px-3.5 py-2.5 rounded-xl border border-sage-300 bg-white font-mono text-base font-bold focus:outline-none focus:border-forest" required />
-                  <span class="font-mono font-bold text-lg text-sage-600">°</span>
+                  <input type="text" id="d2-ans2" placeholder="e.g. 315" class="w-full px-3.5 py-2.5 rounded-xl border border-sage-300 bg-white font-mono text-base font-bold focus:outline-none focus:border-forest" required />
+                  <span id="d2-unit2" class="font-mono font-bold text-lg text-sage-600">°</span>
                 </div>
               </div>
             </div>
+            <p id="d2-rad-hint" class="hidden text-xs text-amberwarm-700 font-medium">
+              Tip: Type exact radian fractions using <span class="font-mono font-bold">pi</span> (e.g. <span class="font-mono font-bold">5pi/4</span>, <span class="font-mono font-bold">7pi/4</span>, <span class="font-mono font-bold">pi/6</span>).
+            </p>
             <button type="submit" id="d2-submit" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-forest text-white font-bold text-sm hover:bg-forest-light transition shadow-sm">
               Check Solutions
             </button>
@@ -873,10 +888,10 @@
               <input type="number" step="0.5" id="d3-amp" placeholder="e.g. 2" class="w-full px-3 py-2 rounded-xl border border-sage-300 bg-white font-mono text-base font-bold focus:outline-none focus:border-forest" required />
             </div>
             <div>
-              <label for="d3-period" class="block text-xs font-bold uppercase tracking-wider text-sage-600 mb-1">Period T (degrees)</label>
+              <label for="d3-period" id="d3-period-label" class="block text-xs font-bold uppercase tracking-wider text-sage-600 mb-1">Period T (degrees)</label>
               <div class="flex items-center gap-1.5">
-                <input type="number" step="1" id="d3-period" placeholder="e.g. 180" class="w-full px-3 py-2 rounded-xl border border-sage-300 bg-white font-mono text-base font-bold focus:outline-none focus:border-forest" required />
-                <span class="font-mono font-bold text-sage-600">°</span>
+                <input type="text" id="d3-period" placeholder="e.g. 180" class="w-full px-3 py-2 rounded-xl border border-sage-300 bg-white font-mono text-base font-bold focus:outline-none focus:border-forest" required />
+                <span id="d3-period-unit" class="font-mono font-bold text-sage-600">°</span>
               </div>
             </div>
             <div>
@@ -899,7 +914,7 @@
 
   <footer class="border-t border-sage-200 bg-white/70 mt-8">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-sage-600">
-      <span><strong>TrigWave Studio</strong> · Ontario Grade 11 Functions (MCR3U) · Degrees Only</span>
+      <span id="footer-curriculum-note"><strong>TrigWave Studio</strong> · Ontario Grade 11 Functions (MCR3U) · Degrees (with Radians Extension)</span>
       <span>Related acute angle β is always measured to the horizontal x-axis.</span>
     </div>
   </footer>
@@ -1009,6 +1024,168 @@
       const clean = Math.abs(v) < 1e-9 ? 0 : v;
       return Number.isInteger(clean) ? String(clean) : String(Number(clean.toFixed(2)));
     }
+
+    /* --- ANGLE UNIT EXTENSION (DEGREES DEFAULT / RADIANS EXTENSION) --- */
+    let angleUnit = 'deg'; // 'deg' | 'rad'
+
+    function gcd(a, b) {
+      a = Math.abs(Math.round(a));
+      b = Math.abs(Math.round(b));
+      while (b) { const t = b; b = a % b; a = t; }
+      return a || 1;
+    }
+
+    function degToRadFraction(deg) {
+      if (Math.abs(deg) < 1e-9) return { sign: '', num: 0, den: 1, exact: true };
+      // Check if deg is a clean multiple of 1° (denominator <= 12 after reducing with 180, e.g. multiples of 15°)
+      const rounded = Math.round(deg * 2) / 2;
+      if (Math.abs(deg - rounded) < 1e-6) {
+        const sign = rounded < 0 ? '-' : '';
+        const abs2 = Math.round(Math.abs(rounded) * 2); // deg * 2
+        const den2 = 360; // 180 * 2
+        const g = gcd(abs2, den2);
+        const num = abs2 / g;
+        const den = den2 / g;
+        if (den <= 12) return { sign, num, den, exact: true };
+      }
+      return { exact: false, rad: deg * DEG2RAD };
+    }
+
+    function degToRadUnicode(deg) {
+      const f = degToRadFraction(deg);
+      if (!f.exact) return `${f.rad.toFixed(2)} rad`;
+      if (f.num === 0) return '0';
+      const s = f.sign === '-' ? '−' : '';
+      const numStr = f.num === 1 ? 'π' : `${f.num}π`;
+      return f.den === 1 ? `${s}${numStr}` : `${s}${numStr}/${f.den}`;
+    }
+
+    function degToRadExactLatex(deg) {
+      const f = degToRadFraction(deg);
+      if (!f.exact) return `${f.rad.toFixed(2)}\\,\\text{rad}`;
+      if (f.num === 0) return '0';
+      const numStr = f.num === 1 ? '\\pi' : `${f.num}\\pi`;
+      return f.den === 1 ? `${f.sign}${numStr}` : `${f.sign}\\frac{${numStr}}{${f.den}}`;
+    }
+
+    function formatAngle(deg) {
+      return angleUnit === 'rad' ? degToRadUnicode(deg) : `${fmtClean(deg)}°`;
+    }
+
+    function formatAngleLatex(deg) {
+      return angleUnit === 'rad' ? degToRadExactLatex(deg) : `${fmtClean(deg)}^\\circ`;
+    }
+
+    // Parse user input in either degrees (e.g. "225") or radians (e.g. "5pi/4", "5π/4", "pi/2", "1.57") -> returns degrees or NaN
+    function parseUserAngleDeg(raw) {
+      const str = String(raw || '').trim().toLowerCase().replace(/°/g, '').replace(/rad/g, '').replace(/−/g, '-').replace(/\s+/g, '');
+      if (!str) return NaN;
+      if (angleUnit === 'deg') {
+        const v = Number(str);
+        return Number.isFinite(v) ? v : NaN;
+      }
+      // Radian mode: accept expressions with pi or π (e.g., "5pi/4", "-pi/3", "2pi", "pi", "3/2pi") or raw decimal radians
+      const normalized = str.replace(/π/g, 'pi');
+      if (normalized.includes('pi')) {
+        const m = normalized.match(/^([+-]?)(\d*(?:\.\d+)?)?\*?pi(?:\/(\d+(?:\.\d+)?))?$/);
+        if (m) {
+          const sign = m[1] === '-' ? -1 : 1;
+          const num = m[2] ? Number(m[2]) : 1;
+          const den = m[3] ? Number(m[3]) : 1;
+          if (!Number.isFinite(num) || !Number.isFinite(den) || den === 0) return NaN;
+          return sign * (num / den) * 180;
+        }
+        return NaN;
+      }
+      const numVal = Number(normalized);
+      return Number.isFinite(numVal) ? numVal * RAD2DEG : NaN;
+    }
+
+    function setAngleUnit(unit) {
+      angleUnit = unit === 'rad' ? 'rad' : 'deg';
+      const isRad = angleUnit === 'rad';
+
+      // Header toggle buttons & badge
+      const degBtn = document.getElementById('unit-deg-btn');
+      const radBtn = document.getElementById('unit-rad-btn');
+      degBtn.className = isRad
+        ? 'px-2.5 py-1.5 rounded-lg text-xs font-bold text-sage-700 hover:bg-amberwarm-100 transition'
+        : 'px-2.5 py-1.5 rounded-lg text-xs font-bold bg-forest text-white shadow-sm transition';
+      radBtn.className = isRad
+        ? 'px-2.5 py-1.5 rounded-lg text-xs font-bold bg-amberwarm-600 text-white shadow-sm transition'
+        : 'px-2.5 py-1.5 rounded-lg text-xs font-bold text-amberwarm-700 hover:bg-amberwarm-100 transition';
+
+      const badge = document.getElementById('header-curriculum-badge');
+      badge.textContent = isRad ? 'MCR3U Extension · Radians (MHF4U Bridge)' : 'Ontario MCR3U · Degrees';
+      badge.className = isRad
+        ? 'text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amberwarm-100 text-amberwarm-700 border border-amberwarm-500/30'
+        : 'text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sage-100 text-forest border border-sage-200';
+
+      // Tab 1 static labels & stepper buttons
+      document.getElementById('uc-minus360').textContent = isRad ? '−2π' : '−360°';
+      document.getElementById('uc-plus360').textContent = isRad ? '+2π' : '+360°';
+      document.getElementById('uc-minus15').textContent = isRad ? '−π/12' : '−15°';
+      document.getElementById('uc-plus15').textContent = isRad ? '+π/12' : '+15°';
+      document.getElementById('uc-special-heading').textContent = isRad
+        ? 'Special Angles (0 to 2π rad — Extension)'
+        : 'Special Angles (0° to 360°)';
+      document.querySelectorAll('#uc-special-buttons .angle-pill').forEach(btn => {
+        btn.textContent = formatAngle(Number(btn.dataset.deg));
+      });
+
+      // Tab 2 static labels, jump buttons & ticks
+      document.getElementById('wave-range-hint').textContent = isRad
+        ? 'Horizontal projection links height on the wheel directly to the wave (0 to 4π rad)'
+        : 'Horizontal projection links height on the wheel directly to the wave (0° to 720°)';
+      document.getElementById('wave-scrubber-label').textContent = isRad
+        ? 'Manual Angle Scrubber (0 to 4π — 2 Full Rotations)'
+        : 'Manual Angle Scrubber (0° to 720° — 2 Full Rotations)';
+      document.querySelectorAll('.wave-jump').forEach(btn => {
+        btn.textContent = formatAngle(Number(btn.dataset.deg));
+      });
+      const tickVals = [0, 90, 180, 270, 360, 450, 540, 630, 720];
+      document.getElementById('wave-scrubber-ticks').innerHTML = tickVals
+        .map(v => `<span>${formatAngle(v)}</span>`).join('');
+
+      // Tab 3 static labels
+      document.getElementById('tf-preset-trap').textContent = isRad ? 'Demo: k=2, d=π/6' : 'Demo: k=2, d=30°';
+      document.getElementById('tf-period-formula-label').textContent = isRad ? 'Period (2π/|k|)' : 'Period (360°/|k|)';
+      document.getElementById('tf-d-label').textContent = isRad ? 'Phase Shift (rad ext.)' : 'Phase Shift (degrees)';
+      document.getElementById('tf-d-rad-pill').classList.toggle('hidden', !isRad);
+      document.getElementById('tf-d-ticks').innerHTML = isRad
+        ? '<span>−π</span><span>0</span><span>+π</span>'
+        : '<span>−180°</span><span>0°</span><span>+180°</span>';
+
+      // Tab 4 static labels & placeholders
+      document.getElementById('drill-btn-solve').textContent = isRad ? '2. Solve for θ ∈ [0, 2π]' : '2. Solve for θ ∈ [0°, 360°]';
+      document.getElementById('d2-domain-header').textContent = isRad ? 'Solve for θ ∈ [0, 2π]' : 'Solve for θ ∈ [0°, 360°]';
+      document.getElementById('d2-prompt-text').textContent = isRad
+        ? 'Find both values of θ in [0, 2π] where:'
+        : 'Find both values of θ in [0°, 360°] where:';
+      document.getElementById('d2-label1').textContent = isRad ? 'First Angle θ₁ (radians)' : 'First Angle θ₁ (degrees)';
+      document.getElementById('d2-label2').textContent = isRad ? 'Second Angle θ₂ (radians)' : 'Second Angle θ₂ (degrees)';
+      document.getElementById('d2-ans1').placeholder = isRad ? 'e.g. 5pi/4' : 'e.g. 225';
+      document.getElementById('d2-ans2').placeholder = isRad ? 'e.g. 7pi/4' : 'e.g. 315';
+      document.getElementById('d2-unit1').textContent = isRad ? 'rad' : '°';
+      document.getElementById('d2-unit2').textContent = isRad ? 'rad' : '°';
+      document.getElementById('d2-rad-hint').classList.toggle('hidden', !isRad);
+
+      document.getElementById('d3-period-label').textContent = isRad ? 'Period T (radians)' : 'Period T (degrees)';
+      document.getElementById('d3-period').placeholder = isRad ? 'e.g. pi or 2pi/3' : 'e.g. 180';
+      document.getElementById('d3-period-unit').textContent = isRad ? 'rad' : '°';
+
+      // Refresh all views cleanly
+      updateUnitCircleUI();
+      drawWaveUnroller();
+      updateTransformUI();
+      refreshDrill1QuestionDisplay();
+      drawDrill1Mini();
+      drawDrill2Mini();
+      drawDrill3Wave();
+    }
+
+    document.getElementById('unit-deg-btn').addEventListener('click', () => setAngleUnit('deg'));
+    document.getElementById('unit-rad-btn').addEventListener('click', () => setAngleUnit('rad'));
 
     // High-DPI canvas setup helper
     function setupCanvas(canvas) {
@@ -1177,26 +1354,27 @@
       const container = document.getElementById('uc-tri-container');
       const badge = document.getElementById('uc-tri-badge');
       const b = Math.round(data.beta);
+      const isRad = angleUnit === 'rad';
 
       if (data.exact && (b === 30 || b === 60)) {
-        badge.textContent = '30°–60°–90° Triangle';
+        badge.textContent = isRad ? 'π/6–π/3–π/2 Triangle' : '30°–60°–90° Triangle';
         badge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-amberwarm-100 text-amberwarm-700';
         const is30 = b === 30;
-        // Draw right triangle with active reference angle beta at bottom-left
         const oppLabel = is30 ? '1' : '√3';
         const adjLabel = is30 ? '√3' : '1';
-        const topAng = is30 ? '60°' : '30°';
+        const betaText = formatAngle(b);
+        const topAng = formatAngle(is30 ? 60 : 30);
         container.innerHTML = `
           <div class="flex flex-col sm:flex-row items-center gap-4 w-full justify-center">
-            <svg width="210" height="150" viewBox="0 0 210 150" aria-label="30-60-90 special right triangle">
+            <svg width="210" height="150" viewBox="0 0 210 150" aria-label="Special right triangle">
               <!-- Triangle fill -->
               <polygon points="30,126 175,126 175,30" fill="#fef3c7" fill-opacity="0.55" stroke="#1b4332" stroke-width="2.6" stroke-linejoin="round"/>
               <!-- Right angle box -->
               <polyline points="161,126 161,112 175,112" fill="none" stroke="#1b4332" stroke-width="2"/>
               <!-- Active angle beta arc -->
               <path d="M 62,126 A 32,32 0 0 0 56,109" fill="none" stroke="#b45309" stroke-width="2.6"/>
-              <text x="68" y="117" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" fill="#92400e">β=${b}°</text>
-              <text x="150" y="64" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#556f60">${topAng}</text>
+              <text x="66" y="117" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="700" fill="#92400e">β=${betaText}</text>
+              <text x="150" y="64" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="600" fill="#556f60">${topAng}</text>
               <!-- Side labels -->
               <text x="102" y="144" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700" fill="#1b4332">${adjLabel} (adj)</text>
               <text x="183" y="83" text-anchor="start" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700" fill="#1b4332">${oppLabel}</text>
@@ -1207,21 +1385,22 @@
               <div>Opposite = <span class="font-mono font-bold text-forest">${oppLabel}/2</span></div>
               <div>Adjacent = <span class="font-mono font-bold text-forest">${adjLabel}/2</span></div>
               <div>Hypotenuse = <span class="font-mono font-bold text-forest">1</span></div>
-              <div class="text-[11px] text-amberwarm-700 pt-1">Apply CAST sign for ${data.quad.q}.</div>
+              <div class="text-[11px] text-amberwarm-700 pt-1">Apply CAST sign for ${data.quad.q}.${isRad ? ' (π rad = 180°)' : ''}</div>
             </div>
           </div>
         `;
       } else if (data.exact && b === 45) {
-        badge.textContent = '45°–45°–90° Triangle';
+        badge.textContent = isRad ? 'π/4–π/4–π/2 Triangle' : '45°–45°–90° Triangle';
         badge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-amberwarm-100 text-amberwarm-700';
+        const betaText = formatAngle(45);
         container.innerHTML = `
           <div class="flex flex-col sm:flex-row items-center gap-4 w-full justify-center">
             <svg width="200" height="150" viewBox="0 0 200 150" aria-label="45-45-90 special right triangle">
               <polygon points="40,126 155,126 155,24" fill="#fef3c7" fill-opacity="0.55" stroke="#1b4332" stroke-width="2.6" stroke-linejoin="round"/>
               <polyline points="141,126 141,112 155,112" fill="none" stroke="#1b4332" stroke-width="2"/>
               <path d="M 70,126 A 30,30 0 0 0 62,106" fill="none" stroke="#b45309" stroke-width="2.6"/>
-              <text x="74" y="117" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" fill="#92400e">β=45°</text>
-              <text x="131" y="62" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#556f60">45°</text>
+              <text x="72" y="117" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="700" fill="#92400e">β=${betaText}</text>
+              <text x="131" y="62" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="600" fill="#556f60">${betaText}</text>
               <text x="97" y="144" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700" fill="#1b4332">1 (adj)</text>
               <text x="163" y="80" text-anchor="start" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700" fill="#1b4332">1</text>
               <text x="76" y="66" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700" fill="#2d6a4f">√2</text>
@@ -1230,8 +1409,8 @@
               <div class="font-bold text-sage-900">Rationalized (1/√2 = √2/2):</div>
               <div>Opposite = <span class="font-mono font-bold text-forest">√2/2</span></div>
               <div>Adjacent = <span class="font-mono font-bold text-forest">√2/2</span></div>
-              <div>tan 45° = <span class="font-mono font-bold text-forest">1/1 = 1</span></div>
-              <div class="text-[11px] text-amberwarm-700 pt-1">Apply CAST sign for ${data.quad.q}.</div>
+              <div>tan(${betaText}) = <span class="font-mono font-bold text-forest">1/1 = 1</span></div>
+              <div class="text-[11px] text-amberwarm-700 pt-1">Apply CAST sign for ${data.quad.q}.${isRad ? ' (π rad = 180°)' : ''}</div>
             </div>
           </div>
         `;
@@ -1253,9 +1432,9 @@
         badge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-sage-100 text-sage-700';
         container.innerHTML = `
           <div class="text-center space-y-1.5 px-3">
-            <div class="font-bold text-sage-900 text-sm">Related Acute Angle β = ${fmtClean(data.beta)}°</div>
+            <div class="font-bold text-sage-900 text-sm">Related Acute Angle β = ${formatAngle(data.beta)}</div>
             <p class="text-xs text-sage-600 leading-relaxed">
-              Not a 30°–60°–90° or 45°–45°–90° special angle. Use 4-decimal approximations or turn on <strong>Snap to Special Angles</strong> to explore exact radical triangles.
+              Not a special angle. Use 4-decimal approximations or turn on <strong>Snap to Special Angles</strong> to explore exact radical triangles.
             </p>
           </div>
         `;
@@ -1264,16 +1443,20 @@
 
     function updateUnitCircleUI() {
       const data = getTrigData(ucState.angle);
-      document.getElementById('uc-angle-badge').textContent = `${data.deg}°`;
-      document.getElementById('uc-stat-theta').textContent = `${data.deg}°`;
-      document.getElementById('uc-stat-principal').textContent = `Principal: ${fmtClean(data.principal)}°`;
-      document.getElementById('uc-stat-beta').textContent = `${fmtClean(data.beta)}°`;
+      const isRad = angleUnit === 'rad';
+      const thetaStr = formatAngle(data.deg);
+      document.getElementById('uc-angle-badge').textContent = thetaStr;
+      document.getElementById('uc-stat-theta').textContent = thetaStr;
+      document.getElementById('uc-stat-principal').textContent = isRad
+        ? `${fmtClean(data.deg)}° · Prin: ${formatAngle(data.principal)}`
+        : `Principal: ${fmtClean(data.principal)}°`;
+      document.getElementById('uc-stat-beta').textContent = formatAngle(data.beta);
       document.getElementById('uc-quad-badge').textContent = data.quad.name;
 
       // Coterminal note
       const cotNote = document.getElementById('uc-coterminal-note');
       if (data.deg < 0 || data.deg >= 360) {
-        cotNote.textContent = `Coterminal with ${fmtClean(data.principal)}° (same terminal arm)`;
+        cotNote.textContent = `Coterminal with ${formatAngle(data.principal)} (same terminal arm)`;
         cotNote.classList.remove('hidden');
       } else {
         cotNote.classList.add('hidden');
@@ -1288,9 +1471,9 @@
       }
 
       // Labels
-      document.getElementById('uc-sin-label').textContent = `sin(${data.deg}°)`;
-      document.getElementById('uc-cos-label').textContent = `cos(${data.deg}°)`;
-      document.getElementById('uc-tan-label').textContent = `tan(${data.deg}°)`;
+      document.getElementById('uc-sin-label').textContent = `sin(${thetaStr})`;
+      document.getElementById('uc-cos-label').textContent = `cos(${thetaStr})`;
+      document.getElementById('uc-tan-label').textContent = `tan(${thetaStr})`;
 
       // Exact + decimal values
       const sinExactEl = document.getElementById('uc-sin-exact');
@@ -1416,7 +1599,7 @@
         ctx.lineWidth = (deg % 90 === 0) ? 2.2 : 1.4;
         ctx.stroke();
 
-        // Outer degree labels for key angles
+        // Outer angle labels for key cardinal angles
         if (deg % 90 === 0) {
           const lx = cx + (R + 24) * Math.cos(a);
           const ly = cy - (R + 22) * Math.sin(a);
@@ -1424,7 +1607,7 @@
           ctx.font = '700 12px "JetBrains Mono", monospace';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText(`${deg}°`, lx, ly);
+          ctx.fillText(formatAngle(deg), lx, ly);
         }
       });
 
@@ -1491,7 +1674,7 @@
         ctx.font = '700 12px "JetBrains Mono", monospace';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(`β=${fmtClean(data.beta)}°`, blx, bly);
+        ctx.fillText(`β=${formatAngle(data.beta)}`, blx, bly);
 
         // Leg labels
         ctx.font = '700 11px "JetBrains Mono", monospace';
@@ -1679,7 +1862,7 @@
       const sinV = Math.sin(rad);
       const cosV = Math.cos(rad);
 
-      document.getElementById('wave-readout-theta').textContent = `θ = ${Math.round(theta)}°`;
+      document.getElementById('wave-readout-theta').textContent = `θ = ${formatAngle(Math.round(theta))}`;
       document.getElementById('wave-readout-sin').textContent = `sin θ = ${fmtNum(sinV, 3)}`;
       document.getElementById('wave-readout-cos').textContent = `cos θ = ${fmtNum(cosV, 3)}`;
 
@@ -1696,8 +1879,8 @@
       const xForDeg = deg => gLeft + (deg / 720) * gW;
       const yForVal = val => cy - val * R;
 
-      // --- RIGHT PANEL: CARTESIAN GRAPH (0° to 720°) ---
-      // Vertical gridlines every 90°
+      // --- RIGHT PANEL: CARTESIAN GRAPH (0° to 720° / 0 to 4π) ---
+      // Vertical gridlines every 90° (π/2)
       for (let d = 0; d <= 720; d += 90) {
         const gx = xForDeg(d);
         ctx.beginPath();
@@ -1710,7 +1893,7 @@
         ctx.fillStyle = '#4a6655';
         ctx.font = '700 11px "JetBrains Mono", monospace';
         ctx.textAlign = 'center';
-        ctx.fillText(`${d}°`, gx, cy + R + 36);
+        ctx.fillText(formatAngle(d), gx, cy + R + 36);
       }
 
       // Horizontal guide lines at y = 1, 0, -1
@@ -1996,6 +2179,7 @@
       document.getElementById('tf-num-k').value = tfState.k;
       document.getElementById('tf-slider-d').value = tfState.d;
       document.getElementById('tf-num-d').value = tfState.d;
+      document.getElementById('tf-d-rad-pill').textContent = degToRadUnicode(tfState.d);
       document.getElementById('tf-slider-c').value = tfState.c;
       document.getElementById('tf-num-c').value = tfState.c;
 
@@ -2021,11 +2205,12 @@
         inner = `${kStr}x`;
       } else {
         const dSign = d > 0 ? '-' : '+';
-        const shiftPart = `(x ${dSign} ${Math.abs(d)}^\\circ)`;
-        inner = k === 1 ? `x ${dSign} ${Math.abs(d)}^\\circ` : `[${kStr}${shiftPart}]`;
+        const dMag = formatAngleLatex(Math.abs(d));
+        const shiftPart = `\\left(x ${dSign} ${dMag}\\right)`;
+        inner = k === 1 ? `x ${dSign} ${dMag}` : `\\left[${kStr}${shiftPart}\\right]`;
       }
       const cStr = c === 0 ? '' : (c > 0 ? ` + ${fmtClean(c)}` : ` - ${fmtClean(Math.abs(c))}`);
-      return `g(x) = ${aStr}\\${fn}${d === 0 ? `(${inner})` : (k === 1 ? `(${inner})` : inner)}${cStr}`;
+      return `g(x) = ${aStr}\\${fn}${d === 0 ? `(${inner})` : (k === 1 ? `\\left(${inner}\\right)` : inner)}${cStr}`;
     }
 
     function buildUnfactoredLatex(fn, a, k, d, c) {
@@ -2037,10 +2222,10 @@
         inner = `${kStr}x`;
       } else {
         const sign = kd > 0 ? '-' : '+';
-        inner = `${kStr}x ${sign} ${fmtClean(Math.abs(kd))}^\\circ`;
+        inner = `${kStr}x ${sign} ${formatAngleLatex(Math.abs(kd))}`;
       }
       const cStr = c === 0 ? '' : (c > 0 ? ` + ${fmtClean(c)}` : ` - ${fmtClean(Math.abs(c))}`);
-      return `g(x) = ${aStr}\\${fn}(${inner})${cStr}`;
+      return `g(x) = ${aStr}\\${fn}\\left(${inner}\\right)${cStr}`;
     }
 
     function updateTransformUI() {
@@ -2049,7 +2234,7 @@
 
       // Live equation
       const factoredLatex = buildFactoredLatex(fn, a, k, d, c);
-      renderMath(document.getElementById('tf-live-equation'), factoredLatex, `g(x) = ${a}${fn}[${k}(x - ${d}°)] + ${c}`);
+      renderMath(document.getElementById('tf-live-equation'), factoredLatex, `g(x) = ${a}${fn}[${k}(x - ${formatAngle(d)})] + ${c}`);
 
       // Factored Form Trap Banner
       const banner = document.getElementById('tf-trap-banner');
@@ -2058,13 +2243,14 @@
         const unfactored = buildUnfactoredLatex(fn, a, k, d, c);
         renderMath(document.getElementById('tf-trap-math'), `${unfactored} \\;\\equiv\\; ${factoredLatex}`);
         const kd = k * d;
-        const dir = d === 0 ? 'no phase shift' : (d > 0 ? `${d}° right` : `${Math.abs(d)}° left`);
+        const dir = d === 0 ? 'no phase shift' : (d > 0 ? `${formatAngle(d)} right` : `${formatAngle(Math.abs(d))} left`);
+        const demoD = formatAngle(30);
         if (k === 1) {
-          document.getElementById('tf-trap-note').textContent = `Right now k = 1, so factored and unfactored forms match. Try setting k = 2 and d = 30° to see the classic MCR3U trap!`;
+          document.getElementById('tf-trap-note').textContent = `Right now k = 1, so factored and unfactored forms match. Try setting k = 2 and d = ${demoD} to see the classic MCR3U trap!`;
         } else if (d === 0) {
-          document.getElementById('tf-trap-note').textContent = `With d = 0°, there is no phase shift yet. Adjust d (e.g. 30°) to see how k = ${fmtClean(k)} multiplies d inside the unfactored brackets.`;
+          document.getElementById('tf-trap-note').textContent = `With d = 0, there is no phase shift yet. Adjust d (e.g. ${demoD}) to see how k = ${fmtClean(k)} multiplies d inside the unfactored brackets.`;
         } else {
-          document.getElementById('tf-trap-note').textContent = `Unfactored shows ${fmtClean(Math.abs(kd))}°, which tricks students into shifting ${fmtClean(Math.abs(kd))}°. Factoring out k = ${fmtClean(k)} reveals the true phase shift is ${dir}!`;
+          document.getElementById('tf-trap-note').textContent = `Unfactored shows ${formatAngle(Math.abs(kd))}, which tricks students into shifting ${formatAngle(Math.abs(kd))}. Factoring out k = ${fmtClean(k)} reveals the true phase shift is ${dir}!`;
         }
       }
 
@@ -2076,8 +2262,8 @@
 
       document.getElementById('tf-prop-amp').textContent = fmtClean(amp);
       document.getElementById('tf-prop-refl').textContent = a < 0 ? 'Reflected in x-axis' : (a === 0 ? 'Flat line (a = 0)' : '');
-      document.getElementById('tf-prop-period').textContent = `${fmtClean(period)}°`;
-      document.getElementById('tf-prop-shift').textContent = d === 0 ? 'None' : (d > 0 ? `${d}° right` : `${Math.abs(d)}° left`);
+      document.getElementById('tf-prop-period').textContent = formatAngle(period);
+      document.getElementById('tf-prop-shift').textContent = d === 0 ? 'None' : (d > 0 ? `${formatAngle(d)} right` : `${formatAngle(Math.abs(d))} left`);
       document.getElementById('tf-prop-axis').textContent = `y = ${fmtClean(c)}`;
       document.getElementById('tf-prop-max').textContent = fmtClean(maxV);
       document.getElementById('tf-prop-min').textContent = fmtClean(minV);
@@ -2093,7 +2279,7 @@
       kpWrap.innerHTML = kps.map((pt, idx) => `
         <div class="flex items-center justify-between px-2.5 py-1 rounded-lg bg-sage-50 border border-sage-200/70">
           <span class="text-sage-500 font-semibold">P${idx + 1} (${pt.role})</span>
-          <span class="font-bold text-forest">(${fmtClean(pt.x)}°, ${fmtClean(pt.y)})</span>
+          <span class="font-bold text-forest">(${formatAngle(pt.x)}, ${fmtClean(pt.y)})</span>
         </div>
       `).join('');
 
@@ -2148,7 +2334,7 @@
         ctx.fillStyle = '#4a6655';
         ctx.font = '700 11px "JetBrains Mono", monospace';
         ctx.textAlign = 'center';
-        ctx.fillText(`${x}°`, gx, h - padB + 18);
+        ctx.fillText(formatAngle(x), gx, h - padB + 18);
       }
 
       for (let y = yMin; y <= yMax; y += 2) {
@@ -2253,7 +2439,7 @@
         ctx.font = '700 11px "JetBrains Mono", monospace';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'bottom';
-        ctx.fillText(`T = ${fmtClean(T)}°`, (bx1 + bx2) / 2, byBracket - 3);
+        ctx.fillText(`T = ${formatAngle(T)}`, (bx1 + bx2) / 2, byBracket - 3);
 
         // Amplitude bracket at first peak/trough
         if (amp > 0) {
@@ -2312,7 +2498,7 @@
         if (Math.hypot(mx - kp.px, my - kp.py) < 14) { hit = kp; break; }
       }
       if (hit) {
-        tfTooltip.textContent = `P${hit.idx + 1}: (${fmtClean(hit.x)}°, ${fmtClean(hit.y)})`;
+        tfTooltip.textContent = `P${hit.idx + 1}: (${formatAngle(hit.x)}, ${fmtClean(hit.y)})`;
         tfTooltip.style.left = `${Math.min(rect.width - 135, Math.max(8, hit.px + 10))}px`;
         tfTooltip.style.top = `${Math.max(8, hit.py - 34)}px`;
         tfTooltip.classList.remove('hidden');
@@ -2490,7 +2676,7 @@
         const ly = cy - (R + 20) * Math.sin(rad);
         ctx.fillStyle = color;
         ctx.font = '700 12px "JetBrains Mono", monospace';
-        ctx.fillText(`${deg}°`, lx, ly);
+        ctx.fillText(formatAngle(deg), lx, ly);
       });
     }
 
@@ -2519,6 +2705,12 @@
       { latex: 'Undefined', val: null }
     ];
 
+    function refreshDrill1QuestionDisplay() {
+      const angLatex = formatAngleLatex(d1State.deg);
+      const expr = angleUnit === 'rad' ? `\\${d1State.fn}\\!\\left(${angLatex}\\right)` : `\\${d1State.fn}\\,${angLatex}`;
+      renderMath(document.getElementById('d1-question'), expr, `${d1State.fn}(${formatAngle(d1State.deg)})`);
+    }
+
     function nextDrill1(fixedFn, fixedDeg) {
       const fns = ['sin', 'cos', 'tan'];
       const pool = SPECIAL_ANGLES.slice(0, 16);
@@ -2530,7 +2722,7 @@
       d1State.correctLatex = row[d1State.fn];
       d1State.correctVal = row[`${d1State.fn}Val`];
 
-      renderMath(document.getElementById('d1-question'), `\\${d1State.fn}\\,${d1State.deg}^\\circ`, `${d1State.fn} ${d1State.deg}°`);
+      refreshDrill1QuestionDisplay();
 
       const choices = d1State.fn === 'tan' ? TAN_CHOICES : SIN_COS_CHOICES;
       const wrap = document.getElementById('d1-choices');
@@ -2563,24 +2755,26 @@
       }
 
       const data = getTrigData(d1State.deg);
+      const angStr = formatAngle(d1State.deg);
+      const betaStr = formatAngle(data.beta);
       const fb = document.getElementById('d1-feedback');
       fb.classList.remove('hidden');
 
       if (isCorrect) {
         fb.className = 'rounded-xl p-4 text-sm leading-relaxed border bg-sage-100/80 border-forest/30 text-sage-900';
-        fb.innerHTML = `<strong>Correct!</strong> In ${data.quad.name}, the related acute angle is <strong>β = ${fmtClean(data.beta)}°</strong>.`;
+        fb.innerHTML = `<strong>Correct!</strong> In ${data.quad.name}, the related acute angle is <strong>β = ${betaStr}</strong>.`;
       } else {
         fb.className = 'rounded-xl p-4 text-sm leading-relaxed border bg-terracotta-50 border-terracotta-500/40 text-sage-900';
         let diag = '';
         const quadNote = data.quad.positives.charAt(0).toLowerCase() + data.quad.positives.slice(1);
         if (d1State.correctVal === null) {
-          diag = `<strong>Undefined Ratio:</strong> At ${d1State.deg}°, cos(${d1State.deg}°) = 0, so tan(${d1State.deg}°) = sin/cos divides by 0 and is <strong>Undefined</strong>.`;
+          diag = `<strong>Undefined Ratio:</strong> At ${angStr}, cos(${angStr}) = 0, so tan(${angStr}) = sin/cos divides by 0 and is <strong>Undefined</strong>.`;
         } else if (choice.val !== null && Math.abs(Math.abs(choice.val) - Math.abs(d1State.correctVal)) < 1e-6 && choice.val !== d1State.correctVal) {
-          diag = `<strong>CAST Sign Error!</strong> You got the right magnitude from reference angle <strong>β = ${fmtClean(data.beta)}°</strong>, but missed the sign. In <strong>${data.quad.name}</strong>, ${quadNote}`;
+          diag = `<strong>CAST Sign Error!</strong> You got the right magnitude from reference angle <strong>β = ${betaStr}</strong>, but missed the sign. In <strong>${data.quad.name}</strong>, ${quadNote}`;
         } else if (choice.val !== null && Math.sign(choice.val) === Math.sign(d1State.correctVal)) {
-          diag = `<strong>Reference Angle / Ratio Error!</strong> Your sign matches ${data.quad.q}, but check the special triangle for <strong>β = ${fmtClean(data.beta)}°</strong> (dropped to the x-axis).`;
+          diag = `<strong>Reference Angle / Ratio Error!</strong> Your sign matches ${data.quad.q}, but check the special triangle for <strong>β = ${betaStr}</strong> (dropped to the x-axis).`;
         } else {
-          diag = `<strong>Check Both Reference Angle &amp; CAST Sign:</strong> For ${d1State.deg}° (${data.quad.name}), drop to the x-axis to get <strong>β = ${fmtClean(data.beta)}°</strong>, then apply CAST.`;
+          diag = `<strong>Check Both Reference Angle &amp; CAST Sign:</strong> For ${angStr} (${data.quad.name}), drop to the x-axis to get <strong>β = ${betaStr}</strong>, then apply CAST.`;
         }
         fb.innerHTML = `${diag} <div class="mt-2 font-bold text-forest">Exact Answer: <span id="d1-correct-slot"></span></div>`;
         renderMath(document.getElementById('d1-correct-slot'), d1State.correctLatex, d1State.correctLatex);
@@ -2595,7 +2789,7 @@
 
     document.getElementById('d1-next').addEventListener('click', () => nextDrill1());
 
-    /* --- DRILL 2: SOLVE FOR THETA IN [0°, 360°] --- */
+    /* --- DRILL 2: SOLVE FOR THETA IN [0°, 360°] / [0, 2π] --- */
     const SOLVE_BANK = [
       { fn: 'sin', latex: '\\frac{1}{2}', solutions: [30, 150], beta: 30, quads: 'Q I & Q II' },
       { fn: 'sin', latex: '\\frac{\\sqrt{2}}{2}', solutions: [45, 135], beta: 45, quads: 'Q I & Q II' },
@@ -2632,32 +2826,47 @@
     document.getElementById('d2-form').addEventListener('submit', e => {
       e.preventDefault();
       if (d2State.answered) return;
-      const a1 = Number(document.getElementById('d2-ans1').value);
-      const a2 = Number(document.getElementById('d2-ans2').value);
+      const a1 = parseUserAngleDeg(document.getElementById('d2-ans1').value);
+      const a2 = parseUserAngleDeg(document.getElementById('d2-ans2').value);
+      const fb = document.getElementById('d2-feedback');
+
+      if (!Number.isFinite(a1) || !Number.isFinite(a2)) {
+        fb.classList.remove('hidden');
+        fb.className = 'rounded-xl p-4 text-sm leading-relaxed border bg-amberwarm-50 border-amberwarm-500/40 text-amberwarm-700';
+        fb.innerHTML = angleUnit === 'rad'
+          ? 'Please enter valid radian angles such as <strong>5pi/4</strong> and <strong>7pi/4</strong> (or decimal radians).'
+          : 'Please enter two valid degree numbers (e.g. <strong>225</strong> and <strong>315</strong>).';
+        return;
+      }
+
       const userSorted = [a1, a2].sort((x, y) => x - y);
       const sol = d2State.item.solutions;
-      const isCorrect = (userSorted[0] === sol[0] && userSorted[1] === sol[1]);
+      const isCorrect = (Math.abs(userSorted[0] - sol[0]) < 0.5 && Math.abs(userSorted[1] - sol[1]) < 0.5);
 
       d2State.answered = true;
       recordAttempt(isCorrect);
 
-      const fb = document.getElementById('d2-feedback');
+      const betaStr = formatAngle(d2State.item.beta);
+      const sol0Str = formatAngle(sol[0]);
+      const sol1Str = formatAngle(sol[1]);
       fb.classList.remove('hidden');
       if (isCorrect) {
         fb.className = 'rounded-xl p-4 text-sm leading-relaxed border bg-sage-100/80 border-forest/30 text-sage-900';
-        fb.innerHTML = `<strong>Spot on!</strong> Reference angle <strong>β = ${d2State.item.beta}°</strong> in <strong>${d2State.item.quads}</strong> gives <strong>θ = ${sol[0]}°</strong> and <strong>θ = ${sol[1]}°</strong>.`;
+        fb.innerHTML = `<strong>Spot on!</strong> Reference angle <strong>β = ${betaStr}</strong> in <strong>${d2State.item.quads}</strong> gives <strong>θ = ${sol0Str}</strong> and <strong>θ = ${sol1Str}</strong>.`;
       } else {
-        const hit1 = sol.includes(a1), hit2 = sol.includes(a2) && a2 !== a1;
+        const hit1 = sol.some(s => Math.abs(s - a1) < 0.5);
+        const hit2 = sol.some(s => Math.abs(s - a2) < 0.5) && Math.abs(a2 - a1) > 0.5;
         let hint = '';
         if (hit1 || hit2) {
           hint = 'You got one of the two quadrant angles right! Check CAST for the second quadrant.';
-        } else if (a1 === d2State.item.beta || a2 === d2State.item.beta) {
-          hint = `You entered the related acute angle β = ${d2State.item.beta}°, which is in Q I — use CAST to place β in ${d2State.item.quads}.`;
+        } else if (Math.abs(a1 - d2State.item.beta) < 0.5 || Math.abs(a2 - d2State.item.beta) < 0.5) {
+          hint = `You entered the related acute angle β = ${betaStr}, which is in Q I — use CAST to place β in ${d2State.item.quads}.`;
         } else {
-          hint = `Find β = ${d2State.item.beta}° first, then place terminal arms in ${d2State.item.quads} (using 180° − β, 180° + β, or 360° − β).`;
+          const rules = angleUnit === 'rad' ? 'π − β, π + β, or 2π − β' : '180° − β, 180° + β, or 360° − β';
+          hint = `Find β = ${betaStr} first, then place terminal arms in ${d2State.item.quads} (using ${rules}).`;
         }
         fb.className = 'rounded-xl p-4 text-sm leading-relaxed border bg-terracotta-50 border-terracotta-500/40 text-sage-900';
-        fb.innerHTML = `<strong>Not quite.</strong> ${hint}<div class="mt-2 font-bold text-forest">Solutions: θ = ${sol[0]}° and θ = ${sol[1]}°</div>`;
+        fb.innerHTML = `<strong>Not quite.</strong> ${hint}<div class="mt-2 font-bold text-forest">Solutions: θ = ${sol0Str} and θ = ${sol1Str}</div>`;
       }
       drawDrill2Mini();
     });
@@ -2699,35 +2908,45 @@
       e.preventDefault();
       if (d3State.answered) return;
       const uAmp = Number(document.getElementById('d3-amp').value);
-      const uPer = Number(document.getElementById('d3-period').value);
+      const uPer = parseUserAngleDeg(document.getElementById('d3-period').value);
       const uAxis = Number(document.getElementById('d3-axis').value);
+      const fb = document.getElementById('d3-feedback');
+
+      if (!Number.isFinite(uPer)) {
+        fb.classList.remove('hidden');
+        fb.className = 'rounded-xl p-3.5 text-xs sm:text-sm leading-relaxed border bg-amberwarm-50 border-amberwarm-500/40 text-amberwarm-700';
+        fb.innerHTML = angleUnit === 'rad'
+          ? 'Please enter a valid period in radians (e.g. <strong>pi</strong>, <strong>2pi/3</strong>, <strong>pi/2</strong>, <strong>2pi</strong>).'
+          : 'Please enter a valid period in degrees (e.g. <strong>180</strong>).';
+        return;
+      }
 
       const trueAmp = Math.abs(d3State.a);
       const truePer = 360 / Math.abs(d3State.k);
+      const truePerStr = formatAngle(truePer);
       const trueAxis = d3State.c;
       const maxV = trueAxis + trueAmp;
       const minV = trueAxis - trueAmp;
 
       const okAmp = Math.abs(uAmp - trueAmp) < 0.01;
-      const okPer = Math.abs(uPer - truePer) < 0.5;
+      const okPer = Math.abs(uPer - truePer) < 1.0;
       const okAxis = Math.abs(uAxis - trueAxis) < 0.01;
       const allOk = okAmp && okPer && okAxis;
 
       d3State.answered = true;
       recordAttempt(allOk);
 
-      const fb = document.getElementById('d3-feedback');
       fb.classList.remove('hidden');
       if (allOk) {
         fb.className = 'rounded-xl p-3.5 text-xs sm:text-sm leading-relaxed border bg-sage-100/80 border-forest/30 text-sage-900';
-        fb.innerHTML = `<strong>All 3 correct!</strong> Amplitude = <strong>${trueAmp}</strong>, Period = <strong>${truePer}°</strong>, Axis = <strong>y = ${trueAxis}</strong>.`;
+        fb.innerHTML = `<strong>All 3 correct!</strong> Amplitude = <strong>${trueAmp}</strong>, Period = <strong>${truePerStr}</strong>, Axis = <strong>y = ${trueAxis}</strong>.`;
       } else {
         const notes = [];
         if (!okAmp) {
           notes.push(`• <strong>Amplitude:</strong> Expected <strong>${trueAmp}</strong>. Formula: (Max − Min) / 2 = (${maxV} − (${minV})) / 2.${Math.abs(uAmp - 2 * trueAmp) < 0.01 ? ' (You entered total height Max − Min; divide by 2!)' : ''}`);
         }
         if (!okPer) {
-          notes.push(`• <strong>Period:</strong> Expected <strong>${truePer}°</strong>. Measure peak-to-peak (or one full cycle) horizontally.`);
+          notes.push(`• <strong>Period:</strong> Expected <strong>${truePerStr}</strong>. Measure peak-to-peak (or one full cycle) horizontally.`);
         }
         if (!okAxis) {
           notes.push(`• <strong>Axis (c):</strong> Expected <strong>y = ${trueAxis}</strong>. Formula: (Max + Min) / 2 = (${maxV} + (${minV})) / 2.`);
@@ -2752,7 +2971,7 @@
       const toX = x => padL + ((x - xMin) / (xMax - xMin)) * plotW;
       const toY = y => padT + ((yMax - y) / (yMax - yMin)) * plotH;
 
-      // Grid (subtle 30° lines so 120° periods read cleanly; crisp labels every 90°)
+      // Grid (subtle 30° / π/6 lines so 120° / 2π/3 periods read cleanly; crisp labels every 90° / π/2)
       for (let x = 0; x <= 720; x += 30) {
         const gx = toX(x);
         ctx.beginPath();
@@ -2765,7 +2984,7 @@
           ctx.fillStyle = '#4a6655';
           ctx.font = '700 10.5px "JetBrains Mono", monospace';
           ctx.textAlign = 'center';
-          ctx.fillText(`${x}°`, gx, h - padB + 17);
+          ctx.fillText(formatAngle(x), gx, h - padB + 17);
         }
       }
       for (let y = yMin; y <= yMax; y += 1) {
@@ -2818,7 +3037,7 @@
         ctx.fillStyle = '#92400e';
         ctx.font = '700 11px "JetBrains Mono", monospace';
         ctx.textAlign = 'left';
-        ctx.fillText(`Axis: y = ${d3State.c}   |   Amp = ${amp}   |   T = ${T}°`, padL + 8, padT + 14);
+        ctx.fillText(`Axis: y = ${d3State.c}   |   Amp = ${amp}   |   T = ${formatAngle(T)}`, padL + 8, padT + 14);
       }
       ctx.restore();
     }
