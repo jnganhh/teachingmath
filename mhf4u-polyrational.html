@@ -1,0 +1,2344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PolyRational Lab — MHF4U Polynomial &amp; Rational Functions Studio</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      --bg-canvas: #f7f9f5;
+      --border-subtle: #d5e0d7;
+      --leaf-primary: #2d6a4f;
+      --leaf-dark: #1b4332;
+    }
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-canvas);
+      color: #14241c;
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-math {
+      font-family: var(--font-mono);
+    }
+    /* Crisp algebraic fraction display */
+    .math-frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 0.25rem;
+      line-height: 1.25;
+    }
+    .math-frac-num {
+      border-bottom: 2px solid #0f172a;
+      padding: 0 0.4rem 0.15rem 0.4rem;
+      text-align: center;
+    }
+    .math-frac-den {
+      padding: 0.15rem 0.4rem 0 0.4rem;
+      text-align: center;
+    }
+    /* Animated factor cancellation strike */
+    .factor-token {
+      position: relative;
+      display: inline-block;
+      padding: 0.08rem 0.28rem;
+      border-radius: 0.35rem;
+      transition: background-color 0.25s ease, color 0.25s ease, opacity 0.25s ease;
+    }
+    .factor-common-raw {
+      background-color: #fef3c7;
+      color: #b45309;
+      box-shadow: inset 0 0 0 1px #f59e0b;
+    }
+    .factor-cancelled {
+      background-color: #ffe4e6;
+      color: #be123c;
+      opacity: 0.72;
+    }
+    .factor-cancelled::after {
+      content: "";
+      position: absolute;
+      left: 2px;
+      right: 2px;
+      top: 50%;
+      height: 2.5px;
+      background-color: #e11d48;
+      transform: rotate(-14deg);
+      transform-origin: center;
+      animation: strikeIn 0.28s ease-out forwards;
+    }
+    @keyframes strikeIn {
+      from { transform: rotate(-14deg) scaleX(0); }
+      to { transform: rotate(-14deg) scaleX(1); }
+    }
+    @keyframes holePulse {
+      0%, 100% { r: 10; opacity: 0.55; }
+      50% { r: 16; opacity: 0.12; }
+    }
+    .hole-pulse {
+      animation: holePulse 1.6s ease-in-out infinite;
+    }
+    .svg-interactive {
+      user-select: none;
+      touch-action: none;
+    }
+    .tab-btn {
+      transition: all 0.18s ease;
+    }
+    .sign-col-active {
+      background-color: #eef2ff !important;
+      box-shadow: inset 0 0 0 2px #4f46e5;
+    }
+    /* Custom compact scrollbar */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Header & Navigation -->
+  <header class="bg-white border-b border-[#d5e0d7] sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div class="flex items-center gap-3 flex-wrap">
+        <a href="./index.html"
+           class="text-xs font-bold px-2.5 py-1.5 rounded-lg border-2 border-[#1b4332] bg-[#f2f8f4] hover:bg-[#dfeee4] text-[#153427] shadow-[2px_2px_0px_#1b4332] transition-all whitespace-nowrap"
+           title="Back to Learning Hub">
+          ← Learning Hub
+        </a>
+        <div class="w-10 h-10 rounded-xl bg-[#2d6a4f] text-white flex items-center justify-center shadow-sm shrink-0">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 18 C 6 6, 9 6, 12 12 C 15 18, 18 18, 21 5" />
+            <circle cx="12" cy="12" r="2.2" fill="#ffffff" stroke="currentColor" />
+            <line x1="2" y1="12" x2="22" y2="12" stroke-opacity="0.35" stroke-dasharray="2 2" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-[#14241c]">PolyRational Lab</h1>
+            <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#f2f8f4] text-[#1b4332] border border-[#c0ddc9]">MHF4U Studio</span>
+          </div>
+          <p class="text-xs text-slate-500">Factored Algebra ↔ Sign Charts ↔ Graph Behaviour</p>
+        </div>
+      </div>
+
+      <!-- 4-Tab Navigation -->
+      <nav aria-label="Studio Modules" class="flex items-center gap-1.5 bg-[#f2f8f4] border border-[#d5e0d7] p-1 rounded-xl overflow-x-auto">
+        <button id="tab-btn-poly" data-tab="poly" class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+          1. Multiplicity
+        </button>
+        <button id="tab-btn-rational" data-tab="rational" class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+          2. Hole vs. VA X-Ray
+        </button>
+        <button id="tab-btn-signchart" data-tab="signchart" class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          3. Sign Chart
+        </button>
+        <button id="tab-btn-challenge" data-tab="challenge" class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+          4. Build Challenge
+          <span id="nav-challenge-badge" class="ml-0.5 text-[11px] px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">0/8</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5">
+
+    <!-- ============================================================ -->
+    <!-- TAB 1: POLY — MULTIPLICITY & END-BEHAVIOUR BUILDER           -->
+    <!-- ============================================================ -->
+    <section id="panel-poly" class="tab-panel space-y-5">
+      <!-- Equation & End Behaviour Banner -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="space-y-1.5">
+          <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Live Factored Polynomial</div>
+          <div id="poly-equation-display" class="text-lg sm:text-2xl font-bold font-math text-slate-900 break-words"></div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 shrink-0">
+          <div class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+            <div class="text-[11px] font-semibold uppercase text-slate-400">Degree &amp; Sign</div>
+            <div id="poly-degree-display" class="text-sm font-bold text-slate-800 mt-0.5"></div>
+          </div>
+          <div class="bg-indigo-50/70 border border-indigo-200 rounded-xl px-3 py-2">
+            <div class="text-[11px] font-semibold uppercase text-indigo-500">Left End (x → −∞)</div>
+            <div id="poly-end-left" class="text-sm font-bold font-math text-indigo-900 mt-0.5"></div>
+          </div>
+          <div class="bg-indigo-50/70 border border-indigo-200 rounded-xl px-3 py-2 col-span-2 sm:col-span-1">
+            <div class="text-[11px] font-semibold uppercase text-indigo-500">Right End (x → +∞)</div>
+            <div id="poly-end-right" class="text-sm font-bold font-math text-indigo-900 mt-0.5"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Left: Interactive Coordinate Plane -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold text-slate-800">Interactive Coordinate Plane</h2>
+              <p class="text-xs text-slate-500">Drag roots along the x-axis, or click the x-axis to add a root (max 4).</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <label class="text-xs font-medium text-slate-600 flex items-center gap-1.5">
+                Y-Range:
+                <select id="poly-yscale" class="text-xs font-semibold bg-slate-50 border border-slate-300 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="auto" selected>Auto-Fit</option>
+                  <option value="12">±12</option>
+                  <option value="25">±25</option>
+                  <option value="50">±50</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <div class="relative bg-slate-50 rounded-xl border border-slate-200 overflow-hidden">
+            <svg id="poly-svg" viewBox="0 0 640 420" class="w-full h-auto block svg-interactive"></svg>
+          </div>
+
+          <!-- Legend -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-slate-600">
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-600 inline-block"></span>Order 1: Cross</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-500 inline-block"></span>Order 2: Bounce</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-violet-600 inline-block"></span>Order 3: Inflect (S-bend)</span>
+            </div>
+            <div id="poly-quadrant-badge" class="font-semibold text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-full border border-indigo-200"></div>
+          </div>
+        </div>
+
+        <!-- Right: Controls + Local Zoom Microscope -->
+        <div class="lg:col-span-5 space-y-5">
+          <!-- Leading Coefficient & Root Chips -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-800">Leading Coefficient &amp; Roots</h3>
+              <div class="flex items-center gap-1.5">
+                <button id="poly-preset-quartic" class="text-[11px] font-semibold px-2 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700">Quartic</button>
+                <button id="poly-preset-cubic" class="text-[11px] font-semibold px-2 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700">S-Bend</button>
+                <button id="poly-preset-reset" class="text-[11px] font-semibold px-2 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700">Reset</button>
+              </div>
+            </div>
+
+            <!-- Leading coefficient a -->
+            <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-semibold text-slate-600">Leading Coeff <span class="font-math font-bold text-slate-900">a</span>:</span>
+                <button id="poly-sign-toggle" class="px-2.5 py-1 rounded-lg text-xs font-bold border transition-colors"></button>
+              </div>
+              <div class="flex items-center gap-2 flex-1 min-w-[140px]">
+                <input id="poly-a-slider" type="range" min="0.25" max="2" step="0.25" value="0.5" class="w-full accent-indigo-600 cursor-pointer" />
+                <span id="poly-a-val" class="text-xs font-math font-bold text-slate-800 w-12 text-right">+0.5</span>
+              </div>
+            </div>
+
+            <!-- Root Chips -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-600">Real Roots <span class="text-slate-400 font-normal">(click chip to cycle Order 1 → 2 → 3)</span></span>
+                <button id="poly-add-root-btn" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-[#2d6a4f] hover:bg-[#1b4332] text-white disabled:opacity-40 disabled:cursor-not-allowed">+ Add Root</button>
+              </div>
+              <div id="poly-root-chips" class="flex flex-wrap gap-2"></div>
+            </div>
+          </div>
+
+          <!-- Local Zoom Microscope Inset -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-violet-100 text-violet-700 flex items-center justify-center font-bold text-sm">🔬</span>
+                <div>
+                  <h3 class="text-sm font-bold text-slate-800">Local Zoom Microscope</h3>
+                  <p id="micro-subtitle" class="text-xs text-slate-500">Inspecting root behavior up close</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] font-semibold text-slate-500">Zoom:</span>
+                <input id="micro-zoom-slider" type="range" min="2" max="25" step="1" value="8" class="w-20 accent-violet-600 cursor-pointer" />
+                <span id="micro-zoom-val" class="text-xs font-math font-bold text-violet-700 w-8 text-right">8×</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+              <div class="sm:col-span-6 flex justify-center">
+                <svg id="micro-svg" viewBox="0 0 220 220" class="w-48 h-48 rounded-full border-4 border-slate-800 shadow-inner bg-white"></svg>
+              </div>
+              <div class="sm:col-span-6 space-y-2">
+                <div id="micro-badge" class="inline-block text-xs font-bold px-2.5 py-1 rounded-full"></div>
+                <p id="micro-explanation" class="text-xs text-slate-600 leading-relaxed"></p>
+                <div class="bg-slate-50 border border-slate-200 rounded-lg p-2 text-[11px] font-math text-slate-700">
+                  <div class="text-slate-400 font-sans font-semibold mb-0.5">Local Approximation</div>
+                  <div id="micro-approx-eq"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- TAB 2: RATIONAL — HOLE VS. VERTICAL ASYMPTOTE X-RAY          -->
+    <!-- ============================================================ -->
+    <section id="panel-rational" class="tab-panel hidden space-y-5">
+      <!-- Preset Bar + Cancel Common Factors Toggle -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400 mr-1">Presets:</span>
+            <button data-rat-preset="hole-va" class="rat-preset-btn text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 text-slate-700">Hole + VA</button>
+            <button data-rat-preset="ha-zero" class="rat-preset-btn text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 text-slate-700">HA y = 0</button>
+            <button data-rat-preset="ha-ratio" class="rat-preset-btn text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 text-slate-700">HA y = a/b</button>
+            <button data-rat-preset="oblique" class="rat-preset-btn text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 text-slate-700">Oblique Asymptote</button>
+            <button data-rat-preset="linear-hole" class="rat-preset-btn text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 text-slate-700">Linear + Hole</button>
+          </div>
+
+          <!-- Cancel Common Factors Switch -->
+          <div class="flex items-center gap-3 bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2 shrink-0">
+            <div>
+              <div class="text-xs font-bold text-amber-900">Cancel Common Factors</div>
+              <div id="rat-cancel-status" class="text-[11px] text-amber-700">Reveal removable holes</div>
+            </div>
+            <button id="rat-cancel-toggle" role="switch" aria-checked="false" class="relative inline-flex h-6 w-11 items-center rounded-full bg-slate-300 transition-colors focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <span id="rat-cancel-knob" class="inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform translate-x-1"></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Factored Fraction Display -->
+        <div class="bg-slate-50 rounded-xl border border-slate-200 p-4 flex flex-col md:flex-row items-center justify-between gap-4">
+          <div id="rat-equation-display" class="text-base sm:text-xl font-bold font-math text-slate-900 flex flex-wrap items-center justify-center gap-2"></div>
+          <div id="rat-features-pills" class="flex flex-wrap items-center justify-center md:justify-end gap-2"></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Left: Rational Graph SVG -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-bold text-slate-800">Rational Function X-Ray Graph</h2>
+              <p class="text-xs text-slate-500">Dashed asymptotes and removable holes are labeled directly on the plane.</p>
+            </div>
+            <div class="flex items-center gap-2 text-[11px] font-semibold">
+              <span class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200">--- VA</span>
+              <span class="px-2 py-0.5 rounded bg-cyan-50 text-cyan-700 border border-cyan-200">--- HA / OA</span>
+              <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200">○ Hole</span>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 rounded-xl border border-slate-200 overflow-hidden">
+            <svg id="rat-svg" viewBox="0 0 640 440" class="w-full h-auto block"></svg>
+          </div>
+
+          <!-- Oblique Division Box (shown when oblique asymptote exists) -->
+          <div id="rat-oblique-box" class="hidden bg-cyan-50 border border-cyan-200 rounded-xl p-3 text-xs text-cyan-950 space-y-1">
+            <div class="font-bold text-cyan-800 flex items-center gap-1.5">
+              <span>📐 Polynomial Division (Oblique / Slant Asymptote)</span>
+            </div>
+            <div id="rat-oblique-text" class="font-math text-xs sm:text-sm"></div>
+          </div>
+        </div>
+
+        <!-- Right: Custom Factored Builder + Approach Table -->
+        <div class="lg:col-span-5 space-y-5">
+          <!-- Custom Factored Builder -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-800">Custom Factored Builder</h3>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-semibold text-slate-600">Multiplier <span class="font-math font-bold">a</span>:</span>
+                <select id="rat-a-select" class="text-xs font-math font-bold bg-slate-50 border border-slate-300 rounded-lg px-2 py-1">
+                  <option value="-3">-3</option>
+                  <option value="-2">-2</option>
+                  <option value="-1">-1</option>
+                  <option value="1" selected>1</option>
+                  <option value="2">2</option>
+                  <option value="3">3</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Numerator Factors -->
+            <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-700">Numerator N(x) Factors</span>
+                <button id="rat-add-num" class="text-[11px] font-semibold px-2 py-0.5 rounded bg-[#2d6a4f] hover:bg-[#1b4332] text-white disabled:opacity-40">+ Factor</button>
+              </div>
+              <div id="rat-num-list" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <!-- Denominator Factors -->
+            <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-700">Denominator D(x) Factors</span>
+                <button id="rat-add-den" class="text-[11px] font-semibold px-2 py-0.5 rounded bg-rose-600 hover:bg-rose-700 text-white disabled:opacity-40">+ Factor</button>
+              </div>
+              <div id="rat-den-list" class="flex flex-wrap gap-2"></div>
+            </div>
+          </div>
+
+          <!-- Live Approach Table -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div>
+                <h3 class="text-sm font-bold text-slate-800">Live Approach Table</h3>
+                <p class="text-xs text-slate-500">Watch f(x) as x approaches a discontinuity from left &amp; right.</p>
+              </div>
+              <select id="rat-approach-select" class="text-xs font-math font-bold bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5"></select>
+            </div>
+
+            <div id="rat-approach-content" class="space-y-2.5"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- TAB 3: SIGNCHART — LINKED SIGN CHART ↔ INEQUALITY VISUALIZER -->
+    <!-- ============================================================ -->
+    <section id="panel-signchart" class="tab-panel hidden space-y-5">
+      <!-- Inequality Selector & Operator Bar -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="space-y-1.5 flex-1">
+          <label for="sign-preset-select" class="text-xs font-bold uppercase tracking-wider text-slate-400 block">Select Polynomial or Rational Inequality</label>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="sign-preset-select" class="text-sm font-semibold bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500 min-w-[240px]"></select>
+            <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200" role="group" aria-label="Inequality operator">
+              <button data-op=">" class="sign-op-btn px-3 py-1.5 rounded-lg text-sm font-math font-bold">&gt; 0</button>
+              <button data-op=">=" class="sign-op-btn px-3 py-1.5 rounded-lg text-sm font-math font-bold">&ge; 0</button>
+              <button data-op="<" class="sign-op-btn px-3 py-1.5 rounded-lg text-sm font-math font-bold">&lt; 0</button>
+              <button data-op="<=" class="sign-op-btn px-3 py-1.5 rounded-lg text-sm font-math font-bold">&le; 0</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Solution Set Display -->
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-2.5 shrink-0">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Solution in Interval Notation</div>
+          <div id="sign-solution-notation" class="text-base sm:text-lg font-bold font-math text-emerald-950 mt-0.5"></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Left: Linked SVG Graph + 1D Number Line -->
+        <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold text-slate-800">Synchronized Graph &amp; Number Line</h2>
+              <p class="text-xs text-slate-500">Hover or click any interval in the table (or graph) to inspect.</p>
+            </div>
+            <div id="sign-active-test" class="text-xs font-math font-semibold px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-800 border border-indigo-200 hidden"></div>
+          </div>
+
+          <div class="bg-slate-50 rounded-xl border border-slate-200 overflow-hidden">
+            <svg id="sign-svg" viewBox="0 0 600 340" class="w-full h-auto block"></svg>
+          </div>
+
+          <!-- 1D Number Line SVG -->
+          <div class="bg-slate-50 rounded-xl border border-slate-200 p-2.5">
+            <div class="flex items-center justify-between text-[11px] font-semibold text-slate-500 mb-1 px-1">
+              <span>1D Number-Line Solution</span>
+              <span>● Included (0) &nbsp;|&nbsp; ○ Excluded (strict or VA)</span>
+            </div>
+            <svg id="sign-numline-svg" viewBox="0 0 600 68" class="w-full h-auto block"></svg>
+          </div>
+        </div>
+
+        <!-- Right: Synchronized Factor Sign Chart Table + Trap Callout -->
+        <div class="lg:col-span-6 space-y-5">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-800">Factor Sign Chart</h3>
+              <span class="text-xs text-slate-500">Click an interval column to pin/unpin</span>
+            </div>
+            <div id="sign-table-container" class="overflow-x-auto"></div>
+          </div>
+
+          <!-- MHF4U Trap Callout -->
+          <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-4 space-y-2.5">
+            <div class="flex items-start gap-2.5">
+              <span class="text-lg leading-none mt-0.5">⚠️</span>
+              <div class="space-y-1.5">
+                <h3 class="text-sm font-extrabold text-rose-900">MHF4U Trap Callout: Why You Can't Multiply Both Sides by (x − c)</h3>
+                <p class="text-xs text-rose-800 leading-relaxed">
+                  Suppose you try to solve <span class="font-math font-bold bg-white/80 px-1 rounded">(x − 2)/(x + 1) ≥ 0</span> by multiplying both sides by <span class="font-math font-bold">(x + 1)</span>. You would get <span class="font-math font-bold">x − 2 ≥ 0 ⇒ x ≥ 2</span> — which completely misses the entire solution interval <span class="font-math font-bold">x &lt; −1</span>!
+                </p>
+                <p class="text-xs text-rose-800 leading-relaxed">
+                  <strong>Why it breaks:</strong> Because <span class="font-math font-bold">(x + 1)</span> is a variable factor, it is <em>positive</em> when <span class="font-math">x &gt; −1</span> and <em>negative</em> when <span class="font-math">x &lt; −1</span>. Multiplying an inequality by a negative number flips the inequality sign, so a single multiplication assumes the sign never flips.
+                </p>
+                <div class="bg-white/90 border border-rose-200 rounded-xl p-2.5 text-xs text-slate-700">
+                  <span class="font-bold text-emerald-700">Safe MHF4U Method:</span> Move all terms to one side so the other side is <span class="font-math font-bold">0</span>, combine into a single factored fraction, list all zeros &amp; VAs, and use a <strong>Sign Chart</strong>.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- TAB 4: CHALLENGE — "BUILD THE GRAPH" REVERSE-ENGINEERING     -->
+    <!-- ============================================================ -->
+    <section id="panel-challenge" class="tab-panel hidden space-y-5">
+      <!-- Progress & Puzzle Selector -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-sm font-bold text-slate-800">Reverse-Engineering Challenge (8 Puzzles)</h2>
+          <p class="text-xs text-slate-500">Assemble the factored pieces so your solid indigo curve matches the target dashed curve.</p>
+        </div>
+        <div id="chal-puzzle-pills" class="flex flex-wrap items-center gap-1.5"></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Left: Target vs Student Graph -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span id="chal-type-badge" class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full"></span>
+              <h3 id="chal-title" class="text-base font-extrabold text-slate-900 mt-1"></h3>
+            </div>
+            <div class="flex items-center gap-3 text-xs font-semibold">
+              <span class="inline-flex items-center gap-1.5 text-purple-700"><span class="w-4 border-t-2 border-dashed border-purple-600 inline-block"></span>Target</span>
+              <span class="inline-flex items-center gap-1.5 text-indigo-700"><span class="w-4 border-t-2 border-indigo-600 inline-block"></span>Your Build</span>
+            </div>
+          </div>
+
+          <!-- Target Features Checklist -->
+          <div id="chal-clues" class="bg-purple-50/70 border border-purple-200 rounded-xl p-3 flex flex-wrap gap-2"></div>
+
+          <div class="bg-slate-50 rounded-xl border border-slate-200 overflow-hidden">
+            <svg id="chal-svg" viewBox="0 0 640 420" class="w-full h-auto block"></svg>
+          </div>
+        </div>
+
+        <!-- Right: Piece Assembler & Diagnostic Feedback -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-800">Assemble Your Function</h3>
+              <div class="flex items-center gap-1.5">
+                <button id="chal-hint-btn" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200">Hint</button>
+                <button id="chal-reset-btn" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">Clear</button>
+              </div>
+            </div>
+
+            <!-- Live Student Equation -->
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-center">
+              <div class="text-[11px] font-semibold uppercase text-slate-400 mb-1">Your Current Equation</div>
+              <div id="chal-student-eq" class="text-base sm:text-lg font-bold font-math text-indigo-900"></div>
+            </div>
+
+            <!-- Leading coefficient a -->
+            <div class="space-y-1.5">
+              <div class="text-xs font-bold text-slate-700">Leading Coefficient <span class="font-math">a</span></div>
+              <div id="chal-a-buttons" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <!-- Numerator / Polynomial Factors -->
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span id="chal-num-label" class="text-xs font-bold text-slate-700">Factors</span>
+                <span id="chal-num-cycle-hint" class="text-[11px] text-slate-400">Click to cycle: Off → ¹ → ² → ³</span>
+              </div>
+              <div id="chal-num-palette" class="grid grid-cols-3 gap-1.5"></div>
+            </div>
+
+            <!-- Denominator Factors (Rational Puzzles Only) -->
+            <div id="chal-den-section" class="space-y-1.5 hidden">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-rose-700">Denominator Factors D(x)</span>
+                <span class="text-[11px] text-slate-400">Click to cycle: Off → ¹ → ²</span>
+              </div>
+              <div id="chal-den-palette" class="grid grid-cols-3 gap-1.5"></div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex items-center gap-2 pt-1">
+              <button id="chal-check-btn" class="flex-1 py-2.5 px-4 rounded-xl bg-[#2d6a4f] hover:bg-[#1b4332] text-white font-bold text-sm shadow-sm transition-colors">Check Solution</button>
+              <button id="chal-next-btn" class="hidden py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition-colors">Next Puzzle →</button>
+            </div>
+          </div>
+
+          <!-- Diagnostic Feedback Box -->
+          <div id="chal-feedback" class="hidden rounded-2xl border p-4 space-y-2 text-xs leading-relaxed"></div>
+
+          <!-- Hint Box -->
+          <div id="chal-hint-box" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-3.5 text-xs text-amber-900 leading-relaxed"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+  (() => {
+    'use strict';
+
+    // =========================================================================
+    // SHARED MATH & FORMATTING UTILITIES
+    // =========================================================================
+    const SUPERSCRIPTS = { 1: '', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶' };
+
+    function fmtNum(n, maxDec = 2) {
+      if (Object.is(n, -0) || Math.abs(n) < 1e-9) return '0';
+      const rounded = Number(n.toFixed(maxDec));
+      return String(rounded).replace('-', '−');
+    }
+
+    function fmtFactor(r, mult = 1) {
+      let inner;
+      if (Math.abs(r) < 1e-9) {
+        inner = 'x';
+      } else if (r > 0) {
+        inner = `(x − ${fmtNum(r)})`;
+      } else {
+        inner = `(x + ${fmtNum(Math.abs(r))})`;
+      }
+      const sup = mult > 1 ? (SUPERSCRIPTS[mult] || `^${mult}`) : '';
+      return inner + sup;
+    }
+
+    function fmtCoeffPrefix(a, hasFactors) {
+      if (!hasFactors) return fmtNum(a);
+      if (Math.abs(a - 1) < 1e-9) return '';
+      if (Math.abs(a + 1) < 1e-9) return '−';
+      return fmtNum(a);
+    }
+
+    // Expand array of linear roots [r1, r2, ...] into polynomial coefficients [c_n, ..., c_0] (descending)
+    function expandRoots(roots, scale = 1) {
+      let poly = [scale];
+      for (const r of roots) {
+        const next = new Array(poly.length + 1).fill(0);
+        for (let i = 0; i < poly.length; i++) {
+          next[i] += poly[i];
+          next[i + 1] -= poly[i] * r;
+        }
+        poly = next;
+      }
+      return poly;
+    }
+
+    // Polynomial long division: returns { quotient, remainder } for descending coefficient arrays
+    function polyDiv(num, den) {
+      const n = num.slice();
+      const dLen = den.length;
+      if (n.length < dLen) return { quotient: [0], remainder: n };
+      const q = new Array(n.length - dLen + 1).fill(0);
+      for (let i = 0; i < q.length; i++) {
+        const coef = n[i] / den[0];
+        q[i] = coef;
+        for (let j = 0; j < dLen; j++) {
+          n[i + j] -= coef * den[j];
+        }
+      }
+      const rem = n.slice(q.length);
+      return { quotient: q, remainder: rem };
+    }
+
+    function fmtPolyStandard(coeffs) {
+      const deg = coeffs.length - 1;
+      const parts = [];
+      for (let i = 0; i < coeffs.length; i++) {
+        const c = coeffs[i];
+        const p = deg - i;
+        if (Math.abs(c) < 1e-7) continue;
+        const sign = c < 0 ? '−' : '+';
+        const absC = Math.abs(c);
+        let term = '';
+        if (p === 0) {
+          term = fmtNum(absC);
+        } else {
+          const cStr = Math.abs(absC - 1) < 1e-7 ? '' : fmtNum(absC);
+          term = cStr + 'x' + (p > 1 ? (SUPERSCRIPTS[p] || `^${p}`) : '');
+        }
+        if (parts.length === 0) {
+          parts.push((c < 0 ? '−' : '') + term);
+        } else {
+          parts.push(` ${sign} ${term}`);
+        }
+      }
+      return parts.length ? parts.join('') : '0';
+    }
+
+    // Analyze a rational function f(x) = a * prod(x - n_i) / prod(x - d_j)
+    function analyzeRational(a, numRoots, denRoots) {
+      const numMap = new Map();
+      const denMap = new Map();
+      const roundKey = v => Math.round(v * 100) / 100;
+      numRoots.forEach(r => { const k = roundKey(r); numMap.set(k, (numMap.get(k) || 0) + 1); });
+      denRoots.forEach(r => { const k = roundKey(r); denMap.set(k, (denMap.get(k) || 0) + 1); });
+
+      const cancelled = new Map();
+      const simpNum = [];
+      const simpDen = [];
+
+      const allKeys = new Set([...numMap.keys(), ...denMap.keys()]);
+      allKeys.forEach(k => {
+        const nc = numMap.get(k) || 0;
+        const dc = denMap.get(k) || 0;
+        const c = Math.min(nc, dc);
+        if (c > 0) cancelled.set(k, c);
+        for (let i = 0; i < nc - c; i++) simpNum.push(k);
+        for (let i = 0; i < dc - c; i++) simpDen.push(k);
+      });
+
+      const evalSimp = (x) => {
+        let numVal = a;
+        for (const r of simpNum) numVal *= (x - r);
+        let denVal = 1;
+        for (const r of simpDen) denVal *= (x - r);
+        if (Math.abs(denVal) < 1e-11) return NaN;
+        return numVal / denVal;
+      };
+
+      // Holes: cancelled roots where no factor remains in simpDen
+      const holes = [];
+      cancelled.forEach((cnt, r) => {
+        const remDen = simpDen.filter(d => Math.abs(d - r) < 1e-7).length;
+        if (remDen === 0) {
+          holes.push({ x: r, y: evalSimp(r) });
+        }
+      });
+      holes.sort((p, q) => p.x - q.x);
+
+      // Vertical Asymptotes: unique roots in simpDen
+      const vaSet = new Map();
+      simpDen.forEach(r => vaSet.set(r, (vaSet.get(r) || 0) + 1));
+      const vas = Array.from(vaSet.entries()).map(([x, mult]) => ({ x, mult })).sort((p, q) => p.x - q.x);
+
+      // X-intercepts: unique roots in simpNum
+      const xIntSet = new Map();
+      simpNum.forEach(r => xIntSet.set(r, (xIntSet.get(r) || 0) + 1));
+      const xInts = Array.from(xIntSet.entries()).map(([x, mult]) => ({ x, mult })).sort((p, q) => p.x - q.x);
+
+      // End behaviour: HA or Oblique Asymptote
+      let ha = null;
+      let oa = null;
+      const degN = simpNum.length;
+      const degD = simpDen.length;
+      if (degD > 0) {
+        if (degN < degD) {
+          ha = 0;
+        } else if (degN === degD) {
+          ha = a;
+        } else if (degN === degD + 1) {
+          const nPoly = expandRoots(simpNum, a);
+          const dPoly = expandRoots(simpDen, 1);
+          const { quotient, remainder } = polyDiv(nPoly, dPoly);
+          oa = {
+            m: quotient[0],
+            b: quotient[1] || 0,
+            quotient,
+            remainder,
+            nPoly,
+            dPoly,
+            eqStr: fmtPolyStandard(quotient)
+          };
+        }
+      }
+
+      // Y-intercept (only if 0 is not a VA or hole)
+      const zeroDiscont = vas.some(v => Math.abs(v.x) < 1e-7) || holes.some(h => Math.abs(h.x) < 1e-7);
+      const yInt = zeroDiscont ? null : evalSimp(0);
+
+      return {
+        a, numRoots, denRoots, simpNum, simpDen, cancelled,
+        holes, vas, xInts, ha, oa, yInt, evalSimp,
+        hasCommonFactors: cancelled.size > 0
+      };
+    }
+
+    // SVG coordinate mapper helper
+    function makePlane(width, height, xMin, xMax, yMin, yMax, pad = 34) {
+      const innerW = width - pad * 2;
+      const innerH = height - pad * 2;
+      const toX = x => pad + ((x - xMin) / (xMax - xMin)) * innerW;
+      const toY = y => pad + ((yMax - y) / (yMax - yMin)) * innerH;
+      const fromX = px => xMin + ((px - pad) / innerW) * (xMax - xMin);
+      return { width, height, xMin, xMax, yMin, yMax, pad, toX, toY, fromX };
+    }
+
+    function drawGridSVG(plane, xStep = 1, yStep = 2) {
+      const { xMin, xMax, yMin, yMax, toX, toY } = plane;
+      let html = '';
+      // Vertical gridlines
+      for (let x = Math.ceil(xMin / xStep) * xStep; x <= xMax + 1e-9; x += xStep) {
+        const px = toX(x);
+        const isAxis = Math.abs(x) < 1e-7;
+        html += `<line x1="${px.toFixed(1)}" y1="${toY(yMax).toFixed(1)}" x2="${px.toFixed(1)}" y2="${toY(yMin).toFixed(1)}" stroke="${isAxis ? '#64748b' : '#e2e8f0'}" stroke-width="${isAxis ? 1.6 : 1}" />`;
+        if (!isAxis && Math.abs(x % xStep) < 1e-6) {
+          const ay = Math.min(Math.max(toY(0) + 14, 18), plane.height - 8);
+          html += `<text x="${px.toFixed(1)}" y="${ay.toFixed(1)}" text-anchor="middle" font-size="10" fill="#64748b" font-family="JetBrains Mono, monospace">${fmtNum(x)}</text>`;
+        }
+      }
+      // Horizontal gridlines
+      for (let y = Math.ceil(yMin / yStep) * yStep; y <= yMax + 1e-9; y += yStep) {
+        const py = toY(y);
+        const isAxis = Math.abs(y) < 1e-7;
+        html += `<line x1="${toX(xMin).toFixed(1)}" y1="${py.toFixed(1)}" x2="${toX(xMax).toFixed(1)}" y2="${py.toFixed(1)}" stroke="${isAxis ? '#64748b' : '#e2e8f0'}" stroke-width="${isAxis ? 1.6 : 1}" />`;
+        if (!isAxis) {
+          const ax = Math.min(Math.max(toX(0) - 6, 26), plane.width - 14);
+          html += `<text x="${ax.toFixed(1)}" y="${(py + 3.5).toFixed(1)}" text-anchor="end" font-size="10" fill="#64748b" font-family="JetBrains Mono, monospace">${fmtNum(y)}</text>`;
+        }
+      }
+      // Axis labels
+      html += `<text x="${toX(xMax) - 4}" y="${Math.min(Math.max(toY(0) - 7, 16), plane.height - 16)}" text-anchor="end" font-size="11" font-weight="700" fill="#475569">x</text>`;
+      html += `<text x="${Math.min(Math.max(toX(0) + 8, 14), plane.width - 16)}" y="${toY(yMax) + 12}" font-size="11" font-weight="700" fill="#475569">y</text>`;
+      return html;
+    }
+
+    function buildCurvePath(plane, evalFn, discontinuities = [], samples = 520) {
+      const { xMin, xMax, yMin, yMax, toX, toY } = plane;
+      const ySpan = yMax - yMin;
+      const clampHi = yMax + ySpan * 1.2;
+      const clampLo = yMin - ySpan * 1.2;
+      let d = '';
+      let penDown = false;
+      let prevY = null;
+
+      for (let i = 0; i <= samples; i++) {
+        const x = xMin + (i / samples) * (xMax - xMin);
+        // Check if too close to a VA
+        let nearVA = false;
+        for (const disc of discontinuities) {
+          if (Math.abs(x - disc) < (xMax - xMin) / (samples * 0.9)) {
+            nearVA = true;
+            break;
+          }
+        }
+        if (nearVA) {
+          penDown = false;
+          prevY = null;
+          continue;
+        }
+        const y = evalFn(x);
+        if (!Number.isFinite(y) || y > clampHi || y < clampLo) {
+          penDown = false;
+          prevY = null;
+          continue;
+        }
+        if (prevY !== null && Math.abs(y - prevY) > ySpan * 0.85) {
+          penDown = false;
+        }
+        const px = toX(x);
+        const py = toY(y);
+        if (!penDown) {
+          d += `M ${px.toFixed(2)} ${py.toFixed(2)} `;
+          penDown = true;
+        } else {
+          d += `L ${px.toFixed(2)} ${py.toFixed(2)} `;
+        }
+        prevY = y;
+      }
+      return d;
+    }
+
+    // =========================================================================
+    // TAB NAVIGATION WITH ?tab= SUPPORT
+    // =========================================================================
+    const VALID_TABS = ['poly', 'rational', 'signchart', 'challenge'];
+    let activeTab = 'poly';
+
+    function switchTab(tabId, updateUrl = true) {
+      if (!VALID_TABS.includes(tabId)) tabId = 'poly';
+      activeTab = tabId;
+      VALID_TABS.forEach(t => {
+        const panel = document.getElementById(`panel-${t}`);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (t === tabId) {
+          panel.classList.remove('hidden');
+          btn.classList.add('bg-white', 'text-slate-900', 'shadow-sm');
+          btn.classList.remove('text-slate-600', 'hover:text-slate-900');
+        } else {
+          panel.classList.add('hidden');
+          btn.classList.remove('bg-white', 'text-slate-900', 'shadow-sm');
+          btn.classList.add('text-slate-600', 'hover:text-slate-900');
+        }
+      });
+      if (updateUrl) {
+        try {
+          const url = new URL(window.location.href);
+          url.searchParams.set('tab', tabId);
+          window.history.replaceState(null, '', url.toString());
+        } catch (_) { /* sandboxed iframe fallback */ }
+      }
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // =========================================================================
+    // TAB 1: POLY — MULTIPLICITY & END-BEHAVIOUR BUILDER
+    // =========================================================================
+    const polyState = {
+      aSign: 1,
+      aMag: 0.5,
+      roots: [
+        { id: 1, x: -2.5, mult: 2 },
+        { id: 2, x: 0.5, mult: 1 },
+        { id: 3, x: 3.0, mult: 3 }
+      ],
+      selectedId: 1,
+      nextId: 4,
+      yScale: 'auto',
+      microZoom: 8,
+      draggingId: null
+    };
+
+    const MULT_META = {
+      1: { name: 'Cross', shape: 'Linear (Straight Line)', color: '#059669', bg: 'bg-emerald-50', border: 'border-emerald-300', text: 'text-emerald-800', desc: 'Odd Order 1: The curve crosses the x-axis cleanly at a non-zero slope, looking like a straight line up close.' },
+      2: { name: 'Bounce', shape: 'Parabolic (Tangent Turn)', color: '#d97706', bg: 'bg-amber-50', border: 'border-amber-300', text: 'text-amber-800', desc: 'Even Order 2: The curve touches the x-axis and bounces back without changing sign, looking like a parabola up close.' },
+      3: { name: 'Inflect', shape: 'Cubic (S-Bend)', color: '#7c3aed', bg: 'bg-violet-50', border: 'border-violet-300', text: 'text-violet-800', desc: 'Odd Order 3: The curve flattens momentarily at the x-axis and crosses with an S-bend inflection, like y = k(x − r)³.' }
+    };
+
+    function evalPoly(x) {
+      let y = polyState.aSign * polyState.aMag;
+      for (const r of polyState.roots) {
+        y *= Math.pow(x - r.x, r.mult);
+      }
+      return y;
+    }
+
+    function getPolyYRange() {
+      if (polyState.yScale !== 'auto') {
+        const v = Number(polyState.yScale);
+        return [-v, v];
+      }
+      // Auto-fit based on interior values between roots (with sensible bounds)
+      const xs = polyState.roots.map(r => r.x);
+      const lo = Math.max(-5.5, Math.min(...xs) - 1.2);
+      const hi = Math.min(5.5, Math.max(...xs) + 1.2);
+      let maxAbs = 6;
+      for (let i = 0; i <= 120; i++) {
+        const x = lo + (i / 120) * (hi - lo);
+        const y = Math.abs(evalPoly(x));
+        if (Number.isFinite(y) && y < 400) maxAbs = Math.max(maxAbs, y);
+      }
+      const nice = Math.min(120, Math.max(8, Math.ceil(maxAbs * 1.25 / 2) * 2));
+      return [-nice, nice];
+    }
+
+    function renderPoly() {
+      const a = polyState.aSign * polyState.aMag;
+      const sortedRoots = [...polyState.roots].sort((u, v) => u.x - v.x);
+      const degree = sortedRoots.reduce((s, r) => s + r.mult, 0);
+      const isEven = degree % 2 === 0;
+
+      // 1. Factored Equation
+      const prefix = fmtCoeffPrefix(a, sortedRoots.length > 0);
+      const factorsHtml = sortedRoots.map(r => {
+        const meta = MULT_META[r.mult];
+        const isSel = r.id === polyState.selectedId;
+        return `<span class="inline-block px-1 rounded ${isSel ? 'bg-indigo-100 ring-1 ring-indigo-300' : ''}" style="color:${meta.color}">${fmtFactor(r.x, r.mult)}</span>`;
+      }).join('');
+      document.getElementById('poly-equation-display').innerHTML = `f(x) = <span class="text-slate-900">${prefix}</span>${factorsHtml || '1'}`;
+
+      // 2. Degree & End Behaviour
+      document.getElementById('poly-degree-display').textContent = `Degree ${degree} (${isEven ? 'Even' : 'Odd'}) · a ${a > 0 ? '> 0' : '< 0'}`;
+      const rightInf = a > 0 ? '+∞' : '−∞';
+      const leftInf = isEven ? rightInf : (a > 0 ? '−∞' : '+∞');
+      document.getElementById('poly-end-left').textContent = `y → ${leftInf}`;
+      document.getElementById('poly-end-right').textContent = `y → ${rightInf}`;
+      const qStart = leftInf === '+∞' ? 'Q2' : 'Q3';
+      const qEnd = rightInf === '+∞' ? 'Q1' : 'Q4';
+      document.getElementById('poly-quadrant-badge').textContent = `End Behaviour: ${qStart} → ${qEnd}`;
+
+      // 3. Sign toggle button & slider readout
+      const signBtn = document.getElementById('poly-sign-toggle');
+      if (polyState.aSign > 0) {
+        signBtn.textContent = '+a (Positive)';
+        signBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold border bg-emerald-50 border-emerald-300 text-emerald-800 hover:bg-emerald-100 transition-colors';
+      } else {
+        signBtn.textContent = '−a (Negative)';
+        signBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold border bg-rose-50 border-rose-300 text-rose-800 hover:bg-rose-100 transition-colors';
+      }
+      document.getElementById('poly-a-slider').value = String(polyState.aMag);
+      document.getElementById('poly-a-val').textContent = (a > 0 ? '+' : '') + fmtNum(a);
+
+      // 4. Root Chips
+      const chipsEl = document.getElementById('poly-root-chips');
+      chipsEl.innerHTML = sortedRoots.map(r => {
+        const m = MULT_META[r.mult];
+        const isSel = r.id === polyState.selectedId;
+        return `
+          <div class="inline-flex items-center rounded-xl border ${m.bg} ${m.border} ${isSel ? 'ring-2 ring-indigo-500 shadow-sm' : ''} overflow-hidden">
+            <button data-poly-cycle="${r.id}" class="px-2.5 py-1.5 text-xs font-semibold ${m.text} flex items-center gap-1.5 hover:brightness-95" title="Click to cycle multiplicity">
+              <span class="font-math font-bold">${fmtFactor(r.x, r.mult)}</span>
+              <span class="text-[10px] uppercase tracking-wide px-1.5 py-0.5 rounded bg-white/80 font-bold">Ord ${r.mult} · ${m.name}</span>
+            </button>
+            ${polyState.roots.length > 1 ? `<button data-poly-del="${r.id}" class="px-2 py-1.5 text-xs font-bold ${m.text} hover:bg-black/5 border-l ${m.border}" title="Remove root">×</button>` : ''}
+          </div>
+        `;
+      }).join('');
+      document.getElementById('poly-add-root-btn').disabled = polyState.roots.length >= 4;
+
+      // 5. Coordinate Plane SVG
+      const [yMin, yMax] = getPolyYRange();
+      const yStep = Math.max(2, Math.round((yMax - yMin) / 8 / 2) * 2);
+      const plane = makePlane(640, 420, -6, 6, yMin, yMax, 36);
+      const pathD = buildCurvePath(plane, evalPoly, [], 500);
+
+      let svg = drawGridSVG(plane, 1, yStep);
+      // Clickable x-axis hit strip
+      svg += `<rect id="poly-xaxis-hit" x="${plane.toX(-6)}" y="${plane.toY(0) - 16}" width="${plane.toX(6) - plane.toX(-6)}" height="32" fill="transparent" style="cursor:crosshair" />`;
+      // Main polynomial curve
+      svg += `<path d="${pathD}" fill="none" stroke="#4f46e5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />`;
+
+      // End-behaviour arrows
+      const leftArrowY = leftInf === '+∞' ? plane.pad + 14 : plane.height - plane.pad - 14;
+      const rightArrowY = rightInf === '+∞' ? plane.pad + 14 : plane.height - plane.pad - 14;
+      svg += `<text x="${plane.pad + 8}" y="${leftArrowY}" font-size="11" font-weight="700" fill="#4f46e5" font-family="JetBrains Mono, monospace">← y → ${leftInf}</text>`;
+      svg += `<text x="${plane.width - plane.pad - 8}" y="${rightArrowY}" text-anchor="end" font-size="11" font-weight="700" fill="#4f46e5" font-family="JetBrains Mono, monospace">y → ${rightInf} →</text>`;
+
+      // Y-intercept dot
+      const y0 = evalPoly(0);
+      if (y0 >= yMin && y0 <= yMax) {
+        svg += `<circle cx="${plane.toX(0)}" cy="${plane.toY(y0)}" r="4" fill="#4f46e5" stroke="#ffffff" stroke-width="1.5" />`;
+      }
+
+      // Draggable Root Handles
+      sortedRoots.forEach(r => {
+        const px = plane.toX(r.x);
+        const py = plane.toY(0);
+        const m = MULT_META[r.mult];
+        const isSel = r.id === polyState.selectedId;
+        svg += `
+          <g data-root-handle="${r.id}" style="cursor:ew-resize">
+            ${isSel ? `<circle cx="${px}" cy="${py}" r="14" fill="${m.color}" fill-opacity="0.16" stroke="${m.color}" stroke-width="1.5" stroke-dasharray="3 2" />` : ''}
+            <circle cx="${px}" cy="${py}" r="8" fill="${m.color}" stroke="#ffffff" stroke-width="2.5" />
+            <text x="${px}" y="${py - 14}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${m.color}" font-family="JetBrains Mono, monospace">x=${fmtNum(r.x)}</text>
+          </g>
+        `;
+      });
+
+      const svgEl = document.getElementById('poly-svg');
+      svgEl.innerHTML = svg;
+      svgEl._plane = plane;
+
+      // 6. Local Zoom Microscope
+      renderMicroscope();
+    }
+
+    function renderMicroscope() {
+      let target = polyState.roots.find(r => r.id === polyState.selectedId);
+      if (!target) {
+        target = polyState.roots[0];
+        polyState.selectedId = target.id;
+      }
+      const zoom = polyState.microZoom;
+      const m = MULT_META[target.mult];
+      document.getElementById('micro-zoom-val').textContent = `${zoom}×`;
+      document.getElementById('micro-subtitle').textContent = `Centered at root x = ${fmtNum(target.x)} (Order ${target.mult})`;
+      const badge = document.getElementById('micro-badge');
+      badge.textContent = `Order ${target.mult} · ${m.shape}`;
+      badge.className = `inline-block text-xs font-bold px-2.5 py-1 rounded-full border ${m.bg} ${m.border} ${m.text}`;
+      document.getElementById('micro-explanation').textContent = m.desc;
+
+      // Local coefficient k = a * prod_{j != target} (r_target - r_j)^{m_j}
+      let k = polyState.aSign * polyState.aMag;
+      for (const other of polyState.roots) {
+        if (other.id !== target.id) {
+          k *= Math.pow(target.x - other.x, other.mult);
+        }
+      }
+      document.getElementById('micro-approx-eq').textContent = `y ≈ ${fmtNum(k, 2)}·${fmtFactor(target.x, target.mult)}`;
+
+      // Microscope window
+      const halfX = 2.4 / zoom;
+      // Choose halfY so the local curve fills the lens nicely
+      const edgeVal = Math.abs(k) * Math.pow(halfX, target.mult);
+      const halfY = Math.max(edgeVal * 1.35, 1e-4);
+
+      const microPlane = makePlane(220, 220, target.x - halfX, target.x + halfX, -halfY, halfY, 16);
+      const actualPath = buildCurvePath(microPlane, evalPoly, [], 220);
+      const approxPath = buildCurvePath(microPlane, x => k * Math.pow(x - target.x, target.mult), [], 220);
+
+      let mSvg = `
+        <line x1="0" y1="110" x2="220" y2="110" stroke="#94a3b8" stroke-width="1.2" />
+        <line x1="110" y1="0" x2="110" y2="220" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 3" />
+        <path d="${approxPath}" fill="none" stroke="${m.color}" stroke-width="4" stroke-opacity="0.25" stroke-dasharray="5 4" />
+        <path d="${actualPath}" fill="none" stroke="#4f46e5" stroke-width="2.6" stroke-linecap="round" />
+        <circle cx="110" cy="110" r="5" fill="${m.color}" stroke="#ffffff" stroke-width="2" />
+        <text x="110" y="206" text-anchor="middle" font-size="10" font-weight="700" fill="#64748b" font-family="JetBrains Mono, monospace">x = ${fmtNum(target.x)} ± ${halfX.toFixed(2)}</text>
+      `;
+      document.getElementById('micro-svg').innerHTML = mSvg;
+    }
+
+    // Tab 1 Event Listeners
+    document.getElementById('poly-sign-toggle').addEventListener('click', () => {
+      polyState.aSign *= -1;
+      renderPoly();
+    });
+    document.getElementById('poly-a-slider').addEventListener('input', e => {
+      polyState.aMag = Number(e.target.value);
+      renderPoly();
+    });
+    document.getElementById('poly-yscale').addEventListener('change', e => {
+      polyState.yScale = e.target.value;
+      renderPoly();
+    });
+    document.getElementById('micro-zoom-slider').addEventListener('input', e => {
+      polyState.microZoom = Number(e.target.value);
+      renderMicroscope();
+    });
+
+    function addPolyRoot(xVal = null) {
+      if (polyState.roots.length >= 4) return;
+      let candidate = xVal;
+      if (candidate === null) {
+        const spots = [0, 2, -2, 4, -4, 1, -1, 3, -3];
+        candidate = spots.find(s => !polyState.roots.some(r => Math.abs(r.x - s) < 0.45)) ?? 0;
+      }
+      candidate = Math.max(-5, Math.min(5, Math.round(candidate * 2) / 2));
+      if (polyState.roots.some(r => Math.abs(r.x - candidate) < 0.35)) return;
+      const newRoot = { id: polyState.nextId++, x: candidate, mult: 1 };
+      polyState.roots.push(newRoot);
+      polyState.selectedId = newRoot.id;
+      renderPoly();
+    }
+
+    document.getElementById('poly-add-root-btn').addEventListener('click', () => addPolyRoot());
+
+    document.getElementById('poly-root-chips').addEventListener('click', e => {
+      const delBtn = e.target.closest('[data-poly-del]');
+      if (delBtn) {
+        const id = Number(delBtn.dataset.polyDel);
+        if (polyState.roots.length > 1) {
+          polyState.roots = polyState.roots.filter(r => r.id !== id);
+          if (polyState.selectedId === id) polyState.selectedId = polyState.roots[0].id;
+          renderPoly();
+        }
+        return;
+      }
+      const cycleBtn = e.target.closest('[data-poly-cycle]');
+      if (cycleBtn) {
+        const id = Number(cycleBtn.dataset.polyCycle);
+        const r = polyState.roots.find(item => item.id === id);
+        if (r) {
+          r.mult = (r.mult % 3) + 1;
+          polyState.selectedId = id;
+          renderPoly();
+        }
+      }
+    });
+
+    // Presets
+    document.getElementById('poly-preset-quartic').addEventListener('click', () => {
+      polyState.aSign = -1; polyState.aMag = 0.25;
+      polyState.roots = [{ id: 1, x: -3, mult: 1 }, { id: 2, x: 0, mult: 2 }, { id: 3, x: 3, mult: 1 }];
+      polyState.selectedId = 2; polyState.nextId = 4;
+      renderPoly();
+    });
+    document.getElementById('poly-preset-cubic').addEventListener('click', () => {
+      polyState.aSign = 1; polyState.aMag = 0.5;
+      polyState.roots = [{ id: 1, x: -2, mult: 1 }, { id: 2, x: 1.5, mult: 3 }];
+      polyState.selectedId = 2; polyState.nextId = 3;
+      renderPoly();
+    });
+    document.getElementById('poly-preset-reset').addEventListener('click', () => {
+      polyState.aSign = 1; polyState.aMag = 0.5;
+      polyState.roots = [{ id: 1, x: -2.5, mult: 2 }, { id: 2, x: 0.5, mult: 1 }, { id: 3, x: 3, mult: 3 }];
+      polyState.selectedId = 1; polyState.nextId = 4;
+      renderPoly();
+    });
+
+    // SVG Drag & Click-to-add on x-axis
+    const polySvgEl = document.getElementById('poly-svg');
+    function getSvgPointX(evt) {
+      const rect = polySvgEl.getBoundingClientRect();
+      const svgX = ((evt.clientX - rect.left) / rect.width) * 640;
+      return polySvgEl._plane.fromX(svgX);
+    }
+
+    polySvgEl.addEventListener('pointerdown', e => {
+      const handle = e.target.closest('[data-root-handle]');
+      if (handle) {
+        const id = Number(handle.dataset.rootHandle);
+        polyState.draggingId = id;
+        polyState.selectedId = id;
+        polySvgEl.setPointerCapture(e.pointerId);
+        renderPoly();
+        return;
+      }
+      if (e.target.id === 'poly-xaxis-hit') {
+        const xVal = getSvgPointX(e);
+        addPolyRoot(xVal);
+      }
+    });
+
+    polySvgEl.addEventListener('pointermove', e => {
+      if (polyState.draggingId === null) return;
+      const rawX = getSvgPointX(e);
+      const snapped = Math.max(-5, Math.min(5, Math.round(rawX * 2) / 2));
+      const root = polyState.roots.find(r => r.id === polyState.draggingId);
+      if (root && root.x !== snapped) {
+        const collision = polyState.roots.some(r => r.id !== root.id && Math.abs(r.x - snapped) < 0.4);
+        if (!collision) {
+          root.x = snapped;
+          renderPoly();
+        }
+      }
+    });
+
+    polySvgEl.addEventListener('pointerup', () => { polyState.draggingId = null; });
+    polySvgEl.addEventListener('pointercancel', () => { polyState.draggingId = null; });
+
+    // =========================================================================
+    // TAB 2: RATIONAL — HOLE VS. VERTICAL ASYMPTOTE X-RAY
+    // =========================================================================
+    const RAT_PRESETS = {
+      'hole-va':     { a: 2, num: [2, -1], den: [2, -3], label: 'Removable Hole + VA' },
+      'ha-zero':     { a: 2, num: [-1],    den: [2, -3], label: 'Single/Double VA, HA y = 0' },
+      'ha-ratio':    { a: 3, num: [1],     den: [-2],    label: 'HA y = a/b' },
+      'oblique':     { a: 1, num: [1, -2], den: [2],     label: 'Oblique Asymptote' },
+      'linear-hole': { a: 1, num: [1, -2], den: [1],     label: 'Linear with Removable Hole' }
+    };
+
+    const ratState = {
+      a: 2,
+      num: [2, -1],
+      den: [2, -3],
+      cancelled: false,
+      selectedDiscont: null,
+      activePreset: 'hole-va'
+    };
+
+    function renderRational() {
+      const info = analyzeRational(ratState.a, ratState.num, ratState.den);
+
+      // Highlight active preset button
+      document.querySelectorAll('.rat-preset-btn').forEach(btn => {
+        if (btn.dataset.ratPreset === ratState.activePreset) {
+          btn.classList.add('bg-[#2d6a4f]', 'text-white', 'border-[#2d6a4f]');
+          btn.classList.remove('bg-slate-50', 'text-slate-700', 'border-slate-200');
+        } else {
+          btn.classList.remove('bg-[#2d6a4f]', 'text-white', 'border-[#2d6a4f]');
+          btn.classList.add('bg-slate-50', 'text-slate-700', 'border-slate-200');
+        }
+      });
+
+      // Cancel Toggle UI
+      const toggleBtn = document.getElementById('rat-cancel-toggle');
+      const knob = document.getElementById('rat-cancel-knob');
+      const statusText = document.getElementById('rat-cancel-status');
+      toggleBtn.setAttribute('aria-checked', String(ratState.cancelled));
+      if (ratState.cancelled) {
+        toggleBtn.classList.remove('bg-slate-300');
+        toggleBtn.classList.add('bg-amber-500');
+        knob.classList.remove('translate-x-1');
+        knob.classList.add('translate-x-6');
+        statusText.textContent = info.hasCommonFactors ? 'Common factors cancelled → Open hole!' : 'No common factors to cancel';
+      } else {
+        toggleBtn.classList.add('bg-slate-300');
+        toggleBtn.classList.remove('bg-amber-500');
+        knob.classList.add('translate-x-1');
+        knob.classList.remove('translate-x-6');
+        statusText.textContent = info.hasCommonFactors ? 'Common factor detected! Toggle to cancel' : 'No common factors currently';
+      }
+
+      // Equation Display (with animated strike-through on matching factors)
+      const numCancelLeft = new Map(info.cancelled);
+      const denCancelLeft = new Map(info.cancelled);
+
+      const renderFactorSpan = (r, cancelMap) => {
+        const key = Math.round(r * 100) / 100;
+        const cnt = cancelMap.get(key) || 0;
+        let cls = 'factor-token';
+        if (cnt > 0) {
+          cancelMap.set(key, cnt - 1);
+          cls += ratState.cancelled ? ' factor-cancelled' : ' factor-common-raw';
+        }
+        return `<span class="${cls}">${fmtFactor(r, 1)}</span>`;
+      };
+
+      const numHtml = (ratState.num.length === 0)
+        ? fmtNum(ratState.a)
+        : fmtCoeffPrefix(ratState.a, true) + ratState.num.map(r => renderFactorSpan(r, numCancelLeft)).join('');
+      const denHtml = (ratState.den.length === 0)
+        ? '1'
+        : ratState.den.map(r => renderFactorSpan(r, denCancelLeft)).join('');
+
+      let eqHtml = `<span>f(x) =</span><span class="math-frac"><span class="math-frac-num">${numHtml}</span><span class="math-frac-den">${denHtml}</span></span>`;
+
+      if (ratState.cancelled && info.hasCommonFactors) {
+        const sNum = info.simpNum.length === 0 ? fmtNum(ratState.a) : fmtCoeffPrefix(ratState.a, true) + info.simpNum.map(r => fmtFactor(r, 1)).join('');
+        const sDen = info.simpDen.length === 0 ? '' : info.simpDen.map(r => fmtFactor(r, 1)).join('');
+        const simpExpr = sDen
+          ? `<span class="math-frac"><span class="math-frac-num">${sNum}</span><span class="math-frac-den">${sDen}</span></span>`
+          : `<span>${sNum}</span>`;
+        const restr = Array.from(info.cancelled.keys()).map(r => `x ≠ ${fmtNum(r)}`).join(', ');
+        eqHtml += `<span class="text-amber-600 mx-1">=</span>${simpExpr}<span class="text-xs font-sans font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 ml-1">${restr}</span>`;
+      }
+      document.getElementById('rat-equation-display').innerHTML = eqHtml;
+
+      // Feature Pills
+      const pills = [];
+      info.holes.forEach(h => pills.push(`<span class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300">Hole (${fmtNum(h.x)}, ${fmtNum(h.y)})</span>`));
+      info.vas.forEach(v => pills.push(`<span class="text-xs font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 border border-rose-300">VA: x = ${fmtNum(v.x)}</span>`));
+      if (info.ha !== null) pills.push(`<span class="text-xs font-bold px-2.5 py-1 rounded-full bg-cyan-100 text-cyan-900 border border-cyan-300">HA: y = ${fmtNum(info.ha)}</span>`);
+      if (info.oa) pills.push(`<span class="text-xs font-bold px-2.5 py-1 rounded-full bg-cyan-100 text-cyan-900 border border-cyan-300">OA: y = ${info.oa.eqStr}</span>`);
+      document.getElementById('rat-features-pills').innerHTML = pills.join('') || `<span class="text-xs text-slate-500">Polynomial (no denominator)</span>`;
+
+      // Oblique Division Box
+      const oaBox = document.getElementById('rat-oblique-box');
+      if (info.oa) {
+        oaBox.classList.remove('hidden');
+        const remVal = info.oa.remainder[0] || 0;
+        const denStr = fmtPolyStandard(info.oa.dPoly);
+        const remSign = remVal >= 0 ? '+' : '−';
+        document.getElementById('rat-oblique-text').innerHTML =
+          `(${fmtPolyStandard(info.oa.nPoly)}) ÷ (${denStr}) = <strong class="text-cyan-900">${info.oa.eqStr}</strong> ${Math.abs(remVal) > 1e-6 ? `${remSign} (${fmtNum(Math.abs(remVal))})/(${denStr})` : ''} &nbsp;⇒&nbsp; As x → ±∞, remainder → 0, so <strong>y = ${info.oa.eqStr}</strong>`;
+      } else {
+        oaBox.classList.add('hidden');
+      }
+
+      // Custom Builder Controls
+      document.getElementById('rat-a-select').value = String(ratState.a);
+      document.getElementById('rat-add-num').disabled = ratState.num.length >= 3;
+      document.getElementById('rat-add-den').disabled = ratState.den.length >= 3;
+
+      const renderBuilderList = (arr, kind) => {
+        if (!arr.length) return `<span class="text-xs text-slate-400 italic">Constant (no linear x factors)</span>`;
+        return arr.map((r, idx) => `
+          <div class="inline-flex items-center bg-white border border-slate-300 rounded-lg overflow-hidden shadow-sm">
+            <button data-rat-step="${kind}:${idx}:-1" class="px-1.5 py-1 text-xs font-bold text-slate-600 hover:bg-slate-100">−</button>
+            <span class="px-2 py-1 text-xs font-math font-bold text-slate-800">${fmtFactor(r, 1)}</span>
+            <button data-rat-step="${kind}:${idx}:1" class="px-1.5 py-1 text-xs font-bold text-slate-600 hover:bg-slate-100">+</button>
+            <button data-rat-rm="${kind}:${idx}" class="px-1.5 py-1 text-xs font-bold text-rose-600 hover:bg-rose-50 border-l border-slate-200">×</button>
+          </div>
+        `).join('');
+      };
+      document.getElementById('rat-num-list').innerHTML = renderBuilderList(ratState.num, 'num');
+      document.getElementById('rat-den-list').innerHTML = renderBuilderList(ratState.den, 'den');
+
+      // SVG Graph
+      const plane = makePlane(640, 440, -7, 7, -10, 10, 36);
+      const vaXs = info.vas.map(v => v.x);
+      const curveD = buildCurvePath(plane, info.evalSimp, vaXs, 650);
+
+      let svg = drawGridSVG(plane, 1, 2);
+
+      // Horizontal Asymptote
+      if (info.ha !== null && info.ha >= plane.yMin && info.ha <= plane.yMax) {
+        const py = plane.toY(info.ha);
+        svg += `<line x1="${plane.toX(plane.xMin)}" y1="${py}" x2="${plane.toX(plane.xMax)}" y2="${py}" stroke="#0891b2" stroke-width="2" stroke-dasharray="7 5" />`;
+        const lblY = py > 58 ? py - 8 : py + 16;
+        svg += `<rect x="${plane.toX(plane.xMax) - 94}" y="${lblY - 12}" width="90" height="17" rx="5" fill="#ecfeff" stroke="#06b6d4" stroke-width="1" />`;
+        svg += `<text x="${plane.toX(plane.xMax) - 49}" y="${lblY}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0e7490" font-family="JetBrains Mono, monospace">HA: y = ${fmtNum(info.ha)}</text>`;
+      }
+
+      // Oblique Asymptote
+      if (info.oa) {
+        const oaPath = buildCurvePath(plane, x => info.oa.m * x + info.oa.b, [], 120);
+        svg += `<path d="${oaPath}" fill="none" stroke="#0891b2" stroke-width="2" stroke-dasharray="7 5" />`;
+        // Label near right side where y is inside bounds
+        let lx = 3.5;
+        let ly = info.oa.m * lx + info.oa.b;
+        if (ly > 8 || ly < -8) { lx = -2.5; ly = info.oa.m * lx + info.oa.b; }
+        if (ly >= -8.5 && ly <= 8.5) {
+          const px = plane.toX(lx);
+          const py = plane.toY(ly) - 14;
+          svg += `<rect x="${px - 56}" y="${py - 12}" width="112" height="17" rx="5" fill="#ecfeff" stroke="#06b6d4" stroke-width="1" />`;
+          svg += `<text x="${px}" y="${py}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0e7490" font-family="JetBrains Mono, monospace">OA: y=${info.oa.eqStr}</text>`;
+        }
+      }
+
+      // Vertical Asymptotes
+      info.vas.forEach(v => {
+        if (v.x < plane.xMin || v.x > plane.xMax) return;
+        const px = plane.toX(v.x);
+        svg += `<line x1="${px}" y1="${plane.toY(plane.yMax)}" x2="${px}" y2="${plane.toY(plane.yMin)}" stroke="#e11d48" stroke-width="2" stroke-dasharray="6 5" />`;
+        svg += `<rect x="${px - 36}" y="${plane.pad + 4}" width="72" height="17" rx="5" fill="#fff1f2" stroke="#f43f5e" stroke-width="1" />`;
+        svg += `<text x="${px}" y="${plane.pad + 16}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#be123c" font-family="JetBrains Mono, monospace">VA: x=${fmtNum(v.x)}</text>`;
+      });
+
+      // Main Rational Curve
+      svg += `<path d="${curveD}" fill="none" stroke="#4f46e5" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />`;
+
+      // X-intercepts
+      info.xInts.forEach(xi => {
+        if (xi.x >= plane.xMin && xi.x <= plane.xMax) {
+          svg += `<circle cx="${plane.toX(xi.x)}" cy="${plane.toY(0)}" r="4.5" fill="#059669" stroke="#ffffff" stroke-width="1.5" />`;
+        }
+      });
+
+      // Removable Holes
+      info.holes.forEach(h => {
+        if (h.x >= plane.xMin && h.x <= plane.xMax && h.y >= plane.yMin && h.y <= plane.yMax) {
+          const px = plane.toX(h.x);
+          const py = plane.toY(h.y);
+          if (ratState.cancelled) {
+            svg += `<circle cx="${px}" cy="${py}" r="12" fill="none" stroke="#f59e0b" stroke-width="2" class="hole-pulse" />`;
+          }
+          svg += `<circle cx="${px}" cy="${py}" r="6.5" fill="#ffffff" stroke="${ratState.cancelled ? '#d97706' : '#e11d48'}" stroke-width="2.8" />`;
+          const lblX = px + 10 > plane.width - 110 ? px - 108 : px + 10;
+          const lblY = py - 10 < plane.pad + 18 ? py + 22 : py - 10;
+          svg += `<rect x="${lblX}" y="${lblY - 12}" width="98" height="18" rx="5" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.2" />`;
+          svg += `<text x="${lblX + 49}" y="${lblY + 1}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b45309" font-family="JetBrains Mono, monospace">Hole(${fmtNum(h.x)},${fmtNum(h.y)})</text>`;
+        }
+      });
+
+      document.getElementById('rat-svg').innerHTML = svg;
+
+      // Approach Table Selector & Render
+      const disconts = [
+        ...info.holes.map(h => ({ x: h.x, type: 'hole', y: h.y })),
+        ...info.vas.map(v => ({ x: v.x, type: 'va', mult: v.mult }))
+      ].sort((u, v) => u.x - v.x);
+
+      const sel = document.getElementById('rat-approach-select');
+      if (disconts.length === 0) {
+        sel.innerHTML = `<option value="">No discontinuities</option>`;
+        document.getElementById('rat-approach-content').innerHTML = `<p class="text-xs text-slate-500 italic">Add a factor to the denominator D(x) to inspect a Hole or Vertical Asymptote.</p>`;
+        return;
+      }
+
+      if (ratState.selectedDiscont === null || !disconts.some(d => Math.abs(d.x - ratState.selectedDiscont) < 1e-6)) {
+        ratState.selectedDiscont = disconts[0].x;
+      }
+
+      sel.innerHTML = disconts.map(d =>
+        `<option value="${d.x}" ${Math.abs(d.x - ratState.selectedDiscont) < 1e-6 ? 'selected' : ''}>x = ${fmtNum(d.x)} (${d.type === 'hole' ? 'Hole' : 'VA'})</option>`
+      ).join('');
+
+      const activeD = disconts.find(d => Math.abs(d.x - ratState.selectedDiscont) < 1e-6) || disconts[0];
+      const deltas = [0.1, 0.01, 0.001];
+      const leftRows = deltas.map(dx => {
+        const xv = activeD.x - dx;
+        const yv = info.evalSimp(xv);
+        return `<tr><td class="py-1 px-2 font-math text-slate-700">${xv.toFixed(3)}</td><td class="py-1 px-2 font-math font-bold text-right ${yv >= 0 ? 'text-emerald-700' : 'text-rose-700'}">${Math.abs(yv) > 9999 ? yv.toExponential(1) : yv.toFixed(2)}</td></tr>`;
+      }).join('');
+      const rightRows = deltas.slice().reverse().map(dx => {
+        const xv = activeD.x + dx;
+        const yv = info.evalSimp(xv);
+        return `<tr><td class="py-1 px-2 font-math text-slate-700">${xv.toFixed(3)}</td><td class="py-1 px-2 font-math font-bold text-right ${yv >= 0 ? 'text-emerald-700' : 'text-rose-700'}">${Math.abs(yv) > 9999 ? yv.toExponential(1) : yv.toFixed(2)}</td></tr>`;
+      }).join('');
+
+      const leftLim = info.evalSimp(activeD.x - 0.0005);
+      const rightLim = info.evalSimp(activeD.x + 0.0005);
+      const verdictHtml = activeD.type === 'hole'
+        ? `<div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-xs text-amber-900">
+             <strong>Removable Hole Verdict:</strong> From both left and right, <span class="font-math font-bold">f(x) → ${fmtNum(activeD.y, 2)}</span>, yet <span class="font-math font-bold">f(${fmtNum(activeD.x)}) = 0/0</span> is undefined. No vertical blow-up occurs!
+           </div>`
+        : `<div class="bg-rose-50 border border-rose-200 rounded-xl p-2.5 text-xs text-rose-900">
+             <strong>Vertical Asymptote Verdict:</strong> As <span class="font-math">x → ${fmtNum(activeD.x)}⁻</span>, <span class="font-math font-bold">f(x) → ${leftLim > 0 ? '+∞' : '−∞'}</span>; as <span class="font-math">x → ${fmtNum(activeD.x)}⁺</span>, <span class="font-math font-bold">f(x) → ${rightLim > 0 ? '+∞' : '−∞'}</span>. The denominator hits 0 while the numerator stays non-zero.
+           </div>`;
+
+      document.getElementById('rat-approach-content').innerHTML = `
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="border border-slate-200 rounded-xl overflow-hidden">
+            <div class="bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-600">Left: x → ${fmtNum(activeD.x)}⁻</div>
+            <table class="w-full text-xs"><thead><tr class="border-b border-slate-200 text-slate-400"><th class="py-1 px-2 text-left">x</th><th class="py-1 px-2 text-right">f(x)</th></tr></thead><tbody>${leftRows}</tbody></table>
+          </div>
+          <div class="border border-slate-200 rounded-xl overflow-hidden">
+            <div class="bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-600">Right: x → ${fmtNum(activeD.x)}⁺</div>
+            <table class="w-full text-xs"><thead><tr class="border-b border-slate-200 text-slate-400"><th class="py-1 px-2 text-left">x</th><th class="py-1 px-2 text-right">f(x)</th></tr></thead><tbody>${rightRows}</tbody></table>
+          </div>
+        </div>
+        ${verdictHtml}
+      `;
+    }
+
+    // Tab 2 Event Listeners
+    document.querySelectorAll('.rat-preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const p = RAT_PRESETS[btn.dataset.ratPreset];
+        ratState.a = p.a;
+        ratState.num = [...p.num];
+        ratState.den = [...p.den];
+        ratState.activePreset = btn.dataset.ratPreset;
+        ratState.cancelled = false;
+        ratState.selectedDiscont = null;
+        renderRational();
+      });
+    });
+
+    document.getElementById('rat-cancel-toggle').addEventListener('click', () => {
+      ratState.cancelled = !ratState.cancelled;
+      renderRational();
+    });
+
+    document.getElementById('rat-a-select').addEventListener('change', e => {
+      ratState.a = Number(e.target.value);
+      ratState.activePreset = null;
+      renderRational();
+    });
+
+    document.getElementById('rat-add-num').addEventListener('click', () => {
+      if (ratState.num.length < 3) { ratState.num.push(1); ratState.activePreset = null; renderRational(); }
+    });
+    document.getElementById('rat-add-den').addEventListener('click', () => {
+      if (ratState.den.length < 3) { ratState.den.push(-1); ratState.activePreset = null; renderRational(); }
+    });
+
+    ['rat-num-list', 'rat-den-list'].forEach(id => {
+      document.getElementById(id).addEventListener('click', e => {
+        const stepBtn = e.target.closest('[data-rat-step]');
+        if (stepBtn) {
+          const [kind, idxStr, deltaStr] = stepBtn.dataset.ratStep.split(':');
+          const arr = kind === 'num' ? ratState.num : ratState.den;
+          const idx = Number(idxStr);
+          arr[idx] = Math.max(-5, Math.min(5, arr[idx] + Number(deltaStr)));
+          ratState.activePreset = null;
+          renderRational();
+          return;
+        }
+        const rmBtn = e.target.closest('[data-rat-rm]');
+        if (rmBtn) {
+          const [kind, idxStr] = rmBtn.dataset.ratRm.split(':');
+          const arr = kind === 'num' ? ratState.num : ratState.den;
+          arr.splice(Number(idxStr), 1);
+          ratState.activePreset = null;
+          renderRational();
+        }
+      });
+    });
+
+    document.getElementById('rat-approach-select').addEventListener('change', e => {
+      ratState.selectedDiscont = Number(e.target.value);
+      renderRational();
+    });
+
+    // =========================================================================
+    // TAB 3: SIGNCHART — LINKED SIGN CHART ↔ INEQUALITY VISUALIZER
+    // =========================================================================
+    const SIGN_PRESETS = [
+      {
+        id: 'poly-cubic',
+        label: 'Cubic: (x + 3)(x − 1)(x − 4)',
+        a: 0.25,
+        num: [{ r: -3, m: 1 }, { r: 1, m: 1 }, { r: 4, m: 1 }],
+        den: [],
+        yRange: [-10, 10]
+      },
+      {
+        id: 'poly-bounce',
+        label: 'Negative Bounce: −(x + 2)²(x − 3)',
+        a: -0.25,
+        num: [{ r: -2, m: 2 }, { r: 3, m: 1 }],
+        den: [],
+        yRange: [-10, 10]
+      },
+      {
+        id: 'rat-basic',
+        label: 'Rational: (x − 2) / (x + 1)',
+        a: 1,
+        num: [{ r: 2, m: 1 }],
+        den: [{ r: -1, m: 1 }],
+        yRange: [-8, 8]
+      },
+      {
+        id: 'rat-triple',
+        label: 'Rational: (x + 3)(x − 1) / (x − 4)',
+        a: 1,
+        num: [{ r: -3, m: 1 }, { r: 1, m: 1 }],
+        den: [{ r: 4, m: 1 }],
+        yRange: [-12, 12]
+      },
+      {
+        id: 'rat-double-va',
+        label: 'Even VA: (x + 2) / (x − 1)²',
+        a: 1,
+        num: [{ r: -2, m: 1 }],
+        den: [{ r: 1, m: 2 }],
+        yRange: [-8, 8]
+      },
+      {
+        id: 'rat-neg',
+        label: 'Negative Rational: −(x − 3) / ((x + 2)(x − 1))',
+        a: -2,
+        num: [{ r: 3, m: 1 }],
+        den: [{ r: -2, m: 1 }, { r: 1, m: 1 }],
+        yRange: [-8, 8]
+      }
+    ];
+
+    const signState = {
+      presetId: 'rat-basic',
+      op: '>=',
+      hoveredIdx: null,
+      pinnedIdx: null
+    };
+
+    function getSignPreset() {
+      return SIGN_PRESETS.find(p => p.id === signState.presetId) || SIGN_PRESETS[0];
+    }
+
+    function evalSignPreset(preset, x) {
+      let n = preset.a;
+      for (const f of preset.num) n *= Math.pow(x - f.r, f.m);
+      let d = 1;
+      for (const f of preset.den) d *= Math.pow(x - f.r, f.m);
+      if (Math.abs(d) < 1e-11) return NaN;
+      return n / d;
+    }
+
+    function computeSignData(preset, op) {
+      // Critical points
+      const cpMap = new Map();
+      preset.num.forEach(f => cpMap.set(f.r, 'zero'));
+      preset.den.forEach(f => cpMap.set(f.r, 'va')); // VA overrides zero
+      const cps = Array.from(cpMap.entries())
+        .map(([x, type]) => ({ x, type }))
+        .sort((u, v) => u.x - v.x);
+
+      // Build intervals
+      const intervals = [];
+      for (let i = 0; i <= cps.length; i++) {
+        const left = i === 0 ? -Infinity : cps[i - 1].x;
+        const right = i === cps.length ? Infinity : cps[i].x;
+        const testX = left === -Infinity ? right - 1.5
+                    : right === Infinity ? left + 1.5
+                    : (left + right) / 2;
+        const val = evalSignPreset(preset, testX);
+        const sign = val > 0 ? '+' : '−';
+        const satisfies = (op === '>' || op === '>=') ? val > 0 : val < 0;
+        const label = `(${left === -Infinity ? '−∞' : fmtNum(left)}, ${right === Infinity ? '∞' : fmtNum(right)})`;
+        intervals.push({ idx: i, left, right, testX, val, sign, satisfies, label });
+      }
+
+      // Factor rows
+      const rows = [];
+      if (preset.a < 0) {
+        rows.push({
+          label: 'Leading (−)',
+          signs: intervals.map(() => '−')
+        });
+      }
+      preset.num.forEach(f => {
+        rows.push({
+          label: fmtFactor(f.r, f.m),
+          signs: intervals.map(iv => Math.pow(iv.testX - f.r, f.m) > 0 ? '+' : '−')
+        });
+      });
+      preset.den.forEach(f => {
+        rows.push({
+          label: fmtFactor(f.r, f.m) + ' [den]',
+          signs: intervals.map(iv => Math.pow(iv.testX - f.r, f.m) > 0 ? '+' : '−')
+        });
+      });
+
+      // Endpoint inclusion
+      const inclusive = (op === '>=' || op === '<=');
+      const cpIncluded = cps.map(c => inclusive && c.type === 'zero');
+
+      // Interval notation string (merging adjacent included zeros if both sides satisfy)
+      const pieces = [];
+      let i = 0;
+      while (i < intervals.length) {
+        if (!intervals[i].satisfies) {
+          // Check isolated point zero (e.g., bounce root when <= 0 or >= 0)
+          if (i < cps.length && cpIncluded[i]) {
+            const leftSat = intervals[i].satisfies;
+            const rightSat = intervals[i + 1].satisfies;
+            if (!leftSat && !rightSat) {
+              pieces.push(`{${fmtNum(cps[i].x)}}`);
+            }
+          }
+          i++;
+          continue;
+        }
+        const startIdx = i;
+        while (i + 1 < intervals.length && intervals[i + 1].satisfies && cpIncluded[i]) {
+          i++;
+        }
+        const endIdx = i;
+        const leftVal = intervals[startIdx].left;
+        const rightVal = intervals[endIdx].right;
+        const leftBr = (startIdx > 0 && cpIncluded[startIdx - 1]) ? '[' : '(';
+        const rightBr = (endIdx < cps.length && cpIncluded[endIdx]) ? ']' : ')';
+        const lStr = leftVal === -Infinity ? '−∞' : fmtNum(leftVal);
+        const rStr = rightVal === Infinity ? '∞' : fmtNum(rightVal);
+        pieces.push(`${leftBr}${lStr}, ${rStr}${rightBr}`);
+        i++;
+      }
+
+      const notation = pieces.length ? pieces.join(' ∪ ') : '∅ (No real solution)';
+      return { cps, cpIncluded, intervals, rows, notation };
+    }
+
+    function renderSignChart() {
+      const preset = getSignPreset();
+      const data = computeSignData(preset, signState.op);
+      const activeIdx = signState.hoveredIdx !== null ? signState.hoveredIdx : signState.pinnedIdx;
+
+      // Update operator buttons
+      document.querySelectorAll('.sign-op-btn').forEach(btn => {
+        if (btn.dataset.op === signState.op) {
+          btn.classList.add('bg-emerald-600', 'text-white', 'shadow-sm');
+          btn.classList.remove('text-slate-700', 'hover:bg-slate-200');
+        } else {
+          btn.classList.remove('bg-emerald-600', 'text-white', 'shadow-sm');
+          btn.classList.add('text-slate-700', 'hover:bg-slate-200');
+        }
+      });
+
+      document.getElementById('sign-solution-notation').textContent = data.notation;
+
+      // Active test point pill
+      const testEl = document.getElementById('sign-active-test');
+      if (activeIdx !== null && data.intervals[activeIdx]) {
+        const iv = data.intervals[activeIdx];
+        testEl.textContent = `Test x = ${fmtNum(iv.testX, 1)} → f(x) ${iv.sign === '+' ? '> 0 (+)' : '< 0 (−)'}`;
+        testEl.classList.remove('hidden');
+      } else {
+        testEl.classList.add('hidden');
+      }
+
+      // 1. Render Sign Chart Table
+      let thHtml = `<th class="py-2 px-2.5 text-left text-xs font-bold text-slate-600 bg-slate-50 border-b border-r border-slate-200">Factor</th>`;
+      data.intervals.forEach((iv, idx) => {
+        const isAct = activeIdx === idx;
+        thHtml += `<th data-sign-col="${idx}" class="py-2 px-2 text-center text-[11px] font-math font-bold border-b border-slate-200 cursor-pointer transition-colors ${isAct ? 'sign-col-active text-indigo-900' : 'bg-slate-50 text-slate-700 hover:bg-indigo-50/50'}">${iv.label}</th>`;
+        if (idx < data.cps.length) {
+          const cp = data.cps[idx];
+          thHtml += `<th class="py-2 px-1 text-center text-[10px] font-math font-bold bg-slate-100 border-b border-x border-slate-200 ${cp.type === 'va' ? 'text-rose-700' : 'text-slate-600'}">${fmtNum(cp.x)}</th>`;
+        }
+      });
+
+      let bodyHtml = data.rows.map(row => {
+        let tds = `<td class="py-2 px-2.5 text-xs font-math font-semibold text-slate-800 border-b border-r border-slate-200 whitespace-nowrap">${row.label}</td>`;
+        row.signs.forEach((s, idx) => {
+          const isAct = activeIdx === idx;
+          tds += `<td data-sign-col="${idx}" class="py-2 px-2 text-center font-math font-bold text-sm border-b border-slate-200 cursor-pointer ${isAct ? 'sign-col-active' : ''} ${s === '+' ? 'text-emerald-600' : 'text-rose-600'}">${s}</td>`;
+          if (idx < data.cps.length) {
+            tds += `<td class="py-2 px-1 text-center text-[10px] text-slate-400 bg-slate-50/70 border-b border-x border-slate-200">·</td>`;
+          }
+        });
+        return `<tr>${tds}</tr>`;
+      }).join('');
+
+      // Final Sign Row
+      let finalTds = `<td class="py-2.5 px-2.5 text-xs font-extrabold text-slate-900 bg-slate-100 border-r border-slate-200 whitespace-nowrap">Final f(x)</td>`;
+      data.intervals.forEach((iv, idx) => {
+        const isAct = activeIdx === idx;
+        const badgeCls = iv.sign === '+' ? 'bg-emerald-100 text-emerald-800 border-emerald-300' : 'bg-rose-100 text-rose-800 border-rose-300';
+        finalTds += `<td data-sign-col="${idx}" class="py-2.5 px-2 text-center cursor-pointer ${isAct ? 'sign-col-active' : (iv.satisfies ? 'bg-emerald-50/50' : 'bg-white')}">
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-math font-extrabold border ${badgeCls}">
+            ${iv.sign}${iv.satisfies ? ' ✓' : ''}
+          </span>
+        </td>`;
+        if (idx < data.cps.length) {
+          const cp = data.cps[idx];
+          const inc = data.cpIncluded[idx];
+          finalTds += `<td class="py-2.5 px-1 text-center text-[10px] font-bold border-x border-slate-200 ${cp.type === 'va' ? 'bg-rose-50 text-rose-700' : (inc ? 'bg-emerald-50 text-emerald-800' : 'bg-slate-100 text-slate-600')}">${cp.type === 'va' ? 'VA' : (inc ? '0 ✓' : '0')}</td>`;
+        }
+      });
+      bodyHtml += `<tr>${finalTds}</tr>`;
+
+      document.getElementById('sign-table-container').innerHTML = `
+        <table class="w-full border-collapse border border-slate-200 rounded-xl overflow-hidden">
+          <thead><tr>${thHtml}</tr></thead>
+          <tbody>${bodyHtml}</tbody>
+        </table>
+      `;
+
+      // 2. Render Synchronized SVG Graph
+      const [yMin, yMax] = preset.yRange;
+      const plane = makePlane(600, 340, -6, 6, yMin, yMax, 34);
+      let svg = '';
+
+      // Shaded interval bands
+      data.intervals.forEach((iv, idx) => {
+        const x1 = Math.max(plane.xMin, iv.left);
+        const x2 = Math.min(plane.xMax, iv.right);
+        if (x2 <= x1) return;
+        const px1 = plane.toX(x1);
+        const px2 = plane.toX(x2);
+        const isAct = activeIdx === idx;
+        let fill = 'transparent';
+        let opacity = 0;
+        if (isAct) {
+          fill = iv.sign === '+' ? '#10b981' : '#f43f5e';
+          opacity = 0.22;
+        } else if (iv.satisfies) {
+          fill = '#10b981';
+          opacity = 0.08;
+        }
+        svg += `<rect data-sign-band="${idx}" x="${px1}" y="${plane.toY(yMax)}" width="${px2 - px1}" height="${plane.toY(yMin) - plane.toY(yMax)}" fill="${fill}" fill-opacity="${opacity}" style="cursor:pointer" />`;
+      });
+
+      svg += drawGridSVG(plane, 1, Math.max(2, Math.round((yMax - yMin) / 6)));
+
+      // VAs
+      const vaXs = preset.den.map(f => f.r);
+      vaXs.forEach(vx => {
+        const px = plane.toX(vx);
+        svg += `<line x1="${px}" y1="${plane.toY(yMax)}" x2="${px}" y2="${plane.toY(yMin)}" stroke="#e11d48" stroke-width="2" stroke-dasharray="6 4" />`;
+      });
+
+      // Curve
+      const curveD = buildCurvePath(plane, x => evalSignPreset(preset, x), vaXs, 540);
+      svg += `<path d="${curveD}" fill="none" stroke="#4f46e5" stroke-width="2.8" stroke-linecap="round" />`;
+
+      // Critical points on x-axis
+      data.cps.forEach((cp, idx) => {
+        const px = plane.toX(cp.x);
+        const py = plane.toY(0);
+        if (cp.type === 'zero') {
+          const inc = data.cpIncluded[idx];
+          svg += `<circle cx="${px}" cy="${py}" r="5.5" fill="${inc ? '#059669' : '#ffffff'}" stroke="#059669" stroke-width="2.5" />`;
+        } else {
+          svg += `<circle cx="${px}" cy="${py}" r="5.5" fill="#ffffff" stroke="#e11d48" stroke-width="2.5" />`;
+        }
+      });
+
+      document.getElementById('sign-svg').innerHTML = svg;
+
+      // 3. Render 1D Number Line SVG
+      const nlPlane = makePlane(600, 68, -6, 6, -1, 1, 34);
+      const midY = 30;
+      let nl = `<line x1="${nlPlane.toX(-6)}" y1="${midY}" x2="${nlPlane.toX(6)}" y2="${midY}" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" />`;
+      // Solution segments on number line
+      data.intervals.forEach((iv, idx) => {
+        const x1 = Math.max(-6, iv.left);
+        const x2 = Math.min(6, iv.right);
+        const px1 = nlPlane.toX(x1);
+        const px2 = nlPlane.toX(x2);
+        const isAct = activeIdx === idx;
+        if (iv.satisfies) {
+          nl += `<line x1="${px1}" y1="${midY}" x2="${px2}" y2="${midY}" stroke="${isAct ? '#4f46e5' : '#059669'}" stroke-width="${isAct ? 8 : 6}" stroke-linecap="round" />`;
+        } else if (isAct) {
+          nl += `<line x1="${px1}" y1="${midY}" x2="${px2}" y2="${midY}" stroke="#f43f5e" stroke-width="6" stroke-opacity="0.45" stroke-linecap="round" />`;
+        }
+      });
+      // Critical point dots & labels
+      data.cps.forEach((cp, idx) => {
+        const px = nlPlane.toX(cp.x);
+        const inc = data.cpIncluded[idx];
+        const col = cp.type === 'va' ? '#e11d48' : '#059669';
+        nl += `<circle cx="${px}" cy="${midY}" r="6" fill="${inc ? col : '#ffffff'}" stroke="${col}" stroke-width="2.5" />`;
+        nl += `<text x="${px}" y="${midY + 24}" text-anchor="middle" font-size="11" font-weight="700" fill="${col}" font-family="JetBrains Mono, monospace">${fmtNum(cp.x)}</text>`;
+      });
+      document.getElementById('sign-numline-svg').innerHTML = nl;
+    }
+
+    // Populate Sign Preset dropdown
+    const signSel = document.getElementById('sign-preset-select');
+    signSel.innerHTML = SIGN_PRESETS.map(p => `<option value="${p.id}" ${p.id === signState.presetId ? 'selected' : ''}>${p.label}</option>`).join('');
+    signSel.addEventListener('change', e => {
+      signState.presetId = e.target.value;
+      signState.hoveredIdx = null;
+      signState.pinnedIdx = null;
+      renderSignChart();
+    });
+
+    document.querySelectorAll('.sign-op-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        signState.op = btn.dataset.op;
+        renderSignChart();
+      });
+    });
+
+    // Interactive hover & click linking on Sign Chart Table
+    const signTableBox = document.getElementById('sign-table-container');
+    signTableBox.addEventListener('mouseover', e => {
+      const cell = e.target.closest('[data-sign-col]');
+      if (cell) {
+        const idx = Number(cell.dataset.signCol);
+        if (signState.hoveredIdx !== idx) { signState.hoveredIdx = idx; renderSignChart(); }
+      }
+    });
+    signTableBox.addEventListener('mouseleave', () => {
+      if (signState.hoveredIdx !== null) { signState.hoveredIdx = null; renderSignChart(); }
+    });
+    signTableBox.addEventListener('click', e => {
+      const cell = e.target.closest('[data-sign-col]');
+      if (cell) {
+        const idx = Number(cell.dataset.signCol);
+        signState.pinnedIdx = (signState.pinnedIdx === idx) ? null : idx;
+        renderSignChart();
+      }
+    });
+
+    // Interactive hover & click linking on Sign SVG Graph
+    const signSvgEl = document.getElementById('sign-svg');
+    signSvgEl.addEventListener('mouseover', e => {
+      const band = e.target.closest('[data-sign-band]');
+      if (band) {
+        const idx = Number(band.dataset.signBand);
+        if (signState.hoveredIdx !== idx) { signState.hoveredIdx = idx; renderSignChart(); }
+      }
+    });
+    signSvgEl.addEventListener('mouseleave', () => {
+      if (signState.hoveredIdx !== null) { signState.hoveredIdx = null; renderSignChart(); }
+    });
+    signSvgEl.addEventListener('click', e => {
+      const band = e.target.closest('[data-sign-band]');
+      if (band) {
+        const idx = Number(band.dataset.signBand);
+        signState.pinnedIdx = (signState.pinnedIdx === idx) ? null : idx;
+        renderSignChart();
+      }
+    });
+
+    // =========================================================================
+    // TAB 4: CHALLENGE — 8 PROGRESSIVE REVERSE-ENGINEERING PUZZLES
+    // =========================================================================
+    const CANDIDATE_ROOTS = [-3, -2, -1, 1, 2, 3];
+    const CANDIDATE_A = [-3, -2, -1, 1, 2, 3];
+
+    const PUZZLES = [
+      {
+        id: 1,
+        type: 'poly',
+        title: 'Puzzle 1: Cubic Crossings',
+        clues: ['Degree 3', 'Crosses at x = −2, 1, 3', 'y-intercept = 6'],
+        target: { a: 1, num: [-2, 1, 3], den: [] },
+        yRange: [-12, 12],
+        hint: 'Three linear crossings give (x + 2)(x − 1)(x − 3). Plug in x = 0: a(2)(−1)(−3) = 6a = 6, so a = 1.'
+      },
+      {
+        id: 2,
+        type: 'poly',
+        title: 'Puzzle 2: Quartic Bounce',
+        clues: ['Degree 4', 'Bounces at x = −1', 'Crosses at x = 2 and x = 3', 'y-intercept = −6'],
+        target: { a: -1, num: [-1, -1, 2, 3], den: [] },
+        yRange: [-15, 15],
+        hint: 'A bounce at x = −1 means (x + 1)². Check f(0) = a(1)²(−2)(−3) = 6a. To get −6, set a = −1.'
+      },
+      {
+        id: 3,
+        type: 'poly',
+        title: 'Puzzle 3: Cubic S-Bend Inflection',
+        clues: ['Degree 4', 'Inflects (Order 3) at x = 1', 'Crosses at x = −2', 'y-intercept = −2'],
+        target: { a: 1, num: [1, 1, 1, -2], den: [] },
+        yRange: [-12, 12],
+        hint: 'Order 3 inflection at x = 1 gives (x − 1)³. Multiply by (x + 2) and test f(0) = a(−1)³(2) = −2a = −2.'
+      },
+      {
+        id: 4,
+        type: 'rational',
+        title: 'Puzzle 4: Vertical & Horizontal Asymptotes',
+        clues: ['VA at x = 2', 'HA at y = 3', 'x-intercept at x = −1', 'No holes'],
+        target: { a: 3, num: [-1], den: [2] },
+        yRange: [-10, 12],
+        hint: 'Put (x − 2) in the denominator for VA x = 2, (x + 1) in the numerator for x-int −1, and match equal degrees with a = 3 for HA y = 3.'
+      },
+      {
+        id: 5,
+        type: 'rational',
+        title: 'Puzzle 5: Zero Horizontal Asymptote',
+        clues: ['VAs at x = −2 and x = 3', 'HA at y = 0', 'x-intercept at x = 1', 'y-intercept = 1/3'],
+        target: { a: 2, num: [1], den: [-2, 3] },
+        yRange: [-8, 8],
+        hint: 'deg(N) < deg(D) gives HA y = 0. With (x − 1)/[(x + 2)(x − 3)], f(0) = a(−1)/(2·−3) = a/6. Set a = 2 to get 1/3.'
+      },
+      {
+        id: 6,
+        type: 'rational',
+        title: 'Puzzle 6: Removable Hole + VA + HA',
+        clues: ['Hole at x = 2', 'VA at x = −1', 'HA at y = 3', 'x-intercept at x = −3'],
+        target: { a: 3, num: [2, -3], den: [2, -1] },
+        yRange: [-10, 12],
+        hint: 'A hole at x = 2 requires (x − 2) in BOTH numerator and denominator! Add (x + 3) on top, (x + 1) on bottom, and a = 3 for HA y = 3.'
+      },
+      {
+        id: 7,
+        type: 'rational',
+        title: 'Puzzle 7: Even-Order VA (Same-Sign Branches)',
+        clues: ['VA at x = 1 (both sides → −∞)', 'HA at y = 0', 'No x-intercepts', 'y-intercept = −2'],
+        target: { a: -2, num: [], den: [1, 1] },
+        yRange: [-10, 6],
+        hint: 'Same-sign branches around a VA mean an even power in the denominator: (x − 1)². Keep numerator constant with a = −2.'
+      },
+      {
+        id: 8,
+        type: 'rational',
+        title: 'Puzzle 8: Oblique Asymptote Master',
+        clues: ['VA at x = 1', 'Oblique Asymptote y = x + 2', 'x-intercepts at x = −3 and x = 2', 'No holes'],
+        target: { a: 1, num: [-3, 2], den: [1] },
+        yRange: [-12, 14],
+        hint: 'For OA y = x + 2, deg(N) = deg(D) + 1 with a = 1. Check (x + 3)(x − 2) ÷ (x − 1) = (x² + x − 6) ÷ (x − 1) = x + 2 with remainder −4.'
+      }
+    ];
+
+    const chalState = {
+      currentIdx: 0,
+      solved: new Set(),
+      a: 1,
+      numCounts: {},
+      denCounts: {},
+      feedback: null,
+      showHint: false
+    };
+
+    function resetChalWorkspace() {
+      chalState.a = 1;
+      chalState.numCounts = {};
+      chalState.denCounts = {};
+      chalState.feedback = null;
+      chalState.showHint = false;
+    }
+
+    function countsToRoots(counts) {
+      const arr = [];
+      for (const r of CANDIDATE_ROOTS) {
+        const c = counts[r] || 0;
+        for (let i = 0; i < c; i++) arr.push(r);
+      }
+      return arr;
+    }
+
+    function diagnoseChallenge(puzzle, studentInfo, targetInfo) {
+      const issues = [];
+      const good = [];
+
+      // 1. Check Holes
+      const tHoles = targetInfo.holes.map(h => h.x);
+      const sHoles = studentInfo.holes.map(h => h.x);
+      const holesMatch = tHoles.length === sHoles.length && tHoles.every((x, i) => Math.abs(x - sHoles[i]) < 1e-6);
+      if (tHoles.length > 0) {
+        if (holesMatch) {
+          good.push(`Removable hole at x = ${tHoles.map(fmtNum).join(', ')} is spot on`);
+        } else {
+          const missedAsVA = tHoles.find(hx => studentInfo.vas.some(v => Math.abs(v.x - hx) < 1e-6));
+          if (missedAsVA !== undefined) {
+            issues.push(`x = ${fmtNum(missedAsVA)} is currently a VA instead of a Hole — add ${fmtFactor(missedAsVA)} to the numerator too so it cancels!`);
+          } else {
+            issues.push(`Missing removable hole at x = ${tHoles.map(fmtNum).join(', ')} (needs a matching factor in both N(x) and D(x)).`);
+          }
+        }
+      } else if (sHoles.length > 0) {
+        issues.push(`You created an extra hole at x = ${sHoles.map(fmtNum).join(', ')} that shouldn't be there.`);
+      }
+
+      // 2. Check VAs
+      const tVAs = targetInfo.vas;
+      const sVAs = studentInfo.vas;
+      const vasMatch = tVAs.length === sVAs.length && tVAs.every((v, i) => Math.abs(v.x - sVAs[i].x) < 1e-6 && v.mult === sVAs[i].mult);
+      if (tVAs.length > 0) {
+        if (vasMatch) {
+          good.push(`Vertical asymptote${tVAs.length > 1 ? 's' : ''} matched`);
+        } else {
+          const sameLocations = tVAs.length === sVAs.length && tVAs.every((v, i) => Math.abs(v.x - sVAs[i].x) < 1e-6);
+          if (sameLocations) {
+            issues.push(`Your VA location is right, but check its multiplicity (even order gives same-sign branches!).`);
+          } else {
+            issues.push(`Check your Vertical Asymptote(s): target has VA at x = ${tVAs.map(v => fmtNum(v.x)).join(', ')}.`);
+          }
+        }
+      } else if (sVAs.length > 0) {
+        issues.push(`Remove extra denominator factor(s) creating VA at x = ${sVAs.map(v => fmtNum(v.x)).join(', ')}.`);
+      }
+
+      // 3. Check Roots / x-intercepts & multiplicities
+      const tX = targetInfo.xInts;
+      const sX = studentInfo.xInts;
+      const xMatch = tX.length === sX.length && tX.every((xi, i) => Math.abs(xi.x - sX[i].x) < 1e-6 && xi.mult === sX[i].mult);
+      if (xMatch) {
+        if (tX.length > 0) good.push(puzzle.type === 'poly' ? 'All roots and multiplicities match' : 'x-intercepts match');
+      } else {
+        // Check if locations match but multiplicities differ
+        const sameLoc = tX.length === sX.length && tX.every((xi, i) => Math.abs(xi.x - sX[i].x) < 1e-6);
+        if (sameLoc) {
+          const diff = tX.find((xi, i) => xi.mult !== sX[i].mult);
+          issues.push(`At x = ${fmtNum(diff.x)}, your multiplicity is Order ${sX.find(s => s.x === diff.x).mult}, but the target needs Order ${diff.mult} (${MULT_META[diff.mult].name}).`);
+        } else if (tX.length === 0) {
+          issues.push(`Target has no x-intercepts — clear numerator x-factors.`);
+        } else {
+          issues.push(`Check your x-intercepts/roots: target has ${tX.map(xi => `x = ${fmtNum(xi.x)} (Ord ${xi.mult})`).join(', ')}.`);
+        }
+      }
+
+      // 4. Check HA / OA
+      if (targetInfo.ha !== null) {
+        if (studentInfo.ha !== null && Math.abs(studentInfo.ha - targetInfo.ha) < 1e-6) {
+          good.push(`Horizontal asymptote y = ${fmtNum(targetInfo.ha)} is right`);
+        } else if (studentInfo.ha !== null) {
+          issues.push(`Your HA is y = ${fmtNum(studentInfo.ha)}, not y = ${fmtNum(targetInfo.ha)} — check the leading coefficient 'a' ratio!`);
+        } else {
+          issues.push(`Check the degree relationship between N(x) and D(x) to get HA y = ${fmtNum(targetInfo.ha)}.`);
+        }
+      }
+      if (targetInfo.oa) {
+        if (studentInfo.oa && Math.abs(studentInfo.oa.m - targetInfo.oa.m) < 1e-6 && Math.abs(studentInfo.oa.b - targetInfo.oa.b) < 1e-6) {
+          good.push(`Oblique asymptote y = ${targetInfo.oa.eqStr} is right`);
+        } else {
+          issues.push(`Check the Oblique Asymptote: need deg(N) = deg(D) + 1 so polynomial division yields y = ${targetInfo.oa.eqStr}.`);
+        }
+      }
+
+      // 5. Check exact leading coefficient / y-intercept
+      const aMatch = Math.abs(studentInfo.a - targetInfo.a) < 1e-6;
+      if (issues.length === 0 && !aMatch) {
+        issues.push(`Your shape, roots, and asymptotes are right, but check the leading coefficient 'a' (current y-intercept is ${studentInfo.yInt !== null ? fmtNum(studentInfo.yInt, 2) : 'undef'}, target is ${targetInfo.yInt !== null ? fmtNum(targetInfo.yInt, 2) : 'undef'}).`);
+      }
+
+      const solved = holesMatch && vasMatch && xMatch && aMatch;
+      return { solved, good, issues };
+    }
+
+    function renderChallenge() {
+      const puzzle = PUZZLES[chalState.currentIdx];
+      const studentNum = countsToRoots(chalState.numCounts);
+      const studentDen = puzzle.type === 'rational' ? countsToRoots(chalState.denCounts) : [];
+
+      const targetInfo = analyzeRational(puzzle.target.a, puzzle.target.num, puzzle.target.den);
+      const studentInfo = analyzeRational(chalState.a, studentNum, studentDen);
+
+      // Update header badge
+      document.getElementById('nav-challenge-badge').textContent = `${chalState.solved.size}/${PUZZLES.length}`;
+
+      // Puzzle Selector Pills
+      document.getElementById('chal-puzzle-pills').innerHTML = PUZZLES.map((p, idx) => {
+        const isCurr = idx === chalState.currentIdx;
+        const isDone = chalState.solved.has(p.id);
+        let cls = 'w-8 h-8 rounded-lg text-xs font-bold border transition-colors flex items-center justify-center ';
+        if (isCurr) cls += 'bg-[#2d6a4f] text-white border-[#2d6a4f] shadow-sm';
+        else if (isDone) cls += 'bg-emerald-100 text-emerald-800 border-emerald-300 hover:bg-emerald-200';
+        else cls += 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100';
+        return `<button data-chal-pick="${idx}" class="${cls}" title="${p.title}">${isDone && !isCurr ? '✓' : p.id}</button>`;
+      }).join('');
+
+      // Title & Badge
+      const tBadge = document.getElementById('chal-type-badge');
+      if (puzzle.type === 'poly') {
+        tBadge.textContent = 'Polynomial Challenge';
+        tBadge.className = 'text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700';
+      } else {
+        tBadge.textContent = 'Rational Challenge';
+        tBadge.className = 'text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-rose-100 text-rose-700';
+      }
+      document.getElementById('chal-title').textContent = puzzle.title;
+
+      // Clues
+      document.getElementById('chal-clues').innerHTML = puzzle.clues.map(c =>
+        `<span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-white text-purple-900 border border-purple-200 shadow-sm">🎯 ${c}</span>`
+      ).join('');
+
+      // Student Equation Display
+      const formatFactorGroup = (counts) => {
+        const parts = [];
+        for (const r of CANDIDATE_ROOTS) {
+          const c = counts[r] || 0;
+          if (c > 0) parts.push(fmtFactor(r, c));
+        }
+        return parts.join('');
+      };
+      const nStr = formatFactorGroup(chalState.numCounts);
+      const dStr = formatFactorGroup(chalState.denCounts);
+      const numDisplay = nStr ? fmtCoeffPrefix(chalState.a, true) + nStr : fmtNum(chalState.a);
+      if (puzzle.type === 'poly' || !dStr) {
+        document.getElementById('chal-student-eq').innerHTML = `f(x) = ${numDisplay}`;
+      } else {
+        document.getElementById('chal-student-eq').innerHTML = `f(x) = <span class="math-frac"><span class="math-frac-num">${numDisplay}</span><span class="math-frac-den">${dStr}</span></span>`;
+      }
+
+      // Leading a buttons
+      document.getElementById('chal-a-buttons').innerHTML = CANDIDATE_A.map(val => {
+        const active = chalState.a === val;
+        return `<button data-chal-a="${val}" class="px-3 py-1.5 rounded-lg text-xs font-math font-bold border transition-colors ${active ? 'bg-[#2d6a4f] text-white border-[#2d6a4f]' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}">${val > 0 ? '+' + val : fmtNum(val)}</button>`;
+      }).join('');
+
+      // Numerator palette
+      document.getElementById('chal-num-label').textContent = puzzle.type === 'poly' ? 'Polynomial Factors' : 'Numerator Factors N(x)';
+      document.getElementById('chal-num-cycle-hint').textContent = puzzle.type === 'poly' ? 'Click to cycle: Off → ¹ → ² → ³' : 'Click to cycle: Off → ¹ → ²';
+      document.getElementById('chal-num-palette').innerHTML = CANDIDATE_ROOTS.map(r => {
+        const c = chalState.numCounts[r] || 0;
+        const activeCls = c > 0 ? 'bg-indigo-50 border-indigo-400 text-indigo-900 ring-1 ring-indigo-300' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100';
+        return `<button data-chal-num="${r}" class="py-2 px-2 rounded-xl border text-xs font-math font-bold transition-all flex items-center justify-between ${activeCls}">
+          <span>${fmtFactor(r, Math.max(1, c))}</span>
+          <span class="text-[10px] px-1.5 py-0.5 rounded ${c > 0 ? 'bg-indigo-600 text-white' : 'bg-slate-200 text-slate-500'}">${c === 0 ? 'Off' : '×' + c}</span>
+        </button>`;
+      }).join('');
+
+      // Denominator palette
+      const denSec = document.getElementById('chal-den-section');
+      if (puzzle.type === 'rational') {
+        denSec.classList.remove('hidden');
+        document.getElementById('chal-den-palette').innerHTML = CANDIDATE_ROOTS.map(r => {
+          const c = chalState.denCounts[r] || 0;
+          const activeCls = c > 0 ? 'bg-rose-50 border-rose-400 text-rose-900 ring-1 ring-rose-300' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100';
+          return `<button data-chal-den="${r}" class="py-2 px-2 rounded-xl border text-xs font-math font-bold transition-all flex items-center justify-between ${activeCls}">
+            <span>${fmtFactor(r, Math.max(1, c))}</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded ${c > 0 ? 'bg-rose-600 text-white' : 'bg-slate-200 text-slate-500'}">${c === 0 ? 'Off' : '×' + c}</span>
+          </button>`;
+        }).join('');
+      } else {
+        denSec.classList.add('hidden');
+      }
+
+      // Render SVG Graph (Target dashed + Student solid)
+      const [yMin, yMax] = puzzle.yRange;
+      const plane = makePlane(640, 420, -6, 6, yMin, yMax, 36);
+      const yStep = Math.max(2, Math.round((yMax - yMin) / 7 / 2) * 2);
+      let svg = drawGridSVG(plane, 1, yStep);
+
+      // Target Asymptotes (faint purple dashed)
+      targetInfo.vas.forEach(v => {
+        const px = plane.toX(v.x);
+        svg += `<line x1="${px}" y1="${plane.toY(yMax)}" x2="${px}" y2="${plane.toY(yMin)}" stroke="#a855f7" stroke-width="1.5" stroke-opacity="0.45" stroke-dasharray="4 4" />`;
+      });
+      if (targetInfo.ha !== null) {
+        const py = plane.toY(targetInfo.ha);
+        svg += `<line x1="${plane.toX(-6)}" y1="${py}" x2="${plane.toX(6)}" y2="${py}" stroke="#a855f7" stroke-width="1.5" stroke-opacity="0.45" stroke-dasharray="4 4" />`;
+      }
+      if (targetInfo.oa) {
+        const oaD = buildCurvePath(plane, x => targetInfo.oa.m * x + targetInfo.oa.b, [], 100);
+        svg += `<path d="${oaD}" fill="none" stroke="#a855f7" stroke-width="1.5" stroke-opacity="0.45" stroke-dasharray="4 4" />`;
+      }
+
+      // Target Curve (dashed purple)
+      const targetD = buildCurvePath(plane, targetInfo.evalSimp, targetInfo.vas.map(v => v.x), 540);
+      svg += `<path d="${targetD}" fill="none" stroke="#9333ea" stroke-width="3.2" stroke-dasharray="8 6" stroke-opacity="0.8" stroke-linecap="round" />`;
+
+      // Target Holes
+      targetInfo.holes.forEach(h => {
+        if (h.y >= yMin && h.y <= yMax) {
+          svg += `<circle cx="${plane.toX(h.x)}" cy="${plane.toY(h.y)}" r="6" fill="#ffffff" stroke="#9333ea" stroke-width="2.5" stroke-dasharray="3 2" />`;
+        }
+      });
+
+      // Student Curve (solid indigo)
+      const studentD = buildCurvePath(plane, studentInfo.evalSimp, studentInfo.vas.map(v => v.x), 540);
+      svg += `<path d="${studentD}" fill="none" stroke="#4f46e5" stroke-width="2.6" stroke-linecap="round" />`;
+
+      // Student Holes
+      studentInfo.holes.forEach(h => {
+        if (h.y >= yMin && h.y <= yMax) {
+          svg += `<circle cx="${plane.toX(h.x)}" cy="${plane.toY(h.y)}" r="5" fill="#ffffff" stroke="#4f46e5" stroke-width="2.5" />`;
+        }
+      });
+
+      document.getElementById('chal-svg').innerHTML = svg;
+
+      // Hint Box
+      const hintBox = document.getElementById('chal-hint-box');
+      if (chalState.showHint) {
+        hintBox.classList.remove('hidden');
+        hintBox.innerHTML = `<strong>💡 Hint:</strong> ${puzzle.hint}`;
+      } else {
+        hintBox.classList.add('hidden');
+      }
+
+      // Feedback Box & Next Button
+      const fbEl = document.getElementById('chal-feedback');
+      const nextBtn = document.getElementById('chal-next-btn');
+      if (chalState.feedback) {
+        fbEl.classList.remove('hidden');
+        if (chalState.feedback.solved) {
+          fbEl.className = 'rounded-2xl border-2 border-emerald-300 bg-emerald-50 p-4 space-y-1.5 text-xs text-emerald-900';
+          fbEl.innerHTML = `<div class="text-sm font-extrabold text-emerald-800">🎉 Exact Match! Puzzle ${puzzle.id} Solved!</div>
+            <p>Every feature — roots, multiplicities, asymptotes, holes, and leading stretch — matches the target curve.</p>`;
+          if (chalState.currentIdx < PUZZLES.length - 1) nextBtn.classList.remove('hidden');
+          else nextBtn.classList.add('hidden');
+        } else {
+          fbEl.className = 'rounded-2xl border-2 border-amber-300 bg-amber-50 p-4 space-y-2 text-xs text-slate-800';
+          const goodHtml = chalState.feedback.good.length
+            ? `<div class="space-y-1">${chalState.feedback.good.map(g => `<div class="text-emerald-800 font-semibold">✓ ${g}</div>`).join('')}</div>`
+            : '';
+          const issueHtml = `<div class="space-y-1">${chalState.feedback.issues.map(iss => `<div class="text-rose-800 font-semibold">✗ ${iss}</div>`).join('')}</div>`;
+          fbEl.innerHTML = `<div class="text-sm font-extrabold text-amber-900">Diagnostic Check — Almost there!</div>${goodHtml}${issueHtml}`;
+          nextBtn.classList.add('hidden');
+        }
+      } else {
+        fbEl.classList.add('hidden');
+        nextBtn.classList.add('hidden');
+      }
+    }
+
+    // Tab 4 Event Listeners
+    document.getElementById('chal-puzzle-pills').addEventListener('click', e => {
+      const btn = e.target.closest('[data-chal-pick]');
+      if (btn) {
+        chalState.currentIdx = Number(btn.dataset.chalPick);
+        resetChalWorkspace();
+        renderChallenge();
+      }
+    });
+
+    document.getElementById('chal-a-buttons').addEventListener('click', e => {
+      const btn = e.target.closest('[data-chal-a]');
+      if (btn) {
+        chalState.a = Number(btn.dataset.chalA);
+        chalState.feedback = null;
+        renderChallenge();
+      }
+    });
+
+    document.getElementById('chal-num-palette').addEventListener('click', e => {
+      const btn = e.target.closest('[data-chal-num]');
+      if (btn) {
+        const r = Number(btn.dataset.chalNum);
+        const cur = chalState.numCounts[r] || 0;
+        const maxMult = PUZZLES[chalState.currentIdx].type === 'poly' ? 3 : 2;
+        chalState.numCounts[r] = (cur + 1) % (maxMult + 1);
+        chalState.feedback = null;
+        renderChallenge();
+      }
+    });
+
+    document.getElementById('chal-den-palette').addEventListener('click', e => {
+      const btn = e.target.closest('[data-chal-den]');
+      if (btn) {
+        const r = Number(btn.dataset.chalDen);
+        const cur = chalState.denCounts[r] || 0;
+        chalState.denCounts[r] = (cur + 1) % 3;
+        chalState.feedback = null;
+        renderChallenge();
+      }
+    });
+
+    document.getElementById('chal-hint-btn').addEventListener('click', () => {
+      chalState.showHint = !chalState.showHint;
+      renderChallenge();
+    });
+
+    document.getElementById('chal-reset-btn').addEventListener('click', () => {
+      resetChalWorkspace();
+      renderChallenge();
+    });
+
+    document.getElementById('chal-check-btn').addEventListener('click', () => {
+      const puzzle = PUZZLES[chalState.currentIdx];
+      const studentNum = countsToRoots(chalState.numCounts);
+      const studentDen = puzzle.type === 'rational' ? countsToRoots(chalState.denCounts) : [];
+      const targetInfo = analyzeRational(puzzle.target.a, puzzle.target.num, puzzle.target.den);
+      const studentInfo = analyzeRational(chalState.a, studentNum, studentDen);
+      const diag = diagnoseChallenge(puzzle, studentInfo, targetInfo);
+      chalState.feedback = diag;
+      if (diag.solved) chalState.solved.add(puzzle.id);
+      renderChallenge();
+    });
+
+    document.getElementById('chal-next-btn').addEventListener('click', () => {
+      if (chalState.currentIdx < PUZZLES.length - 1) {
+        chalState.currentIdx++;
+        resetChalWorkspace();
+        renderChallenge();
+      }
+    });
+
+    // =========================================================================
+    // INITIALIZATION
+    // =========================================================================
+    function init() {
+      const params = new URLSearchParams(window.location.search);
+      const qTab = params.get('tab') || (window.location.hash ? window.location.hash.slice(1) : 'poly');
+      renderPoly();
+      renderRational();
+      renderSignChart();
+      renderChallenge();
+      switchTab(VALID_TABS.includes(qTab) ? qTab : 'poly', false);
+    }
+
+    init();
+  })();
+  </script>
+</body>
+</html>

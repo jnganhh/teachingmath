@@ -1,0 +1,1902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LogMirror Studio: MHF4U Exponential &amp; Logarithmic Visual Lab</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f7f9f5;
+      color: #14241c;
+    }
+
+    .font-mono-math {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    /* Custom sleek range sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #2d6a4f;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+
+    input[type="range"].accent-teal::-webkit-slider-thumb { background: #0d9488; }
+    input[type="range"].accent-amber::-webkit-slider-thumb { background: #d97706; }
+    input[type="range"].accent-rose::-webkit-slider-thumb { background: #e11d48; }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #2d6a4f;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+      cursor: pointer;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+    .tab-panel.active {
+      display: block;
+    }
+
+    svg text {
+      user-select: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Header & Navigation -->
+  <header class="bg-white border-b border-[#d5e0d7] sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0 flex-wrap">
+        <a href="./index.html"
+           class="text-xs font-bold px-2.5 py-1.5 rounded-lg border-2 border-[#1b4332] bg-[#f2f8f4] hover:bg-[#dfeee4] text-[#153427] shadow-[2px_2px_0px_#1b4332] transition-all whitespace-nowrap shrink-0"
+           title="Back to Learning Hub">
+          ← Learning Hub
+        </a>
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#2d6a4f] to-teal-600 flex items-center justify-center shrink-0 shadow-sm">
+          <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" y1="20" x2="20" y2="4" stroke-dasharray="3 3" opacity="0.7" />
+            <path d="M4 18 C 9 17, 13 13, 16 4" />
+            <path d="M6 20 C 13 17, 17 13, 20 8" stroke="#99f6e4" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-[#14241c] truncate">LogMirror Studio</h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-[#f2f8f4] text-[#1b4332] border border-[#c0ddc9]">MHF4U Lab</span>
+          </div>
+          <p class="text-xs text-slate-500 truncate">Exponential &amp; Logarithmic Visual Lab</p>
+        </div>
+      </div>
+
+      <!-- 4 Tabs -->
+      <nav aria-label="Lab modules" class="flex items-center gap-1.5 bg-[#f2f8f4] border border-[#d5e0d7] p-1 rounded-xl overflow-x-auto">
+        <button type="button" data-tab="mirror" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors">
+          1. Inverse Mirror
+        </button>
+        <button type="button" data-tab="laws" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors">
+          2. Log Laws
+        </button>
+        <button type="button" data-tab="traps" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors">
+          3. Trap Clinic
+        </button>
+        <button type="button" data-tab="scales" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors">
+          4. Log Scales
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5">
+
+    <!-- ========================================================= -->
+    <!-- TAB 1: INVERSE MIRROR & FOLD DISCOVERY                    -->
+    <!-- ========================================================= -->
+    <section id="panel-mirror" class="tab-panel">
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+        <!-- Left: Interactive Graph -->
+        <div class="xl:col-span-7 bg-white rounded-2xl border border-[#d5e0d7] shadow-sm p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">Inverse Mirror &amp; Fold Discovery</h2>
+              <p class="text-xs text-slate-500">Watch every point <span class="font-mono-math text-indigo-600">(x, y)</span> on <span class="font-mono-math">y = b<sup>x</sup></span> reflect across <span class="font-mono-math">y = x</span> to <span class="font-mono-math text-teal-600">(y, x)</span>.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 text-xs font-medium">
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-1 rounded bg-indigo-600"></span>y = b<sup>x</sup></span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-1 rounded bg-teal-600"></span>y = log<sub>b</sub>(x)</span>
+              <span id="legend-transformed" class="hidden inline-flex items-center gap-1.5"><span class="w-3 h-1 rounded bg-amber-600"></span>g(x)</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-0.5 border-t-2 border-dashed border-slate-400"></span>y = x</span>
+            </div>
+          </div>
+
+          <div class="w-full aspect-square max-h-[540px] mx-auto bg-slate-50 rounded-xl border border-slate-200 overflow-hidden relative">
+            <svg id="mirror-svg" viewBox="0 0 560 560" class="w-full h-full block"></svg>
+          </div>
+
+          <!-- Live Swap Badges -->
+          <div class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div id="badge-dom" class="rounded-xl border border-slate-200 bg-slate-50 p-2.5 transition-all">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Domain &harr; Range</div>
+              <div class="flex items-center justify-between text-xs font-mono-math">
+                <span class="text-indigo-700 font-semibold">D: x &isin; &Ropf;</span>
+                <span class="text-slate-400 font-bold">&harr;</span>
+                <span class="text-teal-700 font-semibold">R: y &isin; &Ropf;</span>
+              </div>
+            </div>
+            <div id="badge-ran" class="rounded-xl border border-slate-200 bg-slate-50 p-2.5 transition-all">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Range &harr; Domain</div>
+              <div class="flex items-center justify-between text-xs font-mono-math">
+                <span class="text-indigo-700 font-semibold">R: y &gt; 0</span>
+                <span class="text-slate-400 font-bold">&harr;</span>
+                <span class="text-teal-700 font-semibold">D: x &gt; 0</span>
+              </div>
+            </div>
+            <div id="badge-asym" class="rounded-xl border border-slate-200 bg-slate-50 p-2.5 transition-all">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Asymptote Swap</div>
+              <div class="flex items-center justify-between text-xs font-mono-math">
+                <span class="text-indigo-700 font-semibold">HA: y = 0</span>
+                <span class="text-slate-400 font-bold">&harr;</span>
+                <span class="text-teal-700 font-semibold">VA: x = 0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Controls, Table & Transformations -->
+        <div class="xl:col-span-5 space-y-4">
+          <!-- Base & Reflection Controls -->
+          <div class="bg-white rounded-2xl border border-[#d5e0d7] shadow-sm p-4 sm:p-5 space-y-4">
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="mirror-base" class="text-sm font-semibold text-slate-800">Base <span class="font-mono-math">b</span> <span class="text-xs font-normal text-slate-500">(0.2 to 5, b &ne; 1)</span></label>
+                <span id="mirror-base-val" class="font-mono-math text-sm font-bold text-[#1b4332] bg-[#f2f8f4] px-2.5 py-0.5 rounded-md border border-[#c0ddc9]">b = 2.0</span>
+              </div>
+              <input id="mirror-base" type="range" min="0.2" max="5" step="0.1" value="2" class="w-full" />
+              <div class="flex flex-wrap items-center gap-1.5 mt-2">
+                <span class="text-[11px] text-slate-500 mr-1">Presets:</span>
+                <button type="button" data-base="0.5" class="base-preset px-2 py-0.5 text-xs font-mono-math rounded-md bg-slate-100 hover:bg-[#dfeee4] hover:text-[#1b4332] text-slate-700 transition-colors">0.5</button>
+                <button type="button" data-base="2" class="base-preset px-2 py-0.5 text-xs font-mono-math rounded-md bg-slate-100 hover:bg-[#dfeee4] hover:text-[#1b4332] text-slate-700 transition-colors">2</button>
+                <button type="button" data-base="2.7" class="base-preset px-2 py-0.5 text-xs font-mono-math rounded-md bg-slate-100 hover:bg-[#dfeee4] hover:text-[#1b4332] text-slate-700 transition-colors">e &approx; 2.7</button>
+                <button type="button" data-base="3" class="base-preset px-2 py-0.5 text-xs font-mono-math rounded-md bg-slate-100 hover:bg-[#dfeee4] hover:text-[#1b4332] text-slate-700 transition-colors">3</button>
+                <button type="button" data-base="5" class="base-preset px-2 py-0.5 text-xs font-mono-math rounded-md bg-slate-100 hover:bg-[#dfeee4] hover:text-[#1b4332] text-slate-700 transition-colors">5</button>
+              </div>
+              <p id="mirror-base-note" class="text-xs text-slate-500 mt-1.5"></p>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100">
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="mirror-progress" class="text-sm font-semibold text-slate-800">Reflect Progress</label>
+                <span id="mirror-progress-val" class="font-mono-math text-sm font-bold text-teal-700 bg-teal-50 px-2.5 py-0.5 rounded-md">100%</span>
+              </div>
+              <input id="mirror-progress" type="range" min="0" max="100" step="1" value="100" class="w-full accent-teal" />
+              <div class="flex items-center gap-2 mt-3">
+                <button type="button" id="btn-play-reflect" class="flex-1 inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl bg-[#2d6a4f] hover:bg-[#1b4332] text-white text-sm font-semibold shadow-sm transition-colors">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20" /></svg>
+                  <span id="btn-play-reflect-label">Play Reflection</span>
+                </button>
+                <button type="button" id="btn-reset-reflect" class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition-colors">
+                  0%
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Synchronized Coordinate Table -->
+          <div class="bg-white rounded-2xl border border-[#d5e0d7] shadow-sm p-4 sm:p-5">
+            <div class="flex items-center justify-between mb-2.5">
+              <h3 class="text-sm font-bold text-slate-900">Synchronized Coordinate Table</h3>
+              <span class="text-[11px] font-mono-math text-slate-500">(x, y) &rarr; (y, x)</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-200 text-slate-500">
+                    <th class="py-1.5 pr-2 font-semibold">Point</th>
+                    <th class="py-1.5 px-2 font-semibold text-indigo-700">y = b<sup>x</sup></th>
+                    <th class="py-1.5 px-2 font-semibold text-center text-slate-400">Fold</th>
+                    <th class="py-1.5 pl-2 font-semibold text-teal-700">y = log<sub>b</sub>(x)</th>
+                  </tr>
+                </thead>
+                <tbody id="mirror-table-body" class="font-mono-math divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Optional Transformations Panel -->
+          <div class="bg-white rounded-2xl border border-[#d5e0d7] shadow-sm p-4 sm:p-5">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">Transformations Explorer</h3>
+                <p class="text-xs font-mono-math text-amber-700 mt-0.5">g(x) = a&middot;log<sub>b</sub>[k(x &minus; d)] + c</p>
+              </div>
+              <label class="inline-flex items-center gap-2 cursor-pointer">
+                <input id="toggle-transform" type="checkbox" class="w-4 h-4 rounded text-amber-600 focus:ring-amber-500 cursor-pointer" />
+                <span class="text-xs font-semibold text-slate-700">Enable</span>
+              </label>
+            </div>
+
+            <div id="transform-controls" class="hidden mt-4 pt-4 border-t border-slate-100 space-y-3">
+              <div id="transform-equation" class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm font-mono-math font-semibold text-amber-900 text-center"></div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <div class="flex justify-between text-xs mb-1">
+                    <span class="font-semibold text-slate-700">a (vert. stretch)</span>
+                    <span id="val-a" class="font-mono-math font-bold text-amber-700">1</span>
+                  </div>
+                  <input id="slider-a" type="range" min="-3" max="3" step="0.5" value="1" class="w-full accent-amber" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs mb-1">
+                    <span class="font-semibold text-slate-700">k (horiz. stretch)</span>
+                    <span id="val-k" class="font-mono-math font-bold text-amber-700">1</span>
+                  </div>
+                  <input id="slider-k" type="range" min="-3" max="3" step="0.5" value="1" class="w-full accent-amber" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs mb-1">
+                    <span class="font-semibold text-slate-700">d (horiz. shift)</span>
+                    <span id="val-d" class="font-mono-math font-bold text-amber-700">0</span>
+                  </div>
+                  <input id="slider-d" type="range" min="-4" max="4" step="0.5" value="0" class="w-full accent-amber" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs mb-1">
+                    <span class="font-semibold text-slate-700">c (vert. shift)</span>
+                    <span id="val-c" class="font-mono-math font-bold text-amber-700">0</span>
+                  </div>
+                  <input id="slider-c" type="range" min="-4" max="4" step="0.5" value="0" class="w-full accent-amber" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2 pt-1">
+                <div class="rounded-lg bg-rose-50 border border-rose-200 px-2.5 py-2">
+                  <div class="text-[10px] font-semibold uppercase tracking-wider text-rose-600">Vertical Asymptote</div>
+                  <div id="transform-va" class="font-mono-math text-xs font-bold text-rose-800 mt-0.5">x = 0</div>
+                </div>
+                <div class="rounded-lg bg-amber-50 border border-amber-200 px-2.5 py-2">
+                  <div class="text-[10px] font-semibold uppercase tracking-wider text-amber-700">Domain of g(x)</div>
+                  <div id="transform-domain" class="font-mono-math text-xs font-bold text-amber-900 mt-0.5">x &gt; 0</div>
+                </div>
+              </div>
+
+              <button type="button" id="btn-reset-transform" class="w-full py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition-colors">
+                Reset Transformations (a=1, k=1, d=0, c=0)
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 2: VISUAL LOG LAWS (SLIDE-RULE NUMBER LINE)           -->
+    <!-- ========================================================= -->
+    <section id="panel-laws" class="tab-panel">
+      <div class="bg-white rounded-2xl border border-[#d5e0d7] shadow-sm p-4 sm:p-6 space-y-5">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Visual Log Laws — Slide-Rule Number Line</h2>
+            <p class="text-xs sm:text-sm text-slate-500">See how logarithms convert multiplication into bar addition, division into bar subtraction, and powers into repeated bars.</p>
+          </div>
+          <!-- Base Selector -->
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="text-xs font-semibold text-slate-600">Base b:</span>
+            <div class="inline-flex rounded-lg bg-[#f2f8f4] p-0.5 border border-[#d5e0d7]">
+              <button type="button" data-law-base="2" class="law-base-btn px-3 py-1 text-xs font-mono-math font-semibold rounded-md transition-colors">2</button>
+              <button type="button" data-law-base="2.718281828" class="law-base-btn px-3 py-1 text-xs font-mono-math font-semibold rounded-md transition-colors">e</button>
+              <button type="button" data-law-base="10" class="law-base-btn px-3 py-1 text-xs font-mono-math font-semibold rounded-md transition-colors">10</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Law Mode Selector -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <button type="button" data-law="product" class="law-mode-btn text-left p-3 rounded-xl border-2 transition-all">
+            <div class="text-xs font-bold uppercase tracking-wider mb-0.5">Product Law</div>
+            <div class="font-mono-math text-sm font-semibold">log<sub>b</sub>(M &middot; N) = log<sub>b</sub>(M) + log<sub>b</sub>(N)</div>
+          </button>
+          <button type="button" data-law="quotient" class="law-mode-btn text-left p-3 rounded-xl border-2 transition-all">
+            <div class="text-xs font-bold uppercase tracking-wider mb-0.5">Quotient Law</div>
+            <div class="font-mono-math text-sm font-semibold">log<sub>b</sub>(M / N) = log<sub>b</sub>(M) &minus; log<sub>b</sub>(N)</div>
+          </button>
+          <button type="button" data-law="power" class="law-mode-btn text-left p-3 rounded-xl border-2 transition-all">
+            <div class="text-xs font-bold uppercase tracking-wider mb-0.5">Power Law</div>
+            <div class="font-mono-math text-sm font-semibold">log<sub>b</sub>(M<sup>p</sup>) = p &middot; log<sub>b</sub>(M)</div>
+          </button>
+        </div>
+
+        <!-- Sliders -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-slate-50 rounded-xl p-4 border border-slate-200">
+          <div>
+            <div class="flex justify-between text-xs mb-1.5">
+              <label for="law-m" class="font-semibold text-indigo-700">Value M</label>
+              <span id="law-m-val" class="font-mono-math font-bold text-indigo-800">M = 4</span>
+            </div>
+            <input id="law-m" type="range" min="0.5" max="16" step="0.5" value="4" class="w-full" />
+            <div class="flex justify-between text-[10px] font-mono-math text-slate-400 mt-1">
+              <span>0.5</span><span>4</span><span>8</span><span>16</span>
+            </div>
+          </div>
+
+          <div id="law-n-wrap">
+            <div class="flex justify-between text-xs mb-1.5">
+              <label for="law-n" class="font-semibold text-teal-700">Value N</label>
+              <span id="law-n-val" class="font-mono-math font-bold text-teal-800">N = 2</span>
+            </div>
+            <input id="law-n" type="range" min="0.5" max="16" step="0.5" value="2" class="w-full accent-teal" />
+            <div class="flex justify-between text-[10px] font-mono-math text-slate-400 mt-1">
+              <span>0.5</span><span>4</span><span>8</span><span>16</span>
+            </div>
+          </div>
+
+          <div id="law-p-wrap" class="hidden">
+            <div class="flex justify-between text-xs mb-1.5">
+              <label for="law-p" class="font-semibold text-teal-700">Exponent p</label>
+              <span id="law-p-val" class="font-mono-math font-bold text-teal-800">p = 3</span>
+            </div>
+            <input id="law-p" type="range" min="-2" max="4" step="0.5" value="3" class="w-full accent-teal" />
+            <div class="flex justify-between text-[10px] font-mono-math text-slate-400 mt-1">
+              <span>-2</span><span>0</span><span>2</span><span>4</span>
+            </div>
+          </div>
+
+          <div class="flex flex-col justify-center">
+            <div class="text-[11px] font-semibold text-slate-500 mb-1.5">Quick Clean Values</div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-preset="4,2,3" class="law-preset px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-[#2d6a4f] text-xs font-mono-math text-slate-700">M=4, N=2, p=3</button>
+              <button type="button" data-preset="8,4,2" class="law-preset px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-[#2d6a4f] text-xs font-mono-math text-slate-700">M=8, N=4, p=2</button>
+              <button type="button" data-preset="2,0.5,-2" class="law-preset px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-[#2d6a4f] text-xs font-mono-math text-slate-700">M=2, N=0.5, p=-2</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dual Number-Line SVG -->
+        <div class="w-full bg-slate-50 rounded-xl border border-slate-200 p-3 overflow-x-auto">
+          <svg id="laws-svg" viewBox="0 0 920 340" class="w-full min-w-[640px] h-auto block"></svg>
+        </div>
+
+        <!-- Live Verification & Exponent Connection -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="rounded-xl border border-[#c0ddc9] bg-[#f2f8f4] p-4">
+            <div class="text-xs font-bold uppercase tracking-wider text-[#1b4332] mb-1">Live Numerical Check</div>
+            <div id="law-check-lhs" class="font-mono-math text-sm font-semibold text-slate-900"></div>
+            <div id="law-check-rhs" class="font-mono-math text-sm font-semibold text-teal-800 mt-1"></div>
+          </div>
+          <div class="rounded-xl border border-amber-200 bg-amber-50/70 p-4">
+            <div class="text-xs font-bold uppercase tracking-wider text-amber-800 mb-1">Why It Works (Exponent Law Link)</div>
+            <p id="law-intuition" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 3: CLASSIC LOG TRAP CLINIC (VISUAL DISPROOF)          -->
+    <!-- ========================================================= -->
+    <section id="panel-traps" class="tab-panel">
+      <div class="mb-4">
+        <h2 class="text-base sm:text-lg font-bold text-slate-900">Classic Log Trap Clinic — Visual Disproof</h2>
+        <p class="text-xs sm:text-sm text-slate-500">Test the 4 most frequent MHF4U algebraic traps. Drag the sliders to see the live error gap and domain violations.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- TRAP 1 -->
+        <div class="bg-white rounded-2xl border border-[#d5e0d7] shadow-sm p-4 sm:p-5 flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-start justify-between gap-2 mb-2">
+              <div>
+                <span class="inline-block px-2 py-0.5 rounded-md bg-rose-100 text-rose-700 text-[11px] font-bold uppercase">Trap 1</span>
+                <h3 class="text-sm sm:text-base font-bold text-slate-900 mt-1 font-mono-math">log(a + b) &ne; log(a) + log(b)</h3>
+              </div>
+              <span id="trap1-gap-badge" class="font-mono-math text-xs font-bold px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 shrink-0"></span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 my-3">
+              <div>
+                <div class="flex justify-between text-xs mb-1"><span class="font-semibold">a</span><span id="trap1-a-val" class="font-mono-math font-bold text-indigo-700">4.0</span></div>
+                <input id="trap1-a" type="range" min="0.5" max="10" step="0.5" value="4" class="w-full" />
+              </div>
+              <div>
+                <div class="flex justify-between text-xs mb-1"><span class="font-semibold">b</span><span id="trap1-b-val" class="font-mono-math font-bold text-teal-700">6.0</span></div>
+                <input id="trap1-b" type="range" min="0.5" max="10" step="0.5" value="6" class="w-full accent-teal" />
+              </div>
+            </div>
+
+            <div class="bg-slate-50 rounded-xl border border-slate-200 p-2">
+              <svg id="trap1-svg" viewBox="0 0 440 200" class="w-full h-auto block"></svg>
+            </div>
+          </div>
+
+          <div class="text-xs bg-slate-50 rounded-xl p-3 border border-slate-200 space-y-1">
+            <div id="trap1-readout" class="font-mono-math font-semibold text-slate-800"></div>
+            <p class="text-slate-600"><strong class="text-slate-800">Fix:</strong> Addition inside a log cannot be expanded. Remember <span class="font-mono-math text-teal-700">log(a) + log(b) = log(a&middot;b)</span>.</p>
+          </div>
+        </div>
+
+        <!-- TRAP 2 -->
+        <div class="bg-white rounded-2xl border border-[#d5e0d7] shadow-sm p-4 sm:p-5 flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-start justify-between gap-2 mb-2">
+              <div>
+                <span class="inline-block px-2 py-0.5 rounded-md bg-rose-100 text-rose-700 text-[11px] font-bold uppercase">Trap 2</span>
+                <h3 class="text-sm sm:text-base font-bold text-slate-900 mt-1 font-mono-math">log(a) / log(b) &ne; log(a &minus; b)</h3>
+              </div>
+              <span id="trap2-gap-badge" class="font-mono-math text-xs font-bold px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 shrink-0"></span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 my-3">
+              <div>
+                <div class="flex justify-between text-xs mb-1"><span class="font-semibold">a</span><span id="trap2-a-val" class="font-mono-math font-bold text-indigo-700">8.0</span></div>
+                <input id="trap2-a" type="range" min="1" max="12" step="0.5" value="8" class="w-full" />
+              </div>
+              <div>
+                <div class="flex justify-between text-xs mb-1"><span class="font-semibold">b</span><span id="trap2-b-val" class="font-mono-math font-bold text-teal-700">2.0</span></div>
+                <input id="trap2-b" type="range" min="0.5" max="10" step="0.5" value="2" class="w-full accent-teal" />
+              </div>
+            </div>
+
+            <div class="bg-slate-50 rounded-xl border border-slate-200 p-2">
+              <svg id="trap2-svg" viewBox="0 0 440 200" class="w-full h-auto block"></svg>
+            </div>
+          </div>
+
+          <div class="text-xs bg-slate-50 rounded-xl p-3 border border-slate-200 space-y-1">
+            <div id="trap2-readout" class="font-mono-math font-semibold text-slate-800"></div>
+            <p class="text-slate-600"><strong class="text-slate-800">Fix:</strong> <span class="font-mono-math text-indigo-700">log(a)/log(b) = log<sub>b</sub>(a)</span> (Change of Base), while <span class="font-mono-math text-teal-700">log(a/b) = log(a) &minus; log(b)</span>. Also watch <span class="font-mono-math text-rose-700">a &le; b</span> making <span class="font-mono-math">log(a&minus;b)</span> undefined!</p>
+          </div>
+        </div>
+
+        <!-- TRAP 3 -->
+        <div class="bg-white rounded-2xl border border-[#d5e0d7] shadow-sm p-4 sm:p-5 flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-start justify-between gap-2 mb-2">
+              <div>
+                <span class="inline-block px-2 py-0.5 rounded-md bg-rose-100 text-rose-700 text-[11px] font-bold uppercase">Trap 3</span>
+                <h3 class="text-sm sm:text-base font-bold text-slate-900 mt-1 font-mono-math">(log x)<sup>2</sup> &ne; 2&middot;log(x)</h3>
+              </div>
+              <span id="trap3-gap-badge" class="font-mono-math text-xs font-bold px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 shrink-0"></span>
+            </div>
+
+            <div class="my-3">
+              <div class="flex justify-between text-xs mb-1"><span class="font-semibold">x (base 10)</span><span id="trap3-x-val" class="font-mono-math font-bold text-indigo-700">x = 5.0</span></div>
+              <input id="trap3-x" type="range" min="0.2" max="20" step="0.2" value="5" class="w-full" />
+            </div>
+
+            <div class="bg-slate-50 rounded-xl border border-slate-200 p-2">
+              <svg id="trap3-svg" viewBox="0 0 440 200" class="w-full h-auto block"></svg>
+            </div>
+          </div>
+
+          <div class="text-xs bg-slate-50 rounded-xl p-3 border border-slate-200 space-y-1">
+            <div id="trap3-readout" class="font-mono-math font-semibold text-slate-800"></div>
+            <p class="text-slate-600"><strong class="text-slate-800">Fix:</strong> The Power Law only pulls down an exponent on the <em>argument</em>: <span class="font-mono-math text-teal-700">log(x<sup>2</sup>) = 2&middot;log(x)</span>, not the whole logarithm squared.</p>
+          </div>
+        </div>
+
+        <!-- TRAP 4 -->
+        <div class="bg-white rounded-2xl border border-[#d5e0d7] shadow-sm p-4 sm:p-5 flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-start justify-between gap-2 mb-2">
+              <div>
+                <span class="inline-block px-2 py-0.5 rounded-md bg-rose-100 text-rose-700 text-[11px] font-bold uppercase">Trap 4</span>
+                <h3 class="text-sm sm:text-base font-bold text-slate-900 mt-1 font-mono-math">log<sub>b</sub>(x) + log<sub>b</sub>(x &minus; 2) = c</h3>
+              </div>
+              <span class="font-mono-math text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 shrink-0">Domain: x &gt; 2</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 my-3">
+              <div>
+                <div class="flex justify-between text-xs mb-1"><span class="font-semibold">Base b</span><span id="trap4-b-val" class="font-mono-math font-bold text-indigo-700">b = 2</span></div>
+                <input id="trap4-b" type="range" min="2" max="4" step="1" value="2" class="w-full" />
+              </div>
+              <div>
+                <div class="flex justify-between text-xs mb-1"><span class="font-semibold">Constant c</span><span id="trap4-c-val" class="font-mono-math font-bold text-teal-700">c = 3.0</span></div>
+                <input id="trap4-c" type="range" min="1" max="3" step="0.5" value="3" class="w-full accent-teal" />
+              </div>
+            </div>
+
+            <div class="bg-slate-50 rounded-xl border border-slate-200 p-2">
+              <svg id="trap4-svg" viewBox="0 0 440 200" class="w-full h-auto block"></svg>
+            </div>
+          </div>
+
+          <div class="text-xs bg-slate-50 rounded-xl p-3 border border-slate-200 space-y-1">
+            <div id="trap4-readout" class="font-mono-math font-semibold text-slate-800"></div>
+            <p class="text-slate-600"><strong class="text-slate-800">Fix:</strong> Combining logs widens the algebraic domain to <span class="font-mono-math">x(x&minus;2) &gt; 0</span>, introducing negative extraneous roots. Always check against the original restrictions <span class="font-mono-math text-rose-700">x &gt; 0</span> and <span class="font-mono-math text-rose-700">x &minus; 2 &gt; 0</span>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 4: REAL-WORLD LOG SCALE EXPLORER                      -->
+    <!-- ========================================================= -->
+    <section id="panel-scales" class="tab-panel">
+      <div class="bg-white rounded-2xl border border-[#d5e0d7] shadow-sm p-4 sm:p-6 space-y-5">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Real-World Log Scale Explorer</h2>
+            <p class="text-xs sm:text-sm text-slate-500">Compare two events to see why small additive differences on a log scale represent massive multiplicative changes in intensity.</p>
+          </div>
+          <!-- Scale Selector -->
+          <div class="inline-flex rounded-xl bg-[#f2f8f4] p-1 border border-[#d5e0d7] self-start">
+            <button type="button" data-scale="db" class="scale-mode-btn px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-colors">Sound (dB)</button>
+            <button type="button" data-scale="richter" class="scale-mode-btn px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-colors">Richter</button>
+            <button type="button" data-scale="ph" class="scale-mode-btn px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-colors">pH Scale</button>
+          </div>
+        </div>
+
+        <!-- Event Pickers -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="rounded-xl border-2 border-indigo-200 bg-indigo-50/40 p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-700">Event A (Reference)</span>
+              <span id="scale-a-badge" class="font-mono-math text-sm font-bold text-indigo-800 bg-white px-2.5 py-0.5 rounded-md border border-indigo-200"></span>
+            </div>
+            <select id="scale-select-a" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#2d6a4f]"></select>
+            <div>
+              <input id="scale-slider-a" type="range" class="w-full" />
+            </div>
+          </div>
+
+          <div class="rounded-xl border-2 border-teal-200 bg-teal-50/40 p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-teal-700">Event B (Comparison)</span>
+              <span id="scale-b-badge" class="font-mono-math text-sm font-bold text-teal-800 bg-white px-2.5 py-0.5 rounded-md border border-teal-200"></span>
+            </div>
+            <select id="scale-select-b" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500"></select>
+            <div>
+              <input id="scale-slider-b" type="range" class="w-full accent-teal" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Hero Difference vs Multiplier Comparison -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+          <div class="lg:col-span-5 rounded-2xl bg-[#153427] text-white p-5 flex flex-col justify-between">
+            <div>
+              <div class="text-xs font-semibold uppercase tracking-wider text-emerald-200/80">Logarithmic Difference</div>
+              <div id="scale-log-diff" class="font-mono-math text-2xl sm:text-3xl font-bold text-emerald-200 mt-1"></div>
+              <div class="h-px bg-white/15 my-4"></div>
+              <div class="text-xs font-semibold uppercase tracking-wider text-emerald-200/80">True Intensity Multiplier</div>
+              <div id="scale-multiplier" class="font-mono-math text-2xl sm:text-4xl font-extrabold text-teal-300 mt-1 break-all"></div>
+              <p id="scale-summary" class="text-xs sm:text-sm text-slate-200 mt-3 leading-relaxed"></p>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 rounded-2xl border border-slate-200 bg-slate-50 p-4 flex flex-col justify-between">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Log Scale Position &amp; Powers-of-10 Multiplier Ladder</div>
+            <svg id="scales-svg" viewBox="0 0 600 220" class="w-full h-auto block"></svg>
+          </div>
+        </div>
+
+        <!-- Step-by-Step Equation Solution -->
+        <div class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold text-slate-900">Step-by-Step MHF4U Logarithmic Solution</h3>
+            <span id="scale-formula-pill" class="font-mono-math text-xs font-semibold text-[#1b4332] bg-[#f2f8f4] px-2.5 py-1 rounded-lg border border-[#c0ddc9]"></span>
+          </div>
+          <ol id="scale-steps" class="space-y-2 text-xs sm:text-sm text-slate-700"></ol>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ============================================================
+      // UTILITIES
+      // ============================================================
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+
+      function el(tag, attrs = {}, parent = null) {
+        const node = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          node.setAttribute(k, String(v));
+        }
+        if (parent) parent.appendChild(node);
+        return node;
+      }
+
+      function textEl(str, attrs = {}, parent = null) {
+        const node = el('text', attrs, parent);
+        node.textContent = str;
+        return node;
+      }
+
+      function fmt(n, digits = 2) {
+        if (!Number.isFinite(n)) return 'undef';
+        const rounded = Math.abs(n) < 1e-9 ? 0 : n;
+        return Number(rounded.toFixed(digits)).toString();
+      }
+
+      function fmtFixed(n, digits = 2) {
+        if (!Number.isFinite(n)) return 'undef';
+        const rounded = Math.abs(n) < 1e-9 ? 0 : n;
+        return rounded.toFixed(digits);
+      }
+
+      function logBase(x, b) {
+        if (x <= 0 || b <= 0 || b === 1) return NaN;
+        return Math.log(x) / Math.log(b);
+      }
+
+      // ============================================================
+      // TAB ROUTING (?tab=mirror|laws|traps|scales)
+      // ============================================================
+      const VALID_TABS = ['mirror', 'laws', 'traps', 'scales'];
+      let activeTab = 'mirror';
+
+      function getInitialTab() {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const qTab = (params.get('tab') || '').toLowerCase();
+          if (VALID_TABS.includes(qTab)) return qTab;
+          const hTab = (window.location.hash || '').replace('#', '').toLowerCase();
+          if (VALID_TABS.includes(hTab)) return hTab;
+        } catch (e) {
+          // ignore sandbox URL errors
+        }
+        return 'mirror';
+      }
+
+      function setTab(tabName, updateUrl = true) {
+        if (!VALID_TABS.includes(tabName)) tabName = 'mirror';
+        activeTab = tabName;
+
+        document.querySelectorAll('.tab-panel').forEach((panel) => {
+          panel.classList.toggle('active', panel.id === 'panel-' + tabName);
+        });
+
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          const isCurrent = btn.dataset.tab === tabName;
+          btn.className = isCurrent
+            ? 'tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors bg-[#2d6a4f] text-white shadow-sm'
+            : 'tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors text-slate-600 hover:text-[#153427] hover:bg-[#dfeee4]';
+        });
+
+        if (updateUrl) {
+          try {
+            const url = new URL(window.location.href);
+            url.searchParams.set('tab', tabName);
+            window.history.replaceState({}, '', url.toString());
+          } catch (e) {
+            // safe fallback in sandboxed iframes
+          }
+        }
+      }
+
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => setTab(btn.dataset.tab, true));
+      });
+
+      // ============================================================
+      // TAB 1: INVERSE MIRROR & FOLD DISCOVERY
+      // ============================================================
+      const mirrorState = {
+        b: 2.0,
+        lastB: 2.0,
+        progress: 100,
+        playing: false,
+        rafId: null,
+        showTransform: false,
+        a: 1,
+        k: 1,
+        d: 0,
+        c: 0
+      };
+
+      const mirrorSvg = document.getElementById('mirror-svg');
+      const mirrorBaseInput = document.getElementById('mirror-base');
+      const mirrorBaseVal = document.getElementById('mirror-base-val');
+      const mirrorBaseNote = document.getElementById('mirror-base-note');
+      const mirrorProgressInput = document.getElementById('mirror-progress');
+      const mirrorProgressVal = document.getElementById('mirror-progress-val');
+      const btnPlayReflect = document.getElementById('btn-play-reflect');
+      const btnPlayReflectLabel = document.getElementById('btn-play-reflect-label');
+      const btnResetReflect = document.getElementById('btn-reset-reflect');
+      const mirrorTableBody = document.getElementById('mirror-table-body');
+      const toggleTransform = document.getElementById('toggle-transform');
+      const transformControls = document.getElementById('transform-controls');
+      const legendTransformed = document.getElementById('legend-transformed');
+
+      const sliderA = document.getElementById('slider-a');
+      const sliderK = document.getElementById('slider-k');
+      const sliderD = document.getElementById('slider-d');
+      const sliderC = document.getElementById('slider-c');
+
+      function stopReflectAnim() {
+        if (mirrorState.rafId !== null) {
+          cancelAnimationFrame(mirrorState.rafId);
+          mirrorState.rafId = null;
+        }
+        mirrorState.playing = false;
+        btnPlayReflectLabel.textContent = mirrorState.progress >= 100 ? 'Replay Reflection' : 'Play Reflection';
+      }
+
+      function renderMirror() {
+        const b = mirrorState.b;
+        const t = mirrorState.progress / 100;
+
+        mirrorBaseVal.textContent = Math.abs(b - 2.7) < 0.01 ? 'b = 2.7 (≈ e)' : `b = ${fmtFixed(b, 1)}`;
+        mirrorBaseNote.textContent = b > 1
+          ? 'Since b > 1, both y = bˣ and y = log_b(x) are strictly increasing.'
+          : 'Since 0 < b < 1, both y = bˣ and y = log_b(x) are strictly decreasing.';
+        mirrorProgressVal.textContent = `${Math.round(mirrorState.progress)}%`;
+
+        // Swap badge highlight
+        const highlight = t > 0.85;
+        ['badge-dom', 'badge-ran', 'badge-asym'].forEach((id) => {
+          const card = document.getElementById(id);
+          card.classList.toggle('border-teal-300', highlight);
+          card.classList.toggle('bg-teal-50/60', highlight);
+          card.classList.toggle('border-slate-200', !highlight);
+          card.classList.toggle('bg-slate-50', !highlight);
+        });
+
+        // Coordinate mapping: [-6, 8] x [-6, 8] => exact 1:1 square so y=x is 45 deg
+        const minC = -6;
+        const maxC = 8;
+        const size = 560;
+        const pad = 34;
+        const plotSize = size - pad * 2;
+        const toX = (x) => pad + ((x - minC) / (maxC - minC)) * plotSize;
+        const toY = (y) => size - pad - ((y - minC) / (maxC - minC)) * plotSize;
+
+        mirrorSvg.innerHTML = '';
+
+        // Clip path
+        const defs = el('defs', {}, mirrorSvg);
+        const clip = el('clipPath', { id: 'mirror-clip' }, defs);
+        el('rect', { x: pad, y: pad, width: plotSize, height: plotSize }, clip);
+
+        // Background
+        el('rect', { x: pad, y: pad, width: plotSize, height: plotSize, fill: '#ffffff', stroke: '#cbd5e1', 'stroke-width': 1 }, mirrorSvg);
+
+        // Grid
+        const gridGroup = el('g', { stroke: '#f1f5f9', 'stroke-width': 1 }, mirrorSvg);
+        for (let v = minC; v <= maxC; v++) {
+          const px = toX(v);
+          const py = toY(v);
+          el('line', { x1: px, y1: pad, x2: px, y2: size - pad }, gridGroup);
+          el('line', { x1: pad, y1: py, x2: size - pad, y2: py }, gridGroup);
+        }
+
+        // Clipped plot layer
+        const plotG = el('g', { 'clip-path': 'url(#mirror-clip)' }, mirrorSvg);
+
+        // If transformation enabled, shade invalid domain of g(x)
+        if (mirrorState.showTransform) {
+          const d = mirrorState.d;
+          const k = mirrorState.k;
+          const dPx = toX(d);
+          if (k > 0) {
+            el('rect', { x: pad, y: pad, width: Math.max(0, dPx - pad), height: plotSize, fill: '#fff1f2', opacity: 0.7 }, plotG);
+          } else {
+            el('rect', { x: dPx, y: pad, width: Math.max(0, size - pad - dPx), height: plotSize, fill: '#fff1f2', opacity: 0.7 }, plotG);
+          }
+        }
+
+        // Axes
+        const axX = toX(0);
+        const axY = toY(0);
+        el('line', { x1: pad, y1: axY, x2: size - pad, y2: axY, stroke: '#94a3b8', 'stroke-width': 1.5 }, plotG);
+        el('line', { x1: axX, y1: pad, x2: axX, y2: size - pad, stroke: '#94a3b8', 'stroke-width': 1.5 }, plotG);
+
+        // Parent asymptotes HA y=0 and VA x=0
+        el('line', { x1: pad, y1: axY, x2: size - pad, y2: axY, stroke: '#6366f1', 'stroke-width': 2, 'stroke-dasharray': '5 4', opacity: 0.6 }, plotG);
+        el('line', { x1: axX, y1: pad, x2: axX, y2: size - pad, stroke: '#0d9488', 'stroke-width': 2, 'stroke-dasharray': '5 4', opacity: 0.25 + 0.55 * t }, plotG);
+
+        // Mirror line y = x
+        el('line', { x1: toX(minC), y1: toY(minC), x2: toX(maxC), y2: toY(maxC), stroke: '#64748b', 'stroke-width': 1.6, 'stroke-dasharray': '6 5' }, plotG);
+        textEl('y = x', { x: toX(5.3), y: toY(7.0), fill: '#475569', 'font-size': 12, 'font-weight': '600', class: 'font-mono-math' }, plotG);
+
+        // Curve 1: y = b^x
+        let expPath = '';
+        const steps = 220;
+        for (let i = 0; i <= steps; i++) {
+          const x = minC + (i / steps) * (maxC - minC);
+          const y = Math.pow(b, x);
+          if (y > maxC + 4 || y < minC - 4) continue;
+          const cmd = expPath === '' ? 'M' : 'L';
+          expPath += `${cmd}${toX(x).toFixed(2)},${toY(y).toFixed(2)} `;
+        }
+        el('path', { d: expPath, fill: 'none', stroke: '#4f46e5', 'stroke-width': 2.8, 'stroke-linecap': 'round' }, plotG);
+
+        // Faint target log_b(x) guide
+        let logGuidePath = '';
+        for (let i = 0; i <= steps; i++) {
+          const y = minC + (i / steps) * (maxC - minC);
+          const x = Math.pow(b, y);
+          if (x > maxC + 4 || x < minC - 4) continue;
+          const cmd = logGuidePath === '' ? 'M' : 'L';
+          logGuidePath += `${cmd}${toX(x).toFixed(2)},${toY(y).toFixed(2)} `;
+        }
+        el('path', { d: logGuidePath, fill: 'none', stroke: '#0d9488', 'stroke-width': 2, 'stroke-dasharray': '3 4', opacity: 0.28 }, plotG);
+
+        // Morphing reflected curve (interpolates every point (x, b^x) -> (b^x, x))
+        let morphPath = '';
+        for (let i = 0; i <= steps; i++) {
+          const x0 = minC + (i / steps) * (maxC - minC);
+          const y0 = Math.pow(b, x0);
+          if (y0 > maxC + 10) continue;
+          const mx = x0 * (1 - t) + y0 * t;
+          const my = y0 * (1 - t) + x0 * t;
+          if (mx < minC - 4 || mx > maxC + 4 || my < minC - 4 || my > maxC + 4) continue;
+          const cmd = morphPath === '' ? 'M' : 'L';
+          morphPath += `${cmd}${toX(mx).toFixed(2)},${toY(my).toFixed(2)} `;
+        }
+        if (t > 0.01) {
+          el('path', { d: morphPath, fill: 'none', stroke: '#0d9488', 'stroke-width': 2.8, 'stroke-linecap': 'round' }, plotG);
+        }
+
+        // Optional Transformed Curve g(x) = a * log_b(k(x - d)) + c
+        if (mirrorState.showTransform) {
+          const { a, k, d, c } = mirrorState;
+          // VA line x = d
+          const dPx = toX(d);
+          el('line', { x1: dPx, y1: pad, x2: dPx, y2: size - pad, stroke: '#e11d48', 'stroke-width': 2.2, 'stroke-dasharray': '6 4' }, plotG);
+          textEl(`VA: x = ${fmt(d, 1)}`, { x: Math.min(dPx + 6, size - pad - 82), y: pad + 18, fill: '#be123c', 'font-size': 11, 'font-weight': '700', class: 'font-mono-math' }, plotG);
+
+          let gPath = '';
+          for (let i = 0; i <= steps; i++) {
+            const u = minC + (i / steps) * (maxC - minC); // parent log output
+            const pxParent = Math.pow(b, u); // parent log input > 0
+            const gx = pxParent / k + d;
+            const gy = a * u + c;
+            if (gx < minC - 4 || gx > maxC + 4 || gy < minC - 4 || gy > maxC + 4) continue;
+            const cmd = gPath === '' ? 'M' : 'L';
+            gPath += `${cmd}${toX(gx).toFixed(2)},${toY(gy).toFixed(2)} `;
+          }
+          el('path', { d: gPath, fill: 'none', stroke: '#d97706', 'stroke-width': 2.8, 'stroke-linecap': 'round' }, plotG);
+        }
+
+        // Key Points & Reflection Tracks
+        const keyXs = [-2, -1, 0, 1, 2];
+        const pointLabels = ['A', 'B', 'C', 'D', 'E'];
+        mirrorTableBody.innerHTML = '';
+
+        keyXs.forEach((kx, idx) => {
+          const ky = Math.pow(b, kx);
+          const mx = kx * (1 - t) + ky * t;
+          const my = ky * (1 - t) + kx * t;
+
+          // Table row
+          const tr = document.createElement('tr');
+          tr.className = idx === 2 ? 'bg-[#f2f8f4] font-semibold' : '';
+          tr.innerHTML = `
+            <td class="py-1.5 pr-2 font-bold text-slate-600">${pointLabels[idx]}</td>
+            <td class="py-1.5 px-2 text-indigo-700">(${fmt(kx, 1)}, ${fmt(ky, 2)})</td>
+            <td class="py-1.5 px-2 text-center text-slate-400">&rarr;</td>
+            <td class="py-1.5 pl-2 text-teal-700">(${fmt(ky, 2)}, ${fmt(kx, 1)})</td>
+          `;
+          mirrorTableBody.appendChild(tr);
+
+          // Plot only if inside visible bounds
+          const origIn = kx >= minC && kx <= maxC && ky >= minC && ky <= maxC;
+          const destIn = ky >= minC && ky <= maxC && kx >= minC && kx <= maxC;
+
+          if (origIn && destIn) {
+            el('line', {
+              x1: toX(kx), y1: toY(ky),
+              x2: toX(ky), y2: toY(kx),
+              stroke: '#94a3b8', 'stroke-width': 1.2, 'stroke-dasharray': '3 3', opacity: 0.75
+            }, plotG);
+          }
+
+          if (origIn) {
+            el('circle', { cx: toX(kx), cy: toY(ky), r: 4, fill: '#4f46e5', stroke: '#ffffff', 'stroke-width': 1.5 }, plotG);
+          }
+
+          if (mx >= minC && mx <= maxC && my >= minC && my <= maxC) {
+            el('circle', {
+              cx: toX(mx), cy: toY(my), r: 5.5,
+              fill: t < 0.05 ? '#4f46e5' : '#0d9488',
+              stroke: '#ffffff', 'stroke-width': 2
+            }, plotG);
+
+            if (idx === 2 || idx === 3) {
+              const labelTxt = `${pointLabels[idx]}'(${fmt(mx, 1)}, ${fmt(my, 1)})`;
+              textEl(labelTxt, {
+                x: toX(mx) + 9,
+                y: toY(my) + 14,
+                fill: t < 0.05 ? '#3730a3' : '#0f766e',
+                'font-size': 10.5,
+                'font-weight': '700',
+                class: 'font-mono-math'
+              }, plotG);
+            }
+          }
+        });
+
+        // Axis tick labels (outside clip so they are always crisp)
+        for (let v = minC; v <= maxC; v += 2) {
+          if (v === 0) continue;
+          textEl(String(v), { x: toX(v), y: size - pad + 16, 'text-anchor': 'middle', fill: '#64748b', 'font-size': 10.5, class: 'font-mono-math' }, mirrorSvg);
+          textEl(String(v), { x: pad - 8, y: toY(v) + 3.5, 'text-anchor': 'end', fill: '#64748b', 'font-size': 10.5, class: 'font-mono-math' }, mirrorSvg);
+        }
+        textEl('x', { x: size - pad + 12, y: axY + 4, fill: '#475569', 'font-size': 12, 'font-weight': '700', class: 'font-mono-math' }, mirrorSvg);
+        textEl('y', { x: axX, y: pad - 10, 'text-anchor': 'middle', fill: '#475569', 'font-size': 12, 'font-weight': '700', class: 'font-mono-math' }, mirrorSvg);
+
+        // Update transformation readouts
+        if (mirrorState.showTransform) {
+          const { a, k, d, c } = mirrorState;
+          const aStr = a === 1 ? '' : a === -1 ? '−' : `${fmt(a, 1)}·`;
+          const kStr = k === 1 ? '' : k === -1 ? '−' : `${fmt(k, 1)}`;
+          const innerStr = d === 0 ? (k === 1 ? 'x' : `${kStr}x`) : (k === 1 ? `x ${d > 0 ? '−' : '+'} ${fmt(Math.abs(d), 1)}` : `${kStr}(x ${d > 0 ? '−' : '+'} ${fmt(Math.abs(d), 1)})`);
+          const cStr = c === 0 ? '' : ` ${c > 0 ? '+' : '−'} ${fmt(Math.abs(c), 1)}`;
+          const bLabel = Math.abs(b - 2.7) < 0.01 ? 'e' : fmt(b, 1);
+
+          document.getElementById('transform-equation').innerHTML = `g(x) = ${aStr}log<sub>${bLabel}</sub>(${innerStr})${cStr}`;
+          document.getElementById('val-a').textContent = fmt(a, 1);
+          document.getElementById('val-k').textContent = fmt(k, 1);
+          document.getElementById('val-d').textContent = fmt(d, 1);
+          document.getElementById('val-c').textContent = fmt(c, 1);
+          document.getElementById('transform-va').textContent = `x = ${fmt(d, 1)}`;
+          document.getElementById('transform-domain').textContent = k > 0 ? `x > ${fmt(d, 1)}` : `x < ${fmt(d, 1)}`;
+        }
+      }
+
+      mirrorBaseInput.addEventListener('input', () => {
+        let val = parseFloat(mirrorBaseInput.value);
+        if (Math.abs(val - 1.0) < 0.05) {
+          val = mirrorState.lastB < 1.0 ? 1.1 : 0.9;
+          mirrorBaseInput.value = val;
+        }
+        mirrorState.lastB = val;
+        mirrorState.b = val;
+        renderMirror();
+      });
+
+      document.querySelectorAll('.base-preset').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const val = parseFloat(btn.dataset.base);
+          mirrorState.b = val;
+          mirrorState.lastB = val;
+          mirrorBaseInput.value = val;
+          renderMirror();
+        });
+      });
+
+      mirrorProgressInput.addEventListener('input', () => {
+        stopReflectAnim();
+        mirrorState.progress = parseFloat(mirrorProgressInput.value);
+        renderMirror();
+      });
+
+      btnResetReflect.addEventListener('click', () => {
+        stopReflectAnim();
+        mirrorState.progress = 0;
+        mirrorProgressInput.value = 0;
+        renderMirror();
+      });
+
+      btnPlayReflect.addEventListener('click', () => {
+        if (mirrorState.playing) {
+          stopReflectAnim();
+          return;
+        }
+        if (mirrorState.progress >= 100) {
+          mirrorState.progress = 0;
+          mirrorProgressInput.value = 0;
+        }
+        mirrorState.playing = true;
+        btnPlayReflectLabel.textContent = 'Pause';
+        let lastTs = null;
+
+        function step(ts) {
+          if (!mirrorState.playing) return;
+          if (lastTs === null) lastTs = ts;
+          const dt = (ts - lastTs) / 1000;
+          lastTs = ts;
+          mirrorState.progress = Math.min(100, mirrorState.progress + dt * 42);
+          mirrorProgressInput.value = Math.round(mirrorState.progress);
+          renderMirror();
+          if (mirrorState.progress >= 100) {
+            stopReflectAnim();
+          } else {
+            mirrorState.rafId = requestAnimationFrame(step);
+          }
+        }
+        mirrorState.rafId = requestAnimationFrame(step);
+      });
+
+      toggleTransform.addEventListener('change', () => {
+        mirrorState.showTransform = toggleTransform.checked;
+        transformControls.classList.toggle('hidden', !mirrorState.showTransform);
+        legendTransformed.classList.toggle('hidden', !mirrorState.showTransform);
+        renderMirror();
+      });
+
+      function bindNonZeroSlider(input, key) {
+        input.addEventListener('input', () => {
+          let v = parseFloat(input.value);
+          if (v === 0) {
+            v = mirrorState[key] < 0 ? 0.5 : -0.5;
+            input.value = v;
+          }
+          mirrorState[key] = v;
+          renderMirror();
+        });
+      }
+
+      bindNonZeroSlider(sliderA, 'a');
+      bindNonZeroSlider(sliderK, 'k');
+      sliderD.addEventListener('input', () => { mirrorState.d = parseFloat(sliderD.value); renderMirror(); });
+      sliderC.addEventListener('input', () => { mirrorState.c = parseFloat(sliderC.value); renderMirror(); });
+
+      document.getElementById('btn-reset-transform').addEventListener('click', () => {
+        mirrorState.a = 1; mirrorState.k = 1; mirrorState.d = 0; mirrorState.c = 0;
+        sliderA.value = 1; sliderK.value = 1; sliderD.value = 0; sliderC.value = 0;
+        renderMirror();
+      });
+
+      // ============================================================
+      // TAB 2: VISUAL LOG LAWS (SLIDE-RULE NUMBER LINE)
+      // ============================================================
+      const lawsState = {
+        mode: 'product', // product | quotient | power
+        base: 2,
+        M: 4,
+        N: 2,
+        p: 3
+      };
+
+      const lawsSvg = document.getElementById('laws-svg');
+      const lawMInput = document.getElementById('law-m');
+      const lawNInput = document.getElementById('law-n');
+      const lawPInput = document.getElementById('law-p');
+
+      function getBaseSymbol(b) {
+        if (Math.abs(b - Math.E) < 0.01) return 'e';
+        return String(b);
+      }
+
+      function renderLaws() {
+        const { mode, base, M, N, p } = lawsState;
+        const bSym = getBaseSymbol(base);
+
+        // Update buttons
+        document.querySelectorAll('.law-mode-btn').forEach((btn) => {
+          const active = btn.dataset.law === mode;
+          btn.className = active
+            ? 'law-mode-btn text-left p-3 rounded-xl border-2 border-[#2d6a4f] bg-[#f2f8f4] text-[#153427] shadow-sm transition-all'
+            : 'law-mode-btn text-left p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-slate-300 text-slate-700 transition-all';
+        });
+
+        document.querySelectorAll('.law-base-btn').forEach((btn) => {
+          const active = Math.abs(parseFloat(btn.dataset.lawBase) - base) < 0.05;
+          btn.className = active
+            ? 'law-base-btn px-3 py-1 text-xs font-mono-math font-semibold rounded-md bg-white text-[#1b4332] shadow-sm transition-colors'
+            : 'law-base-btn px-3 py-1 text-xs font-mono-math font-semibold rounded-md text-slate-600 hover:text-slate-900 transition-colors';
+        });
+
+        document.getElementById('law-n-wrap').classList.toggle('hidden', mode === 'power');
+        document.getElementById('law-p-wrap').classList.toggle('hidden', mode !== 'power');
+
+        document.getElementById('law-m-val').textContent = `M = ${fmt(M, 1)}`;
+        document.getElementById('law-n-val').textContent = `N = ${fmt(N, 1)}`;
+        document.getElementById('law-p-val').textContent = `p = ${fmt(p, 1)}`;
+
+        const logM = logBase(M, base);
+        const logN = logBase(N, base);
+        let resultVal, resultLog;
+        if (mode === 'product') {
+          resultVal = M * N;
+          resultLog = logM + logN;
+        } else if (mode === 'quotient') {
+          resultVal = M / N;
+          resultLog = logM - logN;
+        } else {
+          resultVal = Math.pow(M, p);
+          resultLog = p * logM;
+        }
+
+        // Render SVG Dual Number Line
+        lawsSvg.innerHTML = '';
+        const W = 920;
+        const padL = 62;
+        const padR = 40;
+        const trackW = W - padL - padR;
+
+        // ---- TOP TRACK: LINEAR SCALE ----
+        const linY = 66;
+        textEl('LINEAR SCALE (Original Values)', { x: padL, y: 24, fill: '#475569', 'font-size': 12, 'font-weight': '700' }, lawsSvg);
+
+        const linPoints = mode === 'power' ? [1, M, resultVal] : [1, M, N, resultVal];
+        const maxLin = Math.max(10, ...linPoints.filter(Number.isFinite)) * 1.08;
+        const linToX = (v) => padL + (Math.min(Math.max(v, 0), maxLin) / maxLin) * trackW;
+
+        el('line', { x1: padL, y1: linY, x2: W - padR, y2: linY, stroke: '#94a3b8', 'stroke-width': 2.5, 'stroke-linecap': 'round' }, lawsSvg);
+
+        // Linear ticks (5 nice steps)
+        const linTickCount = 5;
+        for (let i = 0; i <= linTickCount; i++) {
+          const val = (maxLin / linTickCount) * i;
+          const px = linToX(val);
+          el('line', { x1: px, y1: linY - 5, x2: px, y2: linY + 5, stroke: '#94a3b8', 'stroke-width': 1.5 }, lawsSvg);
+          textEl(val >= 1000 ? val.toExponential(1) : fmt(val, 1), { x: px, y: linY + 20, 'text-anchor': 'middle', fill: '#64748b', 'font-size': 10.5, class: 'font-mono-math' }, lawsSvg);
+        }
+
+        // Plot markers on linear scale
+        function drawLinMarker(val, label, color, yOffset) {
+          if (!Number.isFinite(val)) return;
+          const px = linToX(val);
+          el('circle', { cx: px, cy: linY, r: 5.5, fill: color, stroke: '#ffffff', 'stroke-width': 2 }, lawsSvg);
+          textEl(label, { x: px, y: linY + yOffset, 'text-anchor': 'middle', fill: color, 'font-size': 11, 'font-weight': '700', class: 'font-mono-math' }, lawsSvg);
+        }
+
+        drawLinMarker(1, '1', '#64748b', -12);
+        drawLinMarker(M, `M=${fmt(M, 1)}`, '#4f46e5', -25);
+        if (mode !== 'power') {
+          drawLinMarker(N, `N=${fmt(N, 1)}`, '#0d9488', -12);
+        }
+        const resLabelLin = mode === 'product' ? `M·N=${fmt(resultVal, 1)}`
+          : mode === 'quotient' ? `M/N=${fmt(resultVal, 2)}`
+          : `M^p=${resultVal >= 1000 ? resultVal.toExponential(1) : fmt(resultVal, 2)}`;
+        drawLinMarker(resultVal, resLabelLin, '#d97706', -25);
+
+        // ---- BOTTOM TRACK: LOG_b SLIDE-RULE SCALE ----
+        const logAxisY = 265;
+        textEl(`LOGARITHMIC SCALE (log_${bSym} Slide-Rule — Lengths Add & Stack!)`, { x: padL, y: 126, fill: '#0f172a', 'font-size': 12.5, 'font-weight': '700' }, lawsSvg);
+
+        const logCandidates = [0, logM, resultLog];
+        if (mode !== 'power') logCandidates.push(logN);
+        const minLog = Math.floor(Math.min(-1, ...logCandidates)) - 0.5;
+        const maxLog = Math.ceil(Math.max(4, ...logCandidates)) + 0.5;
+        const logToX = (u) => padL + ((u - minLog) / (maxLog - minLog)) * trackW;
+
+        // Zero reference vertical dashed line (where argument = 1)
+        const zeroX = logToX(0);
+        el('line', { x1: zeroX, y1: 140, x2: zeroX, y2: logAxisY + 12, stroke: '#64748b', 'stroke-width': 1.5, 'stroke-dasharray': '4 3' }, lawsSvg);
+
+        // Log axis
+        el('line', { x1: padL, y1: logAxisY, x2: W - padR, y2: logAxisY, stroke: '#475569', 'stroke-width': 2.5, 'stroke-linecap': 'round' }, lawsSvg);
+
+        // Integer ticks on log axis
+        const startTick = Math.ceil(minLog);
+        const endTick = Math.floor(maxLog);
+        const tickStep = (endTick - startTick) > 12 ? 2 : 1;
+        for (let k = startTick; k <= endTick; k += tickStep) {
+          const px = logToX(k);
+          el('line', { x1: px, y1: logAxisY - 6, x2: px, y2: logAxisY + 6, stroke: '#475569', 'stroke-width': 1.5 }, lawsSvg);
+          textEl(String(k), { x: px, y: logAxisY + 21, 'text-anchor': 'middle', fill: '#0f172a', 'font-size': 11, 'font-weight': '700', class: 'font-mono-math' }, lawsSvg);
+          const argVal = Math.pow(base, k);
+          const argStr = argVal >= 1000 ? `${bSym}^${k}` : argVal < 0.01 ? `${bSym}^${k}` : fmt(argVal, 2);
+          textEl(`(${argStr})`, { x: px, y: logAxisY + 35, 'text-anchor': 'middle', fill: '#64748b', 'font-size': 9.5, class: 'font-mono-math' }, lawsSvg);
+        }
+        textEl(`log_${bSym}(x)`, { x: padL - 6, y: logAxisY + 21, 'text-anchor': 'end', fill: '#334155', 'font-size': 10, 'font-weight': '700', class: 'font-mono-math' }, lawsSvg);
+        textEl('x =', { x: padL - 6, y: logAxisY + 35, 'text-anchor': 'end', fill: '#64748b', 'font-size': 9.5, class: 'font-mono-math' }, lawsSvg);
+
+        // Helper to draw a colored bar segment between u1 and u2
+        function drawBar(u1, u2, yTop, height, fill, stroke, label) {
+          const x1 = logToX(u1);
+          const x2 = logToX(u2);
+          const left = Math.min(x1, x2);
+          const width = Math.max(2, Math.abs(x2 - x1));
+          el('rect', {
+            x: left, y: yTop, width, height, rx: 6,
+            fill, stroke, 'stroke-width': 1.8, opacity: 0.92
+          }, lawsSvg);
+
+          if (width > 42 && label) {
+            textEl(label, {
+              x: left + width / 2,
+              y: yTop + height / 2 + 4,
+              'text-anchor': 'middle',
+              fill: '#ffffff',
+              'font-size': 11,
+              'font-weight': '700',
+              class: 'font-mono-math'
+            }, lawsSvg);
+          } else if (label) {
+            textEl(label, {
+              x: left + width / 2,
+              y: yTop - 5,
+              'text-anchor': 'middle',
+              fill: stroke,
+              'font-size': 10,
+              'font-weight': '700',
+              class: 'font-mono-math'
+            }, lawsSvg);
+          }
+        }
+
+        // Draw stacked bars depending on mode
+        const row1Y = 152;
+        const row2Y = 196;
+        const barH = 30;
+
+        if (mode === 'product') {
+          drawBar(0, logM, row1Y, barH, '#4f46e5', '#3730a3', `log(M)=${fmt(logM, 2)}`);
+          drawBar(logM, logM + logN, row1Y, barH, '#0d9488', '#115e59', `+ log(N)=${fmt(logN, 2)}`);
+          drawBar(0, resultLog, row2Y, barH, '#d97706', '#92400e', `log(M·N) = ${fmt(resultLog, 2)}`);
+        } else if (mode === 'quotient') {
+          drawBar(0, logM, row1Y, barH, '#4f46e5', '#3730a3', `log(M)=${fmt(logM, 2)}`);
+          // Subtract bar shown slightly offset/dashed overlay going back from logM to logM - logN
+          drawBar(logM, logM - logN, row1Y + 4, barH - 8, '#e11d48', '#9f1239', `−log(N)=${fmt(-logN, 2)}`);
+          drawBar(0, resultLog, row2Y, barH, '#d97706', '#92400e', `log(M/N) = ${fmt(resultLog, 2)}`);
+        } else {
+          // Power law: repeated copies of logM
+          const absP = Math.abs(p);
+          const signP = p >= 0 ? 1 : -1;
+          const fullCopies = Math.floor(absP);
+          const frac = absP - fullCopies;
+          let cursor = 0;
+          for (let i = 0; i < fullCopies; i++) {
+            const next = cursor + signP * logM;
+            const fill = i % 2 === 0 ? '#4f46e5' : '#0d9488';
+            const stroke = i % 2 === 0 ? '#3730a3' : '#115e59';
+            drawBar(cursor, next, row1Y, barH, fill, stroke, `${signP < 0 ? '−' : ''}log(M)`);
+            cursor = next;
+          }
+          if (frac > 0.01) {
+            const next = cursor + signP * frac * logM;
+            drawBar(cursor, next, row1Y, barH, '#6366f1', '#3730a3', `${fmt(signP * frac, 1)}·log(M)`);
+          }
+          if (absP < 0.01) {
+            textEl('p = 0 → 0 copies (M⁰ = 1, log = 0)', { x: zeroX + 10, y: row1Y + 19, fill: '#475569', 'font-size': 11, 'font-weight': '600', class: 'font-mono-math' }, lawsSvg);
+          }
+          drawBar(0, resultLog, row2Y, barH, '#d97706', '#92400e', `log(M^p) = ${fmt(resultLog, 2)}`);
+        }
+
+        // Alignment vertical guide at resultLog
+        const resX = logToX(resultLog);
+        el('line', { x1: resX, y1: row1Y, x2: resX, y2: logAxisY, stroke: '#d97706', 'stroke-width': 1.8, 'stroke-dasharray': '4 3' }, lawsSvg);
+        el('circle', { cx: resX, cy: logAxisY, r: 5, fill: '#d97706', stroke: '#ffffff', 'stroke-width': 1.5 }, lawsSvg);
+
+        // Live Numerical Check & Intuition
+        const lhsEl = document.getElementById('law-check-lhs');
+        const rhsEl = document.getElementById('law-check-rhs');
+        const intEl = document.getElementById('law-intuition');
+
+        if (mode === 'product') {
+          lhsEl.innerHTML = `LHS: log<sub>${bSym}</sub>(${fmt(M, 1)} &times; ${fmt(N, 1)}) = log<sub>${bSym}</sub>(${fmt(resultVal, 2)}) = <span class="text-amber-700 font-bold">${fmtFixed(resultLog, 3)}</span>`;
+          rhsEl.innerHTML = `RHS: log<sub>${bSym}</sub>(${fmt(M, 1)}) + log<sub>${bSym}</sub>(${fmt(N, 1)}) = ${fmtFixed(logM, 3)} + ${fmtFixed(logN, 3)} = <span class="text-amber-700 font-bold">${fmtFixed(logM + logN, 3)}</span>`;
+          intEl.innerHTML = `Because logarithms are <strong>exponents</strong>, multiplying powers with the same base adds their exponents: <span class="font-mono-math">b<sup>u</sup> &middot; b<sup>v</sup> = b<sup>u+v</sup></span>. Stacking the two colored bars visualizes that addition directly.`;
+        } else if (mode === 'quotient') {
+          lhsEl.innerHTML = `LHS: log<sub>${bSym}</sub>(${fmt(M, 1)} &divide; ${fmt(N, 1)}) = log<sub>${bSym}</sub>(${fmt(resultVal, 3)}) = <span class="text-amber-700 font-bold">${fmtFixed(resultLog, 3)}</span>`;
+          rhsEl.innerHTML = `RHS: log<sub>${bSym}</sub>(${fmt(M, 1)}) &minus; log<sub>${bSym}</sub>(${fmt(N, 1)}) = ${fmtFixed(logM, 3)} &minus; ${fmtFixed(logN, 3)} = <span class="text-amber-700 font-bold">${fmtFixed(logM - logN, 3)}</span>`;
+          intEl.innerHTML = `Dividing powers with the same base subtracts their exponents: <span class="font-mono-math">b<sup>u</sup> / b<sup>v</sup> = b<sup>u&minus;v</sup></span>. The crimson bar steps backward from <span class="font-mono-math">log(M)</span> by the exact length of <span class="font-mono-math">log(N)</span>.`;
+        } else {
+          lhsEl.innerHTML = `LHS: log<sub>${bSym}</sub>(${fmt(M, 1)}<sup>${fmt(p, 1)}</sup>) = log<sub>${bSym}</sub>(${resultVal >= 1000 ? resultVal.toExponential(2) : fmt(resultVal, 3)}) = <span class="text-amber-700 font-bold">${fmtFixed(resultLog, 3)}</span>`;
+          rhsEl.innerHTML = `RHS: ${fmt(p, 1)} &times; log<sub>${bSym}</sub>(${fmt(M, 1)}) = ${fmt(p, 1)} &times; ${fmtFixed(logM, 3)} = <span class="text-amber-700 font-bold">${fmtFixed(p * logM, 3)}</span>`;
+          intEl.innerHTML = `Raising a power to a power multiplies exponents: <span class="font-mono-math">(b<sup>u</sup>)<sup>p</sup> = b<sup>p&middot;u</sup></span>. On the log scale, raising <span class="font-mono-math">M</span> to the power <span class="font-mono-math">p</span> simply repeats the <span class="font-mono-math">log(M)</span> bar <span class="font-mono-math">p</span> times.`;
+        }
+      }
+
+      document.querySelectorAll('.law-mode-btn').forEach((btn) => {
+        btn.addEventListener('click', () => { lawsState.mode = btn.dataset.law; renderLaws(); });
+      });
+
+      document.querySelectorAll('.law-base-btn').forEach((btn) => {
+        btn.addEventListener('click', () => { lawsState.base = parseFloat(btn.dataset.lawBase); renderLaws(); });
+      });
+
+      lawMInput.addEventListener('input', () => { lawsState.M = parseFloat(lawMInput.value); renderLaws(); });
+      lawNInput.addEventListener('input', () => { lawsState.N = parseFloat(lawNInput.value); renderLaws(); });
+      lawPInput.addEventListener('input', () => { lawsState.p = parseFloat(lawPInput.value); renderLaws(); });
+
+      document.querySelectorAll('.law-preset').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const [m, n, p] = btn.dataset.preset.split(',').map(Number);
+          lawsState.M = m; lawsState.N = n; lawsState.p = p;
+          lawMInput.value = m; lawNInput.value = n; lawPInput.value = p;
+          renderLaws();
+        });
+      });
+
+      // ============================================================
+      // TAB 3: CLASSIC LOG TRAP CLINIC (VISUAL DISPROOF)
+      // ============================================================
+      function drawMiniGraph(svg, config) {
+        const { xMin, xMax, yMin, yMax, fn1, fn2, label1, label2, currentX, xAxisLabel, shadeLeftOf } = config;
+        svg.innerHTML = '';
+        const W = 440, H = 200;
+        const padL = 38, padR = 16, padT = 22, padB = 26;
+        const pw = W - padL - padR;
+        const ph = H - padT - padB;
+        const toX = (x) => padL + ((x - xMin) / (xMax - xMin)) * pw;
+        const toY = (y) => H - padB - ((y - yMin) / (yMax - yMin)) * ph;
+
+        const clipId = svg.id + '-clip';
+        const defs = el('defs', {}, svg);
+        const cp = el('clipPath', { id: clipId }, defs);
+        el('rect', { x: padL, y: padT, width: pw, height: ph }, cp);
+
+        el('rect', { x: padL, y: padT, width: pw, height: ph, fill: '#ffffff', stroke: '#e2e8f0' }, svg);
+
+        const g = el('g', { 'clip-path': `url(#${clipId})` }, svg);
+
+        // Optional invalid domain shading
+        if (shadeLeftOf !== undefined && shadeLeftOf > xMin) {
+          const sx = Math.min(toX(shadeLeftOf), padL + pw);
+          el('rect', { x: padL, y: padT, width: Math.max(0, sx - padL), height: ph, fill: '#ffe4e6', opacity: 0.7 }, g);
+          textEl('Domain Violation', { x: padL + 6, y: padT + 14, fill: '#be123c', 'font-size': 9.5, 'font-weight': '700' }, g);
+        }
+
+        // Zero lines
+        if (yMin < 0 && yMax > 0) {
+          el('line', { x1: padL, y1: toY(0), x2: padL + pw, y2: toY(0), stroke: '#cbd5e1', 'stroke-width': 1.2 }, g);
+        }
+        if (xMin < 0 && xMax > 0) {
+          el('line', { x1: toX(0), y1: padT, x2: toX(0), y2: padT + ph, stroke: '#cbd5e1', 'stroke-width': 1.2 }, g);
+        }
+
+        function buildPath(fn) {
+          let d = '';
+          let penDown = false;
+          const N = 160;
+          for (let i = 0; i <= N; i++) {
+            const x = xMin + (i / N) * (xMax - xMin);
+            const y = fn(x);
+            if (!Number.isFinite(y) || y < yMin - 3 || y > yMax + 3) {
+              penDown = false;
+              continue;
+            }
+            d += `${penDown ? 'L' : 'M'}${toX(x).toFixed(1)},${toY(y).toFixed(1)} `;
+            penDown = true;
+          }
+          return d;
+        }
+
+        const p1 = buildPath(fn1);
+        const p2 = buildPath(fn2);
+        if (p1) el('path', { d: p1, fill: 'none', stroke: '#4f46e5', 'stroke-width': 2.4 }, g);
+        if (p2) el('path', { d: p2, fill: 'none', stroke: '#e11d48', 'stroke-width': 2.4, 'stroke-dasharray': '5 3' }, g);
+
+        // Current X vertical error gap
+        if (Number.isFinite(currentX)) {
+          const y1 = fn1(currentX);
+          const y2 = fn2(currentX);
+          const px = toX(currentX);
+          el('line', { x1: px, y1: padT, x2: px, y2: padT + ph, stroke: '#94a3b8', 'stroke-width': 1, 'stroke-dasharray': '2 2' }, g);
+
+          if (Number.isFinite(y1) && Number.isFinite(y2)) {
+            el('line', { x1: px, y1: toY(y1), x2: px, y2: toY(y2), stroke: '#d97706', 'stroke-width': 3.5, opacity: 0.85 }, g);
+          }
+          if (Number.isFinite(y1)) {
+            el('circle', { cx: px, cy: toY(y1), r: 4.5, fill: '#4f46e5', stroke: '#ffffff', 'stroke-width': 1.5 }, g);
+          }
+          if (Number.isFinite(y2)) {
+            el('circle', { cx: px, cy: toY(y2), r: 4.5, fill: '#e11d48', stroke: '#ffffff', 'stroke-width': 1.5 }, g);
+          }
+        }
+
+        // Legend strip at top
+        el('rect', { x: padL, y: 4, width: 10, height: 3, fill: '#4f46e5' }, svg);
+        textEl(label1, { x: padL + 14, y: 11, fill: '#3730a3', 'font-size': 10, 'font-weight': '700', class: 'font-mono-math' }, svg);
+        el('rect', { x: padL + 145, y: 4, width: 10, height: 3, fill: '#e11d48' }, svg);
+        textEl(label2, { x: padL + 159, y: 11, fill: '#be123c', 'font-size': 10, 'font-weight': '700', class: 'font-mono-math' }, svg);
+
+        // Ticks
+        textEl(fmt(xMin, 0), { x: padL, y: H - 8, fill: '#64748b', 'font-size': 9.5, class: 'font-mono-math' }, svg);
+        textEl(fmt(xMax, 0), { x: padL + pw, y: H - 8, 'text-anchor': 'end', fill: '#64748b', 'font-size': 9.5, class: 'font-mono-math' }, svg);
+        textEl(xAxisLabel || 'x', { x: padL + pw / 2, y: H - 8, 'text-anchor': 'middle', fill: '#475569', 'font-size': 10, 'font-weight': '600', class: 'font-mono-math' }, svg);
+        textEl(fmt(yMax, 1), { x: padL - 5, y: padT + 8, 'text-anchor': 'end', fill: '#64748b', 'font-size': 9.5, class: 'font-mono-math' }, svg);
+        textEl(fmt(yMin, 1), { x: padL - 5, y: padT + ph, 'text-anchor': 'end', fill: '#64748b', 'font-size': 9.5, class: 'font-mono-math' }, svg);
+      }
+
+      function renderTrap1() {
+        const a = parseFloat(document.getElementById('trap1-a').value);
+        const b = parseFloat(document.getElementById('trap1-b').value);
+        document.getElementById('trap1-a-val').textContent = fmtFixed(a, 1);
+        document.getElementById('trap1-b-val').textContent = fmtFixed(b, 1);
+
+        const lhs = Math.log10(a + b);
+        const rhs = Math.log10(a) + Math.log10(b);
+        const gap = Math.abs(lhs - rhs);
+
+        document.getElementById('trap1-gap-badge').textContent = `Gap: ${fmtFixed(gap, 3)}`;
+        document.getElementById('trap1-readout').innerHTML =
+          `<span class="text-indigo-700">log(${fmt(a, 1)}+${fmt(b, 1)}) = ${fmtFixed(lhs, 3)}</span> vs <span class="text-rose-700">log(${fmt(a, 1)})+log(${fmt(b, 1)}) = ${fmtFixed(rhs, 3)}</span>`;
+
+        drawMiniGraph(document.getElementById('trap1-svg'), {
+          xMin: 0.2, xMax: 10.5, yMin: -0.6, yMax: 2.2,
+          fn1: (x) => Math.log10(x + b),
+          fn2: (x) => Math.log10(x) + Math.log10(b),
+          label1: 'log(a+b)',
+          label2: 'log(a)+log(b)',
+          currentX: a,
+          xAxisLabel: `a (with b = ${fmt(b, 1)})`
+        });
+      }
+
+      function renderTrap2() {
+        const a = parseFloat(document.getElementById('trap2-a').value);
+        const b = parseFloat(document.getElementById('trap2-b').value);
+        document.getElementById('trap2-a-val').textContent = fmtFixed(a, 1);
+        document.getElementById('trap2-b-val').textContent = fmtFixed(b, 1);
+
+        const denomZero = Math.abs(b - 1) < 0.01;
+        const lhs = denomZero ? NaN : Math.log10(a) / Math.log10(b);
+        const rhs = a > b ? Math.log10(a - b) : NaN;
+
+        const badge = document.getElementById('trap2-gap-badge');
+        if (denomZero) {
+          badge.textContent = 'log(1)=0 (÷0)';
+        } else if (!Number.isFinite(rhs)) {
+          badge.textContent = 'Domain Error!';
+        } else {
+          badge.textContent = `Gap: ${fmtFixed(Math.abs(lhs - rhs), 3)}`;
+        }
+
+        const lhsStr = denomZero ? 'undef (÷0)' : fmtFixed(lhs, 3);
+        const rhsStr = Number.isFinite(rhs) ? fmtFixed(rhs, 3) : 'UNDEF (a − b ≤ 0)';
+        document.getElementById('trap2-readout').innerHTML =
+          `<span class="text-indigo-700">log(${fmt(a, 1)})/log(${fmt(b, 1)}) = ${lhsStr}</span> vs <span class="text-rose-700">log(${fmt(a, 1)}−${fmt(b, 1)}) = ${rhsStr}</span>`;
+
+        drawMiniGraph(document.getElementById('trap2-svg'), {
+          xMin: 0.5, xMax: 12.5, yMin: -3, yMax: 4,
+          fn1: (x) => denomZero ? NaN : Math.log10(x) / Math.log10(b),
+          fn2: (x) => x > b ? Math.log10(x - b) : NaN,
+          label1: 'log(a)/log(b)',
+          label2: 'log(a−b)',
+          currentX: a,
+          xAxisLabel: `a (with b = ${fmt(b, 1)})`,
+          shadeLeftOf: b
+        });
+      }
+
+      function renderTrap3() {
+        const x = parseFloat(document.getElementById('trap3-x').value);
+        document.getElementById('trap3-x-val').textContent = `x = ${fmtFixed(x, 1)}`;
+
+        const lx = Math.log10(x);
+        const lhs = lx * lx;
+        const rhs = 2 * lx;
+        const gap = Math.abs(lhs - rhs);
+
+        document.getElementById('trap3-gap-badge').textContent = gap < 0.005 ? 'Coincide at x=1!' : `Gap: ${fmtFixed(gap, 3)}`;
+        document.getElementById('trap3-readout').innerHTML =
+          `<span class="text-indigo-700">(log ${fmt(x, 1)})² = ${fmtFixed(lhs, 3)}</span> vs <span class="text-rose-700">2·log(${fmt(x, 1)}) = ${fmtFixed(rhs, 3)}</span>`;
+
+        drawMiniGraph(document.getElementById('trap3-svg'), {
+          xMin: 0.1, xMax: 20.5, yMin: -1.6, yMax: 2.8,
+          fn1: (v) => { const l = Math.log10(v); return l * l; },
+          fn2: (v) => 2 * Math.log10(v),
+          label1: '(log x)²',
+          label2: '2·log(x)',
+          currentX: x,
+          xAxisLabel: 'x (base 10)'
+        });
+      }
+
+      function renderTrap4() {
+        const b = parseFloat(document.getElementById('trap4-b').value);
+        const c = parseFloat(document.getElementById('trap4-c').value);
+        document.getElementById('trap4-b-val').textContent = `b = ${b}`;
+        document.getElementById('trap4-c-val').textContent = `c = ${fmtFixed(c, 1)}`;
+
+        const bc = Math.pow(b, c);
+        const disc = Math.sqrt(1 + bc);
+        const rValid = 1 + disc;
+        const rExtra = 1 - disc;
+
+        document.getElementById('trap4-readout').innerHTML =
+          `x(x−2) = ${fmt(bc, 2)} &rarr; <span class="text-teal-700">✓ x = ${fmtFixed(rValid, 2)} (valid)</span>, <span class="text-rose-700">✗ x = ${fmtFixed(rExtra, 2)} (extraneous)</span>`;
+
+        // Custom SVG showing parabola y = x(x-2) intersecting y = b^c with domain violation zone x <= 2
+        const svg = document.getElementById('trap4-svg');
+        svg.innerHTML = '';
+        const W = 440, H = 200;
+        const padL = 38, padR = 16, padT = 22, padB = 26;
+        const pw = W - padL - padR;
+        const ph = H - padT - padB;
+
+        const xMin = Math.min(-6, Math.floor(rExtra) - 2);
+        const xMax = Math.max(8, Math.ceil(rValid) + 2);
+        const yMin = -4;
+        const yMax = Math.max(12, bc * 1.35);
+
+        const toX = (x) => padL + ((x - xMin) / (xMax - xMin)) * pw;
+        const toY = (y) => H - padB - ((y - yMin) / (yMax - yMin)) * ph;
+
+        const defs = el('defs', {}, svg);
+        const cp = el('clipPath', { id: 'trap4-clip' }, defs);
+        el('rect', { x: padL, y: padT, width: pw, height: ph }, cp);
+        el('rect', { x: padL, y: padT, width: pw, height: ph, fill: '#ffffff', stroke: '#e2e8f0' }, svg);
+
+        const g = el('g', { 'clip-path': 'url(#trap4-clip)' }, svg);
+
+        // Domain violation zone x <= 2
+        const x2Px = toX(2);
+        el('rect', { x: padL, y: padT, width: Math.max(0, x2Px - padL), height: ph, fill: '#ffe4e6', opacity: 0.72 }, g);
+        el('line', { x1: x2Px, y1: padT, x2: x2Px, y2: padT + ph, stroke: '#e11d48', 'stroke-width': 1.6, 'stroke-dasharray': '4 3' }, g);
+        textEl('Invalid Domain (x ≤ 2)', { x: padL + 6, y: padT + 14, fill: '#be123c', 'font-size': 9.5, 'font-weight': '700' }, g);
+
+        // Axes
+        el('line', { x1: padL, y1: toY(0), x2: padL + pw, y2: toY(0), stroke: '#cbd5e1', 'stroke-width': 1.2 }, g);
+        el('line', { x1: toX(0), y1: padT, x2: toX(0), y2: padT + ph, stroke: '#cbd5e1', 'stroke-width': 1.2 }, g);
+
+        // Parabola y = x(x-2)
+        let d = '';
+        for (let i = 0; i <= 140; i++) {
+          const x = xMin + (i / 140) * (xMax - xMin);
+          const y = x * (x - 2);
+          d += `${i === 0 ? 'M' : 'L'}${toX(x).toFixed(1)},${toY(y).toFixed(1)} `;
+        }
+        el('path', { d, fill: 'none', stroke: '#4f46e5', 'stroke-width': 2.2 }, g);
+
+        // Horizontal line y = b^c
+        const yBc = toY(bc);
+        el('line', { x1: padL, y1: yBc, x2: padL + pw, y2: yBc, stroke: '#0d9488', 'stroke-width': 2, 'stroke-dasharray': '5 3' }, g);
+
+        // Roots
+        el('circle', { cx: toX(rValid), cy: yBc, r: 5.5, fill: '#0d9488', stroke: '#ffffff', 'stroke-width': 1.8 }, g);
+        textEl(`✓ ${fmt(rValid, 2)}`, { x: toX(rValid) + 6, y: yBc - 7, fill: '#0f766e', 'font-size': 10, 'font-weight': '700', class: 'font-mono-math' }, g);
+
+        el('circle', { cx: toX(rExtra), cy: yBc, r: 5.5, fill: '#e11d48', stroke: '#ffffff', 'stroke-width': 1.8 }, g);
+        textEl(`✗ ${fmt(rExtra, 2)}`, { x: Math.max(padL + 4, toX(rExtra) - 46), y: yBc - 7, fill: '#be123c', 'font-size': 10, 'font-weight': '700', class: 'font-mono-math' }, g);
+
+        // Top legend
+        el('rect', { x: padL, y: 4, width: 10, height: 3, fill: '#4f46e5' }, svg);
+        textEl('y = x(x−2)', { x: padL + 14, y: 11, fill: '#3730a3', 'font-size': 10, 'font-weight': '700', class: 'font-mono-math' }, svg);
+        el('rect', { x: padL + 125, y: 4, width: 10, height: 3, fill: '#0d9488' }, svg);
+        textEl(`y = ${b}^${fmt(c, 1)} = ${fmt(bc, 1)}`, { x: padL + 139, y: 11, fill: '#0f766e', 'font-size': 10, 'font-weight': '700', class: 'font-mono-math' }, svg);
+
+        // Ticks
+        textEl(String(xMin), { x: padL, y: H - 8, fill: '#64748b', 'font-size': 9.5, class: 'font-mono-math' }, svg);
+        textEl(String(xMax), { x: padL + pw, y: H - 8, 'text-anchor': 'end', fill: '#64748b', 'font-size': 9.5, class: 'font-mono-math' }, svg);
+        textEl('x', { x: padL + pw / 2, y: H - 8, 'text-anchor': 'middle', fill: '#475569', 'font-size': 10, 'font-weight': '600', class: 'font-mono-math' }, svg);
+        textEl(fmt(yMax, 0), { x: padL - 5, y: padT + 8, 'text-anchor': 'end', fill: '#64748b', 'font-size': 9.5, class: 'font-mono-math' }, svg);
+        textEl(fmt(yMin, 0), { x: padL - 5, y: padT + ph, 'text-anchor': 'end', fill: '#64748b', 'font-size': 9.5, class: 'font-mono-math' }, svg);
+      }
+
+      document.getElementById('trap1-a').addEventListener('input', renderTrap1);
+      document.getElementById('trap1-b').addEventListener('input', renderTrap1);
+      document.getElementById('trap2-a').addEventListener('input', renderTrap2);
+      document.getElementById('trap2-b').addEventListener('input', renderTrap2);
+      document.getElementById('trap3-x').addEventListener('input', renderTrap3);
+      document.getElementById('trap4-b').addEventListener('input', renderTrap4);
+      document.getElementById('trap4-c').addEventListener('input', renderTrap4);
+
+      // ============================================================
+      // TAB 4: REAL-WORLD LOG SCALE EXPLORER
+      // ============================================================
+      const SCALES_DATA = {
+        db: {
+          name: 'Sound Intensity (Decibels)',
+          unit: 'dB',
+          min: 0, max: 140, step: 5,
+          formula: 'L = 10·log₁₀(I / I₀)',
+          defaultA: 30, defaultB: 110,
+          presets: [
+            { label: 'Rustling Leaves (20 dB)', val: 20 },
+            { label: 'Whisper (30 dB)', val: 30 },
+            { label: 'Quiet Library (40 dB)', val: 40 },
+            { label: 'Normal Conversation (60 dB)', val: 60 },
+            { label: 'Busy City Traffic (80 dB)', val: 80 },
+            { label: 'Lawn Mower (90 dB)', val: 90 },
+            { label: 'Rock Concert (110 dB)', val: 110 },
+            { label: 'Jet Engine Takeoff (130 dB)', val: 130 }
+          ]
+        },
+        richter: {
+          name: 'Earthquakes (Richter Scale)',
+          unit: 'M',
+          min: 1, max: 9.5, step: 0.5,
+          formula: 'M = log₁₀(I / I₀)',
+          defaultA: 5.0, defaultB: 7.0,
+          presets: [
+            { label: 'Microquake (M 2.0)', val: 2.0 },
+            { label: 'Minor Tremor (M 3.5)', val: 3.5 },
+            { label: 'Light Earthquake (M 5.0)', val: 5.0 },
+            { label: 'Moderate Earthquake (M 6.0)', val: 6.0 },
+            { label: 'Major Earthquake (M 7.0)', val: 7.0 },
+            { label: 'Great Earthquake (M 8.5)', val: 8.5 },
+            { label: 'Megaquake (M 9.0)', val: 9.0 }
+          ]
+        },
+        ph: {
+          name: 'Acidity (pH Scale)',
+          unit: 'pH',
+          min: 0, max: 14, step: 0.5,
+          formula: 'pH = −log₁₀[H⁺]',
+          defaultA: 5.0, defaultB: 2.0,
+          presets: [
+            { label: 'Battery Acid (pH 1.0)', val: 1.0 },
+            { label: 'Lemon Juice (pH 2.0)', val: 2.0 },
+            { label: 'Vinegar (pH 3.0)', val: 3.0 },
+            { label: 'Black Coffee (pH 5.0)', val: 5.0 },
+            { label: 'Pure Water (pH 7.0)', val: 7.0 },
+            { label: 'Baking Soda (pH 9.0)', val: 9.0 },
+            { label: 'Household Bleach (pH 12.0)', val: 12.0 }
+          ]
+        }
+      };
+
+      const scaleState = {
+        mode: 'db',
+        valA: 30,
+        valB: 110
+      };
+
+      const scaleSelectA = document.getElementById('scale-select-a');
+      const scaleSelectB = document.getElementById('scale-select-b');
+      const scaleSliderA = document.getElementById('scale-slider-a');
+      const scaleSliderB = document.getElementById('scale-slider-b');
+
+      function populateScaleControls() {
+        const cfg = SCALES_DATA[scaleState.mode];
+        scaleSelectA.innerHTML = '';
+        scaleSelectB.innerHTML = '';
+
+        cfg.presets.forEach((p) => {
+          const optA = document.createElement('option');
+          optA.value = p.val;
+          optA.textContent = p.label;
+          scaleSelectA.appendChild(optA);
+
+          const optB = document.createElement('option');
+          optB.value = p.val;
+          optB.textContent = p.label;
+          scaleSelectB.appendChild(optB);
+        });
+
+        const customA = document.createElement('option');
+        customA.value = 'custom';
+        customA.textContent = 'Custom Value (use slider)';
+        scaleSelectA.appendChild(customA);
+
+        const customB = document.createElement('option');
+        customB.value = 'custom';
+        customB.textContent = 'Custom Value (use slider)';
+        scaleSelectB.appendChild(customB);
+
+        scaleSliderA.min = cfg.min; scaleSliderA.max = cfg.max; scaleSliderA.step = cfg.step; scaleSliderA.value = scaleState.valA;
+        scaleSliderB.min = cfg.min; scaleSliderB.max = cfg.max; scaleSliderB.step = cfg.step; scaleSliderB.value = scaleState.valB;
+        syncSelectToValue(scaleSelectA, scaleState.valA, cfg);
+        syncSelectToValue(scaleSelectB, scaleState.valB, cfg);
+      }
+
+      function syncSelectToValue(selectEl, val, cfg) {
+        const match = cfg.presets.find((p) => Math.abs(p.val - val) < 0.01);
+        selectEl.value = match ? String(match.val) : 'custom';
+      }
+
+      function formatMultiplier(exp) {
+        const absExp = Math.abs(exp);
+        const mult = Math.pow(10, absExp);
+        if (absExp === 0) return '1× (Equal)';
+        if (absExp <= 9 && Number.isInteger(absExp)) {
+          return `${Math.round(mult).toLocaleString()}×`;
+        }
+        if (absExp <= 6) {
+          return `${Number(mult.toFixed(1)).toLocaleString()}×`;
+        }
+        return `${mult.toExponential(2)}× (10^${fmt(absExp, 1)})`;
+      }
+
+      function formatScaleVal(mode, val) {
+        if (mode === 'db') return `${fmt(val, 0)} dB`;
+        if (mode === 'richter') return `M ${fmt(val, 1)}`;
+        return `pH ${fmt(val, 1)}`;
+      }
+
+      function renderScales() {
+        const cfg = SCALES_DATA[scaleState.mode];
+        const a = scaleState.valA;
+        const b = scaleState.valB;
+
+        document.querySelectorAll('.scale-mode-btn').forEach((btn) => {
+          const active = btn.dataset.scale === scaleState.mode;
+          btn.className = active
+            ? 'scale-mode-btn px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg bg-white text-[#1b4332] shadow-sm transition-colors'
+            : 'scale-mode-btn px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-colors';
+        });
+
+        document.getElementById('scale-a-badge').textContent = formatScaleVal(scaleState.mode, a);
+        document.getElementById('scale-b-badge').textContent = formatScaleVal(scaleState.mode, b);
+        document.getElementById('scale-formula-pill').textContent = cfg.formula;
+
+        const diff = b - a;
+        let powerExp, higherName, lowerName, propertyWord;
+
+        if (scaleState.mode === 'db') {
+          powerExp = diff / 10;
+          higherName = diff >= 0 ? 'Event B' : 'Event A';
+          lowerName = diff >= 0 ? 'Event A' : 'Event B';
+          propertyWord = 'more intense sound';
+        } else if (scaleState.mode === 'richter') {
+          powerExp = diff;
+          higherName = diff >= 0 ? 'Event B' : 'Event A';
+          lowerName = diff >= 0 ? 'Event A' : 'Event B';
+          propertyWord = 'greater seismic wave amplitude';
+        } else {
+          // pH: lower pH => higher [H+] acidity
+          powerExp = a - b;
+          higherName = powerExp >= 0 ? 'Event B' : 'Event A';
+          lowerName = powerExp >= 0 ? 'Event A' : 'Event B';
+          propertyWord = 'more acidic ([H⁺] concentration)';
+        }
+
+        const absPower = Math.abs(powerExp);
+        const signStr = diff > 0 ? '+' : '';
+        document.getElementById('scale-log-diff').textContent =
+          scaleState.mode === 'db' ? `${signStr}${fmt(diff, 0)} dB` : `${signStr}${fmt(diff, 1)} ${cfg.unit} units`;
+
+        document.getElementById('scale-multiplier').textContent = formatMultiplier(absPower);
+
+        document.getElementById('scale-summary').textContent = absPower < 0.001
+          ? 'Both events have the exact same intensity (1×).'
+          : `${higherName} has ${formatMultiplier(absPower)} ${propertyWord} than ${lowerName}.`;
+
+        // Render SVG Scale Position + Powers-of-10 Ladder
+        const svg = document.getElementById('scales-svg');
+        svg.innerHTML = '';
+        const W = 600, padL = 36, padR = 36;
+        const trackW = W - padL - padR;
+        const toX = (v) => padL + ((v - cfg.min) / (cfg.max - cfg.min)) * trackW;
+
+        // Track 1: Log scale bar
+        const y1 = 54;
+        el('line', { x1: padL, y1, x2: W - padR, y2: y1, stroke: '#cbd5e1', 'stroke-width': 6, 'stroke-linecap': 'round' }, svg);
+
+        const xA = toX(a);
+        const xB = toX(b);
+        el('line', { x1: Math.min(xA, xB), y1, x2: Math.max(xA, xB), y2: y1, stroke: '#2d6a4f', 'stroke-width': 6 }, svg);
+
+        // Min/max labels
+        textEl(formatScaleVal(scaleState.mode, cfg.min), { x: padL, y: y1 + 22, fill: '#64748b', 'font-size': 10, class: 'font-mono-math' }, svg);
+        textEl(formatScaleVal(scaleState.mode, cfg.max), { x: W - padR, y: y1 + 22, 'text-anchor': 'end', fill: '#64748b', 'font-size': 10, class: 'font-mono-math' }, svg);
+
+        // Markers A and B
+        el('circle', { cx: xA, cy: y1, r: 7, fill: '#4f46e5', stroke: '#ffffff', 'stroke-width': 2 }, svg);
+        textEl(`A: ${formatScaleVal(scaleState.mode, a)}`, { x: xA, y: y1 - 15, 'text-anchor': 'middle', fill: '#3730a3', 'font-size': 11, 'font-weight': '700', class: 'font-mono-math' }, svg);
+
+        el('circle', { cx: xB, cy: y1, r: 7, fill: '#0d9488', stroke: '#ffffff', 'stroke-width': 2 }, svg);
+        textEl(`B: ${formatScaleVal(scaleState.mode, b)}`, { x: xB, y: y1 + 36, 'text-anchor': 'middle', fill: '#0f766e', 'font-size': 11, 'font-weight': '700', class: 'font-mono-math' }, svg);
+
+        // Track 2: Powers-of-10 Multiplier Steps
+        const y2 = 148;
+        textEl('Each +1 power of 10 multiplies intensity by 10×:', { x: padL, y: 118, fill: '#334155', 'font-size': 11, 'font-weight': '700' }, svg);
+
+        const stepsCount = Math.min(10, Math.ceil(absPower));
+        if (absPower < 0.01) {
+          textEl('Difference is 0 → 10⁰ = 1× (No multiplier jump)', { x: W / 2, y: y2 + 12, 'text-anchor': 'middle', fill: '#64748b', 'font-size': 12, class: 'font-mono-math' }, svg);
+        } else {
+          const boxW = Math.min(54, (trackW - (stepsCount) * 8) / (stepsCount + 1));
+          const totalDrawW = (stepsCount + 1) * boxW + stepsCount * 8;
+          const startX = (W - totalDrawW) / 2;
+
+          for (let i = 0; i <= stepsCount; i++) {
+            const bx = startX + i * (boxW + 8);
+            const isLast = i === stepsCount;
+            const isPartial = isLast && absPower < stepsCount;
+            const fill = i === 0 ? '#e0e7ff' : isLast ? '#0d9488' : '#ccfbf1';
+            const textFill = isLast ? '#ffffff' : '#0f172a';
+            const expHere = isLast ? absPower : i;
+
+            el('rect', { x: bx, y: y2 - 14, width: boxW, height: 34, rx: 8, fill, stroke: isLast ? '#0f766e' : '#99f6e4', 'stroke-width': 1.5 }, svg);
+            textEl(i === 0 ? '1×' : `10^${fmt(expHere, 1)}`, { x: bx + boxW / 2, y: y2 + 7, 'text-anchor': 'middle', fill: textFill, 'font-size': 10.5, 'font-weight': '700', class: 'font-mono-math' }, svg);
+
+            if (i < stepsCount) {
+              const jumpMult = (i === stepsCount - 1 && isPartial) ? `×${fmt(Math.pow(10, absPower - i), 1)}` : '×10';
+              textEl(jumpMult, { x: bx + boxW + 4, y: y2 - 20, 'text-anchor': 'middle', fill: '#d97706', 'font-size': 9.5, 'font-weight': '700', class: 'font-mono-math' }, svg);
+              textEl('→', { x: bx + boxW + 4, y: y2 + 7, 'text-anchor': 'middle', fill: '#94a3b8', 'font-size': 11, 'font-weight': '700' }, svg);
+            }
+          }
+          if (absPower > 10) {
+            textEl(`(Showing first 10 steps; full exponent is 10^${fmt(absPower, 1)})`, { x: W / 2, y: 204, 'text-anchor': 'middle', fill: '#64748b', 'font-size': 10, class: 'font-mono-math' }, svg);
+          }
+        }
+
+        // Step-by-Step MHF4U Solution
+        const stepsEl = document.getElementById('scale-steps');
+        let stepsHtml = '';
+        if (scaleState.mode === 'db') {
+          const hi = Math.max(a, b), lo = Math.min(a, b);
+          stepsHtml = `
+            <li class="flex gap-2.5"><span class="w-5 h-5 rounded-full bg-[#dfeee4] text-[#1b4332] font-bold text-xs flex items-center justify-center shrink-0">1</span><span>Write the difference of decibel levels: <span class="font-mono-math font-semibold">L₂ − L₁ = 10·log(I₂/I₀) − 10·log(I₁/I₀)</span></span></li>
+            <li class="flex gap-2.5"><span class="w-5 h-5 rounded-full bg-[#dfeee4] text-[#1b4332] font-bold text-xs flex items-center justify-center shrink-0">2</span><span>Factor 10 and apply the Quotient Law: <span class="font-mono-math font-semibold">${fmt(hi, 0)} − ${fmt(lo, 0)} = 10·log(I₂ / I₁)</span></span></li>
+            <li class="flex gap-2.5"><span class="w-5 h-5 rounded-full bg-[#dfeee4] text-[#1b4332] font-bold text-xs flex items-center justify-center shrink-0">3</span><span>Divide both sides by 10: <span class="font-mono-math font-semibold">log₁₀(I₂ / I₁) = ${fmt(hi - lo, 0)} / 10 = ${fmt(absPower, 2)}</span></span></li>
+            <li class="flex gap-2.5"><span class="w-5 h-5 rounded-full bg-teal-100 text-teal-800 font-bold text-xs flex items-center justify-center shrink-0">4</span><span>Rewrite in exponential form: <span class="font-mono-math font-bold text-teal-800">I₂ / I₁ = 10^(${fmt(absPower, 2)}) = ${formatMultiplier(absPower)}</span></span></li>
+          `;
+        } else if (scaleState.mode === 'richter') {
+          const hi = Math.max(a, b), lo = Math.min(a, b);
+          stepsHtml = `
+            <li class="flex gap-2.5"><span class="w-5 h-5 rounded-full bg-[#dfeee4] text-[#1b4332] font-bold text-xs flex items-center justify-center shrink-0">1</span><span>Subtract the Richter magnitudes: <span class="font-mono-math font-semibold">M₂ − M₁ = log(I₂/I₀) − log(I₁/I₀)</span></span></li>
+            <li class="flex gap-2.5"><span class="w-5 h-5 rounded-full bg-[#dfeee4] text-[#1b4332] font-bold text-xs flex items-center justify-center shrink-0">2</span><span>Apply the Quotient Law: <span class="font-mono-math font-semibold">${fmt(hi, 1)} − ${fmt(lo, 1)} = log₁₀(I₂ / I₁)</span></span></li>
+            <li class="flex gap-2.5"><span class="w-5 h-5 rounded-full bg-[#dfeee4] text-[#1b4332] font-bold text-xs flex items-center justify-center shrink-0">3</span><span>Simplify the logarithmic difference: <span class="font-mono-math font-semibold">log₁₀(I₂ / I₁) = ${fmt(absPower, 2)}</span></span></li>
+            <li class="flex gap-2.5"><span class="w-5 h-5 rounded-full bg-teal-100 text-teal-800 font-bold text-xs flex items-center justify-center shrink-0">4</span><span>Convert to exponential form: <span class="font-mono-math font-bold text-teal-800">I₂ / I₁ = 10^(${fmt(absPower, 2)}) = ${formatMultiplier(absPower)}</span></span></li>
+          `;
+        } else {
+          const moreAcidic = Math.min(a, b), lessAcidic = Math.max(a, b);
+          stepsHtml = `
+            <li class="flex gap-2.5"><span class="w-5 h-5 rounded-full bg-[#dfeee4] text-[#1b4332] font-bold text-xs flex items-center justify-center shrink-0">1</span><span>Since <span class="font-mono-math">pH = −log₁₀[H⁺]</span>, we have <span class="font-mono-math font-semibold">[H⁺] = 10^(−pH)</span>.</span></li>
+            <li class="flex gap-2.5"><span class="w-5 h-5 rounded-full bg-[#dfeee4] text-[#1b4332] font-bold text-xs flex items-center justify-center shrink-0">2</span><span>Compare the more acidic solution (pH ${fmt(moreAcidic, 1)}) to pH ${fmt(lessAcidic, 1)}: <span class="font-mono-math font-semibold">[H⁺]₁ / [H⁺]₂ = 10^(−${fmt(moreAcidic, 1)}) / 10^(−${fmt(lessAcidic, 1)})</span></span></li>
+            <li class="flex gap-2.5"><span class="w-5 h-5 rounded-full bg-[#dfeee4] text-[#1b4332] font-bold text-xs flex items-center justify-center shrink-0">3</span><span>Subtract exponents: <span class="font-mono-math font-semibold">10^(−${fmt(moreAcidic, 1)} − (−${fmt(lessAcidic, 1)})) = 10^(${fmt(absPower, 1)})</span></span></li>
+            <li class="flex gap-2.5"><span class="w-5 h-5 rounded-full bg-teal-100 text-teal-800 font-bold text-xs flex items-center justify-center shrink-0">4</span><span>Evaluate multiplier: <span class="font-mono-math font-bold text-teal-800">${formatMultiplier(absPower)} more acidic</span>.</span></li>
+          `;
+        }
+        stepsEl.innerHTML = stepsHtml;
+      }
+
+      document.querySelectorAll('.scale-mode-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          scaleState.mode = btn.dataset.scale;
+          const cfg = SCALES_DATA[scaleState.mode];
+          scaleState.valA = cfg.defaultA;
+          scaleState.valB = cfg.defaultB;
+          populateScaleControls();
+          renderScales();
+        });
+      });
+
+      scaleSelectA.addEventListener('change', () => {
+        if (scaleSelectA.value !== 'custom') {
+          scaleState.valA = parseFloat(scaleSelectA.value);
+          scaleSliderA.value = scaleState.valA;
+          renderScales();
+        }
+      });
+
+      scaleSelectB.addEventListener('change', () => {
+        if (scaleSelectB.value !== 'custom') {
+          scaleState.valB = parseFloat(scaleSelectB.value);
+          scaleSliderB.value = scaleState.valB;
+          renderScales();
+        }
+      });
+
+      scaleSliderA.addEventListener('input', () => {
+        scaleState.valA = parseFloat(scaleSliderA.value);
+        syncSelectToValue(scaleSelectA, scaleState.valA, SCALES_DATA[scaleState.mode]);
+        renderScales();
+      });
+
+      scaleSliderB.addEventListener('input', () => {
+        scaleState.valB = parseFloat(scaleSliderB.value);
+        syncSelectToValue(scaleSelectB, scaleState.valB, SCALES_DATA[scaleState.mode]);
+        renderScales();
+      });
+
+      // ============================================================
+      // INITIALIZE ALL MODULES
+      // ============================================================
+      setTab(getInitialTab(), false);
+      renderMirror();
+      renderLaws();
+      renderTrap1();
+      renderTrap2();
+      renderTrap3();
+      renderTrap4();
+      populateScaleControls();
+      renderScales();
+    })();
+  </script>
+</body>
+</html>

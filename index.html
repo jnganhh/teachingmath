@@ -329,6 +329,7 @@
         // 1. SINGLE SOURCE OF TRUTH: TOOLS_REGISTRY
         // =========================================================================
         const STRAND_ORDER = [
+            "Advanced Functions (MHF4U)",
             "Functions & Transformations (MCR3U)",
             "Quadratic Relations (QR)",
             "Exponent Laws",
@@ -340,6 +341,12 @@
         ];
 
         const STRAND_META = {
+            "Advanced Functions (MHF4U)": {
+                subtitle: "Polynomials, Rational Functions, Asymptotes, Sign Charts, Logs, Radians & Rates of Change",
+                accentBg: "bg-leaf-50",
+                accentText: "text-leaf-900",
+                accentBorder: "border-leaf-200"
+            },
             "Functions & Transformations (MCR3U)": {
                 subtitle: "Parent Functions, Mapping Notation, Asymptotes, Domain & Range",
                 accentBg: "bg-emerald-50",
@@ -426,6 +433,136 @@
                     "math", "mpm2d", "drill", "drill master", "factoring", "expansion", "expand",
                     "solve", "quadratic", "quadratics", "transform", "linear systems",
                     "analytic geometry", "trigonometry", "trig", "practice", "grade 10"
+                ]
+            },
+
+            // --- Advanced Functions (MHF4U) ---
+            {
+                id: "mhf4u-polyrational",
+                title: "PolyRational Lab: MHF4U Polynomial & Rational Functions Studio",
+                subtitle: "Connect factored algebra, sign charts, and graph behaviour: drag roots & zoom in on multiplicity (Order 1/2/3), cancel common factors to reveal removable holes vs. vertical & oblique asymptotes, solve inequalities with a live sign chart, and master 8 reverse-engineering puzzles.",
+                badge: "MHF4U · Polynomial & Rational Studio",
+                emoji: "🔬",
+                url: "mhf4u-polyrational.html",
+                courses: ["MHF4U"],
+                strand: "Advanced Functions (MHF4U)",
+                role: "workbench",
+                audience: "student",
+                order: 1,
+                keywords: [
+                    "math", "mhf4u", "grade 12", "advanced functions", "polynomial", "polynomials",
+                    "rational", "rational functions", "multiplicity", "order", "bounce", "inflect",
+                    "end behaviour", "end behavior", "hole", "removable discontinuity", "asymptote",
+                    "vertical asymptote", "horizontal asymptote", "oblique asymptote", "slant asymptote",
+                    "sign chart", "inequality", "inequalities", "interval notation", "factor", "factored form"
+                ],
+                sublinks: [
+                    { label: "Multiplicity & Local Zoom Microscope", emoji: "🔬", url: "mhf4u-polyrational.html?tab=poly" },
+                    { label: "Hole vs. Vertical & Oblique Asymptote X-Ray", emoji: "⭕", url: "mhf4u-polyrational.html?tab=rational" },
+                    { label: "Linked Sign Chart & Inequalities", emoji: "📊", url: "mhf4u-polyrational.html?tab=signchart" },
+                    { label: "Build-the-Graph Challenge (8 Puzzles)", emoji: "🎯", url: "mhf4u-polyrational.html?tab=challenge" }
+                ]
+            },
+            {
+                id: "mhf4u-radian-trig",
+                title: "RadianLab: MHF4U Radians, Reciprocal Trig & Identities Studio",
+                subtitle: "Unwrap the radius onto the unit circle to make radians concrete, overlay reciprocal trig graphs (csc, sec, cot) with ghost curves and invariant points, visually test true vs. trap identities, and drill exact radian values with CAST hints.",
+                badge: "MHF4U · Radians & Identities Studio",
+                emoji: "📐",
+                url: "mhf4u-radian-trig.html",
+                courses: ["MHF4U"],
+                strand: "Advanced Functions (MHF4U)",
+                role: "workbench",
+                audience: "student",
+                order: 2,
+                keywords: [
+                    "math", "mhf4u", "grade 12", "advanced functions", "radian", "radians", "radianlab",
+                    "unit circle", "special angles", "arc length", "a = r theta", "reciprocal trig",
+                    "csc", "cosecant", "sec", "secant", "cot", "cotangent", "asymptotes", "invariant points",
+                    "trig identities", "trigonometric identities", "compound angle", "double angle",
+                    "cofunction", "co-function", "pythagorean", "cast", "exact values"
+                ],
+                sublinks: [
+                    { label: "Radius-Unwrapper & Special Angles Wheel", emoji: "⭕", url: "mhf4u-radian-trig.html?tab=radian" },
+                    { label: "Reciprocal Trig Ghost Overlay (csc/sec/cot)", emoji: "👻", url: "mhf4u-radian-trig.html?tab=reciprocal" },
+                    { label: "Visual Identity & Trap Lab", emoji: "⚖️", url: "mhf4u-radian-trig.html?tab=identities" },
+                    { label: "Radian & Exact Value Quick Challenge", emoji: "🎯", url: "mhf4u-radian-trig.html?tab=practice" }
+                ]
+            },
+            {
+                id: "mhf4u-log-studio",
+                title: "LogMirror Studio: MHF4U Exponential & Logarithmic Visual Lab",
+                subtitle: "Fold y = bˣ across y = x to derive y = log_b(x) with live Domain/Range & HA↔VA swaps, stack colored bars on a slide-rule log number line to see why log laws work, disprove 4 classic log traps visually, and explore pH, Decibel & Richter scales.",
+                badge: "MHF4U · Exponential & Log Studio",
+                emoji: "🪞",
+                url: "mhf4u-log-studio.html",
+                courses: ["MHF4U"],
+                strand: "Advanced Functions (MHF4U)",
+                role: "discover",
+                audience: "student",
+                order: 3,
+                keywords: [
+                    "math", "mhf4u", "grade 12", "advanced functions", "log", "logs", "logarithm",
+                    "logarithms", "logarithmic", "exponential", "inverse", "mirror", "y = x",
+                    "log laws", "product law", "quotient law", "power law", "slide rule",
+                    "log traps", "extraneous roots", "domain restriction", "asymptote",
+                    "ph", "decibel", "decibels", "db", "richter", "earthquake", "log scale"
+                ],
+                sublinks: [
+                    { label: "Inverse Mirror & Fold Discovery", emoji: "🪞", url: "mhf4u-log-studio.html?tab=mirror" },
+                    { label: "Visual Log Laws (Slide-Rule)", emoji: "📏", url: "mhf4u-log-studio.html?tab=laws" },
+                    { label: "Classic Log Trap Clinic", emoji: "⚠️", url: "mhf4u-log-studio.html?tab=traps" },
+                    { label: "Real-World Log Scales (dB, Richter, pH)", emoji: "🌋", url: "mhf4u-log-studio.html?tab=scales" }
+                ]
+            },
+            {
+                id: "mhf4u-rates-combo",
+                title: "Rate & Function Composer: MHF4U AROC/IROC & Operations Studio",
+                subtitle: "Shrink h → 0 on a secant-to-tangent microscope with live convergence tables, combine functions pointwise (+, −, ·, ÷) using a vertical vector scanner with domain restrictions, and pipe inputs through a 2-stage f(g(x)) composition machine with Order Matters comparison.",
+                badge: "MHF4U · Rates & Combining Functions",
+                emoji: "📈",
+                url: "mhf4u-rates-combo.html",
+                courses: ["MHF4U", "MCV4U"],
+                strand: "Advanced Functions (MHF4U)",
+                role: "workbench",
+                audience: "student",
+                order: 4,
+                keywords: [
+                    "math", "mhf4u", "mcv4u", "grade 12", "advanced functions", "calculus",
+                    "aroc", "iroc", "average rate of change", "instantaneous rate of change",
+                    "secant", "tangent", "difference quotient", "centered difference", "slope",
+                    "combining functions", "function operations", "sum", "difference", "product", "quotient",
+                    "composition", "composite function", "f(g(x))", "g(f(x))", "domain restrictions"
+                ],
+                sublinks: [
+                    { label: "Secant-to-Tangent Microscope (AROC → IROC)", emoji: "🔬", url: "mhf4u-rates-combo.html?tab=rates" },
+                    { label: "Pointwise Function Combiner (+ − · ÷)", emoji: "➕", url: "mhf4u-rates-combo.html?tab=combine" },
+                    { label: "Visual Composition Machine f(g(x))", emoji: "⚙️", url: "mhf4u-rates-combo.html?tab=compose" }
+                ]
+            },
+            {
+                id: "mhf4u-asn-warmup",
+                title: "MHF4U Visual Warm-Ups: Always, Sometimes, or Never?",
+                subtitle: "16 Building Thinking Classrooms (BTC) debate cards across all 4 MHF4U strands with live class voting tallies, Teacher Mode, and revealable interactive visual counterexample graphs.",
+                badge: "MHF4U · BTC Visual Warm-Up Deck",
+                emoji: "⚖️",
+                url: "mhf4u-asn-warmup.html",
+                courses: ["MHF4U"],
+                strand: "Advanced Functions (MHF4U)",
+                role: "warmup",
+                audience: "student",
+                order: 5,
+                keywords: [
+                    "math", "mhf4u", "grade 12", "advanced functions", "warm-up", "warmup", "btc",
+                    "building thinking classrooms", "always sometimes never", "asn", "debate",
+                    "counterexample", "visual proof", "polynomial", "rational", "asymptote",
+                    "logarithm", "exponential", "radian", "trig", "aroc", "iroc", "composition"
+                ],
+                sublinks: [
+                    { label: "Polynomial & Rational Claims (4 Cards)", emoji: "🔬", url: "mhf4u-asn-warmup.html?strand=poly" },
+                    { label: "Exponential & Log Claims (4 Cards)", emoji: "🪞", url: "mhf4u-asn-warmup.html?strand=explog" },
+                    { label: "Radians & Trig Claims (4 Cards)", emoji: "📐", url: "mhf4u-asn-warmup.html?strand=trig" },
+                    { label: "Rates & Combinations Claims (4 Cards)", emoji: "📈", url: "mhf4u-asn-warmup.html?strand=rates" }
                 ]
             },
 

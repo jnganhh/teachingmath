@@ -1,0 +1,2311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rate &amp; Function Composer — MHF4U AROC/IROC &amp; Operations Studio</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --leaf: #2d6a4f;
+      --leaf-deep: #1b4332;
+    }
+    body {
+      font-family: var(--font-sans);
+      background-color: #f7f9f5;
+      color: #14241c;
+      margin: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-mono-math {
+      font-family: var(--font-mono);
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+    input[type="range"] {
+      accent-color: #2d6a4f;
+    }
+    .range-emerald {
+      accent-color: #059669 !important;
+    }
+    .range-rose {
+      accent-color: #e11d48 !important;
+    }
+    .range-violet {
+      accent-color: #7c3aed !important;
+    }
+    .tab-btn[aria-selected="true"] {
+      background-color: #2d6a4f;
+      color: #ffffff;
+      box-shadow: 0 1px 3px rgba(45, 106, 79, 0.35);
+    }
+    .tab-btn[aria-selected="false"] {
+      background-color: transparent;
+      color: #3f5247;
+    }
+    .tab-btn[aria-selected="false"]:hover {
+      background-color: #dfeee4;
+      color: #153427;
+    }
+    .pill-active {
+      background-color: #2d6a4f;
+      color: #ffffff;
+      border-color: #2d6a4f;
+    }
+    .pill-idle {
+      background-color: #ffffff;
+      color: #334155;
+      border-color: #cbd5e1;
+    }
+    .pill-idle:hover {
+      background-color: #f2f8f4;
+      border-color: #94c4a4;
+    }
+    .pipeline-arrow {
+      transition: color 0.2s ease, transform 0.2s ease;
+    }
+    .conv-row {
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+    .conv-row:hover {
+      background-color: #f2f8f4;
+    }
+    .conv-row-active {
+      background-color: #dfeee4 !important;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Header & Navigation -->
+  <header class="bg-white border-b border-[#d5e0d7] sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0 flex-wrap">
+        <a href="./index.html"
+           class="text-xs font-bold px-2.5 py-1.5 rounded-lg border-2 border-[#1b4332] bg-[#f2f8f4] hover:bg-[#dfeee4] text-[#153427] shadow-[2px_2px_0px_#1b4332] transition-all whitespace-nowrap shrink-0"
+           title="Back to Learning Hub">
+          ← Learning Hub
+        </a>
+        <div class="w-10 h-10 rounded-xl bg-[#2d6a4f] text-white flex items-center justify-center font-bold text-base shrink-0 shadow-sm">
+          f′
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-xl font-extrabold text-[#14241c] leading-tight truncate">
+              Rate &amp; Function Composer
+            </h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-[#f2f8f4] text-[#1b4332] border border-[#c0ddc9]">MHF4U</span>
+          </div>
+          <p class="text-xs text-slate-500 truncate">
+            MHF4U AROC/IROC &amp; Operations Studio
+          </p>
+        </div>
+      </div>
+
+      <!-- 3-Tab Switcher -->
+      <nav aria-label="Studio tabs" class="inline-flex bg-[#f2f8f4] p-1 rounded-xl border border-[#d5e0d7] self-start lg:self-auto overflow-x-auto max-w-full">
+        <button id="tab-btn-rates" type="button" role="tab" aria-selected="true" data-tab="rates"
+          class="tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all whitespace-nowrap">
+          1. AROC → IROC
+        </button>
+        <button id="tab-btn-combine" type="button" role="tab" aria-selected="false" data-tab="combine"
+          class="tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all whitespace-nowrap">
+          2. Combine (+ − · ÷)
+        </button>
+        <button id="tab-btn-compose" type="button" role="tab" aria-selected="false" data-tab="compose"
+          class="tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all whitespace-nowrap">
+          3. Compose f(g(x))
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5">
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: SECANT-TO-TANGENT MICROSCOPE (AROC -> IROC)                    -->
+    <!-- ===================================================================== -->
+    <section id="panel-rates" class="space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+        <!-- Left / Main Graph Card -->
+        <div class="lg:col-span-8 space-y-4">
+          <div class="bg-white rounded-2xl border border-[#d5e0d7] shadow-sm overflow-hidden">
+            <!-- Graph Header Bar -->
+            <div class="px-4 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Microscope View</span>
+                <span id="rates-fn-badge" class="font-mono-math text-xs sm:text-sm font-semibold text-[#1b4332] bg-[#f2f8f4] border border-[#c0ddc9] px-2.5 py-0.5 rounded-full">
+                  f(x) = 0.25x³ − x² − x + 2
+                </span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="rates-zoom-btn" type="button"
+                  class="px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 transition-colors">
+                  Zoom: 1× Normal
+                </button>
+                <span class="text-xs text-slate-500 hidden sm:inline">Drag point <strong class="text-indigo-600">P</strong> along curve</span>
+              </div>
+            </div>
+
+            <!-- Interactive Canvas -->
+            <div class="relative h-[360px] sm:h-[430px] w-full bg-white">
+              <canvas id="rates-canvas" aria-label="Secant to Tangent Graph"></canvas>
+              <!-- Floating Legend -->
+              <div class="absolute top-3 left-3 bg-white/90 backdrop-blur-sm border border-slate-200 rounded-xl px-3 py-2 text-xs shadow-sm pointer-events-none flex flex-wrap gap-x-3 gap-y-1">
+                <span class="inline-flex items-center gap-1.5 font-medium text-slate-700">
+                  <span class="w-3 h-0.5 bg-indigo-600 inline-block rounded"></span> f(x)
+                </span>
+                <span class="inline-flex items-center gap-1.5 font-medium text-orange-600">
+                  <span class="w-3 h-0.5 bg-orange-600 inline-block rounded"></span> Secant
+                </span>
+                <span id="rates-legend-tangent" class="inline-flex items-center gap-1.5 font-medium text-emerald-600">
+                  <span class="w-3 h-0.5 bg-emerald-600 inline-block rounded"></span> Tangent
+                </span>
+                <span id="rates-legend-tri" class="inline-flex items-center gap-1.5 font-medium text-sky-600">
+                  <span class="w-2.5 h-2.5 bg-sky-100 border border-sky-500 inline-block rounded-sm"></span> Δy/Δx
+                </span>
+              </div>
+              <!-- Domain/Asymptote Warning Overlay -->
+              <div id="rates-warning" class="hidden absolute bottom-3 left-3 right-3 sm:right-auto bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium px-3 py-2 rounded-xl shadow-sm">
+              </div>
+            </div>
+
+            <!-- KPI Readout Strip -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 bg-slate-50 border-t border-slate-200">
+              <div class="bg-white rounded-xl p-3 border border-slate-200">
+                <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Point P(a, f(a))</div>
+                <div id="rates-kpi-p" class="font-mono-math text-sm sm:text-base font-bold text-indigo-700 mt-0.5">(1.00, 0.25)</div>
+              </div>
+              <div class="bg-white rounded-xl p-3 border border-orange-200">
+                <div class="text-[11px] font-semibold uppercase tracking-wide text-orange-600">AROC (Secant Slope)</div>
+                <div id="rates-kpi-aroc" class="font-mono-math text-sm sm:text-base font-bold text-orange-700 mt-0.5">−1.2500</div>
+              </div>
+              <div class="bg-white rounded-xl p-3 border border-emerald-200">
+                <div class="text-[11px] font-semibold uppercase tracking-wide text-emerald-600">True IROC f′(a)</div>
+                <div id="rates-kpi-iroc" class="font-mono-math text-sm sm:text-base font-bold text-emerald-700 mt-0.5">−2.2500</div>
+              </div>
+              <div class="bg-white rounded-xl p-3 border border-slate-200">
+                <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Error |AROC − IROC|</div>
+                <div id="rates-kpi-err" class="font-mono-math text-sm sm:text-base font-bold text-slate-800 mt-0.5">1.0000</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Convergence Table -->
+          <div class="bg-white rounded-2xl border border-[#d5e0d7] shadow-sm overflow-hidden">
+            <div class="px-4 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-bold text-slate-900">Live Convergence Table (h → 0)</h2>
+                <p class="text-xs text-slate-500">Click any row to snap interval width <span class="font-mono-math">h</span> and observe AROC approaching IROC.</p>
+              </div>
+              <span id="rates-quotient-formula" class="font-mono-math text-xs bg-slate-100 text-slate-700 px-2.5 py-1 rounded-lg border border-slate-200">
+                [f(a+h) − f(a)] / h
+              </span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr class="bg-slate-50 text-slate-600 border-b border-slate-200 text-xs uppercase tracking-wider">
+                    <th class="py-2.5 px-4 font-semibold">h</th>
+                    <th class="py-2.5 px-3 font-semibold">Interval</th>
+                    <th class="py-2.5 px-3 font-semibold text-right">Δy</th>
+                    <th class="py-2.5 px-3 font-semibold text-right">Δx</th>
+                    <th class="py-2.5 px-3 font-semibold text-right text-orange-700">AROC</th>
+                    <th class="py-2.5 px-4 font-semibold text-right text-slate-600">|AROC − IROC|</th>
+                  </tr>
+                </thead>
+                <tbody id="rates-conv-tbody" class="divide-y divide-slate-100 font-mono-math">
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Controls Column -->
+        <aside class="lg:col-span-4 space-y-4">
+          <!-- Function Picker -->
+          <div class="bg-white rounded-2xl border border-[#d5e0d7] shadow-sm p-4 space-y-3">
+            <label for="rates-fn-select" class="block text-xs font-bold uppercase tracking-wider text-slate-500">
+              1. Choose MHF4U Function
+            </label>
+            <select id="rates-fn-select"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#2d6a4f]">
+              <option value="cubic">Cubic: f(x) = 0.25x³ − x² − x + 2</option>
+              <option value="rational">Rational: f(x) = (2x + 1) / (x − 2)</option>
+              <option value="sinusoidal">Sinusoidal: f(x) = 2sin(x) + 0.5cos(2x)</option>
+              <option value="exponential">Exponential: f(x) = 1.5·2^(0.7x) − 2</option>
+              <option value="logarithmic">Logarithmic: f(x) = 2ln(x + 2) − 1</option>
+            </select>
+            <div id="rates-fn-info" class="text-xs text-slate-600 bg-slate-50 rounded-xl p-2.5 border border-slate-100">
+              Domain: (−∞, ∞) • Derivative: f′(x) = 0.75x² − 2x − 1
+            </div>
+          </div>
+
+          <!-- Point a & Interval h Controls -->
+          <div class="bg-white rounded-2xl border border-[#d5e0d7] shadow-sm p-4 space-y-4">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <label for="rates-a-slider" class="text-xs font-bold uppercase tracking-wider text-slate-500">
+                  2. Point Position (a)
+                </label>
+                <span id="rates-a-val" class="font-mono-math text-sm font-bold text-[#1b4332]">a = 1.00</span>
+              </div>
+              <input id="rates-a-slider" type="range" min="-3.2" max="5.2" step="0.05" value="2.0" class="w-full cursor-pointer" />
+            </div>
+
+            <div class="pt-2 border-t border-slate-100 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <label for="rates-h-slider" class="text-xs font-bold uppercase tracking-wider text-slate-500">
+                  3. Interval Width (h)
+                </label>
+                <span id="rates-h-val" class="font-mono-math text-sm font-bold text-orange-600">h = 1.000</span>
+              </div>
+              <!-- Log-mapped slider 0..100 -> 0.001..2.0 -->
+              <input id="rates-h-slider" type="range" min="0" max="100" step="0.5" value="90.9" class="w-full cursor-pointer" />
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" data-h="2" class="rates-h-preset px-2 py-1 text-xs font-mono-math rounded-lg border pill-idle">2</button>
+                <button type="button" data-h="1" class="rates-h-preset px-2 py-1 text-xs font-mono-math rounded-lg border pill-idle">1</button>
+                <button type="button" data-h="0.5" class="rates-h-preset px-2 py-1 text-xs font-mono-math rounded-lg border pill-idle">0.5</button>
+                <button type="button" data-h="0.1" class="rates-h-preset px-2 py-1 text-xs font-mono-math rounded-lg border pill-idle">0.1</button>
+                <button type="button" data-h="0.01" class="rates-h-preset px-2 py-1 text-xs font-mono-math rounded-lg border pill-idle">0.01</button>
+                <button type="button" data-h="0.001" class="rates-h-preset px-2 py-1 text-xs font-mono-math rounded-lg border pill-idle">0.001</button>
+              </div>
+              <button id="rates-animate-btn" type="button"
+                class="w-full mt-1 py-2.5 px-4 rounded-xl bg-[#2d6a4f] hover:bg-[#1b4332] active:bg-[#153427] text-white font-semibold text-sm shadow-sm transition-colors flex items-center justify-center gap-2">
+                <span id="rates-animate-icon">▶</span>
+                <span id="rates-animate-label">Shrink h → 0</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Difference Quotient Type & Overlays -->
+          <div class="bg-white rounded-2xl border border-[#d5e0d7] shadow-sm p-4 space-y-4">
+            <div class="space-y-2">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-500">4. Difference Quotient</div>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button type="button" data-mode="forward" class="rates-mode-btn py-2 px-2 rounded-xl border text-xs font-semibold transition-all pill-active">
+                  Forward<br><span class="font-mono-math text-[10px] opacity-85">[a, a+h]</span>
+                </button>
+                <button type="button" data-mode="backward" class="rates-mode-btn py-2 px-2 rounded-xl border text-xs font-semibold transition-all pill-idle">
+                  Backward<br><span class="font-mono-math text-[10px] opacity-85">[a−h, a]</span>
+                </button>
+                <button type="button" data-mode="centered" class="rates-mode-btn py-2 px-2 rounded-xl border text-xs font-semibold transition-all pill-idle">
+                  Centered<br><span class="font-mono-math text-[10px] opacity-85">[a−h, a+h]</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-slate-100 space-y-2.5">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-500">5. Visual Overlays</div>
+              <label class="flex items-center justify-between cursor-pointer select-none">
+                <span class="text-sm font-medium text-slate-700">Show True Tangent Line</span>
+                <input id="rates-toggle-tangent" type="checkbox" checked class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500" />
+              </label>
+              <label class="flex items-center justify-between cursor-pointer select-none">
+                <span class="text-sm font-medium text-slate-700">Show Δy / Δx Right Triangle</span>
+                <input id="rates-toggle-triangle" type="checkbox" checked class="w-4 h-4 rounded text-sky-600 focus:ring-sky-500" />
+              </label>
+            </div>
+          </div>
+
+          <!-- Calculation Breakdown Card -->
+          <div class="bg-[#f2f8f4] rounded-2xl border border-[#c0ddc9] p-4 space-y-1.5">
+            <div class="text-xs font-bold uppercase tracking-wider text-[#1b4332]">Active Secant Calculation</div>
+            <div id="rates-calc-breakdown" class="font-mono-math text-xs text-[#14241c] leading-relaxed break-words">
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: POINTWISE FUNCTION COMBINER (f+g, f-g, f*g, f/g)               -->
+    <!-- ===================================================================== -->
+    <section id="panel-combine" class="hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+        <!-- Left / Main Graph Card -->
+        <div class="lg:col-span-8 space-y-4">
+          <div class="bg-white rounded-2xl border border-[#d5e0d7] shadow-sm overflow-hidden">
+            <div class="px-4 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Pointwise Scanner</span>
+                <span id="combine-eq-badge" class="font-mono-math text-xs sm:text-sm font-semibold text-rose-700 bg-rose-50 border border-rose-200 px-2.5 py-0.5 rounded-full">
+                  (f + g)(x) = 2sin(x) + (0.5x² − 2)
+                </span>
+              </div>
+              <span class="text-xs text-slate-500">Drag the vertical <strong class="text-slate-800">Scanner Bar (x₀)</strong></span>
+            </div>
+
+            <!-- Interactive Canvas -->
+            <div class="relative h-[380px] sm:h-[440px] w-full bg-white">
+              <canvas id="combine-canvas" aria-label="Pointwise Function Combiner Graph"></canvas>
+              <div class="absolute top-3 left-3 bg-white/90 backdrop-blur-sm border border-slate-200 rounded-xl px-3 py-2 text-xs shadow-sm pointer-events-none flex flex-wrap gap-x-3 gap-y-1">
+                <span class="inline-flex items-center gap-1.5 font-medium text-indigo-700">
+                  <span class="w-3 h-0.5 bg-indigo-600 inline-block rounded"></span> f(x)
+                </span>
+                <span class="inline-flex items-center gap-1.5 font-medium text-emerald-700">
+                  <span class="w-3 h-0.5 bg-emerald-600 inline-block rounded"></span> g(x)
+                </span>
+                <span class="inline-flex items-center gap-1.5 font-semibold text-rose-600">
+                  <span class="w-3 h-1 bg-rose-600 inline-block rounded"></span> Result
+                </span>
+                <span class="inline-flex items-center gap-1.5 font-medium text-rose-500">
+                  <span class="w-2.5 h-2.5 bg-rose-100 border border-rose-400 inline-block rounded-sm"></span> Restricted
+                </span>
+              </div>
+            </div>
+
+            <!-- Live Pointwise Evaluation Strip -->
+            <div class="p-4 bg-slate-50 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <div class="bg-white rounded-xl p-3 border border-slate-200">
+                <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Scanner Position</div>
+                <div id="combine-kpi-x0" class="font-mono-math text-sm sm:text-base font-bold text-slate-900 mt-0.5">x₀ = 1.50</div>
+              </div>
+              <div class="bg-white rounded-xl p-3 border border-indigo-200">
+                <div class="text-[11px] font-semibold uppercase tracking-wide text-indigo-600">Vector f(x₀)</div>
+                <div id="combine-kpi-fx" class="font-mono-math text-sm sm:text-base font-bold text-indigo-700 mt-0.5">1.995</div>
+              </div>
+              <div class="bg-white rounded-xl p-3 border border-emerald-200">
+                <div class="text-[11px] font-semibold uppercase tracking-wide text-emerald-600">Vector g(x₀)</div>
+                <div id="combine-kpi-gx" class="font-mono-math text-sm sm:text-base font-bold text-emerald-700 mt-0.5">−0.875</div>
+              </div>
+              <div class="bg-white rounded-xl p-3 border border-rose-200">
+                <div id="combine-kpi-res-label" class="text-[11px] font-semibold uppercase tracking-wide text-rose-600">(f + g)(x₀)</div>
+                <div id="combine-kpi-res" class="font-mono-math text-sm sm:text-base font-bold text-rose-700 mt-0.5">1.120</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Domain Analysis Box -->
+          <div class="bg-white rounded-2xl border border-[#d5e0d7] shadow-sm p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Resulting Domain (Interval Notation)</div>
+              <div id="combine-domain-notation" class="font-mono-math text-base sm:text-lg font-bold text-slate-900">
+                (−∞, ∞)
+              </div>
+              <p id="combine-domain-reason" class="text-xs text-slate-600">
+                Both f(x) and g(x) are defined for all real numbers.
+              </p>
+            </div>
+            <div id="combine-domain-badge" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 self-start sm:self-center">
+              No Restrictions
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Controls Column -->
+        <aside class="lg:col-span-4 space-y-4">
+          <div class="bg-white rounded-2xl border border-[#d5e0d7] shadow-sm p-4 space-y-4">
+            <div class="space-y-1.5">
+              <label for="combine-f-select" class="block text-xs font-bold uppercase tracking-wider text-indigo-700">
+                Function f(x)
+              </label>
+              <select id="combine-f-select"
+                class="w-full rounded-xl border border-indigo-200 bg-indigo-50/40 px-3 py-2 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="linear">Linear: x + 1</option>
+                <option value="quadratic">Quadratic: 0.5x² − 2</option>
+                <option value="sqrt">Square Root: √x</option>
+                <option value="sin" selected>Sine: 2sin(x)</option>
+                <option value="exp">Exponential: 2^x</option>
+                <option value="recip">Reciprocal: 1 / x</option>
+              </select>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Operation</div>
+              <div class="grid grid-cols-4 gap-2">
+                <button type="button" data-op="+" class="combine-op-btn py-2 rounded-xl border text-base font-bold transition-all pill-active">+</button>
+                <button type="button" data-op="-" class="combine-op-btn py-2 rounded-xl border text-base font-bold transition-all pill-idle">−</button>
+                <button type="button" data-op="*" class="combine-op-btn py-2 rounded-xl border text-base font-bold transition-all pill-idle">·</button>
+                <button type="button" data-op="/" class="combine-op-btn py-2 rounded-xl border text-base font-bold transition-all pill-idle">÷</button>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="combine-g-select" class="block text-xs font-bold uppercase tracking-wider text-emerald-700">
+                Function g(x)
+              </label>
+              <select id="combine-g-select"
+                class="w-full rounded-xl border border-emerald-200 bg-emerald-50/40 px-3 py-2 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="linear">Linear: x + 1</option>
+                <option value="quadratic" selected>Quadratic: 0.5x² − 2</option>
+                <option value="sqrt">Square Root: √x</option>
+                <option value="sin">Sine: 2sin(x)</option>
+                <option value="exp">Exponential: 2^x</option>
+                <option value="recip">Reciprocal: 1 / x</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Scanner Position Slider & Layer Toggles -->
+          <div class="bg-white rounded-2xl border border-[#d5e0d7] shadow-sm p-4 space-y-4">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <label for="combine-x0-slider" class="text-xs font-bold uppercase tracking-wider text-slate-500">
+                  Scanner Bar x₀
+                </label>
+                <span id="combine-x0-val" class="font-mono-math text-sm font-bold text-slate-800">x₀ = 1.50</span>
+              </div>
+              <input id="combine-x0-slider" type="range" min="-5.5" max="5.5" step="0.05" value="1.5" class="w-full cursor-pointer range-rose" />
+            </div>
+
+            <div class="pt-2 border-t border-slate-100 space-y-2">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Visible Curves</div>
+              <label class="flex items-center justify-between cursor-pointer select-none">
+                <span class="text-sm font-medium text-indigo-700">Show f(x)</span>
+                <input id="combine-show-f" type="checkbox" checked class="w-4 h-4 rounded" />
+              </label>
+              <label class="flex items-center justify-between cursor-pointer select-none">
+                <span class="text-sm font-medium text-emerald-700">Show g(x)</span>
+                <input id="combine-show-g" type="checkbox" checked class="w-4 h-4 rounded" />
+              </label>
+              <label class="flex items-center justify-between cursor-pointer select-none">
+                <span class="text-sm font-medium text-rose-700">Show Combined Curve</span>
+                <input id="combine-show-res" type="checkbox" checked class="w-4 h-4 rounded" />
+              </label>
+            </div>
+          </div>
+
+          <!-- Quick Curated Explorations -->
+          <div class="bg-white rounded-2xl border border-[#d5e0d7] shadow-sm p-4 space-y-2.5">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Explore Domain &amp; Behavior</div>
+            <div class="flex flex-col gap-2">
+              <button type="button" data-preset="sqrt_div_quad"
+                class="combine-preset-btn text-left px-3 py-2 rounded-xl border border-slate-200 hover:border-rose-300 hover:bg-rose-50/50 transition-colors">
+                <div class="text-xs font-bold text-slate-800">√x ÷ (0.5x² − 2)</div>
+                <div class="text-[11px] text-slate-500">Combines radical restriction &amp; vertical asymptote at x = 2</div>
+              </button>
+              <button type="button" data-preset="sin_div_exp"
+                class="combine-preset-btn text-left px-3 py-2 rounded-xl border border-slate-200 hover:border-[#2d6a4f] hover:bg-[#f2f8f4] transition-colors">
+                <div class="text-xs font-bold text-slate-800">2sin(x) ÷ 2^x (Damped Wave)</div>
+                <div class="text-[11px] text-slate-500">Oscillation decaying as x grows; 2^x never equals zero</div>
+              </button>
+              <button type="button" data-preset="lin_div_sin"
+                class="combine-preset-btn text-left px-3 py-2 rounded-xl border border-slate-200 hover:border-amber-300 hover:bg-amber-50/50 transition-colors">
+                <div class="text-xs font-bold text-slate-800">(x + 1) ÷ 2sin(x)</div>
+                <div class="text-[11px] text-slate-500">Periodic vertical asymptotes at every x = kπ</div>
+              </button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: VISUAL COMPOSITION MACHINE f(g(x))                             -->
+    <!-- ===================================================================== -->
+    <section id="panel-compose" class="hidden space-y-5">
+      <!-- Top Controls & Order Matters Bar -->
+      <div class="bg-white rounded-2xl border border-[#d5e0d7] shadow-sm p-4">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+          <div class="md:col-span-3 space-y-1">
+            <label for="compose-g-select" class="block text-xs font-bold uppercase tracking-wider text-emerald-700">
+              Inner Machine g(x)
+            </label>
+            <select id="compose-g-select"
+              class="w-full rounded-xl border border-emerald-200 bg-emerald-50/40 px-3 py-2 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="quad4" selected>x² − 4</option>
+              <option value="lin23">2x − 3</option>
+              <option value="sqrt">√x</option>
+              <option value="recip">1 / x</option>
+              <option value="ln">ln(x)</option>
+              <option value="sin">sin(x)</option>
+              <option value="exp">2^x</option>
+            </select>
+          </div>
+
+          <div class="md:col-span-3 space-y-1">
+            <label for="compose-f-select" class="block text-xs font-bold uppercase tracking-wider text-indigo-700">
+              Outer Machine f(u)
+            </label>
+            <select id="compose-f-select"
+              class="w-full rounded-xl border border-indigo-200 bg-indigo-50/40 px-3 py-2 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="sqrt" selected>√u</option>
+              <option value="quad4">u² − 4</option>
+              <option value="lin23">2u − 3</option>
+              <option value="recip">1 / u</option>
+              <option value="ln">ln(u)</option>
+              <option value="sin">sin(u)</option>
+              <option value="exp">2^u</option>
+            </select>
+          </div>
+
+          <div class="md:col-span-3 space-y-1">
+            <div class="flex items-center justify-between">
+              <label for="compose-x-slider" class="text-xs font-bold uppercase tracking-wider text-slate-500">
+                Input x
+              </label>
+              <span id="compose-x-val" class="font-mono-math text-sm font-bold text-slate-900">x = 2.50</span>
+            </div>
+            <input id="compose-x-slider" type="range" min="-4.5" max="4.5" step="0.05" value="2.5" class="w-full cursor-pointer range-violet" />
+          </div>
+
+          <div class="md:col-span-3 flex items-center justify-end">
+            <button id="compose-order-toggle" type="button" aria-pressed="false"
+              class="w-full py-2.5 px-3 rounded-xl border-2 border-amber-400 bg-amber-50 hover:bg-amber-100 text-amber-900 font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 shadow-sm">
+              <span id="compose-order-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span>
+              <span>Order Matters! f(g(x)) vs g(f(x))</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive 2-Stage Pipeline Visual -->
+      <div class="bg-white rounded-2xl border border-[#d5e0d7] shadow-sm p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-500">
+            2-Stage Composition Pipeline: <span id="compose-pipeline-title" class="text-violet-700 font-mono-math">h(x) = f(g(x))</span>
+          </div>
+          <div id="compose-status-pill" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+            Valid Pipeline
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+          <!-- Stage 0: Input x -->
+          <div class="sm:flex-1 rounded-xl border-2 border-slate-300 bg-slate-50 p-3 text-center">
+            <div class="text-[10px] font-bold uppercase text-slate-500">Input</div>
+            <div id="pipe-in-x" class="font-mono-math text-sm font-bold text-slate-900 mt-0.5">2.50</div>
+          </div>
+
+          <div class="hidden sm:flex justify-center text-slate-400 font-bold text-lg shrink-0">→</div>
+
+          <!-- Stage 1: Inner Machine g(x) -->
+          <div id="pipe-box-g" class="sm:flex-[1.5] rounded-xl border-2 border-emerald-300 bg-emerald-50/70 p-3 text-center transition-colors">
+            <div class="text-[10px] font-bold uppercase text-emerald-700">Inner Machine g(x)</div>
+            <div id="pipe-g-rule" class="font-mono-math text-xs sm:text-sm font-bold text-emerald-950 mt-0.5">x² − 4</div>
+          </div>
+
+          <div id="pipe-arrow-u" class="hidden sm:flex justify-center text-emerald-500 font-bold text-lg shrink-0">→</div>
+
+          <!-- Stage 2: Intermediate u = g(x) -->
+          <div id="pipe-box-u" class="sm:flex-1 rounded-xl border-2 border-emerald-400 bg-white p-3 text-center transition-colors">
+            <div class="text-[10px] font-bold uppercase text-emerald-600">u = g(x)</div>
+            <div id="pipe-u-val" class="font-mono-math text-sm font-bold text-emerald-700 mt-0.5">2.25</div>
+          </div>
+
+          <div id="pipe-arrow-f" class="hidden sm:flex justify-center text-indigo-500 font-bold text-lg shrink-0">→</div>
+
+          <!-- Stage 3: Outer Machine f(u) -->
+          <div id="pipe-box-f" class="sm:flex-[1.5] rounded-xl border-2 border-indigo-300 bg-indigo-50/70 p-3 text-center transition-colors">
+            <div class="text-[10px] font-bold uppercase text-indigo-700">Outer Machine f(u)</div>
+            <div id="pipe-f-rule" class="font-mono-math text-xs sm:text-sm font-bold text-indigo-950 mt-0.5">√u</div>
+          </div>
+
+          <div class="hidden sm:flex justify-center text-violet-500 font-bold text-lg shrink-0">→</div>
+
+          <!-- Stage 4: Output f(g(x)) -->
+          <div id="pipe-box-out" class="sm:flex-1 rounded-xl border-2 border-violet-400 bg-violet-50 p-3 text-center transition-colors">
+            <div class="text-[10px] font-bold uppercase text-violet-700">f(g(x))</div>
+            <div id="pipe-out-val" class="font-mono-math text-sm font-bold text-violet-900 mt-0.5">1.50</div>
+          </div>
+        </div>
+
+        <!-- Domain Gate Message -->
+        <div id="compose-domain-note" class="mt-3 text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+          <span id="compose-domain-text">Domain of f(g(x)): (−∞, −2] ∪ [2, ∞)</span>
+          <span id="compose-formula-text" class="font-mono-math font-semibold text-violet-700">f(g(x)) = √(x² − 4)</span>
+        </div>
+      </div>
+
+      <!-- Mode A: 3 Synchronized Graphs (g(x), f(u), f(g(x))) -->
+      <div id="compose-single-view" class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <!-- Graph 1: g(x) -->
+        <div class="bg-white rounded-2xl border border-[#d5e0d7] shadow-sm overflow-hidden flex flex-col">
+          <div class="px-3.5 py-2.5 border-b border-slate-100 bg-emerald-50/50 flex items-center justify-between">
+            <span class="text-xs font-bold text-emerald-800">1. Inner: u = g(x)</span>
+            <span id="compose-g-readout" class="font-mono-math text-xs font-semibold text-emerald-700">g(2.50) = 2.25</span>
+          </div>
+          <div class="relative h-[290px] w-full">
+            <canvas id="compose-canvas-g" aria-label="Inner function g(x)"></canvas>
+          </div>
+          <div class="px-3.5 py-2 text-[11px] text-slate-500 border-t border-slate-100 bg-slate-50/60">
+            Rose horizontal band shows <span class="font-semibold text-rose-600">u-values rejected by f(u)</span>.
+          </div>
+        </div>
+
+        <!-- Graph 2: f(u) -->
+        <div class="bg-white rounded-2xl border border-[#d5e0d7] shadow-sm overflow-hidden flex flex-col">
+          <div class="px-3.5 py-2.5 border-b border-slate-100 bg-indigo-50/50 flex items-center justify-between">
+            <span class="text-xs font-bold text-indigo-800">2. Outer: y = f(u)</span>
+            <span id="compose-f-readout" class="font-mono-math text-xs font-semibold text-indigo-700">f(2.25) = 1.50</span>
+          </div>
+          <div class="relative h-[290px] w-full">
+            <canvas id="compose-canvas-f" aria-label="Outer function f(u)"></canvas>
+          </div>
+          <div class="px-3.5 py-2 text-[11px] text-slate-500 border-t border-slate-100 bg-slate-50/60">
+            Horizontal axis is <span class="font-mono-math font-semibold text-emerald-700">u = g(x)</span>; rose region is outside Dom(f).
+          </div>
+        </div>
+
+        <!-- Graph 3: h(x) = f(g(x)) -->
+        <div class="bg-white rounded-2xl border border-[#d5e0d7] shadow-sm overflow-hidden flex flex-col">
+          <div class="px-3.5 py-2.5 border-b border-slate-100 bg-violet-50/50 flex items-center justify-between">
+            <span class="text-xs font-bold text-violet-800">3. Composite: h(x) = f(g(x))</span>
+            <span id="compose-h-readout" class="font-mono-math text-xs font-semibold text-violet-700">h(2.50) = 1.50</span>
+          </div>
+          <div class="relative h-[290px] w-full">
+            <canvas id="compose-canvas-h" aria-label="Composite function f(g(x))"></canvas>
+          </div>
+          <div class="px-3.5 py-2 text-[11px] text-slate-500 border-t border-slate-100 bg-slate-50/60">
+            Drag anywhere on Graphs 1 or 3 to scrub input <span class="font-mono-math font-semibold">x</span>.
+          </div>
+        </div>
+      </div>
+
+      <!-- Mode B: Order Matters! Side-by-Side Comparison f(g(x)) vs g(f(x)) -->
+      <div id="compose-compare-view" class="hidden space-y-4">
+        <!-- Verdict Banner -->
+        <div id="compose-verdict-banner" class="rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div class="text-xs sm:text-sm font-bold text-amber-950" id="compose-verdict-text">
+            Order Matters! At x = 2.50, f(g(x)) = 1.500 ≠ g(f(x)) = −1.500
+          </div>
+          <div class="text-xs text-amber-800 font-medium">
+            Notice how both the curve shapes AND restricted domains change when you swap order.
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- Left: f(g(x)) -->
+          <div class="bg-white rounded-2xl border-2 border-violet-200 shadow-sm overflow-hidden flex flex-col">
+            <div class="px-4 py-3 border-b border-violet-100 bg-violet-50/60 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wider text-violet-700">Forward: f(g(x))</div>
+                <div id="cmp-fg-formula" class="font-mono-math text-sm font-bold text-violet-950">√(x² − 4)</div>
+              </div>
+              <div id="cmp-fg-val" class="font-mono-math text-sm font-bold px-2.5 py-1 rounded-lg bg-white border border-violet-200 text-violet-800">
+                1.500
+              </div>
+            </div>
+            <div class="relative h-[320px] w-full">
+              <canvas id="compose-canvas-cmp-fg" aria-label="Comparison f(g(x))"></canvas>
+            </div>
+            <div class="px-4 py-2.5 border-t border-slate-100 bg-slate-50 text-xs text-slate-600 flex flex-wrap justify-between gap-2">
+              <span id="cmp-fg-trace" class="font-mono-math">x=2.50 → g=2.25 → f=1.50</span>
+              <span id="cmp-fg-domain" class="font-mono-math font-semibold text-rose-600">Dom: (−∞, −2] ∪ [2, ∞)</span>
+            </div>
+          </div>
+
+          <!-- Right: g(f(x)) -->
+          <div class="bg-white rounded-2xl border-2 border-orange-200 shadow-sm overflow-hidden flex flex-col">
+            <div class="px-4 py-3 border-b border-orange-100 bg-orange-50/60 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wider text-orange-700">Reversed: g(f(x))</div>
+                <div id="cmp-gf-formula" class="font-mono-math text-sm font-bold text-orange-950">(√x)² − 4</div>
+              </div>
+              <div id="cmp-gf-val" class="font-mono-math text-sm font-bold px-2.5 py-1 rounded-lg bg-white border border-orange-200 text-orange-800">
+                −1.500
+              </div>
+            </div>
+            <div class="relative h-[320px] w-full">
+              <canvas id="compose-canvas-cmp-gf" aria-label="Comparison g(f(x))"></canvas>
+            </div>
+            <div class="px-4 py-2.5 border-t border-slate-100 bg-slate-50 text-xs text-slate-600 flex flex-wrap justify-between gap-2">
+              <span id="cmp-gf-trace" class="font-mono-math">x=2.50 → f=1.58 → g=−1.50</span>
+              <span id="cmp-gf-domain" class="font-mono-math font-semibold text-rose-600">Dom: [0, ∞)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // SHARED UTILITIES & CANVAS COORDINATE HELPERS
+      // =========================================================================
+      const EPS = 1e-9;
+
+      function fmt(n, digits = 3) {
+        if (!Number.isFinite(n)) return 'Undefined';
+        const v = Math.abs(n) < 1e-10 ? 0 : n;
+        return v.toFixed(digits).replace('-', '−');
+      }
+
+      function setupCanvas(canvas) {
+        const rect = canvas.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(1, Math.floor(rect.width));
+        const h = Math.max(1, Math.floor(rect.height));
+        if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+          canvas.width = Math.floor(w * dpr);
+          canvas.height = Math.floor(h * dpr);
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx, w, h };
+      }
+
+      function makeMapper(w, h, xMin, xMax, yMin, yMax) {
+        const toPxX = (x) => ((x - xMin) / (xMax - xMin)) * w;
+        const toPxY = (y) => h - ((y - yMin) / (yMax - yMin)) * h;
+        const toMathX = (px) => xMin + (px / w) * (xMax - xMin);
+        const toMathY = (py) => yMin + ((h - py) / h) * (yMax - yMin);
+        return { toPxX, toPxY, toMathX, toMathY, xMin, xMax, yMin, yMax, w, h };
+      }
+
+      function niceStep(range) {
+        const rough = range / 8;
+        const pow10 = Math.pow(10, Math.floor(Math.log10(rough)));
+        const frac = rough / pow10;
+        if (frac <= 1.2) return pow10;
+        if (frac <= 2.5) return 2 * pow10;
+        if (frac <= 5.5) return 5 * pow10;
+        return 10 * pow10;
+      }
+
+      function drawGridAndAxes(ctx, map, xLabel = 'x', yLabel = 'y') {
+        const { w, h, xMin, xMax, yMin, yMax, toPxX, toPxY } = map;
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+
+        const xStep = niceStep(xMax - xMin);
+        const yStep = niceStep(yMax - yMin);
+
+        // Minor grid
+        ctx.strokeStyle = '#f1f5f9';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        const xStart = Math.ceil(xMin / xStep) * xStep;
+        for (let x = xStart; x <= xMax + xStep * 0.01; x += xStep) {
+          const px = Math.round(toPxX(x)) + 0.5;
+          ctx.moveTo(px, 0);
+          ctx.lineTo(px, h);
+        }
+        const yStart = Math.ceil(yMin / yStep) * yStep;
+        for (let y = yStart; y <= yMax + yStep * 0.01; y += yStep) {
+          const py = Math.round(toPxY(y)) + 0.5;
+          ctx.moveTo(0, py);
+          ctx.lineTo(w, py);
+        }
+        ctx.stroke();
+
+        // Axes
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1.5;
+        const zeroX = toPxX(0);
+        const zeroY = toPxY(0);
+        ctx.beginPath();
+        if (zeroY >= 0 && zeroY <= h) {
+          ctx.moveTo(0, zeroY);
+          ctx.lineTo(w, zeroY);
+        }
+        if (zeroX >= 0 && zeroX <= w) {
+          ctx.moveTo(zeroX, 0);
+          ctx.lineTo(zeroX, h);
+        }
+        ctx.stroke();
+
+        // Tick labels
+        ctx.fillStyle = '#64748b';
+        ctx.font = '11px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        const labelY = Math.min(Math.max(zeroY + 5, 6), h - 18);
+        for (let x = xStart; x <= xMax + xStep * 0.01; x += xStep) {
+          if (Math.abs(x) < xStep * 0.05) continue;
+          const px = toPxX(x);
+          if (px < 18 || px > w - 18) continue;
+          const txt = Math.abs(xStep) < 0.1 ? x.toFixed(2) : (Math.abs(xStep) < 1 ? x.toFixed(1) : String(Math.round(x)));
+          ctx.fillText(txt.replace('-', '−'), px, labelY);
+        }
+
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        const labelX = Math.min(Math.max(zeroX - 6, 30), w - 6);
+        for (let y = yStart; y <= yMax + yStep * 0.01; y += yStep) {
+          if (Math.abs(y) < yStep * 0.05) continue;
+          const py = toPxY(y);
+          if (py < 14 || py > h - 14) continue;
+          const txt = Math.abs(yStep) < 0.1 ? y.toFixed(2) : (Math.abs(yStep) < 1 ? y.toFixed(1) : String(Math.round(y)));
+          ctx.fillText(txt.replace('-', '−'), labelX, py);
+        }
+
+        // Axis names
+        ctx.fillStyle = '#334155';
+        ctx.font = '600 12px "Inter", sans-serif';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(xLabel, w - 8, Math.min(Math.max(zeroY - 6, 16), h - 6));
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText(yLabel, Math.min(Math.max(zeroX + 8, 8), w - 24), 8);
+      }
+
+      function drawHatchedRect(ctx, x, y, width, height, color = 'rgba(244, 63, 94, 0.10)', stripe = 'rgba(244, 63, 94, 0.22)') {
+        if (width <= 0 || height <= 0) return;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(x, y, width, height);
+        ctx.clip();
+        ctx.fillStyle = color;
+        ctx.fillRect(x, y, width, height);
+        ctx.strokeStyle = stripe;
+        ctx.lineWidth = 1;
+        const step = 10;
+        ctx.beginPath();
+        for (let d = -height; d < width + height; d += step) {
+          ctx.moveTo(x + d, y);
+          ctx.lineTo(x + d - height, y + height);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawCurve(ctx, map, fn, color, lineWidth = 2.5, dashed = false) {
+        const { w, xMin, xMax, yMin, yMax, toPxX, toPxY } = map;
+        const samples = Math.max(400, Math.floor(w * 1.2));
+        const dx = (xMax - xMin) / samples;
+        const ySpan = yMax - yMin;
+
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = lineWidth;
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+        if (dashed) ctx.setLineDash([6, 4]);
+
+        let drawing = false;
+        let prevY = null;
+        ctx.beginPath();
+        for (let i = 0; i <= samples; i++) {
+          const x = xMin + i * dx;
+          const y = fn(x);
+          const valid = Number.isFinite(y) && Math.abs(y) < 1e6;
+          if (!valid) {
+            drawing = false;
+            prevY = null;
+            continue;
+          }
+          // Detect vertical asymptote jump
+          if (drawing && prevY !== null && Math.abs(y - prevY) > ySpan * 0.85) {
+            drawing = false;
+          }
+          const px = toPxX(x);
+          const py = toPxY(y);
+          if (!drawing) {
+            ctx.moveTo(px, py);
+            drawing = true;
+          } else {
+            ctx.lineTo(px, py);
+          }
+          prevY = y;
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawVerticalAsymptote(ctx, map, xVal, color = '#ef4444') {
+        const px = map.toPxX(xVal);
+        if (px < -2 || px > map.w + 2) return;
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        ctx.moveTo(px, 0);
+        ctx.lineTo(px, map.h);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawPoint(ctx, px, py, fill, radius = 6, ring = '#ffffff') {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(px, py, radius + 2, 0, Math.PI * 2);
+        ctx.fillStyle = ring;
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(px, py, radius, 0, Math.PI * 2);
+        ctx.fillStyle = fill;
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawArrow(ctx, x1, y1, x2, y2, color, width = 3, dashed = false) {
+        const len = Math.hypot(x2 - x1, y2 - y1);
+        if (len < 2) return;
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = width;
+        if (dashed) ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+
+        ctx.setLineDash([]);
+        const angle = Math.atan2(y2 - y1, x2 - x1);
+        const head = Math.min(9, len * 0.45);
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - head * Math.cos(angle - Math.PI / 6), y2 - head * Math.sin(angle - Math.PI / 6));
+        ctx.lineTo(x2 - head * Math.cos(angle + Math.PI / 6), y2 - head * Math.sin(angle + Math.PI / 6));
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // TAB 1: SECANT-TO-TANGENT MICROSCOPE (AROC -> IROC)
+      // =========================================================================
+      const RATES_FNS = {
+        cubic: {
+          label: 'f(x) = 0.25x³ − x² − x + 2',
+          info: 'Domain: (−∞, ∞) • Derivative: f′(x) = 0.75x² − 2x − 1',
+          f: (x) => 0.25 * x * x * x - x * x - x + 2,
+          df: (x) => 0.75 * x * x - 2 * x - 1,
+          defaultA: 2.0,
+          aMin: -3.2,
+          aMax: 5.2,
+          view: { xMin: -4, xMax: 6, yMin: -5, yMax: 6 },
+          asymptotes: [],
+          restrictedLeft: null
+        },
+        rational: {
+          label: 'f(x) = (2x + 1) / (x − 2)',
+          info: 'Domain: x ≠ 2 (Vertical Asymptote at x = 2) • f′(x) = −5 / (x − 2)²',
+          f: (x) => (Math.abs(x - 2) < 1e-6 ? NaN : (2 * x + 1) / (x - 2)),
+          df: (x) => (Math.abs(x - 2) < 1e-6 ? NaN : -5 / ((x - 2) * (x - 2))),
+          defaultA: 3.5,
+          aMin: -3.5,
+          aMax: 7.0,
+          view: { xMin: -4, xMax: 8, yMin: -6, yMax: 10 },
+          asymptotes: [2],
+          restrictedLeft: null
+        },
+        sinusoidal: {
+          label: 'f(x) = 2sin(x) + 0.5cos(2x)',
+          info: 'Domain: (−∞, ∞) • Derivative: f′(x) = 2cos(x) − sin(2x)',
+          f: (x) => 2 * Math.sin(x) + 0.5 * Math.cos(2 * x),
+          df: (x) => 2 * Math.cos(x) - Math.sin(2 * x),
+          defaultA: 0.8,
+          aMin: -3.5,
+          aMax: 5.5,
+          view: { xMin: -4, xMax: 6, yMin: -3.8, yMax: 3.8 },
+          asymptotes: [],
+          restrictedLeft: null
+        },
+        exponential: {
+          label: 'f(x) = 1.5·2^(0.7x) − 2',
+          info: 'Domain: (−∞, ∞) • Derivative: f′(x) = 1.5·0.7·ln(2)·2^(0.7x)',
+          f: (x) => 1.5 * Math.pow(2, 0.7 * x) - 2,
+          df: (x) => 1.5 * 0.7 * Math.LN2 * Math.pow(2, 0.7 * x),
+          defaultA: 1.0,
+          aMin: -3.5,
+          aMax: 3.8,
+          view: { xMin: -4, xMax: 5, yMin: -3, yMax: 9 },
+          asymptotes: [],
+          restrictedLeft: null
+        },
+        logarithmic: {
+          label: 'f(x) = 2ln(x + 2) − 1',
+          info: 'Domain: (−2, ∞) (Vertical Asymptote at x = −2) • f′(x) = 2 / (x + 2)',
+          f: (x) => (x <= -2 + 1e-6 ? NaN : 2 * Math.log(x + 2) - 1),
+          df: (x) => (x <= -2 + 1e-6 ? NaN : 2 / (x + 2)),
+          defaultA: 0.5,
+          aMin: -1.75,
+          aMax: 6.2,
+          view: { xMin: -3.5, xMax: 7, yMin: -5, yMax: 5 },
+          asymptotes: [-2],
+          restrictedLeft: -2
+        }
+      };
+
+      const ratesState = {
+        fnKey: 'cubic',
+        a: 2.0,
+        h: 1.5,
+        mode: 'forward', // forward | backward | centered
+        showTangent: true,
+        showTriangle: true,
+        zoom: false,
+        animating: false,
+        animId: null,
+        dragging: false
+      };
+
+      // Log-mapping for h slider (0..100 <-> 0.001..2.0)
+      const H_MIN = 0.001;
+      const H_MAX = 2.0;
+      function sliderToH(s) {
+        const t = Number(s) / 100;
+        return H_MIN * Math.pow(H_MAX / H_MIN, t);
+      }
+      function hToSlider(h) {
+        const clamped = Math.min(H_MAX, Math.max(H_MIN, h));
+        return (Math.log(clamped / H_MIN) / Math.log(H_MAX / H_MIN)) * 100;
+      }
+
+      function computeSecant(fnObj, a, h, mode) {
+        let x1, x2;
+        if (mode === 'forward') {
+          x1 = a;
+          x2 = a + h;
+        } else if (mode === 'backward') {
+          x1 = a - h;
+          x2 = a;
+        } else {
+          x1 = a - h;
+          x2 = a + h;
+        }
+        // Check if interval crosses an asymptote or leaves domain
+        for (const asym of fnObj.asymptotes) {
+          if ((x1 <= asym && x2 >= asym) || Math.abs(x1 - asym) < 1e-5 || Math.abs(x2 - asym) < 1e-5) {
+            return { valid: false, reason: `Interval crosses asymptote at x = ${asym}`, x1, x2 };
+          }
+        }
+        const y1 = fnObj.f(x1);
+        const y2 = fnObj.f(x2);
+        if (!Number.isFinite(y1) || !Number.isFinite(y2)) {
+          return { valid: false, reason: 'Endpoint outside function domain', x1, x2 };
+        }
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const aroc = dy / dx;
+        return { valid: true, x1, y1, x2, y2, dx, dy, aroc };
+      }
+
+      function getRatesView(fnObj) {
+        if (!ratesState.zoom) return fnObj.view;
+        const fa = fnObj.f(ratesState.a);
+        const cy = Number.isFinite(fa) ? fa : 0;
+        const spanX = Math.max(0.35, Math.min(3.5, ratesState.h * 3.5));
+        const slope = fnObj.df(ratesState.a);
+        const spanY = Math.max(0.4, spanX * Math.max(1, Math.min(4, Math.abs(slope || 1) * 1.4)));
+        return {
+          xMin: ratesState.a - spanX,
+          xMax: ratesState.a + spanX,
+          yMin: cy - spanY,
+          yMax: cy + spanY
+        };
+      }
+
+      let ratesLastMap = null;
+
+      function renderRates() {
+        const fnObj = RATES_FNS[ratesState.fnKey];
+        const canvas = document.getElementById('rates-canvas');
+        const { ctx, w, h } = setupCanvas(canvas);
+        const view = getRatesView(fnObj);
+        const map = makeMapper(w, h, view.xMin, view.xMax, view.yMin, view.yMax);
+        ratesLastMap = map;
+
+        drawGridAndAxes(ctx, map, 'x', 'y');
+
+        // Restricted region for logarithmic
+        if (fnObj.restrictedLeft !== null) {
+          const rx = map.toPxX(fnObj.restrictedLeft);
+          if (rx > 0) {
+            drawHatchedRect(ctx, 0, 0, Math.min(rx, w), h);
+          }
+        }
+        for (const asym of fnObj.asymptotes) {
+          drawVerticalAsymptote(ctx, map, asym);
+        }
+
+        // Main curve f(x)
+        drawCurve(ctx, map, fnObj.f, '#4f46e5', 2.8, false);
+
+        const a = ratesState.a;
+        const fa = fnObj.f(a);
+        const iroc = fnObj.df(a);
+        const sec = computeSecant(fnObj, a, ratesState.h, ratesState.mode);
+
+        // True Tangent Line
+        if (ratesState.showTangent && Number.isFinite(fa) && Number.isFinite(iroc)) {
+          const tanFn = (x) => fa + iroc * (x - a);
+          drawCurve(ctx, map, tanFn, '#059669', 2, true);
+        }
+
+        // Secant Line & Δy/Δx Triangle
+        const warnEl = document.getElementById('rates-warning');
+        if (sec.valid) {
+          warnEl.classList.add('hidden');
+          const secFn = (x) => sec.y1 + sec.aroc * (x - sec.x1);
+          drawCurve(ctx, map, secFn, '#ea580c', 2.2, false);
+
+          const p1x = map.toPxX(sec.x1);
+          const p1y = map.toPxY(sec.y1);
+          const p2x = map.toPxX(sec.x2);
+          const p2y = map.toPxY(sec.y2);
+
+          // Right triangle overlay
+          if (ratesState.showTriangle) {
+            const cornerX = p2x;
+            const cornerY = p1y;
+            ctx.save();
+            ctx.fillStyle = 'rgba(2, 132, 199, 0.10)';
+            ctx.beginPath();
+            ctx.moveTo(p1x, p1y);
+            ctx.lineTo(cornerX, cornerY);
+            ctx.lineTo(p2x, p2y);
+            ctx.closePath();
+            ctx.fill();
+
+            // Run Δx
+            ctx.strokeStyle = '#0284c7';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(p1x, p1y);
+            ctx.lineTo(cornerX, cornerY);
+            ctx.stroke();
+
+            // Rise Δy
+            ctx.strokeStyle = '#e11d48';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(cornerX, cornerY);
+            ctx.lineTo(p2x, p2y);
+            ctx.stroke();
+
+            // Labels if triangle is wide enough
+            if (Math.abs(p2x - p1x) > 26) {
+              ctx.font = '600 11px "JetBrains Mono", monospace';
+              ctx.fillStyle = '#0369a1';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = p2y < p1y ? 'top' : 'bottom';
+              ctx.fillText(`Δx = ${fmt(sec.dx, 3)}`, (p1x + cornerX) / 2, cornerY + (p2y < p1y ? 6 : -6));
+            }
+            if (Math.abs(p2y - p1y) > 20) {
+              ctx.font = '600 11px "JetBrains Mono", monospace';
+              ctx.fillStyle = '#be123c';
+              ctx.textAlign = 'left';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(`Δy = ${fmt(sec.dy, 3)}`, cornerX + 6, (cornerY + p2y) / 2);
+            }
+            ctx.restore();
+          }
+
+          // Secant endpoint dots
+          if (ratesState.mode === 'forward') {
+            drawPoint(ctx, p2x, p2y, '#ea580c', 5.5);
+          } else if (ratesState.mode === 'backward') {
+            drawPoint(ctx, p1x, p1y, '#ea580c', 5.5);
+          } else {
+            drawPoint(ctx, p1x, p1y, '#ea580c', 5);
+            drawPoint(ctx, p2x, p2y, '#ea580c', 5);
+          }
+        } else {
+          warnEl.textContent = `Secant undefined here: ${sec.reason}. Try shrinking h or moving P.`;
+          warnEl.classList.remove('hidden');
+        }
+
+        // Point P(a, f(a))
+        if (Number.isFinite(fa)) {
+          const px = map.toPxX(a);
+          const py = map.toPxY(fa);
+          // Subtle drag halo
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(px, py, 14, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(79, 70, 229, 0.14)';
+          ctx.fill();
+          ctx.restore();
+          drawPoint(ctx, px, py, '#4f46e5', 6.5);
+
+          ctx.save();
+          ctx.font = '700 12px "Inter", sans-serif';
+          ctx.fillStyle = '#312e81';
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText('P', px - 10, py - 10);
+          ctx.restore();
+        }
+
+        // Update UI Text & Readouts
+        document.getElementById('rates-fn-badge').textContent = fnObj.label;
+        document.getElementById('rates-fn-info').textContent = fnObj.info;
+        document.getElementById('rates-a-val').textContent = `a = ${fmt(a, 2)}`;
+        document.getElementById('rates-h-val').textContent = `h = ${ratesState.h.toFixed(3)}`;
+
+        document.getElementById('rates-kpi-p').textContent = Number.isFinite(fa) ? `(${fmt(a, 2)}, ${fmt(fa, 2)})` : 'Undefined';
+        document.getElementById('rates-kpi-aroc').textContent = sec.valid ? fmt(sec.aroc, 4) : 'Undefined';
+        document.getElementById('rates-kpi-iroc').textContent = Number.isFinite(iroc) ? fmt(iroc, 4) : 'Undefined';
+        document.getElementById('rates-kpi-err').textContent = (sec.valid && Number.isFinite(iroc)) ? fmt(Math.abs(sec.aroc - iroc), 5) : '—';
+
+        document.getElementById('rates-legend-tangent').classList.toggle('opacity-30', !ratesState.showTangent);
+        document.getElementById('rates-legend-tri').classList.toggle('opacity-30', !ratesState.showTriangle);
+
+        const formulaMap = {
+          forward: '[f(a+h) − f(a)] / h',
+          backward: '[f(a) − f(a−h)] / h',
+          centered: '[f(a+h) − f(a−h)] / (2h)'
+        };
+        document.getElementById('rates-quotient-formula').textContent = formulaMap[ratesState.mode];
+
+        const breakdownEl = document.getElementById('rates-calc-breakdown');
+        if (sec.valid) {
+          breakdownEl.textContent = `AROC = (${fmt(sec.y2, 4)} − ${fmt(sec.y1, 4)}) / (${fmt(sec.x2, 3)} − ${fmt(sec.x1, 3)}) = ${fmt(sec.dy, 4)} / ${fmt(sec.dx, 4)} = ${fmt(sec.aroc, 4)}`;
+        } else {
+          breakdownEl.textContent = `Undefined (${sec.reason})`;
+        }
+
+        // Update Convergence Table for h = 1, 0.1, 0.01, 0.001
+        const tbody = document.getElementById('rates-conv-tbody');
+        const hRows = [1, 0.1, 0.01, 0.001];
+        let html = '';
+        for (const hv of hRows) {
+          const r = computeSecant(fnObj, a, hv, ratesState.mode);
+          const isMatch = Math.abs(ratesState.h - hv) < hv * 0.15;
+          const intervalTxt = `[${fmt(r.x1, 3)}, ${fmt(r.x2, 3)}]`;
+          if (r.valid) {
+            const err = Number.isFinite(iroc) ? fmt(Math.abs(r.aroc - iroc), 5) : '—';
+            html += `<tr data-row-h="${hv}" class="conv-row ${isMatch ? 'conv-row-active' : ''}">
+              <td class="py-2.5 px-4 text-slate-900">${hv}</td>
+              <td class="py-2.5 px-3 text-slate-600">${intervalTxt}</td>
+              <td class="py-2.5 px-3 text-right text-rose-700">${fmt(r.dy, 4)}</td>
+              <td class="py-2.5 px-3 text-right text-sky-700">${fmt(r.dx, 4)}</td>
+              <td class="py-2.5 px-3 text-right text-orange-700 font-semibold">${fmt(r.aroc, 5)}</td>
+              <td class="py-2.5 px-4 text-right text-slate-700">${err}</td>
+            </tr>`;
+          } else {
+            html += `<tr data-row-h="${hv}" class="conv-row ${isMatch ? 'conv-row-active' : ''}">
+              <td class="py-2.5 px-4 text-slate-900">${hv}</td>
+              <td class="py-2.5 px-3 text-slate-500">${intervalTxt}</td>
+              <td colspan="4" class="py-2.5 px-4 text-right text-rose-600 font-sans text-xs">Undefined (${r.reason})</td>
+            </tr>`;
+          }
+        }
+        tbody.innerHTML = html;
+      }
+
+      function stopRatesAnim() {
+        if (ratesState.animId !== null) {
+          cancelAnimationFrame(ratesState.animId);
+          ratesState.animId = null;
+        }
+        ratesState.animating = false;
+        document.getElementById('rates-animate-icon').textContent = '▶';
+        document.getElementById('rates-animate-label').textContent = 'Shrink h → 0';
+      }
+
+      function startRatesAnim() {
+        stopRatesAnim();
+        if (ratesState.h <= 0.005) {
+          ratesState.h = 2.0;
+        }
+        const startH = ratesState.h;
+        const endH = 0.001;
+        const duration = 3200;
+        const t0 = performance.now();
+        ratesState.animating = true;
+        document.getElementById('rates-animate-icon').textContent = '❚❚';
+        document.getElementById('rates-animate-label').textContent = 'Shrinking h… (Pause)';
+
+        function step(now) {
+          if (!ratesState.animating) return;
+          const p = Math.min(1, (now - t0) / duration);
+          // Smooth log-space interpolation
+          const eased = 1 - Math.pow(1 - p, 2.2);
+          ratesState.h = startH * Math.pow(endH / startH, eased);
+          document.getElementById('rates-h-slider').value = hToSlider(ratesState.h);
+          renderRates();
+          if (p < 1) {
+            ratesState.animId = requestAnimationFrame(step);
+          } else {
+            ratesState.h = endH;
+            document.getElementById('rates-h-slider').value = hToSlider(endH);
+            renderRates();
+            stopRatesAnim();
+          }
+        }
+        ratesState.animId = requestAnimationFrame(step);
+      }
+
+      // =========================================================================
+      // TAB 2: POINTWISE FUNCTION COMBINER (f+g, f-g, f*g, f/g)
+      // =========================================================================
+      const COMBINE_FNS = {
+        linear: {
+          name: 'x + 1',
+          f: (x) => x + 1,
+          minX: -Infinity,
+          excluded: [],
+          zeros: [-1],
+          periodicZeros: false
+        },
+        quadratic: {
+          name: '0.5x² − 2',
+          f: (x) => 0.5 * x * x - 2,
+          minX: -Infinity,
+          excluded: [],
+          zeros: [-2, 2],
+          periodicZeros: false
+        },
+        sqrt: {
+          name: '√x',
+          f: (x) => (x < -1e-9 ? NaN : Math.sqrt(Math.max(0, x))),
+          minX: 0,
+          excluded: [],
+          zeros: [0],
+          periodicZeros: false
+        },
+        sin: {
+          name: '2sin(x)',
+          f: (x) => 2 * Math.sin(x),
+          minX: -Infinity,
+          excluded: [],
+          zeros: [], // handled via periodicZeros
+          periodicZeros: true
+        },
+        exp: {
+          name: '2^x',
+          f: (x) => Math.pow(2, x),
+          minX: -Infinity,
+          excluded: [],
+          zeros: [],
+          periodicZeros: false
+        },
+        recip: {
+          name: '1/x',
+          f: (x) => (Math.abs(x) < 1e-6 ? NaN : 1 / x),
+          minX: -Infinity,
+          excluded: [0],
+          zeros: [],
+          periodicZeros: false
+        }
+      };
+
+      const combineState = {
+        fKey: 'sin',
+        gKey: 'quadratic',
+        op: '+',
+        x0: 1.5,
+        showF: true,
+        showG: true,
+        showRes: true,
+        dragging: false
+      };
+
+      function evalCombined(fObj, gObj, op, x) {
+        const fv = fObj.f(x);
+        const gv = gObj.f(x);
+        if (!Number.isFinite(fv) || !Number.isFinite(gv)) return NaN;
+        if (op === '+') return fv + gv;
+        if (op === '-') return fv - gv;
+        if (op === '*') return fv * gv;
+        if (op === '/') {
+          if (Math.abs(gv) < 1e-6) return NaN;
+          return fv / gv;
+        }
+        return NaN;
+      }
+
+      function computeCombinedDomain(fKey, gKey, op) {
+        const fObj = COMBINE_FNS[fKey];
+        const gObj = COMBINE_FNS[gKey];
+        const minX = Math.max(fObj.minX, gObj.minX);
+        const excludedSet = new Set();
+        const reasons = [];
+
+        if (minX === 0) {
+          reasons.push('√x requires x ≥ 0');
+        }
+        for (const ex of fObj.excluded) {
+          if (ex >= minX) excludedSet.add(ex);
+        }
+        for (const ex of gObj.excluded) {
+          if (ex >= minX) excludedSet.add(ex);
+        }
+        if (fKey === 'recip' || gKey === 'recip') {
+          reasons.push('1/x requires x ≠ 0');
+        }
+
+        let hasPeriodic = false;
+        if (op === '/') {
+          if (gObj.periodicZeros) {
+            hasPeriodic = true;
+            reasons.push('division by 2sin(x) excludes x = kπ (k ∈ ℤ)');
+          } else if (gObj.zeros.length > 0) {
+            const relevantZeros = gObj.zeros.filter((z) => z >= minX);
+            relevantZeros.forEach((z) => excludedSet.add(z));
+            if (relevantZeros.length > 0) {
+              reasons.push(`division requires g(x) ≠ 0 (${relevantZeros.map((z) => `x ≠ ${fmt(z, 0)}`).join(', ')})`);
+            }
+          }
+        }
+
+        const sortedEx = Array.from(excludedSet).sort((a, b) => a - b);
+
+        // Build clean interval notation
+        let notation = '';
+        if (hasPeriodic) {
+          if (minX === 0) {
+            notation = '{x ∈ ℝ | x > 0, x ≠ kπ, k ∈ ℤ⁺}';
+          } else {
+            notation = '{x ∈ ℝ | x ≠ kπ, k ∈ ℤ}';
+          }
+        } else {
+          const openAtMin = minX === 0 && excludedSet.has(0);
+          const innerEx = sortedEx.filter((v) => v > minX);
+          const leftBound = minX === -Infinity ? '(−∞' : (openAtMin ? '(0' : '[0');
+          if (innerEx.length === 0) {
+            notation = `${leftBound}, ∞)`;
+          } else {
+            const parts = [];
+            let curLeft = leftBound;
+            for (const pt of innerEx) {
+              parts.push(`${curLeft}, ${fmt(pt, 0)})`);
+              curLeft = `(${fmt(pt, 0)}`;
+            }
+            parts.push(`${curLeft}, ∞)`);
+            notation = parts.join(' ∪ ');
+          }
+        }
+
+        const restricted = minX > -Infinity || sortedEx.length > 0 || hasPeriodic;
+        const reasonText = reasons.length > 0
+          ? `Restricted because ${reasons.join('; ')}.`
+          : 'Both f(x) and g(x) are defined for all real numbers with no division by zero.';
+
+        // Also compute visible excluded points in [-6, 6] for plotting dashed lines
+        const plotExcluded = [...sortedEx];
+        if (hasPeriodic) {
+          for (let k = -2; k <= 2; k++) {
+            const v = k * Math.PI;
+            if (v >= minX - 1e-6) plotExcluded.push(v);
+          }
+        }
+
+        return { minX, excluded: plotExcluded, notation, reasonText, restricted };
+      }
+
+      let combineLastMap = null;
+
+      function renderCombine() {
+        const fObj = COMBINE_FNS[combineState.fKey];
+        const gObj = COMBINE_FNS[combineState.gKey];
+        const op = combineState.op;
+        const dom = computeCombinedDomain(combineState.fKey, combineState.gKey, op);
+
+        const canvas = document.getElementById('combine-canvas');
+        const { ctx, w, h } = setupCanvas(canvas);
+        const map = makeMapper(w, h, -6, 6, -6, 6);
+        combineLastMap = map;
+
+        drawGridAndAxes(ctx, map, 'x', 'y');
+
+        // Shade restricted half-domain (e.g., x < 0)
+        if (dom.minX > -Infinity) {
+          const pxMin = map.toPxX(dom.minX);
+          if (pxMin > 0) {
+            drawHatchedRect(ctx, 0, 0, Math.min(pxMin, w), h);
+          }
+        }
+        // Vertical asymptotes / excluded points
+        for (const ex of dom.excluded) {
+          drawVerticalAsymptote(ctx, map, ex, '#f43f5e');
+        }
+
+        // Curves
+        if (combineState.showF) {
+          drawCurve(ctx, map, fObj.f, '#4f46e5', 2, false);
+        }
+        if (combineState.showG) {
+          drawCurve(ctx, map, gObj.f, '#059669', 2, false);
+        }
+        if (combineState.showRes) {
+          drawCurve(ctx, map, (x) => evalCombined(fObj, gObj, op, x), '#e11d48', 3, false);
+        }
+
+        // Scanner Bar at x0
+        const x0 = combineState.x0;
+        const px0 = map.toPxX(x0);
+        const pyZero = map.toPxY(0);
+
+        ctx.save();
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(px0, 0);
+        ctx.lineTo(px0, h);
+        ctx.stroke();
+        ctx.restore();
+
+        // Top draggable handle pill on Scanner Bar
+        ctx.save();
+        const pillW = 64;
+        const pillH = 22;
+        const pillX = Math.min(Math.max(px0 - pillW / 2, 4), w - pillW - 4);
+        ctx.fillStyle = '#153427';
+        ctx.beginPath();
+        ctx.roundRect(pillX, 8, pillW, pillH, 6);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '600 11px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`x₀=${fmt(x0, 2)}`, pillX + pillW / 2, 19);
+        ctx.restore();
+
+        // Vertical Vectors for f(x0) and g(x0)
+        const fv = fObj.f(x0);
+        const gv = gObj.f(x0);
+        const rv = evalCombined(fObj, gObj, op, x0);
+
+        const clampY = (y) => Math.max(-5.85, Math.min(5.85, y));
+
+        if (Number.isFinite(fv)) {
+          const pyF = map.toPxY(clampY(fv));
+          drawArrow(ctx, px0 - 5, pyZero, px0 - 5, pyF, '#4f46e5', 3.2, false);
+          drawPoint(ctx, px0, pyF, '#4f46e5', 4.5);
+        }
+        if (Number.isFinite(gv)) {
+          const pyG = map.toPxY(clampY(gv));
+          drawArrow(ctx, px0 + 5, pyZero, px0 + 5, pyG, '#059669', 3.2, false);
+          drawPoint(ctx, px0, pyG, '#059669', 4.5);
+        }
+
+        // Visual tip-to-tail stacking for + and -
+        if (Number.isFinite(fv) && Number.isFinite(gv) && Number.isFinite(rv)) {
+          const pyF = map.toPxY(clampY(fv));
+          const pyR = map.toPxY(clampY(rv));
+          if (op === '+' || op === '-') {
+            drawArrow(ctx, px0, pyF, px0, pyR, '#059669', 2.2, true);
+          }
+          // Final combined point on result curve
+          if (Math.abs(rv) <= 6.2) {
+            drawPoint(ctx, px0, map.toPxY(rv), '#e11d48', 7, '#ffffff');
+          }
+        } else {
+          // Draw an open red X / ring at (x0, 0) to mark undefined
+          ctx.save();
+          ctx.strokeStyle = '#e11d48';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(px0, pyZero, 7, 0, Math.PI * 2);
+          ctx.fillStyle = '#fff1f2';
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Update UI labels & readouts
+        const opSym = { '+': '+', '-': '−', '*': '·', '/': '÷' }[op];
+        document.getElementById('combine-eq-badge').textContent = `(f ${opSym} g)(x) = (${fObj.name}) ${opSym} (${gObj.name})`;
+        document.getElementById('combine-x0-val').textContent = `x₀ = ${fmt(x0, 2)}`;
+        document.getElementById('combine-kpi-x0').textContent = `x₀ = ${fmt(x0, 2)}`;
+        document.getElementById('combine-kpi-fx').textContent = fmt(fv, 3);
+        document.getElementById('combine-kpi-gx').textContent = fmt(gv, 3);
+        document.getElementById('combine-kpi-res-label').textContent = `(f ${opSym} g)(x₀)`;
+        document.getElementById('combine-kpi-res').textContent = fmt(rv, 3);
+
+        document.getElementById('combine-domain-notation').textContent = dom.notation;
+        document.getElementById('combine-domain-reason').textContent = dom.reasonText;
+        const badge = document.getElementById('combine-domain-badge');
+        if (dom.restricted) {
+          badge.textContent = 'Domain Restricted';
+          badge.className = 'shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 self-start sm:self-center';
+        } else {
+          badge.textContent = 'All Real Numbers';
+          badge.className = 'shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 self-start sm:self-center';
+        }
+      }
+
+      // =========================================================================
+      // TAB 3: VISUAL COMPOSITION MACHINE f(g(x))
+      // =========================================================================
+      const COMP_FNS = {
+        quad4: {
+          labelX: 'x² − 4',
+          labelU: 'u² − 4',
+          expr: (v) => `(${v})² − 4`,
+          f: (t) => t * t - 4,
+          inDom: () => true,
+          domText: '(−∞, ∞)',
+          domRule: 'all real numbers',
+          restrictType: 'none' // none | ge0 | gt0 | ne0
+        },
+        lin23: {
+          labelX: '2x − 3',
+          labelU: '2u − 3',
+          expr: (v) => `2(${v}) − 3`,
+          f: (t) => 2 * t - 3,
+          inDom: () => true,
+          domText: '(−∞, ∞)',
+          domRule: 'all real numbers',
+          restrictType: 'none'
+        },
+        sqrt: {
+          labelX: '√x',
+          labelU: '√u',
+          expr: (v) => `√(${v})`,
+          f: (t) => (t < -1e-9 ? NaN : Math.sqrt(Math.max(0, t))),
+          inDom: (t) => t >= -1e-9,
+          domText: '[0, ∞)',
+          domRule: 'input ≥ 0',
+          restrictType: 'ge0'
+        },
+        recip: {
+          labelX: '1 / x',
+          labelU: '1 / u',
+          expr: (v) => `1 / (${v})`,
+          f: (t) => (Math.abs(t) < 1e-6 ? NaN : 1 / t),
+          inDom: (t) => Math.abs(t) >= 1e-6,
+          domText: '(−∞, 0) ∪ (0, ∞)',
+          domRule: 'input ≠ 0',
+          restrictType: 'ne0'
+        },
+        ln: {
+          labelX: 'ln(x)',
+          labelU: 'ln(u)',
+          expr: (v) => `ln(${v})`,
+          f: (t) => (t <= 1e-6 ? NaN : Math.log(t)),
+          inDom: (t) => t > 1e-6,
+          domText: '(0, ∞)',
+          domRule: 'input > 0',
+          restrictType: 'gt0'
+        },
+        sin: {
+          labelX: 'sin(x)',
+          labelU: 'sin(u)',
+          expr: (v) => `sin(${v})`,
+          f: (t) => Math.sin(t),
+          inDom: () => true,
+          domText: '(−∞, ∞)',
+          domRule: 'all real numbers',
+          restrictType: 'none'
+        },
+        exp: {
+          labelX: '2^x',
+          labelU: '2^u',
+          expr: (v) => `2^(${v})`,
+          f: (t) => Math.pow(2, t),
+          inDom: () => true,
+          domText: '(−∞, ∞)',
+          domRule: 'all real numbers',
+          restrictType: 'none'
+        }
+      };
+
+      const composeState = {
+        gKey: 'quad4',
+        fKey: 'sqrt',
+        x: 2.5,
+        compareOrder: false,
+        dragging: false
+      };
+
+      function evalComp(outerObj, innerObj, x) {
+        if (!innerObj.inDom(x)) {
+          return { stage: 'inner_fail', u: NaN, y: NaN };
+        }
+        const u = innerObj.f(x);
+        if (!Number.isFinite(u)) {
+          return { stage: 'inner_fail', u: NaN, y: NaN };
+        }
+        if (!outerObj.inDom(u)) {
+          return { stage: 'outer_fail', u, y: NaN };
+        }
+        const y = outerObj.f(u);
+        if (!Number.isFinite(y)) {
+          return { stage: 'outer_fail', u, y: NaN };
+        }
+        return { stage: 'ok', u, y };
+      }
+
+      // Shade restricted x-regions on a composite graph by scanning the x-range
+      function shadeRestrictedX(ctx, map, outerObj, innerObj) {
+        const samples = 240;
+        const dx = (map.xMax - map.xMin) / samples;
+        let runStart = null;
+        for (let i = 0; i <= samples; i++) {
+          const x = map.xMin + i * dx;
+          const res = evalComp(outerObj, innerObj, x);
+          const bad = res.stage !== 'ok';
+          if (bad && runStart === null) {
+            runStart = x;
+          } else if (!bad && runStart !== null) {
+            const px1 = map.toPxX(runStart);
+            const px2 = map.toPxX(x);
+            if (px2 - px1 > 2) {
+              drawHatchedRect(ctx, px1, 0, px2 - px1, map.h);
+            } else {
+              drawVerticalAsymptote(ctx, map, (runStart + x) / 2, '#f43f5e');
+            }
+            runStart = null;
+          }
+        }
+        if (runStart !== null) {
+          const px1 = map.toPxX(runStart);
+          drawHatchedRect(ctx, px1, 0, map.w - px1, map.h);
+        }
+      }
+
+      function describeCompDomain(outerKey, innerKey) {
+        const inner = COMP_FNS[innerKey];
+        const outer = COMP_FNS[outerKey];
+        const parts = [];
+        if (inner.restrictType !== 'none') {
+          parts.push(`x ∈ ${inner.domText}`);
+        }
+        if (outer.restrictType === 'ge0') {
+          parts.push(`${inner.labelX} ≥ 0`);
+        } else if (outer.restrictType === 'gt0') {
+          parts.push(`${inner.labelX} > 0`);
+        } else if (outer.restrictType === 'ne0') {
+          parts.push(`${inner.labelX} ≠ 0`);
+        }
+        if (parts.length === 0) return '(−∞, ∞)';
+        return `{ x ∈ ℝ | ${parts.join(' and ')} }`;
+      }
+
+      let composeMaps = { g: null, h: null, fg: null, gf: null };
+
+      function renderCompose() {
+        const gObj = COMP_FNS[composeState.gKey];
+        const fObj = COMP_FNS[composeState.fKey];
+        const x = composeState.x;
+        const fg = evalComp(fObj, gObj, x);
+        const gf = evalComp(gObj, fObj, x);
+
+        document.getElementById('compose-x-val').textContent = `x = ${fmt(x, 2)}`;
+        document.getElementById('pipe-in-x').textContent = fmt(x, 2);
+        document.getElementById('pipe-g-rule').textContent = gObj.labelX;
+        document.getElementById('pipe-f-rule').textContent = fObj.labelU;
+
+        const boxG = document.getElementById('pipe-box-g');
+        const boxU = document.getElementById('pipe-box-u');
+        const boxF = document.getElementById('pipe-box-f');
+        const boxOut = document.getElementById('pipe-box-out');
+        const statusPill = document.getElementById('compose-status-pill');
+
+        if (fg.stage === 'ok') {
+          document.getElementById('pipe-u-val').textContent = fmt(fg.u, 2);
+          document.getElementById('pipe-out-val').textContent = fmt(fg.y, 2);
+          boxG.className = 'sm:flex-[1.5] rounded-xl border-2 border-emerald-300 bg-emerald-50/70 p-3 text-center transition-colors';
+          boxU.className = 'sm:flex-1 rounded-xl border-2 border-emerald-400 bg-white p-3 text-center transition-colors';
+          boxF.className = 'sm:flex-[1.5] rounded-xl border-2 border-indigo-300 bg-indigo-50/70 p-3 text-center transition-colors';
+          boxOut.className = 'sm:flex-1 rounded-xl border-2 border-violet-400 bg-violet-50 p-3 text-center transition-colors';
+          statusPill.textContent = `Valid: x → u = ${fmt(fg.u, 2)} → f(u) = ${fmt(fg.y, 2)}`;
+          statusPill.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
+        } else if (fg.stage === 'inner_fail') {
+          document.getElementById('pipe-u-val').textContent = 'Undef';
+          document.getElementById('pipe-out-val').textContent = '—';
+          boxG.className = 'sm:flex-[1.5] rounded-xl border-2 border-rose-400 bg-rose-50 p-3 text-center transition-colors';
+          boxU.className = 'sm:flex-1 rounded-xl border-2 border-slate-200 bg-slate-50 p-3 text-center opacity-60 transition-colors';
+          boxF.className = 'sm:flex-[1.5] rounded-xl border-2 border-slate-200 bg-slate-50 p-3 text-center opacity-60 transition-colors';
+          boxOut.className = 'sm:flex-1 rounded-xl border-2 border-rose-300 bg-rose-50 p-3 text-center transition-colors';
+          statusPill.textContent = `Blocked at g(x): x = ${fmt(x, 2)} ∉ Dom(g) = ${gObj.domText}`;
+          statusPill.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200';
+        } else {
+          document.getElementById('pipe-u-val').textContent = fmt(fg.u, 2);
+          document.getElementById('pipe-out-val').textContent = 'Blocked';
+          boxG.className = 'sm:flex-[1.5] rounded-xl border-2 border-emerald-300 bg-emerald-50/70 p-3 text-center transition-colors';
+          boxU.className = 'sm:flex-1 rounded-xl border-2 border-rose-400 bg-rose-50 p-3 text-center transition-colors';
+          boxF.className = 'sm:flex-[1.5] rounded-xl border-2 border-rose-400 bg-rose-50 p-3 text-center transition-colors';
+          boxOut.className = 'sm:flex-1 rounded-xl border-2 border-rose-400 bg-rose-50 p-3 text-center transition-colors';
+          statusPill.textContent = `Domain Mismatch: u = ${fmt(fg.u, 2)} leaves Dom(f) = ${fObj.domText}`;
+          statusPill.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200';
+        }
+
+        const fgFormula = fObj.expr(gObj.labelX);
+        const gfFormula = gObj.expr(fObj.labelX);
+        const fgDomDesc = describeCompDomain(composeState.fKey, composeState.gKey);
+        const gfDomDesc = describeCompDomain(composeState.gKey, composeState.fKey);
+
+        document.getElementById('compose-domain-text').textContent = `Domain of f(g(x)): ${fgDomDesc}`;
+        document.getElementById('compose-formula-text').textContent = `f(g(x)) = ${fgFormula}`;
+
+        if (!composeState.compareOrder) {
+          // 1. Inner graph u = g(x)
+          const cG = document.getElementById('compose-canvas-g');
+          const { ctx: ctxG, w: wG, h: hG } = setupCanvas(cG);
+          const mapG = makeMapper(wG, hG, -5, 5, -5, 5);
+          composeMaps.g = mapG;
+          drawGridAndAxes(ctxG, mapG, 'x', 'u');
+
+          // Shade forbidden horizontal output band (u values outside Dom(f))
+          if (fObj.restrictType === 'ge0' || fObj.restrictType === 'gt0') {
+            const py0 = mapG.toPxY(0);
+            drawHatchedRect(ctxG, 0, py0, wG, hG - py0);
+          } else if (fObj.restrictType === 'ne0') {
+            ctxG.save();
+            ctxG.strokeStyle = '#f43f5e';
+            ctxG.lineWidth = 1.5;
+            ctxG.setLineDash([5, 5]);
+            ctxG.beginPath();
+            ctxG.moveTo(0, mapG.toPxY(0));
+            ctxG.lineTo(wG, mapG.toPxY(0));
+            ctxG.stroke();
+            ctxG.restore();
+          }
+          // Shade restricted input domain of g(x)
+          if (gObj.restrictType === 'ge0' || gObj.restrictType === 'gt0') {
+            drawHatchedRect(ctxG, 0, 0, mapG.toPxX(0), hG, 'rgba(148, 163, 184, 0.16)', 'rgba(100, 116, 139, 0.25)');
+          }
+
+          drawCurve(ctxG, mapG, gObj.f, '#059669', 2.5);
+          // Vertical guide at x
+          ctxG.save();
+          ctxG.strokeStyle = '#64748b';
+          ctxG.setLineDash([4, 4]);
+          ctxG.beginPath();
+          ctxG.moveTo(mapG.toPxX(x), 0);
+          ctxG.lineTo(mapG.toPxX(x), hG);
+          ctxG.stroke();
+          ctxG.restore();
+
+          if (Number.isFinite(fg.u) && Math.abs(fg.u) <= 5.5) {
+            drawPoint(ctxG, mapG.toPxX(x), mapG.toPxY(fg.u), fg.stage === 'ok' ? '#059669' : '#e11d48', 6);
+          }
+          document.getElementById('compose-g-readout').textContent = `g(${fmt(x, 2)}) = ${fmt(fg.u, 2)}`;
+
+          // 2. Outer graph y = f(u)
+          const cF = document.getElementById('compose-canvas-f');
+          const { ctx: ctxF, w: wF, h: hF } = setupCanvas(cF);
+          const mapF = makeMapper(wF, hF, -5, 5, -5, 5);
+          drawGridAndAxes(ctxF, mapF, 'u', 'y');
+
+          if (fObj.restrictType === 'ge0' || fObj.restrictType === 'gt0') {
+            drawHatchedRect(ctxF, 0, 0, mapF.toPxX(0), hF);
+          } else if (fObj.restrictType === 'ne0') {
+            drawVerticalAsymptote(ctxF, mapF, 0, '#f43f5e');
+          }
+          drawCurve(ctxF, mapF, fObj.f, '#4f46e5', 2.5);
+
+          if (Number.isFinite(fg.u)) {
+            const pu = mapF.toPxX(Math.max(-5, Math.min(5, fg.u)));
+            ctxF.save();
+            ctxF.strokeStyle = fg.stage === 'ok' ? '#059669' : '#e11d48';
+            ctxF.setLineDash([4, 4]);
+            ctxF.beginPath();
+            ctxF.moveTo(pu, 0);
+            ctxF.lineTo(pu, hF);
+            ctxF.stroke();
+            ctxF.restore();
+
+            if (fg.stage === 'ok' && Math.abs(fg.y) <= 5.5 && Math.abs(fg.u) <= 5.2) {
+              drawPoint(ctxF, mapF.toPxX(fg.u), mapF.toPxY(fg.y), '#4f46e5', 6);
+            }
+          }
+          document.getElementById('compose-f-readout').textContent = Number.isFinite(fg.u) ? `f(${fmt(fg.u, 2)}) = ${fmt(fg.y, 2)}` : 'f(Undef) = Undef';
+
+          // 3. Composite graph h(x) = f(g(x))
+          const cH = document.getElementById('compose-canvas-h');
+          const { ctx: ctxH, w: wH, h: hH } = setupCanvas(cH);
+          const mapH = makeMapper(wH, hH, -5, 5, -5, 5);
+          composeMaps.h = mapH;
+          drawGridAndAxes(ctxH, mapH, 'x', 'y');
+          shadeRestrictedX(ctxH, mapH, fObj, gObj);
+          drawCurve(ctxH, mapH, (t) => evalComp(fObj, gObj, t).y, '#7c3aed', 2.8);
+
+          ctxH.save();
+          ctxH.strokeStyle = '#64748b';
+          ctxH.setLineDash([4, 4]);
+          ctxH.beginPath();
+          ctxH.moveTo(mapH.toPxX(x), 0);
+          ctxH.lineTo(mapH.toPxX(x), hH);
+          ctxH.stroke();
+          ctxH.restore();
+
+          if (fg.stage === 'ok' && Math.abs(fg.y) <= 5.5) {
+            drawPoint(ctxH, mapH.toPxX(x), mapH.toPxY(fg.y), '#7c3aed', 6.5);
+          }
+          document.getElementById('compose-h-readout').textContent = `h(${fmt(x, 2)}) = ${fmt(fg.y, 2)}`;
+        } else {
+          // Side-by-Side Comparison: f(g(x)) vs g(f(x))
+          const cFG = document.getElementById('compose-canvas-cmp-fg');
+          const { ctx: ctxFG, w: wFG, h: hFG } = setupCanvas(cFG);
+          const mapFG = makeMapper(wFG, hFG, -5, 5, -5, 5);
+          composeMaps.fg = mapFG;
+          drawGridAndAxes(ctxFG, mapFG, 'x', 'y');
+          shadeRestrictedX(ctxFG, mapFG, fObj, gObj);
+          drawCurve(ctxFG, mapFG, (t) => evalComp(fObj, gObj, t).y, '#7c3aed', 2.8);
+          ctxFG.save();
+          ctxFG.strokeStyle = '#64748b';
+          ctxFG.setLineDash([4, 4]);
+          ctxFG.beginPath();
+          ctxFG.moveTo(mapFG.toPxX(x), 0);
+          ctxFG.lineTo(mapFG.toPxX(x), hFG);
+          ctxFG.stroke();
+          ctxFG.restore();
+          if (fg.stage === 'ok' && Math.abs(fg.y) <= 5.5) {
+            drawPoint(ctxFG, mapFG.toPxX(x), mapFG.toPxY(fg.y), '#7c3aed', 6.5);
+          }
+
+          const cGF = document.getElementById('compose-canvas-cmp-gf');
+          const { ctx: ctxGF, w: wGF, h: hGF } = setupCanvas(cGF);
+          const mapGF = makeMapper(wGF, hGF, -5, 5, -5, 5);
+          composeMaps.gf = mapGF;
+          drawGridAndAxes(ctxGF, mapGF, 'x', 'y');
+          shadeRestrictedX(ctxGF, mapGF, gObj, fObj);
+          drawCurve(ctxGF, mapGF, (t) => evalComp(gObj, fObj, t).y, '#ea580c', 2.8);
+          ctxGF.save();
+          ctxGF.strokeStyle = '#64748b';
+          ctxGF.setLineDash([4, 4]);
+          ctxGF.beginPath();
+          ctxGF.moveTo(mapGF.toPxX(x), 0);
+          ctxGF.lineTo(mapGF.toPxX(x), hGF);
+          ctxGF.stroke();
+          ctxGF.restore();
+          if (gf.stage === 'ok' && Math.abs(gf.y) <= 5.5) {
+            drawPoint(ctxGF, mapGF.toPxX(x), mapGF.toPxY(gf.y), '#ea580c', 6.5);
+          }
+
+          document.getElementById('cmp-fg-formula').textContent = fgFormula;
+          document.getElementById('cmp-gf-formula').textContent = gfFormula;
+          document.getElementById('cmp-fg-val').textContent = fmt(fg.y, 3);
+          document.getElementById('cmp-gf-val').textContent = fmt(gf.y, 3);
+          document.getElementById('cmp-fg-trace').textContent = `x=${fmt(x, 2)} → g=${fmt(fg.u, 2)} → f=${fmt(fg.y, 2)}`;
+          document.getElementById('cmp-gf-trace').textContent = `x=${fmt(x, 2)} → f=${fmt(gf.u, 2)} → g=${fmt(gf.y, 2)}`;
+          document.getElementById('cmp-fg-domain').textContent = `Dom: ${fgDomDesc}`;
+          document.getElementById('cmp-gf-domain').textContent = `Dom: ${gfDomDesc}`;
+
+          const verdictEl = document.getElementById('compose-verdict-text');
+          const sameKey = composeState.fKey === composeState.gKey;
+          if (sameKey) {
+            verdictEl.textContent = `Same function chosen for f and g, so f(g(x)) = g(f(x)) = ${fmt(fg.y, 3)} at x = ${fmt(x, 2)}. Try picking two different functions!`;
+          } else if (fg.stage === 'ok' && gf.stage === 'ok' && Math.abs(fg.y - gf.y) < 1e-4) {
+            verdictEl.textContent = `At x = ${fmt(x, 2)}, the curves intersect: f(g(x)) ≈ g(f(x)) ≈ ${fmt(fg.y, 3)} — drag x to see them diverge!`;
+          } else {
+            verdictEl.textContent = `Order Matters! At x = ${fmt(x, 2)}: f(g(x)) = ${fmt(fg.y, 3)}  vs.  g(f(x)) = ${fmt(gf.y, 3)}`;
+          }
+        }
+      }
+
+      // =========================================================================
+      // TAB ROUTING (?tab=rates | combine | compose)
+      // =========================================================================
+      let activeTab = 'rates';
+
+      function switchTab(tabName, updateUrl = true) {
+        const valid = ['rates', 'combine', 'compose'].includes(tabName) ? tabName : 'rates';
+        activeTab = valid;
+        if (valid !== 'rates') stopRatesAnim();
+
+        ['rates', 'combine', 'compose'].forEach((t) => {
+          document.getElementById(`panel-${t}`).classList.toggle('hidden', t !== valid);
+          document.getElementById(`tab-btn-${t}`).setAttribute('aria-selected', t === valid ? 'true' : 'false');
+        });
+
+        if (updateUrl) {
+          try {
+            const url = new URL(window.location.href);
+            url.searchParams.set('tab', valid);
+            window.history.replaceState(null, '', url.toString());
+          } catch (_) {
+            // Ignore in restricted sandbox frames
+          }
+        }
+
+        // Redraw active tab on next frame so canvas dimensions are measured cleanly
+        requestAnimationFrame(() => {
+          if (valid === 'rates') renderRates();
+          else if (valid === 'combine') renderCombine();
+          else if (valid === 'compose') renderCompose();
+        });
+      }
+
+      // =========================================================================
+      // EVENT LISTENERS
+      // =========================================================================
+      // Tabs
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Tab 1 Controls
+      document.getElementById('rates-fn-select').addEventListener('change', (e) => {
+        stopRatesAnim();
+        ratesState.fnKey = e.target.value;
+        const fnObj = RATES_FNS[ratesState.fnKey];
+        ratesState.a = fnObj.defaultA;
+        const slider = document.getElementById('rates-a-slider');
+        slider.min = fnObj.aMin;
+        slider.max = fnObj.aMax;
+        slider.value = fnObj.defaultA;
+        renderRates();
+      });
+
+      document.getElementById('rates-a-slider').addEventListener('input', (e) => {
+        let val = parseFloat(e.target.value);
+        const fnObj = RATES_FNS[ratesState.fnKey];
+        for (const asym of fnObj.asymptotes) {
+          if (Math.abs(val - asym) < 0.12) {
+            val = val >= asym ? asym + 0.15 : asym - 0.15;
+          }
+        }
+        ratesState.a = val;
+        renderRates();
+      });
+
+      document.getElementById('rates-h-slider').addEventListener('input', (e) => {
+        stopRatesAnim();
+        ratesState.h = sliderToH(e.target.value);
+        renderRates();
+      });
+
+      document.querySelectorAll('.rates-h-preset').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          stopRatesAnim();
+          ratesState.h = parseFloat(btn.dataset.h);
+          document.getElementById('rates-h-slider').value = hToSlider(ratesState.h);
+          renderRates();
+        });
+      });
+
+      document.getElementById('rates-animate-btn').addEventListener('click', () => {
+        if (ratesState.animating) stopRatesAnim();
+        else startRatesAnim();
+      });
+
+      document.querySelectorAll('.rates-mode-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          ratesState.mode = btn.dataset.mode;
+          document.querySelectorAll('.rates-mode-btn').forEach((b) => {
+            b.classList.toggle('pill-active', b === btn);
+            b.classList.toggle('pill-idle', b !== btn);
+          });
+          renderRates();
+        });
+      });
+
+      document.getElementById('rates-toggle-tangent').addEventListener('change', (e) => {
+        ratesState.showTangent = e.target.checked;
+        renderRates();
+      });
+
+      document.getElementById('rates-toggle-triangle').addEventListener('change', (e) => {
+        ratesState.showTriangle = e.target.checked;
+        renderRates();
+      });
+
+      document.getElementById('rates-zoom-btn').addEventListener('click', (e) => {
+        ratesState.zoom = !ratesState.zoom;
+        e.currentTarget.textContent = ratesState.zoom ? 'Zoom: Auto-Microscope' : 'Zoom: 1× Normal';
+        e.currentTarget.classList.toggle('bg-[#2d6a4f]', ratesState.zoom);
+        e.currentTarget.classList.toggle('text-white', ratesState.zoom);
+        e.currentTarget.classList.toggle('border-[#2d6a4f]', ratesState.zoom);
+        renderRates();
+      });
+
+      // Click convergence table row to snap h
+      document.getElementById('rates-conv-tbody').addEventListener('click', (e) => {
+        const tr = e.target.closest('tr[data-row-h]');
+        if (!tr) return;
+        stopRatesAnim();
+        ratesState.h = parseFloat(tr.dataset.rowH);
+        document.getElementById('rates-h-slider').value = hToSlider(ratesState.h);
+        renderRates();
+      });
+
+      // Drag point P on Tab 1 Canvas
+      const ratesCanvas = document.getElementById('rates-canvas');
+      function updateRatesFromPointer(e) {
+        if (!ratesLastMap) return;
+        const rect = ratesCanvas.getBoundingClientRect();
+        const px = e.clientX - rect.left;
+        const fnObj = RATES_FNS[ratesState.fnKey];
+        let x = Math.max(fnObj.aMin, Math.min(fnObj.aMax, ratesLastMap.toMathX(px)));
+        for (const asym of fnObj.asymptotes) {
+          if (Math.abs(x - asym) < 0.15) {
+            x = x >= asym ? asym + 0.18 : asym - 0.18;
+          }
+        }
+        ratesState.a = Math.round(x * 100) / 100;
+        document.getElementById('rates-a-slider').value = ratesState.a;
+        renderRates();
+      }
+      ratesCanvas.addEventListener('pointerdown', (e) => {
+        ratesState.dragging = true;
+        ratesCanvas.setPointerCapture(e.pointerId);
+        updateRatesFromPointer(e);
+      });
+      ratesCanvas.addEventListener('pointermove', (e) => {
+        if (ratesState.dragging) updateRatesFromPointer(e);
+      });
+      ratesCanvas.addEventListener('pointerup', () => { ratesState.dragging = false; });
+      ratesCanvas.addEventListener('pointercancel', () => { ratesState.dragging = false; });
+
+      // Tab 2 Controls
+      document.getElementById('combine-f-select').addEventListener('change', (e) => {
+        combineState.fKey = e.target.value;
+        renderCombine();
+      });
+      document.getElementById('combine-g-select').addEventListener('change', (e) => {
+        combineState.gKey = e.target.value;
+        renderCombine();
+      });
+      document.querySelectorAll('.combine-op-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          combineState.op = btn.dataset.op;
+          document.querySelectorAll('.combine-op-btn').forEach((b) => {
+            b.classList.toggle('pill-active', b === btn);
+            b.classList.toggle('pill-idle', b !== btn);
+          });
+          renderCombine();
+        });
+      });
+      document.getElementById('combine-x0-slider').addEventListener('input', (e) => {
+        combineState.x0 = parseFloat(e.target.value);
+        renderCombine();
+      });
+      document.getElementById('combine-show-f').addEventListener('change', (e) => {
+        combineState.showF = e.target.checked;
+        renderCombine();
+      });
+      document.getElementById('combine-show-g').addEventListener('change', (e) => {
+        combineState.showG = e.target.checked;
+        renderCombine();
+      });
+      document.getElementById('combine-show-res').addEventListener('change', (e) => {
+        combineState.showRes = e.target.checked;
+        renderCombine();
+      });
+
+      // Tab 2 Preset buttons
+      document.querySelectorAll('.combine-preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const p = btn.dataset.preset;
+          if (p === 'sqrt_div_quad') {
+            combineState.fKey = 'sqrt';
+            combineState.gKey = 'quadratic';
+            combineState.op = '/';
+            combineState.x0 = 3.0;
+          } else if (p === 'sin_div_exp') {
+            combineState.fKey = 'sin';
+            combineState.gKey = 'exp';
+            combineState.op = '/';
+            combineState.x0 = 1.0;
+          } else if (p === 'lin_div_sin') {
+            combineState.fKey = 'linear';
+            combineState.gKey = 'sin';
+            combineState.op = '/';
+            combineState.x0 = 1.5;
+          }
+          document.getElementById('combine-f-select').value = combineState.fKey;
+          document.getElementById('combine-g-select').value = combineState.gKey;
+          document.getElementById('combine-x0-slider').value = combineState.x0;
+          document.querySelectorAll('.combine-op-btn').forEach((b) => {
+            b.classList.toggle('pill-active', b.dataset.op === combineState.op);
+            b.classList.toggle('pill-idle', b.dataset.op !== combineState.op);
+          });
+          renderCombine();
+        });
+      });
+
+      // Drag Scanner Bar on Tab 2 Canvas
+      const combineCanvas = document.getElementById('combine-canvas');
+      function updateCombineFromPointer(e) {
+        if (!combineLastMap) return;
+        const rect = combineCanvas.getBoundingClientRect();
+        const px = e.clientX - rect.left;
+        const x = Math.max(-5.5, Math.min(5.5, combineLastMap.toMathX(px)));
+        combineState.x0 = Math.round(x * 20) / 20;
+        document.getElementById('combine-x0-slider').value = combineState.x0;
+        renderCombine();
+      }
+      combineCanvas.addEventListener('pointerdown', (e) => {
+        combineState.dragging = true;
+        combineCanvas.setPointerCapture(e.pointerId);
+        updateCombineFromPointer(e);
+      });
+      combineCanvas.addEventListener('pointermove', (e) => {
+        if (combineState.dragging) updateCombineFromPointer(e);
+      });
+      combineCanvas.addEventListener('pointerup', () => { combineState.dragging = false; });
+      combineCanvas.addEventListener('pointercancel', () => { combineState.dragging = false; });
+
+      // Tab 3 Controls
+      document.getElementById('compose-g-select').addEventListener('change', (e) => {
+        composeState.gKey = e.target.value;
+        renderCompose();
+      });
+      document.getElementById('compose-f-select').addEventListener('change', (e) => {
+        composeState.fKey = e.target.value;
+        renderCompose();
+      });
+      document.getElementById('compose-x-slider').addEventListener('input', (e) => {
+        composeState.x = parseFloat(e.target.value);
+        renderCompose();
+      });
+
+      document.getElementById('compose-order-toggle').addEventListener('click', (e) => {
+        composeState.compareOrder = !composeState.compareOrder;
+        const btn = e.currentTarget;
+        btn.setAttribute('aria-pressed', composeState.compareOrder ? 'true' : 'false');
+        btn.classList.toggle('bg-amber-500', composeState.compareOrder);
+        btn.classList.toggle('text-white', composeState.compareOrder);
+        btn.classList.toggle('border-amber-600', composeState.compareOrder);
+        btn.classList.toggle('bg-amber-50', !composeState.compareOrder);
+        btn.classList.toggle('text-amber-900', !composeState.compareOrder);
+        document.getElementById('compose-order-dot').classList.toggle('bg-white', composeState.compareOrder);
+        document.getElementById('compose-order-dot').classList.toggle('bg-amber-400', !composeState.compareOrder);
+
+        document.getElementById('compose-single-view').classList.toggle('hidden', composeState.compareOrder);
+        document.getElementById('compose-compare-view').classList.toggle('hidden', !composeState.compareOrder);
+        requestAnimationFrame(renderCompose);
+      });
+
+      // Drag x on Compose Canvases (g, h, cmp-fg, cmp-gf)
+      function attachComposeScrub(canvasId, mapKey) {
+        const el = document.getElementById(canvasId);
+        let active = false;
+        function scrub(e) {
+          const map = composeMaps[mapKey];
+          if (!map) return;
+          const rect = el.getBoundingClientRect();
+          const x = Math.max(-4.5, Math.min(4.5, map.toMathX(e.clientX - rect.left)));
+          composeState.x = Math.round(x * 20) / 20;
+          document.getElementById('compose-x-slider').value = composeState.x;
+          renderCompose();
+        }
+        el.addEventListener('pointerdown', (e) => {
+          active = true;
+          el.setPointerCapture(e.pointerId);
+          scrub(e);
+        });
+        el.addEventListener('pointermove', (e) => { if (active) scrub(e); });
+        el.addEventListener('pointerup', () => { active = false; });
+        el.addEventListener('pointercancel', () => { active = false; });
+      }
+      attachComposeScrub('compose-canvas-g', 'g');
+      attachComposeScrub('compose-canvas-h', 'h');
+      attachComposeScrub('compose-canvas-cmp-fg', 'fg');
+      attachComposeScrub('compose-canvas-cmp-gf', 'gf');
+
+      // Resize handler
+      let resizeTimer = null;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          if (activeTab === 'rates') renderRates();
+          else if (activeTab === 'combine') renderCombine();
+          else if (activeTab === 'compose') renderCompose();
+        }, 40);
+      });
+
+      // Initialize from ?tab= query parameter (or #hash)
+      window.addEventListener('DOMContentLoaded', () => {
+        const params = new URLSearchParams(window.location.search);
+        const tabParam = (params.get('tab') || window.location.hash.replace('#', '') || 'rates').toLowerCase();
+        document.getElementById('rates-h-slider').value = hToSlider(ratesState.h);
+        switchTab(tabParam, false);
+      });
+    })();
+  </script>
+</body>
+</html>

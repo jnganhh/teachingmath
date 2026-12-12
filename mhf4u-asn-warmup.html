@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MHF4U Visual Warm-Ups: Always, Sometimes, or Never?</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    :root {
+      font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    body {
+      background: radial-gradient(circle at top left, #f7f9f5 0%, #edf4ee 100%);
+      color: #14241c;
+      min-height: 100vh;
+    }
+    .math-var {
+      font-family: 'Cambria Math', 'Times New Roman', Georgia, serif;
+      font-style: italic;
+    }
+    .math-expr {
+      font-family: 'Cambria Math', 'Times New Roman', Georgia, serif;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 9999px;
+      background: #e2e8f0;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #2d6a4f;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(20, 36, 28, 0.28);
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #1b4332;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #2d6a4f;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(20, 36, 28, 0.28);
+      cursor: pointer;
+    }
+    .vote-btn {
+      transition: transform 0.1s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+    .vote-btn:active {
+      transform: scale(0.97);
+    }
+    .fade-in {
+      animation: fadeSlide 0.24s ease-out;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .svg-graph text {
+      user-select: none;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#dfeee4] selection:text-[#153427]">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 flex flex-col gap-4 sm:gap-5">
+
+    <!-- Top Header & Teacher Controls -->
+    <header class="bg-white/95 backdrop-blur border border-[#d5e0d7] rounded-2xl shadow-sm px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0 flex-wrap">
+        <a href="./index.html"
+           class="text-xs font-bold px-2.5 py-1.5 rounded-lg border-2 border-[#1b4332] bg-[#f2f8f4] hover:bg-[#dfeee4] text-[#153427] shadow-[2px_2px_0px_#1b4332] transition-all whitespace-nowrap shrink-0"
+           title="Back to Learning Hub">
+          ← Learning Hub
+        </a>
+        <div class="w-10 h-10 rounded-xl bg-[#2d6a4f] text-white flex items-center justify-center font-extrabold text-sm tracking-tight shrink-0 shadow-sm">
+          4U
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-[#14241c] leading-tight truncate">
+            MHF4U Visual Warm-Ups
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-500 font-medium truncate">
+            Always, Sometimes, or Never? &middot; Building Thinking Classrooms Deck
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3 flex-wrap">
+        <div class="hidden md:flex items-center gap-1.5 text-xs text-slate-500 bg-slate-100 px-2.5 py-1.5 rounded-lg font-medium">
+          <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-slate-700 font-semibold text-[11px]">&larr;</kbd>
+          <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-slate-700 font-semibold text-[11px]">&rarr;</kbd>
+          <span>Navigate</span>
+        </div>
+
+        <button
+          id="teacherModeBtn"
+          type="button"
+          aria-pressed="true"
+          class="flex items-center gap-2.5 px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition-all cursor-pointer shadow-sm"
+        >
+          <span id="teacherDot" class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+          <span id="teacherModeLabel">Teacher Mode: ON</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Strand Filter Bar -->
+    <nav aria-label="MHF4U Strand Filter" class="flex items-center gap-2 overflow-x-auto pb-1" id="strandFilterBar">
+      <!-- Populated dynamically -->
+    </nav>
+
+    <!-- Main Projector Card -->
+    <main class="bg-white border border-slate-200/90 rounded-3xl shadow-md overflow-hidden">
+      <!-- Card Top Meta Bar -->
+      <div class="px-5 sm:px-8 pt-5 pb-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3 bg-slate-50/60">
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <span id="cardStrandBadge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold tracking-wide uppercase"></span>
+          <span id="cardCounter" class="text-sm font-semibold text-slate-500"></span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            id="prevBtnTop"
+            type="button"
+            class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer"
+          >
+            &larr; Prev
+          </button>
+          <button
+            id="nextBtnTop"
+            type="button"
+            class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer"
+          >
+            Next &rarr;
+          </button>
+        </div>
+      </div>
+
+      <!-- Projector-Sized Claim -->
+      <section class="px-5 sm:px-10 pt-7 pb-6 text-center">
+        <p class="text-xs font-bold uppercase tracking-widest text-slate-400 mb-3">
+          Discuss at your whiteboard &mdash; Always, Sometimes, or Never?
+        </p>
+        <h2
+          id="statementText"
+          class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 leading-snug tracking-tight max-w-4xl mx-auto"
+        ></h2>
+      </section>
+
+      <!-- Class Vote Tally Section -->
+      <section class="px-5 sm:px-10 pb-7">
+        <div class="max-w-3xl mx-auto bg-slate-50 border border-slate-200/80 rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-3 gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-600">Class Vote Tally</span>
+              <span id="totalVotesBadge" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">0 votes</span>
+            </div>
+            <button
+              id="resetVotesBtn"
+              type="button"
+              class="text-xs font-semibold text-slate-500 hover:text-rose-600 transition cursor-pointer px-2 py-1 rounded-md hover:bg-rose-50"
+            >
+              Reset Votes
+            </button>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5 sm:gap-4">
+            <!-- Always -->
+            <div class="flex flex-col gap-1.5">
+              <button
+                type="button"
+                data-vote="always"
+                class="vote-btn w-full py-3 sm:py-3.5 px-3 rounded-xl border-2 border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100 hover:border-emerald-400 text-emerald-900 flex flex-col items-center justify-center gap-0.5 cursor-pointer shadow-sm"
+              >
+                <span class="text-sm sm:text-base font-extrabold tracking-tight">Always</span>
+                <span id="countAlways" class="text-xl sm:text-2xl font-black text-emerald-700">0</span>
+                <span id="pctAlways" class="text-[11px] font-semibold text-emerald-600">0%</span>
+              </button>
+              <button
+                type="button"
+                data-unvote="always"
+                class="text-[11px] font-semibold text-slate-400 hover:text-slate-700 py-0.5 cursor-pointer"
+                title="Remove one Always vote"
+              >&minus;1</button>
+            </div>
+
+            <!-- Sometimes -->
+            <div class="flex flex-col gap-1.5">
+              <button
+                type="button"
+                data-vote="sometimes"
+                class="vote-btn w-full py-3 sm:py-3.5 px-3 rounded-xl border-2 border-amber-200 bg-amber-50/70 hover:bg-amber-100 hover:border-amber-400 text-amber-900 flex flex-col items-center justify-center gap-0.5 cursor-pointer shadow-sm"
+              >
+                <span class="text-sm sm:text-base font-extrabold tracking-tight">Sometimes</span>
+                <span id="countSometimes" class="text-xl sm:text-2xl font-black text-amber-700">0</span>
+                <span id="pctSometimes" class="text-[11px] font-semibold text-amber-600">0%</span>
+              </button>
+              <button
+                type="button"
+                data-unvote="sometimes"
+                class="text-[11px] font-semibold text-slate-400 hover:text-slate-700 py-0.5 cursor-pointer"
+                title="Remove one Sometimes vote"
+              >&minus;1</button>
+            </div>
+
+            <!-- Never -->
+            <div class="flex flex-col gap-1.5">
+              <button
+                type="button"
+                data-vote="never"
+                class="vote-btn w-full py-3 sm:py-3.5 px-3 rounded-xl border-2 border-rose-200 bg-rose-50/70 hover:bg-rose-100 hover:border-rose-400 text-rose-900 flex flex-col items-center justify-center gap-0.5 cursor-pointer shadow-sm"
+              >
+                <span class="text-sm sm:text-base font-extrabold tracking-tight">Never</span>
+                <span id="countNever" class="text-xl sm:text-2xl font-black text-rose-700">0</span>
+                <span id="pctNever" class="text-[11px] font-semibold text-rose-600">0%</span>
+              </button>
+              <button
+                type="button"
+                data-unvote="never"
+                class="text-[11px] font-semibold text-slate-400 hover:text-slate-700 py-0.5 cursor-pointer"
+                title="Remove one Never vote"
+              >&minus;1</button>
+            </div>
+          </div>
+
+          <!-- Proportional Bar -->
+          <div class="mt-3 h-2.5 w-full rounded-full bg-slate-200 overflow-hidden flex">
+            <div id="barAlways" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+            <div id="barSometimes" class="h-full bg-amber-500 transition-all duration-300" style="width: 0%"></div>
+            <div id="barNever" class="h-full bg-rose-500 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Reveal Action Button -->
+        <div class="mt-6 flex justify-center">
+          <button
+            id="revealBtn"
+            type="button"
+            class="px-7 py-3.5 rounded-2xl bg-slate-900 hover:bg-indigo-600 text-white font-bold text-base sm:text-lg shadow-md hover:shadow-lg transition-all cursor-pointer flex items-center gap-2.5"
+          >
+            <span id="revealBtnIcon">&#x1F50D;</span>
+            <span id="revealBtnText">Reveal Verdict &amp; Visual Proof</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Revealed Verdict & Interactive Visual Proof -->
+      <section id="proofSection" class="hidden border-t border-slate-200 bg-slate-50/80 px-5 sm:px-10 py-7 fade-in">
+        <!-- Verdict Banner -->
+        <div id="verdictBanner" class="rounded-2xl p-4 sm:p-5 mb-6 border flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-5">
+          <div id="verdictPill" class="inline-flex items-center justify-center px-4 py-1.5 rounded-xl font-black text-base sm:text-lg tracking-wide uppercase shrink-0"></div>
+          <p id="verdictSummary" class="text-sm sm:text-base font-medium leading-relaxed"></p>
+        </div>
+
+        <!-- Interactive Visual Proof Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- SVG Graph Container -->
+          <div class="lg:col-span-8 bg-white border border-slate-200 rounded-2xl p-3 sm:p-4 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2 px-1">
+              <h3 id="graphTitle" class="text-sm sm:text-base font-bold text-slate-800"></h3>
+              <div id="graphLegend" class="flex flex-wrap items-center gap-3 text-xs font-semibold text-slate-600"></div>
+            </div>
+            <div class="w-full overflow-hidden rounded-xl bg-slate-50/50 border border-slate-100">
+              <svg
+                id="proofSvg"
+                viewBox="0 0 640 380"
+                class="svg-graph w-full h-auto block"
+                role="img"
+                aria-label="Interactive mathematical visual proof"
+              ></svg>
+            </div>
+          </div>
+
+          <!-- Sliders + Live Readout + Key Takeaway -->
+          <div class="lg:col-span-4 flex flex-col gap-4">
+            <!-- Interactive Controls -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm">
+              <div class="flex items-center justify-between mb-3">
+                <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Explore Live</h4>
+                <button
+                  id="resetSlidersBtn"
+                  type="button"
+                  class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 cursor-pointer"
+                >
+                  Reset Sliders
+                </button>
+              </div>
+              <div id="slidersContainer" class="flex flex-col gap-4"></div>
+
+              <!-- Live Math Readout -->
+              <div id="liveReadout" class="mt-4 pt-3.5 border-t border-slate-100 text-xs sm:text-sm font-medium text-slate-700 space-y-1.5"></div>
+            </div>
+
+            <!-- Key MHF4U Takeaway Box -->
+            <div class="bg-indigo-950 text-white rounded-2xl p-4 sm:p-5 shadow-sm">
+              <div class="flex items-center gap-2 mb-2">
+                <span class="inline-block w-2 h-2 rounded-full bg-amber-400"></span>
+                <h4 class="text-xs font-extrabold uppercase tracking-wider text-indigo-200">Key MHF4U Takeaway</h4>
+              </div>
+              <p id="takeawayText" class="text-sm leading-relaxed text-indigo-50"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Card Navigator -->
+    <footer class="bg-white/90 border border-slate-200/80 rounded-2xl px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+      <button
+        id="prevBtnBottom"
+        type="button"
+        class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-bold transition cursor-pointer"
+      >
+        &larr; Previous
+      </button>
+
+      <div id="cardDots" class="flex items-center justify-center gap-1.5 flex-wrap max-w-full"></div>
+
+      <button
+        id="nextBtnBottom"
+        type="button"
+        class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-indigo-600 text-white text-sm font-bold transition cursor-pointer"
+      >
+        Next &rarr;
+      </button>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STRANDS = [
+        { id: 'all', label: 'All Strands', badge: 'bg-slate-100 text-slate-700' },
+        { id: 'poly', label: 'Polynomial & Rational', badge: 'bg-indigo-100 text-indigo-800' },
+        { id: 'explog', label: 'Exp & Log', badge: 'bg-emerald-100 text-emerald-800' },
+        { id: 'trig', label: 'Radians & Trig', badge: 'bg-amber-100 text-amber-800' },
+        { id: 'rates', label: 'Rates & Combinations', badge: 'bg-rose-100 text-rose-800' }
+      ];
+
+      const STRAND_MAP = Object.fromEntries(STRANDS.map(s => [s.id, s]));
+
+      function fmt(n, digits = 2) {
+        if (!Number.isFinite(n)) return 'Undefined';
+        const rounded = Math.abs(n) < 1e-9 ? 0 : n;
+        return Number(rounded.toFixed(digits)).toString();
+      }
+
+      function fmtPi(mult) {
+        const m = Math.round(mult * 100) / 100;
+        if (Math.abs(m) < 0.005) return '0';
+        if (Math.abs(m - 1) < 0.005) return 'π';
+        if (Math.abs(m + 1) < 0.005) return '−π';
+        if (Math.abs(m - 0.5) < 0.005) return 'π/2';
+        if (Math.abs(m + 0.5) < 0.005) return '−π/2';
+        if (Math.abs(m - 0.25) < 0.005) return 'π/4';
+        if (Math.abs(m - 1.25) < 0.005) return '5π/4';
+        if (Math.abs(m - 1.5) < 0.005) return '3π/2';
+        if (Math.abs(m - 2) < 0.005) return '2π';
+        return `${fmt(m, 2)}π`;
+      }
+
+      // SVG Coordinate Plane Renderer
+      function createPlane(svg, opts) {
+        const W = 640, H = 380;
+        const pad = { l: 48, r: 22, t: 22, b: 38 };
+        const plotW = W - pad.l - pad.r;
+        const plotH = H - pad.t - pad.b;
+        const { xMin, xMax, yMin, yMax, piTicks = false, xLabel = 'x', yLabel = 'y' } = opts;
+
+        const sx = x => pad.l + ((x - xMin) / (xMax - xMin)) * plotW;
+        const sy = y => pad.t + ((yMax - y) / (yMax - yMin)) * plotH;
+
+        let defs = `<defs><clipPath id="plotClip"><rect x="${pad.l}" y="${pad.t}" width="${plotW}" height="${plotH}" rx="4"/></clipPath></defs>`;
+        let bg = `<rect x="${pad.l}" y="${pad.t}" width="${plotW}" height="${plotH}" fill="#ffffff" stroke="#e2e8f0" stroke-width="1" rx="4"/>`;
+        let grid = '';
+        let labels = '';
+
+        // X grid & ticks
+        if (piTicks) {
+          const step = Math.PI / 2;
+          const startIdx = Math.ceil(xMin / step);
+          const endIdx = Math.floor(xMax / step);
+          for (let i = startIdx; i <= endIdx; i++) {
+            const x = i * step;
+            const px = sx(x);
+            grid += `<line x1="${px}" y1="${pad.t}" x2="${px}" y2="${pad.t + plotH}" stroke="#f1f5f9" stroke-width="1"/>`;
+            let txt = '';
+            if (i === 0) txt = '0';
+            else if (i === 1) txt = 'π/2';
+            else if (i === -1) txt = '−π/2';
+            else if (i % 2 === 0) txt = (i / 2 === 1 ? 'π' : i / 2 === -1 ? '−π' : `${i / 2}π`);
+            else txt = `${i}π/2`;
+            labels += `<text x="${px}" y="${pad.t + plotH + 18}" text-anchor="middle" font-size="11" fill="#64748b" font-weight="600">${txt}</text>`;
+          }
+        } else {
+          const span = xMax - xMin;
+          const step = span > 14 ? 2 : 1;
+          const start = Math.ceil(xMin / step) * step;
+          for (let x = start; x <= xMax + 1e-9; x += step) {
+            const px = sx(x);
+            grid += `<line x1="${px}" y1="${pad.t}" x2="${px}" y2="${pad.t + plotH}" stroke="#f1f5f9" stroke-width="1"/>`;
+            labels += `<text x="${px}" y="${pad.t + plotH + 18}" text-anchor="middle" font-size="11" fill="#64748b" font-weight="600">${fmt(x, 0)}</text>`;
+          }
+        }
+
+        // Y grid & ticks
+        const ySpan = yMax - yMin;
+        const yStep = ySpan > 14 ? 2 : ySpan > 8 ? 2 : 1;
+        const yStart = Math.ceil(yMin / yStep) * yStep;
+        for (let y = yStart; y <= yMax + 1e-9; y += yStep) {
+          const py = sy(y);
+          grid += `<line x1="${pad.l}" y1="${py}" x2="${pad.l + plotW}" y2="${py}" stroke="#f1f5f9" stroke-width="1"/>`;
+          labels += `<text x="${pad.l - 10}" y="${py + 4}" text-anchor="end" font-size="11" fill="#64748b" font-weight="600">${fmt(y, 0)}</text>`;
+        }
+
+        // Axes
+        let axes = '';
+        if (yMin <= 0 && yMax >= 0) {
+          const y0 = sy(0);
+          axes += `<line x1="${pad.l}" y1="${y0}" x2="${pad.l + plotW}" y2="${y0}" stroke="#94a3b8" stroke-width="1.5"/>`;
+        }
+        if (xMin <= 0 && xMax >= 0) {
+          const x0 = sx(0);
+          axes += `<line x1="${x0}" y1="${pad.t}" x2="${x0}" y2="${pad.t + plotH}" stroke="#94a3b8" stroke-width="1.5"/>`;
+        }
+        labels += `<text x="${pad.l + plotW - 4}" y="${pad.t + plotH + 32}" text-anchor="end" font-size="12" fill="#475569" font-weight="700" font-style="italic">${xLabel}</text>`;
+        labels += `<text x="${pad.l - 34}" y="${pad.t + 12}" text-anchor="start" font-size="12" fill="#475569" font-weight="700" font-style="italic">${yLabel}</text>`;
+
+        let clipped = '';
+        let overlay = '';
+
+        function curve(fn, color, width = 2.8, dash = '', domainMin = xMin, domainMax = xMax, steps = 360) {
+          let d = '';
+          let prevY = null;
+          const yJump = (yMax - yMin) * 0.75;
+          for (let i = 0; i <= steps; i++) {
+            const x = domainMin + (i / steps) * (domainMax - domainMin);
+            const y = fn(x);
+            if (!Number.isFinite(y) || y < yMin - ySpan * 2 || y > yMax + ySpan * 2) {
+              prevY = null;
+              continue;
+            }
+            const px = sx(x);
+            const py = sy(y);
+            if (prevY === null || Math.abs(y - prevY) > yJump) {
+              d += `M ${px.toFixed(2)} ${py.toFixed(2)} `;
+            } else {
+              d += `L ${px.toFixed(2)} ${py.toFixed(2)} `;
+            }
+            prevY = y;
+          }
+          if (d) {
+            clipped += `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" ${dash ? `stroke-dasharray="${dash}"` : ''}/>`;
+          }
+        }
+
+        function hLine(y, color = '#ef4444', dash = '6,5', width = 2) {
+          const py = sy(y);
+          clipped += `<line x1="${pad.l}" y1="${py}" x2="${pad.l + plotW}" y2="${py}" stroke="${color}" stroke-width="${width}" ${dash ? `stroke-dasharray="${dash}"` : ''}/>`;
+        }
+
+        function vLine(x, color = '#ef4444', dash = '6,5', width = 2) {
+          const px = sx(x);
+          clipped += `<line x1="${px}" y1="${pad.t}" x2="${px}" y2="${pad.t + plotH}" stroke="${color}" stroke-width="${width}" ${dash ? `stroke-dasharray="${dash}"` : ''}/>`;
+        }
+
+        function segment(x1, y1, x2, y2, color = '#0f172a', width = 2.5, dash = '') {
+          clipped += `<line x1="${sx(x1)}" y1="${sy(y1)}" x2="${sx(x2)}" y2="${sy(y2)}" stroke="${color}" stroke-width="${width}" stroke-linecap="round" ${dash ? `stroke-dasharray="${dash}"` : ''}/>`;
+        }
+
+        function point(x, y, color = '#4f46e5', label = '', optsPt = {}) {
+          if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+          const px = sx(x), py = sy(y);
+          const r = optsPt.r || 6;
+          const hollow = optsPt.hollow || false;
+          if (hollow) {
+            overlay += `<circle cx="${px}" cy="${py}" r="${r + 1}" fill="#ffffff" stroke="${color}" stroke-width="3"/>`;
+          } else {
+            overlay += `<circle cx="${px}" cy="${py}" r="${r + 3}" fill="${color}" fill-opacity="0.2"/>`;
+            overlay += `<circle cx="${px}" cy="${py}" r="${r}" fill="${color}" stroke="#ffffff" stroke-width="2"/>`;
+          }
+          if (label) {
+            const dx = optsPt.dx !== undefined ? optsPt.dx : 10;
+            const dy = optsPt.dy !== undefined ? optsPt.dy : -10;
+            const anchor = optsPt.anchor || (px > W - 130 ? 'end' : 'start');
+            const tx = anchor === 'end' ? px - Math.abs(dx) : px + dx;
+            const ty = Math.max(pad.t + 16, Math.min(pad.t + plotH - 8, py + dy));
+            overlay += `<text x="${tx}" y="${ty}" text-anchor="${anchor}" font-size="12" font-weight="700" fill="${color}" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">${label}</text>`;
+          }
+        }
+
+        function badge(text, xPx, yPx, bgCol = '#0f172a', textCol = '#ffffff') {
+          const w = Math.max(88, text.length * 7.2 + 20);
+          overlay += `<rect x="${xPx}" y="${yPx}" width="${w}" height="24" rx="6" fill="${bgCol}" fill-opacity="0.92"/>`;
+          overlay += `<text x="${xPx + w / 2}" y="${yPx + 16}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${textCol}">${text}</text>`;
+        }
+
+        function render() {
+          svg.innerHTML = `${defs}${bg}${grid}${axes}<g clip-path="url(#plotClip)">${clipped}</g>${labels}${overlay}`;
+        }
+
+        return { sx, sy, curve, hLine, vLine, segment, point, badge, render, pad, plotW, plotH };
+      }
+
+      // 16 Rich MHF4U Statements (4 per strand)
+      const CARDS = [
+        // ==================== POLYNOMIAL & RATIONAL (4) ====================
+        {
+          id: 'poly-1',
+          strand: 'poly',
+          statement: 'A rational function can never cross its horizontal asymptote.',
+          verdict: 'sometimes',
+          verdictSummary: 'Sometimes — functions like 1/x never cross their horizontal asymptote, while functions like f(x) = (x − 1)/(x² + 1) cross y = 0 right in the middle before settling toward it as x → ±∞.',
+          graphTitle: 'Counterexample: f(x) = (x − c) / (x² + a)',
+          legend: [
+            { label: 'f(x)', color: '#4f46e5' },
+            { label: 'Horizontal Asymptote y = 0', color: '#ef4444', dash: true }
+          ],
+          sliders: [
+            { key: 'c', label: 'Crossing point c', min: -3, max: 3, step: 0.5, def: 1 },
+            { key: 'a', label: 'Denominator constant a', min: 0.5, max: 4, step: 0.5, def: 1 }
+          ],
+          takeaway: 'Horizontal asymptotes describe end behaviour as x → ±∞, not a "force field" in the middle of the graph. Always solve f(x) = HA to check for crossings.',
+          draw(svg, p) {
+            const plane = createPlane(svg, { xMin: -6, xMax: 6, yMin: -2, yMax: 2 });
+            plane.hLine(0, '#ef4444', '6,5', 2);
+            plane.curve(x => (x - p.c) / (x * x + p.a), '#4f46e5', 3);
+            plane.point(p.c, 0, '#e11d48', `Crosses HA at (${fmt(p.c, 1)}, 0)`, { dy: -14 });
+            plane.render();
+            return `
+              <div><strong>Function:</strong> <span class="math-expr">f(x) = (x ${p.c >= 0 ? '− ' + fmt(p.c, 1) : '+ ' + fmt(-p.c, 1)}) / (x² + ${fmt(p.a, 1)})</span></div>
+              <div><strong>Horizontal Asymptote:</strong> y = 0 (since deg num &lt; deg denom)</div>
+              <div><strong>Crossing Check:</strong> f(${fmt(p.c, 1)}) = 0 &rarr; crosses HA at x = ${fmt(p.c, 1)}</div>
+            `;
+          }
+        },
+        {
+          id: 'poly-2',
+          strand: 'poly',
+          statement: 'An odd-degree polynomial has at least one real zero.',
+          verdict: 'always',
+          verdictSummary: 'Always — odd-degree polynomials have opposite end behaviours (−∞ to +∞ or +∞ to −∞) and are continuous everywhere, so they must cross the x-axis at least once.',
+          graphTitle: 'Live End-Behaviour: f(x) = a·x³ − 3a·x + k',
+          legend: [
+            { label: 'Odd-degree cubic f(x)', color: '#4f46e5' },
+            { label: 'Real Zero(s)', color: '#059669' }
+          ],
+          sliders: [
+            { key: 'a', label: 'Leading coefficient a', min: -1.2, max: 1.2, step: 0.2, def: 0.4 },
+            { key: 'k', label: 'Vertical shift k', min: -5, max: 5, step: 0.5, def: 1.5 }
+          ],
+          takeaway: 'By the Intermediate Value Theorem and opposite end behaviours (Q3 → Q1 when a > 0, Q2 → Q4 when a < 0), every odd-degree polynomial is guaranteed at least 1 real root.',
+          draw(svg, p) {
+            const a = Math.abs(p.a) < 0.1 ? (p.a < 0 ? -0.2 : 0.2) : p.a;
+            const f = x => a * (x * x * x - 3 * x) + p.k;
+            const plane = createPlane(svg, { xMin: -4, xMax: 4, yMin: -6, yMax: 6 });
+            plane.curve(f, '#4f46e5', 3);
+
+            // Find real roots numerically on [-10, 10]
+            const roots = [];
+            let prevX = -10, prevY = f(prevX);
+            for (let x = -9.95; x <= 10; x += 0.05) {
+              const y = f(x);
+              if (Math.abs(y) < 1e-6) {
+                roots.push(x);
+              } else if (prevY * y < 0) {
+                let lo = prevX, hi = x;
+                for (let j = 0; j < 20; j++) {
+                  const mid = (lo + hi) / 2;
+                  if (f(lo) * f(mid) <= 0) hi = mid; else lo = mid;
+                }
+                roots.push((lo + hi) / 2);
+              }
+              prevX = x; prevY = y;
+            }
+            const uniqueRoots = roots.filter((r, i) => i === 0 || Math.abs(r - roots[i - 1]) > 0.1);
+            uniqueRoots.forEach(r => {
+              if (r >= -4 && r <= 4) {
+                plane.point(r, 0, '#059669', `x ≈ ${fmt(r, 2)}`, { dy: -12 });
+              }
+            });
+            plane.badge(a > 0 ? 'End behaviour: −∞ → +∞' : 'End behaviour: +∞ → −∞', 62, 32, '#312e81');
+            plane.render();
+            return `
+              <div><strong>Function:</strong> <span class="math-expr">f(x) = ${fmt(a, 1)}(x³ − 3x) ${p.k >= 0 ? '+ ' + fmt(p.k, 1) : '− ' + fmt(-p.k, 1)}</span></div>
+              <div><strong>Real Zeros Found:</strong> ${uniqueRoots.length} (${uniqueRoots.map(r => fmt(r, 2)).join(', ')})</div>
+              <div><strong>Try lifting it:</strong> Even at k = ±5, one real zero always remains!</div>
+            `;
+          }
+        },
+        {
+          id: 'poly-3',
+          strand: 'poly',
+          statement: 'If a rational function f(x) = P(x)/Q(x) has Q(a) = 0, then x = a is a vertical asymptote.',
+          verdict: 'sometimes',
+          verdictSummary: 'Sometimes — if (x − a) does not cancel with the numerator, x = a is a vertical asymptote. If P(a) = 0 too and the factor cancels, it creates a hole (removable discontinuity) instead.',
+          graphTitle: 'Hole vs. Asymptote: f(x) = k(x − c) / ((x − 2)(x + 1))',
+          legend: [
+            { label: 'f(x)', color: '#4f46e5' },
+            { label: 'Vertical Asymptote', color: '#ef4444', dash: true },
+            { label: 'Hole', color: '#f59e0b' }
+          ],
+          sliders: [
+            { key: 'c', label: 'Numerator zero c (try c = 2!)', min: -2, max: 4, step: 0.5, def: 2 },
+            { key: 'k', label: 'Vertical scale k', min: 1, max: 4, step: 0.5, def: 2 }
+          ],
+          takeaway: 'Always factor both numerator and denominator completely before classifying restrictions. Uncancelled denominator zeros give vertical asymptotes; cancelled factors produce holes.',
+          draw(svg, p) {
+            const plane = createPlane(svg, { xMin: -5, xMax: 6, yMin: -6, yMax: 6 });
+            const isHoleAt2 = Math.abs(p.c - 2) < 1e-6;
+            const isHoleAtNeg1 = Math.abs(p.c + 1) < 1e-6;
+
+            if (!isHoleAt2) plane.vLine(2, '#ef4444', '6,5', 2);
+            if (!isHoleAtNeg1) plane.vLine(-1, '#ef4444', '6,5', 2);
+
+            plane.curve(x => {
+              const d = (x - 2) * (x + 1);
+              if (Math.abs(d) < 0.015) return NaN;
+              return (p.k * (x - p.c)) / d;
+            }, '#4f46e5', 3);
+
+            if (isHoleAt2) {
+              const yHole = p.k / 3;
+              plane.point(2, yHole, '#f59e0b', `Hole at (2, ${fmt(yHole, 2)})`, { hollow: true, dy: -14 });
+            } else if (isHoleAtNeg1) {
+              const yHole = -p.k / 3;
+              plane.point(-1, yHole, '#f59e0b', `Hole at (−1, ${fmt(yHole, 2)})`, { hollow: true, dy: -14 });
+            } else {
+              plane.point(p.c, 0, '#059669', `Zero (${fmt(p.c, 1)}, 0)`, { dy: -12 });
+            }
+            plane.render();
+            return `
+              <div><strong>Denominator Zeros:</strong> x = 2 and x = −1</div>
+              <div><strong>At x = 2:</strong> ${isHoleAt2 ? '<span class="text-amber-600 font-bold">HOLE (factor (x − 2) cancels!)</span>' : '<span class="text-rose-600 font-bold">Vertical Asymptote</span>'}</div>
+              <div><strong>At x = −1:</strong> ${isHoleAtNeg1 ? '<span class="text-amber-600 font-bold">HOLE (factor (x + 1) cancels!)</span>' : '<span class="text-rose-600 font-bold">Vertical Asymptote</span>'}</div>
+            `;
+          }
+        },
+        {
+          id: 'poly-4',
+          strand: 'poly',
+          statement: 'An even-degree polynomial has an absolute maximum or an absolute minimum.',
+          verdict: 'always',
+          verdictSummary: 'Always — both ends of an even-degree polynomial head to +∞ (guaranteeing a global minimum) or both head to −∞ (guaranteeing a global maximum).',
+          graphTitle: 'Quartic End Behaviour: f(x) = a(x⁴ − 4x² + bx)',
+          legend: [
+            { label: 'Even-degree quartic', color: '#4f46e5' },
+            { label: 'Global Extremum', color: '#e11d48' }
+          ],
+          sliders: [
+            { key: 'a', label: 'Leading coefficient a', min: -0.6, max: 0.6, step: 0.15, def: 0.3 },
+            { key: 'b', label: 'Asymmetry tilt b', min: -3, max: 3, step: 0.5, def: 1 }
+          ],
+          takeaway: 'Even-degree polynomials have matching end behaviours (Q2 → Q1 if a > 0, Q3 → Q4 if a < 0), which means their range is always bounded on one side.',
+          draw(svg, p) {
+            const a = Math.abs(p.a) < 0.05 ? (p.a < 0 ? -0.15 : 0.15) : p.a;
+            const f = x => a * (Math.pow(x, 4) - 4 * x * x + p.b * x);
+            const plane = createPlane(svg, { xMin: -3.5, xMax: 3.5, yMin: -6, yMax: 6 });
+            plane.curve(f, '#4f46e5', 3);
+
+            // Sample to find global min (a>0) or global max (a<0)
+            let bestX = -3, bestY = f(-3);
+            for (let x = -3; x <= 3; x += 0.01) {
+              const y = f(x);
+              if (a > 0 ? y < bestY : y > bestY) {
+                bestY = y; bestX = x;
+              }
+            }
+            const kind = a > 0 ? 'Abs Min' : 'Abs Max';
+            plane.point(bestX, bestY, '#e11d48', `${kind} (${fmt(bestX, 2)}, ${fmt(bestY, 2)})`, { dy: a > 0 ? 18 : -14 });
+            plane.render();
+            return `
+              <div><strong>Leading Coeff:</strong> a = ${fmt(a, 2)} (${a > 0 ? 'opens up → +∞' : 'opens down → −∞'})</div>
+              <div><strong>Global Extremum:</strong> ${kind} at y ≈ ${fmt(bestY, 2)}</div>
+              <div><strong>Range:</strong> ${a > 0 ? `[${fmt(bestY, 2)}, ∞)` : `(−∞, ${fmt(bestY, 2)}]`}</div>
+            `;
+          }
+        },
+
+        // ==================== EXP & LOG (4) ====================
+        {
+          id: 'explog-1',
+          strand: 'explog',
+          statement: 'log(a + b) = log(a) + log(b) for positive real numbers a and b.',
+          verdict: 'sometimes',
+          verdictSummary: 'Sometimes — it is false in general, EXCEPT along the exact hyperbola where a + b = ab (i.e., b = a/(a − 1) for a > 1), such as a = 2 and b = 2!',
+          graphTitle: 'Exact Solution Curve in the (a, b)-Plane: b = a / (a − 1)',
+          legend: [
+            { label: 'Curve where log(a+b) = log(a)+log(b)', color: '#059669' },
+            { label: 'Chosen Point (a, b)', color: '#4f46e5' }
+          ],
+          sliders: [
+            { key: 'a', label: 'Value a', min: 1.2, max: 6, step: 0.2, def: 2 },
+            { key: 'b', label: 'Value b', min: 0.4, max: 6, step: 0.2, def: 2 }
+          ],
+          takeaway: 'The product law says log(ab) = log(a) + log(b). So log(a + b) = log(a) + log(b) holds if and only if a + b = ab, which gives the curve b = a/(a − 1) for a > 1.',
+          draw(svg, p) {
+            const plane = createPlane(svg, { xMin: 0, xMax: 6.5, yMin: 0, yMax: 6.5, xLabel: 'a', yLabel: 'b' });
+            plane.vLine(1, '#94a3b8', '5,5', 1.5);
+            plane.hLine(1, '#94a3b8', '5,5', 1.5);
+            plane.curve(a => a > 1.02 ? a / (a - 1) : NaN, '#059669', 3.2, '', 1.05, 6.5, 240);
+            plane.point(2, 2, '#10b981', '(2, 2)', { dy: -12, r: 5 });
+            const lhs = Math.log10(p.a + p.b);
+            const rhs = Math.log10(p.a) + Math.log10(p.b);
+            const isMatch = Math.abs(lhs - rhs) < 0.015;
+            plane.point(p.a, p.b, isMatch ? '#059669' : '#e11d48', `(${fmt(p.a, 1)}, ${fmt(p.b, 1)})`, { dy: 16 });
+            plane.badge(isMatch ? 'EXACT MATCH: a + b = ab!' : 'NOT EQUAL', 62, 32, isMatch ? '#059669' : '#e11d48');
+            plane.render();
+            return `
+              <div><strong>LHS:</strong> log(${fmt(p.a, 1)} + ${fmt(p.b, 1)}) = log(${fmt(p.a + p.b, 2)}) ≈ <strong>${fmt(lhs, 3)}</strong></div>
+              <div><strong>RHS:</strong> log(${fmt(p.a, 1)}) + log(${fmt(p.b, 1)}) = log(${fmt(p.a * p.b, 2)}) ≈ <strong>${fmt(rhs, 3)}</strong></div>
+              <div><strong>Exact match for a = ${fmt(p.a, 1)}:</strong> b = ${fmt(p.a / (p.a - 1), 2)}</div>
+            `;
+          }
+        },
+        {
+          id: 'explog-2',
+          strand: 'explog',
+          statement: 'The exponential equation bˣ = k (with b > 0, b ≠ 1) has a real solution.',
+          verdict: 'sometimes',
+          verdictSummary: 'Sometimes — it has a unique real solution x = log_b(k) whenever k > 0, and NO real solution whenever k ≤ 0 because bˣ is always strictly positive.',
+          graphTitle: 'Intersection of y = bˣ and y = k',
+          legend: [
+            { label: 'y = bˣ', color: '#059669' },
+            { label: 'Target line y = k', color: '#f59e0b', dash: true }
+          ],
+          sliders: [
+            { key: 'b', label: 'Base b (b ≠ 1)', min: 0.25, max: 4, step: 0.25, def: 2 },
+            { key: 'k', label: 'Target value k', min: -3, max: 6, step: 0.5, def: -1 }
+          ],
+          takeaway: 'The range of f(x) = bˣ is {y ∈ ℝ | y > 0}. Always check the sign of the constant before taking a logarithm—you cannot take the log of zero or a negative number.',
+          draw(svg, p) {
+            const b = Math.abs(p.b - 1) < 0.1 ? 1.25 : p.b;
+            const plane = createPlane(svg, { xMin: -4, xMax: 4, yMin: -4, yMax: 7 });
+            plane.hLine(0, '#94a3b8', '4,4', 1.5);
+            plane.curve(x => Math.pow(b, x), '#059669', 3);
+            plane.hLine(p.k, '#f59e0b', '6,4', 2.4);
+            let solText = 'No real solution (k ≤ 0)';
+            if (p.k > 0) {
+              const xSol = Math.log(p.k) / Math.log(b);
+              solText = `x = log_${fmt(b, 2)}(${fmt(p.k, 1)}) ≈ ${fmt(xSol, 2)}`;
+              if (xSol >= -4 && xSol <= 4) {
+                plane.point(xSol, p.k, '#0f172a', `(${fmt(xSol, 2)}, ${fmt(p.k, 1)})`, { dy: -12 });
+              }
+              plane.badge('1 Real Solution', 62, 32, '#059669');
+            } else {
+              plane.badge('No Real Solution (y = bˣ > 0)', 62, 32, '#e11d48');
+            }
+            plane.render();
+            return `
+              <div><strong>Equation:</strong> <span class="math-expr">${fmt(b, 2)}ˣ = ${fmt(p.k, 1)}</span></div>
+              <div><strong>Status:</strong> ${solText}</div>
+            `;
+          }
+        },
+        {
+          id: 'explog-3',
+          strand: 'explog',
+          statement: 'The graph of y = log_b(x) passes through the point (1, 0) for any valid base b > 0, b ≠ 1.',
+          verdict: 'always',
+          verdictSummary: 'Always — because b⁰ = 1 for every valid base b > 0 (b ≠ 1), its inverse y = log_b(x) is guaranteed to pass through (1, 0).',
+          graphTitle: 'Base Pivot: y = log_b(x) and its Inverse y = bˣ',
+          legend: [
+            { label: 'y = log_b(x)', color: '#059669' },
+            { label: 'y = bˣ', color: '#94a3b8', dash: true }
+          ],
+          sliders: [
+            { key: 'b', label: 'Base b (try b < 1 and b > 1)', min: 0.25, max: 5, step: 0.25, def: 2 },
+            { key: 'x0', label: 'Probe x-value', min: 0.25, max: 7, step: 0.25, def: 4 }
+          ],
+          takeaway: 'Every parent exponential function passes through (0, 1), so every parent logarithmic function reflects across y = x to pass through (1, 0)—whether growing (b > 1) or decaying (0 < b < 1).',
+          draw(svg, p) {
+            const b = Math.abs(p.b - 1) < 0.1 ? 1.25 : p.b;
+            const plane = createPlane(svg, { xMin: -2, xMax: 8, yMin: -4, yMax: 5 });
+            plane.vLine(0, '#94a3b8', '4,4', 1.5);
+            plane.curve(x => x, '#cbd5e1', 1.5, '4,4');
+            plane.curve(x => Math.pow(b, x), '#94a3b8', 2, '5,4');
+            plane.curve(x => x > 0.01 ? Math.log(x) / Math.log(b) : NaN, '#059669', 3.2, '', 0.02, 8, 300);
+            const y0 = Math.log(p.x0) / Math.log(b);
+            plane.point(1, 0, '#e11d48', 'Locked (1, 0)', { dy: -14 });
+            plane.point(0, 1, '#64748b', '(0, 1)', { dy: -10, r: 4.5 });
+            plane.point(p.x0, y0, '#059669', `(${fmt(p.x0, 2)}, ${fmt(y0, 2)})`, { dy: 16 });
+            plane.render();
+            return `
+              <div><strong>Base:</strong> b = ${fmt(b, 2)} (${b > 1 ? 'increasing log' : 'decreasing log'})</div>
+              <div><strong>Check x = 1:</strong> log_${fmt(b, 2)}(1) = 0 since ${fmt(b, 2)}⁰ = 1</div>
+              <div><strong>Probe Point:</strong> log_${fmt(b, 2)}(${fmt(p.x0, 2)}) ≈ ${fmt(y0, 2)}</div>
+            `;
+          }
+        },
+        {
+          id: 'explog-4',
+          strand: 'explog',
+          statement: 'The expressions log_b(x²) and 2·log_b(x) are equal wherever either side is defined.',
+          verdict: 'sometimes',
+          verdictSummary: 'Sometimes — they agree for all x > 0, but for x < 0, log_b(x²) is defined while 2·log_b(x) is undefined! Their domains do not match.',
+          graphTitle: 'Domain Trap: y = log_b(x²) vs. y = 2·log_b(x)',
+          legend: [
+            { label: 'log_b(x²) [x ≠ 0]', color: '#059669' },
+            { label: '2·log_b(x) [x > 0 only]', color: '#f59e0b', dash: true }
+          ],
+          sliders: [
+            { key: 'x0', label: 'Test value x₀ (try negative!)', min: -6, max: 6, step: 0.5, def: -2 },
+            { key: 'b', label: 'Base b', min: 1.5, max: 5, step: 0.5, def: 2 }
+          ],
+          takeaway: 'Log laws only preserve equality on the common domain. Applying the power law log(x²) → 2log(x) drops the negative half of the domain unless you write 2log(|x|).',
+          draw(svg, p) {
+            const x0 = Math.abs(p.x0) < 0.2 ? -0.5 : p.x0;
+            const plane = createPlane(svg, { xMin: -6.5, xMax: 6.5, yMin: -4, yMax: 6 });
+            plane.vLine(0, '#94a3b8', '5,5', 1.5);
+            plane.curve(x => Math.abs(x) > 0.03 ? Math.log(x * x) / Math.log(p.b) : NaN, '#059669', 3.2);
+            plane.curve(x => x > 0.03 ? 2 * Math.log(x) / Math.log(p.b) : NaN, '#f59e0b', 3.2, '7,5', 0.04, 6.5, 200);
+            plane.vLine(x0, '#6366f1', '3,3', 1.5);
+            const y1 = Math.log(x0 * x0) / Math.log(p.b);
+            plane.point(x0, y1, '#059669', `log(x²) = ${fmt(y1, 2)}`, { dy: -12 });
+            plane.badge(x0 > 0 ? 'Both Defined & Equal' : '2·log(x) is UNDEFINED!', 62, 32, x0 > 0 ? '#059669' : '#e11d48');
+            plane.render();
+            return `
+              <div><strong>At x = ${fmt(x0, 1)}:</strong></div>
+              <div>log_${fmt(p.b, 1)}(x²) = <strong>${fmt(y1, 2)}</strong></div>
+              <div>2·log_${fmt(p.b, 1)}(x) = <strong>${x0 > 0 ? fmt(2 * Math.log(x0) / Math.log(p.b), 2) : '<span class="text-rose-600">Undefined (x &lt; 0)</span>'}</strong></div>
+            `;
+          }
+        },
+
+        // ==================== RADIANS & TRIG (4) ====================
+        {
+          id: 'trig-1',
+          strand: 'trig',
+          statement: 'csc(x) has a vertical asymptote wherever sin(x) = 0.',
+          verdict: 'always',
+          verdictSummary: 'Always — since csc(x) = 1/sin(x), every zero of sin(x) at x = kπ (k ∈ ℤ) forces division by zero with a nonzero numerator, creating a vertical asymptote.',
+          graphTitle: 'Reciprocal Relationship: y = sin(x) and y = csc(x)',
+          legend: [
+            { label: 'y = sin(x)', color: '#94a3b8' },
+            { label: 'y = csc(x)', color: '#d97706' },
+            { label: 'Vertical Asymptotes x = kπ', color: '#ef4444', dash: true }
+          ],
+          sliders: [
+            { key: 'xm', label: 'Probe x (multiples of π)', min: -1.9, max: 1.9, step: 0.05, def: 0.15 },
+            { key: 'a', label: 'Vertical scale a on sin(x)', min: 0.5, max: 2, step: 0.25, def: 1 }
+          ],
+          takeaway: 'For any reciprocal function 1/f(x), the x-intercepts of f(x) become the vertical asymptotes of 1/f(x). For csc(x), these occur at every integer multiple of π.',
+          draw(svg, p) {
+            const plane = createPlane(svg, { xMin: -2 * Math.PI, xMax: 2 * Math.PI, yMin: -5, yMax: 5, piTicks: true });
+            [-2, -1, 0, 1, 2].forEach(k => plane.vLine(k * Math.PI, '#ef4444', '5,5', 1.6));
+            plane.curve(x => p.a * Math.sin(x), '#94a3b8', 2.4);
+            plane.curve(x => {
+              const s = p.a * Math.sin(x);
+              return Math.abs(s) < 0.06 ? NaN : 1 / s;
+            }, '#d97706', 3);
+
+            const x = p.xm * Math.PI;
+            const sVal = p.a * Math.sin(x);
+            const cVal = Math.abs(sVal) < 1e-4 ? Infinity : 1 / sVal;
+            plane.vLine(x, '#4f46e5', '3,3', 1.4);
+            plane.point(x, sVal, '#475569', `sin = ${fmt(sVal, 2)}`, { dy: 16, r: 4.5 });
+            if (Math.abs(cVal) <= 5) {
+              plane.point(x, cVal, '#d97706', `csc = ${fmt(cVal, 2)}`, { dy: -12 });
+            } else {
+              plane.badge('Near Asymptote: |csc(x)| → ∞', 62, 32, '#dc2626');
+            }
+            plane.render();
+            return `
+              <div><strong>Angle:</strong> x = ${fmtPi(p.xm)}</div>
+              <div><strong>${fmt(p.a, 2)}·sin(x):</strong> ${fmt(sVal, 3)}</div>
+              <div><strong>1 / (${fmt(p.a, 2)}·sin(x)):</strong> ${Math.abs(sVal) < 1e-4 ? '<span class="text-rose-600 font-bold">Undefined (VA!)</span>' : fmt(cVal, 2)}</div>
+            `;
+          }
+        },
+        {
+          id: 'trig-2',
+          strand: 'trig',
+          statement: 'sin(x + y) = sin(x) + sin(y).',
+          verdict: 'sometimes',
+          verdictSummary: 'Sometimes — sine is NOT linear (e.g., sin(π/2 + π/2) = 0 ≠ 2), though equality does happen at special points such as y = 0, x = 0, or x + y = 0.',
+          graphTitle: 'Comparing f(x) = sin(x + c) vs. g(x) = sin(x) + sin(c)',
+          legend: [
+            { label: 'sin(x + c)', color: '#d97706' },
+            { label: 'sin(x) + sin(c)', color: '#4f46e5', dash: true }
+          ],
+          sliders: [
+            { key: 'cm', label: 'Fixed angle y = c (in π)', min: -1, max: 1, step: 0.25, def: 0.5 },
+            { key: 'xm', label: 'Test angle x (in π)', min: -1, max: 2, step: 0.25, def: 0.5 }
+          ],
+          takeaway: 'Never distribute trig functions over addition! Use the compound angle formula instead: sin(x + y) = sin(x)cos(y) + cos(x)sin(y).',
+          draw(svg, p) {
+            const c = p.cm * Math.PI;
+            const x0 = p.xm * Math.PI;
+            const plane = createPlane(svg, { xMin: -Math.PI, xMax: 2 * Math.PI, yMin: -2.5, yMax: 2.5, piTicks: true });
+            plane.curve(x => Math.sin(x + c), '#d97706', 3);
+            plane.curve(x => Math.sin(x) + Math.sin(c), '#4f46e5', 2.8, '7,5');
+
+            const lhs = Math.sin(x0 + c);
+            const rhs = Math.sin(x0) + Math.sin(c);
+            const eq = Math.abs(lhs - rhs) < 0.02;
+            plane.segment(x0, lhs, x0, rhs, '#e11d48', 2.5);
+            plane.point(x0, lhs, '#d97706', `LHS: ${fmt(lhs, 2)}`, { dy: -12 });
+            plane.point(x0, rhs, '#4f46e5', `RHS: ${fmt(rhs, 2)}`, { dy: 18 });
+            plane.badge(eq ? 'Equal at this (x, y)!' : `Gap = ${fmt(Math.abs(lhs - rhs), 2)}`, 62, 32, eq ? '#059669' : '#e11d48');
+            plane.render();
+            return `
+              <div><strong>Angles:</strong> x = ${fmtPi(p.xm)}, y = ${fmtPi(p.cm)}</div>
+              <div><strong>sin(x + y):</strong> ${fmt(lhs, 3)}</div>
+              <div><strong>sin(x) + sin(y):</strong> ${fmt(rhs, 3)}</div>
+            `;
+          }
+        },
+        {
+          id: 'trig-3',
+          strand: 'trig',
+          statement: 'Changing the phase shift d in y = sin(k(x − d)) changes the period of the function.',
+          verdict: 'never',
+          verdictSummary: 'Never — the phase shift d only slides the wave horizontally without stretching or compressing it. Only the k-value changes the period (T = 2π/|k|).',
+          graphTitle: 'Phase Shift vs. Period: y = sin(k(x − d))',
+          legend: [
+            { label: 'Shifted wave sin(k(x − d))', color: '#d97706' },
+            { label: 'Reference sin(kx)', color: '#cbd5e1', dash: true }
+          ],
+          sliders: [
+            { key: 'dm', label: 'Phase shift d (in π)', min: -1, max: 1, step: 0.125, def: 0.5 },
+            { key: 'k', label: 'Horizontal compression k', min: 0.5, max: 3, step: 0.5, def: 1 }
+          ],
+          takeaway: 'In y = a·sin(k(x − d)) + c, parameters act independently: d translates horizontally, while the period depends solely on k via T = 2π/|k|.',
+          draw(svg, p) {
+            const d = p.dm * Math.PI;
+            const T = (2 * Math.PI) / p.k;
+            const plane = createPlane(svg, { xMin: -Math.PI, xMax: 2 * Math.PI, yMin: -2, yMax: 2.2, piTicks: true });
+            plane.curve(x => Math.sin(p.k * x), '#cbd5e1', 2.2, '5,4');
+            plane.curve(x => Math.sin(p.k * (x - d)), '#d97706', 3.2);
+
+            // Show one full period from crest to crest near x = d + T/4
+            let c1 = d + T / 4;
+            while (c1 < -Math.PI + 0.1) c1 += T;
+            while (c1 + T > 2 * Math.PI - 0.1 && c1 - T > -Math.PI) c1 -= T;
+            const c2 = c1 + T;
+            plane.segment(c1, 1.45, c2, 1.45, '#0f172a', 2.5);
+            plane.segment(c1, 1.05, c1, 1.55, '#0f172a', 1.8);
+            plane.segment(c2, 1.05, c2, 1.55, '#0f172a', 1.8);
+            plane.point(c1, 1, '#d97706', '', { r: 4.5 });
+            plane.point(c2, 1, '#d97706', '', { r: 4.5 });
+            plane.badge(`Period T = 2π/${fmt(p.k, 1)} = ${fmtPi(2 / p.k)}`, 62, 32, '#0f172a');
+            plane.render();
+            return `
+              <div><strong>Phase Shift:</strong> d = ${fmtPi(p.dm)} (slides wave horizontally)</div>
+              <div><strong>Period:</strong> T = 2π / ${fmt(p.k, 1)} = <strong>${fmtPi(2 / p.k)}</strong> ≈ ${fmt(T, 2)} rad</div>
+              <div>Notice dragging <em>d</em> never changes the bracket width!</div>
+            `;
+          }
+        },
+        {
+          id: 'trig-4',
+          strand: 'trig',
+          statement: 'The equation sin(x) = cos(x) has exactly two solutions on [0, 2π).',
+          verdict: 'always',
+          verdictSummary: 'Always — dividing by cos(x) gives tan(x) = 1, which occurs exactly once in Quadrant I (x = π/4) and once in Quadrant III (x = 5π/4) on [0, 2π).',
+          graphTitle: 'Intersections of y = a·sin(x) and y = a·cos(x) on [0, 2π]',
+          legend: [
+            { label: 'a·sin(x)', color: '#d97706' },
+            { label: 'a·cos(x)', color: '#4f46e5' }
+          ],
+          sliders: [
+            { key: 'xm', label: 'Scan angle x (in π)', min: 0, max: 2, step: 0.05, def: 0.25 },
+            { key: 'a', label: 'Common amplitude a', min: 0.5, max: 2, step: 0.25, def: 1 }
+          ],
+          takeaway: 'Since cos(x) ≠ 0 when sin(x) = cos(x), the equation is equivalent to tan(x) = 1. Because tan(x) has period π, it hits 1 exactly twice in any interval of length 2π.',
+          draw(svg, p) {
+            const x0 = p.xm * Math.PI;
+            const plane = createPlane(svg, { xMin: 0, xMax: 2 * Math.PI, yMin: -2.4, yMax: 2.4, piTicks: true });
+            plane.curve(x => p.a * Math.sin(x), '#d97706', 3);
+            plane.curve(x => p.a * Math.cos(x), '#4f46e5', 3);
+
+            const yQ1 = p.a * Math.SQRT1_2;
+            plane.point(Math.PI / 4, yQ1, '#059669', 'x = π/4', { dy: -14 });
+            plane.point(5 * Math.PI / 4, -yQ1, '#059669', 'x = 5π/4', { dy: 18 });
+
+            plane.vLine(x0, '#64748b', '3,3', 1.4);
+            plane.point(x0, p.a * Math.sin(x0), '#d97706', '', { r: 4.5 });
+            plane.point(x0, p.a * Math.cos(x0), '#4f46e5', '', { r: 4.5 });
+            plane.render();
+            return `
+              <div><strong>Current Angle:</strong> x = ${fmtPi(p.xm)}</div>
+              <div><strong>${fmt(p.a, 2)}·sin(x):</strong> ${fmt(p.a * Math.sin(x0), 3)} &nbsp;|&nbsp; <strong>${fmt(p.a, 2)}·cos(x):</strong> ${fmt(p.a * Math.cos(x0), 3)}</div>
+              <div><strong>Exact Solutions on [0, 2π):</strong> x = π/4, 5π/4</div>
+            `;
+          }
+        },
+
+        // ==================== RATES & COMBINATIONS (4) ====================
+        {
+          id: 'rates-1',
+          strand: 'rates',
+          statement: 'If the AROC on [a, b] is 0, then the IROC is 0 everywhere on [a, b].',
+          verdict: 'sometimes',
+          verdictSummary: 'Sometimes — it is true only for constant functions (k = 0). On a parabola like f(x) = k(x² − 4) over [−2, 2], AROC = 0 while IROC changes from negative to positive!',
+          graphTitle: 'Secant (AROC = 0) vs. Tangent (IROC) on f(x) = k(x² − 4) + 1',
+          legend: [
+            { label: 'f(x)', color: '#e11d48' },
+            { label: 'Secant on [−2, 2] (AROC = 0)', color: '#0f172a', dash: true },
+            { label: 'Tangent at x₀ (IROC)', color: '#059669' }
+          ],
+          sliders: [
+            { key: 'x0', label: 'Tangent point x₀ on [−2, 2]', min: -2, max: 2, step: 0.25, def: 1.5 },
+            { key: 'k', label: 'Curvature k (try k = 0 vs k > 0)', min: 0, max: 1.2, step: 0.2, def: 0.6 }
+          ],
+          takeaway: 'AROC = 0 only means f(a) = f(b) (same start and end height). The function can still fall and rise in between, giving nonzero IROC almost everywhere.',
+          draw(svg, p) {
+            const f = x => p.k * (x * x - 4) + 1;
+            const slope = 2 * p.k * p.x0;
+            const y0 = f(p.x0);
+            const plane = createPlane(svg, { xMin: -3.5, xMax: 3.5, yMin: -4.5, yMax: 4.5 });
+            plane.curve(f, '#e11d48', 3);
+            // Secant on [-2, 2]
+            plane.segment(-2, f(-2), 2, f(2), '#0f172a', 2.4, '6,5');
+            plane.point(-2, f(-2), '#0f172a', 'a = −2', { dy: -12, r: 4.5 });
+            plane.point(2, f(2), '#0f172a', 'b = 2', { dy: -12, r: 4.5 });
+            // Tangent segment at x0
+            plane.segment(p.x0 - 1.2, y0 - 1.2 * slope, p.x0 + 1.2, y0 + 1.2 * slope, '#059669', 3);
+            plane.point(p.x0, y0, '#059669', `IROC = ${fmt(slope, 2)}`, { dy: 18 });
+            plane.badge(p.k === 0 ? 'Constant Function: IROC = 0 everywhere' : `AROC = 0, but IROC(${fmt(p.x0, 2)}) = ${fmt(slope, 2)}`, 62, 32, p.k === 0 ? '#059669' : '#e11d48');
+            plane.render();
+            return `
+              <div><strong>AROC on [−2, 2]:</strong> (f(2) − f(−2)) / 4 = <strong>0</strong></div>
+              <div><strong>IROC at x₀ = ${fmt(p.x0, 2)}:</strong> f'(x₀) = 2(${fmt(p.k, 1)})(${fmt(p.x0, 2)}) = <strong>${fmt(slope, 2)}</strong></div>
+              <div>Set curvature k = 0 to see the constant-function case!</div>
+            `;
+          }
+        },
+        {
+          id: 'rates-2',
+          strand: 'rates',
+          statement: 'The composition f(g(x)) equals g(f(x)).',
+          verdict: 'sometimes',
+          verdictSummary: 'Sometimes — function composition is NOT commutative in general, but f(g(x)) = g(f(x)) = x holds whenever f and g are exact inverses (try b = 3)!',
+          graphTitle: 'Inverse Pair (b = 3) vs. Non-Commuting Pair: f(x) = 2x + b, g(x) = 0.5x − 1.5',
+          legend: [
+            { label: 'f(g(x))', color: '#e11d48' },
+            { label: 'g(f(x))', color: '#4f46e5', dash: true }
+          ],
+          sliders: [
+            { key: 'b', label: 'y-intercept b of f(x) (try b = 3!)', min: -2, max: 5, step: 0.5, def: 1 },
+            { key: 'x0', label: 'Test input x₀', min: -4, max: 4, step: 0.5, def: 2 }
+          ],
+          takeaway: 'Order matters in composition! Checking whether f(g(x)) = g(f(x)) = x is the exact algebraic test for verifying that two functions are inverses.',
+          draw(svg, p) {
+            const fg = x => 2 * (0.5 * x - 1.5) + p.b; // x - 3 + b
+            const gf = x => 0.5 * (2 * x + p.b) - 1.5; // x + 0.5b - 1.5
+            const isInv = Math.abs(p.b - 3) < 1e-6;
+            const plane = createPlane(svg, { xMin: -5, xMax: 5, yMin: -6, yMax: 6 });
+            plane.curve(x => x, '#cbd5e1', 1.6, '3,3');
+            plane.curve(fg, '#e11d48', 3.2);
+            plane.curve(gf, '#4f46e5', 3.2, '7,5');
+
+            const v1 = fg(p.x0), v2 = gf(p.x0);
+            plane.vLine(p.x0, '#94a3b8', '3,3', 1.2);
+            plane.point(p.x0, v1, '#e11d48', `f(g) = ${fmt(v1, 2)}`, { dy: -12 });
+            if (!isInv) {
+              plane.point(p.x0, v2, '#4f46e5', `g(f) = ${fmt(v2, 2)}`, { dy: 18 });
+            }
+            plane.badge(isInv ? 'INVERSE PAIR: f(g(x)) = g(f(x)) = x' : 'Non-Commuting: f(g(x)) ≠ g(f(x))', 62, 32, isInv ? '#059669' : '#e11d48');
+            plane.render();
+            return `
+              <div><strong>f(g(x)):</strong> x ${p.b - 3 >= 0 ? '+ ' + fmt(p.b - 3, 1) : '− ' + fmt(3 - p.b, 1)} &rarr; at x₀ = ${fmt(p.x0, 1)}: <strong>${fmt(v1, 2)}</strong></div>
+              <div><strong>g(f(x)):</strong> x ${0.5 * p.b - 1.5 >= 0 ? '+ ' + fmt(0.5 * p.b - 1.5, 2) : '− ' + fmt(1.5 - 0.5 * p.b, 2)} &rarr; at x₀ = ${fmt(p.x0, 1)}: <strong>${fmt(v2, 2)}</strong></div>
+            `;
+          }
+        },
+        {
+          id: 'rates-3',
+          strand: 'rates',
+          statement: 'The sum of two odd functions, (f + g)(x), is an odd function.',
+          verdict: 'always',
+          verdictSummary: 'Always — if f(−x) = −f(x) and g(−x) = −g(x), then (f + g)(−x) = −f(x) − g(x) = −(f + g)(x), preserving 180° rotational symmetry about the origin.',
+          graphTitle: 'Point Symmetry Proof: h(x) = a·x³ + b·sin(x)',
+          legend: [
+            { label: 'Sum h(x) = f(x) + g(x)', color: '#e11d48' },
+            { label: 'f(x) = a·x³', color: '#94a3b8', dash: true },
+            { label: 'g(x) = b·sin(x)', color: '#059669', dash: true }
+          ],
+          sliders: [
+            { key: 'a', label: 'Cubic coeff a', min: -0.4, max: 0.4, step: 0.1, def: 0.1 },
+            { key: 'b', label: 'Sine amplitude b', min: -2.5, max: 2.5, step: 0.5, def: 1.5 }
+          ],
+          takeaway: 'Symmetry algebra: Odd + Odd = Odd, Even + Even = Even, and Odd × Odd = Even. Always test symmetry directly by substituting −x for x.',
+          draw(svg, p) {
+            const h = x => p.a * x * x * x + p.b * Math.sin(x);
+            const plane = createPlane(svg, { xMin: -4, xMax: 4, yMin: -5, yMax: 5 });
+            plane.curve(x => p.a * x * x * x, '#94a3b8', 1.8, '5,4');
+            plane.curve(x => p.b * Math.sin(x), '#059669', 1.8, '5,4');
+            plane.curve(h, '#e11d48', 3.2);
+
+            const xTest = 2;
+            const yTest = h(xTest);
+            plane.segment(-xTest, -yTest, xTest, yTest, '#4f46e5', 1.6, '4,4');
+            plane.point(0, 0, '#0f172a', 'Origin', { dy: -10, r: 4 });
+            plane.point(xTest, yTest, '#4f46e5', `(2, ${fmt(yTest, 2)})`, { dy: -12 });
+            plane.point(-xTest, -yTest, '#4f46e5', `(−2, ${fmt(-yTest, 2)})`, { dy: 18 });
+            plane.render();
+            return `
+              <div><strong>At x = 2:</strong> h(2) = ${fmt(yTest, 2)}</div>
+              <div><strong>At x = −2:</strong> h(−2) = ${fmt(-yTest, 2)} = −h(2)</div>
+              <div>Symmetric chord always passes directly through (0, 0)!</div>
+            `;
+          }
+        },
+        {
+          id: 'rates-4',
+          strand: 'rates',
+          statement: 'The product of two increasing functions is always an increasing function.',
+          verdict: 'sometimes',
+          verdictSummary: 'Sometimes — it works when both functions are positive, but f(x) = x and g(x) = x + c are both strictly increasing everywhere while their product h(x) = x(x + c) decreases on (−∞, −c/2)!',
+          graphTitle: 'Counterexample: h(x) = x · (x + c)',
+          legend: [
+            { label: 'h(x) Decreasing', color: '#e11d48' },
+            { label: 'h(x) Increasing', color: '#059669' },
+            { label: 'f(x) & g(x)', color: '#94a3b8', dash: true }
+          ],
+          sliders: [
+            { key: 'c', label: 'Shift c in g(x) = x + c', min: -4, max: 4, step: 0.5, def: 2 },
+            { key: 'x0', label: 'Probe x₀', min: -4, max: 4, step: 0.25, def: -2.5 }
+          ],
+          takeaway: 'Multiplying two negative values produces a positive value! As two negative increasing functions approach 0, their product actually shrinks toward 0 (decreasing).',
+          draw(svg, p) {
+            const vX = -p.c / 2;
+            const h = x => x * (x + p.c);
+            const slope = 2 * p.x0 + p.c;
+            const plane = createPlane(svg, { xMin: -5, xMax: 5, yMin: -5, yMax: 8 });
+            plane.curve(x => x, '#94a3b8', 1.8, '5,4');
+            plane.curve(x => x + p.c, '#cbd5e1', 1.8, '5,4');
+            plane.curve(h, '#e11d48', 3.4, '', -5, vX, 180);
+            plane.curve(h, '#059669', 3.4, '', vX, 5, 180);
+
+            plane.point(vX, h(vX), '#0f172a', `Vertex (${fmt(vX, 1)}, ${fmt(h(vX), 2)})`, { dy: 18, r: 4.5 });
+            const isDec = slope < -1e-6;
+            plane.point(p.x0, h(p.x0), isDec ? '#e11d48' : '#059669', `Slope = ${fmt(slope, 2)}`, { dy: -12 });
+            plane.badge(isDec ? 'h(x) is DECREASING here!' : 'h(x) is Increasing here', 62, 32, isDec ? '#e11d48' : '#059669');
+            plane.render();
+            return `
+              <div><strong>Factors:</strong> f(x) = x (inc) &nbsp;&amp;&nbsp; g(x) = x ${p.c >= 0 ? '+ ' + fmt(p.c, 1) : '− ' + fmt(-p.c, 1)} (inc)</div>
+              <div><strong>Product:</strong> h(x) = x² ${p.c >= 0 ? '+ ' + fmt(p.c, 1) : '− ' + fmt(-p.c, 1)}x</div>
+              <div><strong>At x₀ = ${fmt(p.x0, 2)}:</strong> IROC = ${fmt(slope, 2)} (${isDec ? '<span class="text-rose-600 font-bold">Decreasing!</span>' : '<span class="text-emerald-600 font-bold">Increasing</span>'})</div>
+            `;
+          }
+        }
+      ];
+
+      // App State
+      const state = {
+        strand: 'all',
+        currentIndex: 0,
+        teacherMode: true,
+        votes: {},        // { [cardId]: { always: 0, sometimes: 0, never: 0 } }
+        revealed: {},     // { [cardId]: boolean }
+        sliderVals: {}    // { [cardId]: { [key]: number } }
+      };
+
+      // Initialize per-card defaults & restore saved votes safely
+      CARDS.forEach(c => {
+        state.votes[c.id] = { always: 0, sometimes: 0, never: 0 };
+        state.revealed[c.id] = false;
+        state.sliderVals[c.id] = {};
+        c.sliders.forEach(s => { state.sliderVals[c.id][s.key] = s.def; });
+      });
+
+      try {
+        const saved = localStorage.getItem('mhf4u_asn_votes_v1');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          Object.keys(parsed).forEach(id => {
+            if (state.votes[id]) state.votes[id] = parsed[id];
+          });
+        }
+      } catch (_) {}
+
+      function persistVotes() {
+        try {
+          localStorage.setItem('mhf4u_asn_votes_v1', JSON.stringify(state.votes));
+        } catch (_) {}
+      }
+
+      function getFilteredCards() {
+        return state.strand === 'all' ? CARDS : CARDS.filter(c => c.strand === state.strand);
+      }
+
+      function getCurrentCard() {
+        const list = getFilteredCards();
+        if (state.currentIndex >= list.length) state.currentIndex = 0;
+        if (state.currentIndex < 0) state.currentIndex = list.length - 1;
+        return list[state.currentIndex];
+      }
+
+      // DOM References
+      const els = {
+        strandFilterBar: document.getElementById('strandFilterBar'),
+        teacherModeBtn: document.getElementById('teacherModeBtn'),
+        teacherDot: document.getElementById('teacherDot'),
+        teacherModeLabel: document.getElementById('teacherModeLabel'),
+        cardStrandBadge: document.getElementById('cardStrandBadge'),
+        cardCounter: document.getElementById('cardCounter'),
+        statementText: document.getElementById('statementText'),
+        totalVotesBadge: document.getElementById('totalVotesBadge'),
+        countAlways: document.getElementById('countAlways'),
+        countSometimes: document.getElementById('countSometimes'),
+        countNever: document.getElementById('countNever'),
+        pctAlways: document.getElementById('pctAlways'),
+        pctSometimes: document.getElementById('pctSometimes'),
+        pctNever: document.getElementById('pctNever'),
+        barAlways: document.getElementById('barAlways'),
+        barSometimes: document.getElementById('barSometimes'),
+        barNever: document.getElementById('barNever'),
+        resetVotesBtn: document.getElementById('resetVotesBtn'),
+        revealBtn: document.getElementById('revealBtn'),
+        revealBtnIcon: document.getElementById('revealBtnIcon'),
+        revealBtnText: document.getElementById('revealBtnText'),
+        proofSection: document.getElementById('proofSection'),
+        verdictBanner: document.getElementById('verdictBanner'),
+        verdictPill: document.getElementById('verdictPill'),
+        verdictSummary: document.getElementById('verdictSummary'),
+        graphTitle: document.getElementById('graphTitle'),
+        graphLegend: document.getElementById('graphLegend'),
+        proofSvg: document.getElementById('proofSvg'),
+        slidersContainer: document.getElementById('slidersContainer'),
+        resetSlidersBtn: document.getElementById('resetSlidersBtn'),
+        liveReadout: document.getElementById('liveReadout'),
+        takeawayText: document.getElementById('takeawayText'),
+        cardDots: document.getElementById('cardDots'),
+        prevBtnTop: document.getElementById('prevBtnTop'),
+        nextBtnTop: document.getElementById('nextBtnTop'),
+        prevBtnBottom: document.getElementById('prevBtnBottom'),
+        nextBtnBottom: document.getElementById('nextBtnBottom')
+      };
+
+      function renderFilterBar() {
+        els.strandFilterBar.innerHTML = STRANDS.map(s => {
+          const count = s.id === 'all' ? CARDS.length : CARDS.filter(c => c.strand === s.id).length;
+          const active = state.strand === s.id;
+          return `
+            <button
+              type="button"
+              data-strand="${s.id}"
+              class="shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer border ${
+                active
+                  ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+                  : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100 hover:text-slate-900'
+              }"
+            >
+              ${s.label} <span class="ml-1 opacity-70 text-xs">(${count})</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function renderTeacherToggle() {
+        els.teacherModeBtn.setAttribute('aria-pressed', String(state.teacherMode));
+        if (state.teacherMode) {
+          els.teacherModeBtn.className = 'flex items-center gap-2.5 px-3.5 py-2 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-900 text-xs sm:text-sm font-semibold transition-all cursor-pointer shadow-sm';
+          els.teacherDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
+          els.teacherModeLabel.textContent = 'Teacher Mode: ON (Hidden)';
+        } else {
+          els.teacherModeBtn.className = 'flex items-center gap-2.5 px-3.5 py-2 rounded-xl border border-indigo-200 bg-indigo-50 text-indigo-900 text-xs sm:text-sm font-semibold transition-all cursor-pointer shadow-sm';
+          els.teacherDot.className = 'w-2.5 h-2.5 rounded-full bg-indigo-500';
+          els.teacherModeLabel.textContent = 'Teacher Mode: OFF (Auto-Show)';
+        }
+      }
+
+      function renderVotes(card) {
+        const v = state.votes[card.id];
+        const total = v.always + v.sometimes + v.never;
+        const pA = total ? Math.round((v.always / total) * 100) : 0;
+        const pS = total ? Math.round((v.sometimes / total) * 100) : 0;
+        const pN = total ? Math.round((v.never / total) * 100) : 0;
+
+        els.totalVotesBadge.textContent = `${total} ${total === 1 ? 'vote' : 'votes'}`;
+        els.countAlways.textContent = String(v.always);
+        els.countSometimes.textContent = String(v.sometimes);
+        els.countNever.textContent = String(v.never);
+        els.pctAlways.textContent = `${pA}%`;
+        els.pctSometimes.textContent = `${pS}%`;
+        els.pctNever.textContent = `${pN}%`;
+
+        els.barAlways.style.width = `${total ? (v.always / total) * 100 : 0}%`;
+        els.barSometimes.style.width = `${total ? (v.sometimes / total) * 100 : 0}%`;
+        els.barNever.style.width = `${total ? (v.never / total) * 100 : 0}%`;
+      }
+
+      function renderProofVisual(card) {
+        const params = state.sliderVals[card.id];
+        const readoutHtml = card.draw(els.proofSvg, params);
+        els.liveReadout.innerHTML = readoutHtml;
+      }
+
+      function renderSliders(card) {
+        const params = state.sliderVals[card.id];
+        els.slidersContainer.innerHTML = card.sliders.map(s => {
+          const val = params[s.key];
+          const displayVal = s.label.includes('π') ? fmtPi(val) : fmt(val, 2);
+          return `
+            <div class="flex flex-col gap-1.5">
+              <div class="flex items-center justify-between text-xs sm:text-sm">
+                <label for="slider_${s.key}" class="font-semibold text-slate-700">${s.label}</label>
+                <span id="val_${s.key}" class="font-mono font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-md">${displayVal}</span>
+              </div>
+              <input
+                id="slider_${s.key}"
+                type="range"
+                data-slider-key="${s.key}"
+                min="${s.min}"
+                max="${s.max}"
+                step="${s.step}"
+                value="${val}"
+                class="w-full"
+              />
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderCard() {
+        const list = getFilteredCards();
+        const card = getCurrentCard();
+        const strandInfo = STRAND_MAP[card.strand];
+
+        els.cardStrandBadge.className = `inline-flex items-center px-3 py-1 rounded-full text-xs font-bold tracking-wide uppercase ${strandInfo.badge}`;
+        els.cardStrandBadge.textContent = strandInfo.label;
+        els.cardCounter.textContent = `Card ${state.currentIndex + 1} of ${list.length}`;
+        els.statementText.textContent = `“${card.statement}”`;
+
+        renderVotes(card);
+
+        const isShown = !state.teacherMode || state.revealed[card.id];
+        if (isShown) {
+          els.proofSection.classList.remove('hidden');
+          els.revealBtnText.textContent = state.teacherMode ? 'Hide Verdict & Visual Proof' : 'Proof Visible (Teacher Mode OFF)';
+          els.revealBtnIcon.textContent = state.teacherMode ? '🙈' : '✅';
+          els.revealBtn.className = state.teacherMode
+            ? 'px-6 py-3 rounded-2xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm sm:text-base transition-all cursor-pointer flex items-center gap-2'
+            : 'px-6 py-3 rounded-2xl bg-indigo-100 text-indigo-800 font-bold text-sm sm:text-base transition-all cursor-default flex items-center gap-2';
+
+          // Verdict styling
+          const vStyles = {
+            always: {
+              banner: 'bg-emerald-50 border-emerald-200 text-emerald-950',
+              pill: 'bg-emerald-600 text-white'
+            },
+            sometimes: {
+              banner: 'bg-amber-50 border-amber-200 text-amber-950',
+              pill: 'bg-amber-500 text-white'
+            },
+            never: {
+              banner: 'bg-rose-50 border-rose-200 text-rose-950',
+              pill: 'bg-rose-600 text-white'
+            }
+          }[card.verdict];
+
+          els.verdictBanner.className = `rounded-2xl p-4 sm:p-5 mb-6 border flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-5 ${vStyles.banner}`;
+          els.verdictPill.className = `inline-flex items-center justify-center px-4 py-1.5 rounded-xl font-black text-base sm:text-lg tracking-wide uppercase shrink-0 shadow-sm ${vStyles.pill}`;
+          els.verdictPill.textContent = card.verdict.toUpperCase();
+          els.verdictSummary.textContent = card.verdictSummary;
+
+          els.graphTitle.textContent = card.graphTitle;
+          els.graphLegend.innerHTML = card.legend.map(item => `
+            <span class="inline-flex items-center gap-1.5">
+              <span class="inline-block w-4 h-0.5" style="background:${item.dash ? 'transparent' : item.color}; border-top: ${item.dash ? '2.5px dashed ' + item.color : 'none'}; height: ${item.dash ? '0' : '3px'};"></span>
+              <span>${item.label}</span>
+            </span>
+          `).join('');
+
+          els.takeawayText.textContent = card.takeaway;
+          renderSliders(card);
+          renderProofVisual(card);
+        } else {
+          els.proofSection.classList.add('hidden');
+          els.revealBtnText.textContent = 'Reveal Verdict & Visual Proof';
+          els.revealBtnIcon.textContent = '🔍';
+          els.revealBtn.className = 'px-7 py-3.5 rounded-2xl bg-slate-900 hover:bg-indigo-600 text-white font-bold text-base sm:text-lg shadow-md hover:shadow-lg transition-all cursor-pointer flex items-center gap-2.5';
+        }
+
+        // Bottom Dots
+        els.cardDots.innerHTML = list.map((c, idx) => {
+          const isCurr = idx === state.currentIndex;
+          const hasVotes = (state.votes[c.id].always + state.votes[c.id].sometimes + state.votes[c.id].never) > 0;
+          const isRev = !state.teacherMode || state.revealed[c.id];
+          return `
+            <button
+              type="button"
+              data-jump="${idx}"
+              title="Card ${idx + 1}"
+              class="w-7 h-7 rounded-lg text-xs font-bold transition-all cursor-pointer border ${
+                isCurr
+                  ? 'bg-slate-900 text-white border-slate-900 scale-105 shadow-sm'
+                  : isRev
+                    ? 'bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100'
+                    : hasVotes
+                      ? 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100'
+                      : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100'
+              }"
+            >
+              ${idx + 1}
+            </button>
+          `;
+        }).join('');
+      }
+
+      function navigate(delta) {
+        const list = getFilteredCards();
+        state.currentIndex = (state.currentIndex + delta + list.length) % list.length;
+        renderCard();
+      }
+
+      // Event Listeners
+      els.strandFilterBar.addEventListener('click', e => {
+        const btn = e.target.closest('[data-strand]');
+        if (!btn) return;
+        state.strand = btn.dataset.strand;
+        state.currentIndex = 0;
+        renderFilterBar();
+        renderCard();
+      });
+
+      els.teacherModeBtn.addEventListener('click', () => {
+        state.teacherMode = !state.teacherMode;
+        if (state.teacherMode) {
+          // Hide all proofs when switching Teacher Mode back ON for projector safety
+          Object.keys(state.revealed).forEach(k => { state.revealed[k] = false; });
+        }
+        renderTeacherToggle();
+        renderCard();
+      });
+
+      document.addEventListener('click', e => {
+        const voteBtn = e.target.closest('[data-vote]');
+        if (voteBtn) {
+          const card = getCurrentCard();
+          const key = voteBtn.dataset.vote;
+          state.votes[card.id][key] += 1;
+          persistVotes();
+          renderVotes(card);
+          return;
+        }
+        const unvoteBtn = e.target.closest('[data-unvote]');
+        if (unvoteBtn) {
+          const card = getCurrentCard();
+          const key = unvoteBtn.dataset.unvote;
+          if (state.votes[card.id][key] > 0) {
+            state.votes[card.id][key] -= 1;
+            persistVotes();
+            renderVotes(card);
+          }
+          return;
+        }
+        const jumpBtn = e.target.closest('[data-jump]');
+        if (jumpBtn) {
+          state.currentIndex = Number(jumpBtn.dataset.jump);
+          renderCard();
+        }
+      });
+
+      els.resetVotesBtn.addEventListener('click', () => {
+        const card = getCurrentCard();
+        state.votes[card.id] = { always: 0, sometimes: 0, never: 0 };
+        persistVotes();
+        renderVotes(card);
+        renderCard();
+      });
+
+      els.revealBtn.addEventListener('click', () => {
+        if (!state.teacherMode) return;
+        const card = getCurrentCard();
+        state.revealed[card.id] = !state.revealed[card.id];
+        renderCard();
+      });
+
+      els.slidersContainer.addEventListener('input', e => {
+        const input = e.target.closest('input[type="range"]');
+        if (!input) return;
+        const card = getCurrentCard();
+        const key = input.dataset.sliderKey;
+        const val = Number(input.value);
+        state.sliderVals[card.id][key] = val;
+        const sDef = card.sliders.find(s => s.key === key);
+        const valBadge = document.getElementById(`val_${key}`);
+        if (valBadge && sDef) {
+          valBadge.textContent = sDef.label.includes('π') ? fmtPi(val) : fmt(val, 2);
+        }
+        renderProofVisual(card);
+      });
+
+      els.resetSlidersBtn.addEventListener('click', () => {
+        const card = getCurrentCard();
+        card.sliders.forEach(s => { state.sliderVals[card.id][s.key] = s.def; });
+        renderSliders(card);
+        renderProofVisual(card);
+      });
+
+      els.prevBtnTop.addEventListener('click', () => navigate(-1));
+      els.nextBtnTop.addEventListener('click', () => navigate(1));
+      els.prevBtnBottom.addEventListener('click', () => navigate(-1));
+      els.nextBtnBottom.addEventListener('click', () => navigate(1));
+
+      document.addEventListener('keydown', e => {
+        const tag = document.activeElement ? document.activeElement.tagName : '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          navigate(1);
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          navigate(-1);
+        }
+      });
+
+      // Optional ?strand= deep-link support from Learn Hub
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const qStrand = (params.get('strand') || '').toLowerCase();
+        if (STRANDS.some(s => s.id === qStrand)) {
+          state.strand = qStrand;
+        }
+      } catch (_) {}
+
+      // Initial Render
+      renderFilterBar();
+      renderTeacherToggle();
+      renderCard();
+    })();
+  </script>
+</body>
+</html>
