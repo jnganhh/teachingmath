@@ -1,0 +1,2391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MPM2D 90° Check &amp; SOH-CAH-TOA Adaptive Studio</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230f766e'/><text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='26' font-weight='bold' font-family='sans-serif'>90°</text></svg>" />
+  <meta name="description" content="Ontario MPM2D adaptive trigonometry practice targeting the 90° right-angle check before using sin, cos, and tan across simple right, stacked right, and acute triangles, with UDL scaffolds and 10-language MLL support." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Naskh+Arabic:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script defer src="./firebase-config.js"></script>
+  <style>
+    :root {
+      --bg: #f4f7f9;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --surface-warm: #fffbeb;
+      --border: #d8e2ec;
+      --border-strong: #94a3b8;
+      --ink: #0f172a;
+      --ink-muted: #475569;
+      --accent: #0f766e;
+      --accent-deep: #115e59;
+      --accent-light: #ccfbf1;
+      --opp: #dc2626;
+      --opp-bg: #fef2f2;
+      --adj: #2563eb;
+      --adj-bg: #eff6ff;
+      --hyp: #7c3aed;
+      --hyp-bg: #f5f3ff;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+      --warn-border: #fcd34d;
+      --ok: #15803d;
+      --ok-bg: #f0fdf4;
+      --ok-border: #86efac;
+      --err: #b91c1c;
+      --err-bg: #fef2f2;
+      --err-border: #fca5a5;
+      --radius: 16px;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.08);
+      --base-size: 16px;
+    }
+
+    body.large-text { --base-size: 18.5px; }
+    body.high-contrast {
+      --bg: #ffffff;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --border: #0f172a;
+      --ink: #000000;
+      --ink-muted: #1e293b;
+    }
+    body.dyslexia-spacing {
+      letter-spacing: 0.03em;
+      word-spacing: 0.12em;
+      line-height: 1.75;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      font-size: var(--base-size);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .rtl {
+      direction: rtl;
+      font-family: 'Noto Naskh Arabic', 'Tahoma', 'Inter', sans-serif;
+      text-align: right;
+    }
+
+    /* Top Bar */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1.5px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: var(--shadow-sm);
+    }
+    .topbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0f766e, #0284c7);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    .top-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-select, .btn-pill {
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+    .pill-select:hover, .btn-pill:hover {
+      border-color: var(--accent);
+      background: #f0fdfa;
+    }
+    .btn-pill.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent-deep);
+    }
+    .btn-pill.report-btn {
+      background: #0f172a;
+      color: #fff;
+      border-color: #0f172a;
+    }
+    .btn-pill.report-btn:hover { background: #1e293b; }
+
+    /* UDL & MLL Ribbon */
+    .udl-bar {
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+    }
+    .udl-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 8px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.8rem;
+    }
+    .udl-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .udl-label {
+      font-weight: 800;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      font-size: 0.7rem;
+      letter-spacing: 0.05em;
+      margin-right: 2px;
+    }
+    .chip-toggle {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: inherit;
+    }
+    .chip-toggle.on {
+      background: var(--accent-light);
+      border-color: var(--accent);
+      color: var(--accent-deep);
+    }
+
+    /* Main Layout */
+    .container {
+      max-width: 1240px;
+      margin: 18px auto 48px;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .container { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    .card-head {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-soft);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .card-body { padding: 16px; }
+
+    /* Mode & Filter Strip */
+    .mode-strip {
+      max-width: 1240px;
+      margin: 14px auto 0;
+      padding: 0 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .mode-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .mode-tab {
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-muted);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      font-family: inherit;
+    }
+    .mode-tab:hover { border-color: var(--accent); color: var(--ink); }
+    .mode-tab.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent-deep);
+      box-shadow: 0 3px 10px rgba(15, 118, 110, 0.22);
+    }
+
+    /* Stats & Adaptive Banner */
+    .stats-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .stat-badge {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .tier-badge {
+      background: linear-gradient(135deg, #0f766e, #0284c7);
+      color: #fff;
+      border: none;
+    }
+
+    /* SVG Stage */
+    .svg-stage {
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      position: relative;
+      overflow: hidden;
+      min-height: 350px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .svg-stage svg {
+      width: 100%;
+      height: auto;
+      max-height: 390px;
+      display: block;
+    }
+    .svg-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .legend-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+    }
+    .legend-hyp { background: var(--hyp-bg); color: var(--hyp); border-color: #ddd6fe; }
+    .legend-opp { background: var(--opp-bg); color: var(--opp); border-color: #fecaca; }
+    .legend-adj { background: var(--adj-bg); color: var(--adj); border-color: #bfdbfe; }
+
+    /* Bilingual Text Block */
+    .bilingual-box {
+      margin-bottom: 12px;
+    }
+    .en-line {
+      font-weight: 700;
+      color: var(--ink);
+      font-size: 1rem;
+    }
+    .mll-line {
+      margin-top: 4px;
+      padding: 6px 10px;
+      background: #f0fdfa;
+      border-left: 3.5px solid var(--accent);
+      border-radius: 6px;
+      font-size: 0.88rem;
+      color: #134e4a;
+      font-weight: 600;
+    }
+    .mll-line.rtl {
+      border-left: none;
+      border-right: 3.5px solid var(--accent);
+    }
+
+    /* Step Cards */
+    .step-box {
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      background: #fff;
+      transition: all 0.2s ease;
+    }
+    .step-box.locked {
+      opacity: 0.5;
+      pointer-events: none;
+      background: var(--surface-soft);
+    }
+    .step-box.completed {
+      border-color: var(--ok-border);
+      background: #f7fef9;
+    }
+    .step-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent-deep);
+    }
+    .step-pill {
+      background: var(--accent);
+      color: #fff;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: inline-grid;
+      place-items: center;
+      font-size: 0.75rem;
+    }
+
+    /* Choice Buttons */
+    .choice-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .choice-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+    @media (max-width: 520px) {
+      .choice-grid, .choice-grid.cols-3 { grid-template-columns: 1fr; }
+    }
+    .choice-btn {
+      border: 2px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: 12px;
+      padding: 11px 12px;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      color: var(--ink);
+      transition: all 0.14s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .choice-btn:hover {
+      border-color: var(--accent);
+      background: #f0fdfa;
+      transform: translateY(-1px);
+    }
+    .choice-btn.selected {
+      border-color: var(--accent);
+      background: var(--accent-light);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.16);
+    }
+    .choice-btn.correct {
+      border-color: var(--ok);
+      background: var(--ok-bg);
+    }
+    .choice-btn.wrong {
+      border-color: var(--err);
+      background: var(--err-bg);
+    }
+    .choice-title { font-weight: 800; font-size: 0.92rem; }
+    .choice-sub { font-size: 0.78rem; color: var(--ink-muted); font-weight: 600; }
+
+    /* Answer Input Row */
+    .solve-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .num-input {
+      flex: 1;
+      min-width: 140px;
+      padding: 10px 14px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      border: 2px solid var(--border-strong);
+      border-radius: 11px;
+      font-family: inherit;
+      color: var(--ink);
+    }
+    .num-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.18);
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 11px;
+      padding: 10px 18px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.14s ease;
+    }
+    .btn-primary:hover { background: var(--accent-deep); }
+    .btn-secondary {
+      background: #fff;
+      color: var(--ink);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 11px;
+      padding: 9px 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-secondary:hover { background: var(--surface-soft); }
+
+    /* Feedback Banner */
+    .feedback {
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      display: none;
+    }
+    .feedback.show { display: block; }
+    .feedback.ok { background: var(--ok-bg); border: 1.5px solid var(--ok-border); color: #14532d; }
+    .feedback.err { background: var(--err-bg); border: 1.5px solid var(--err-border); color: #7f1d1d; }
+    .feedback.info { background: var(--warn-bg); border: 1.5px solid var(--warn-border); color: #78350f; }
+
+    /* SOH-CAH-TOA Reference Card */
+    .soh-card {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .soh-pill {
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      padding: 8px;
+      text-align: center;
+      font-size: 0.8rem;
+    }
+    .soh-pill strong { display: block; font-size: 0.95rem; color: var(--accent-deep); }
+
+    /* Adaptive Mastery Grid */
+    .mastery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+    @media (max-width: 600px) { .mastery-grid { grid-template-columns: repeat(2, 1fr); } }
+    .skill-meter {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.74rem;
+    }
+    .skill-meter-head {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 800;
+      margin-bottom: 5px;
+    }
+    .meter-track {
+      height: 7px;
+      background: #e2e8f0;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .meter-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #0f766e, #0ea5e9);
+      border-radius: 99px;
+      transition: width 0.35s ease;
+    }
+
+    /* Built-in Degree Calculator */
+    .calc-panel {
+      margin-top: 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      background: #f8fafc;
+      display: none;
+    }
+    .calc-panel.open { display: block; }
+    .calc-display {
+      width: 100%;
+      padding: 8px 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 1rem;
+      font-weight: 700;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 8px;
+      background: #fff;
+      margin-bottom: 8px;
+    }
+    .calc-keys {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+    }
+    .calc-key {
+      padding: 8px 4px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .calc-key:hover { background: #e2e8f0; }
+    .calc-key.fn { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+    .calc-key.eq { background: var(--accent); color: #fff; border-color: var(--accent-deep); }
+
+    /* Modals & Drawers */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: #fff;
+      border-radius: 18px;
+      max-width: 520px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: var(--shadow-md);
+    }
+    .glossary-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      background: var(--surface-soft);
+    }
+
+    .tts-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tts-btn:hover { background: #f0fdfa; border-color: var(--accent); }
+
+    .worked-solution {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1.5px dashed var(--border-strong);
+      font-size: 0.86rem;
+      display: none;
+    }
+    .worked-solution.show { display: block; }
+  </style>
+</head>
+<body>
+  <!-- TOP HEADER -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon">90°</div>
+        <div>
+          <h1 id="appTitle">MPM2D 90° Check &amp; SOH-CAH-TOA Studio</h1>
+          <p id="appSubtitle">Check for 90° FIRST · Simple, Stacked &amp; Acute Triangles · UDL + MLL + Adaptive</p>
+        </div>
+      </div>
+      <div class="top-controls">
+        <select id="langSelect" class="pill-select" aria-label="Select MLL support language">
+          <option value="en">🇬🇧 English Only</option>
+          <option value="zh-HK">🇭🇰 繁體中文 (Cantonese/HK)</option>
+          <option value="zh">🇨🇳 简体中文 (Mandarin)</option>
+          <option value="fa">🇮🇷 فارسی (Farsi)</option>
+          <option value="ko">🇰🇷 한국어 (Korean)</option>
+          <option value="hi">🇮🇳 हिन्दी (Hindi)</option>
+          <option value="pa">🇮🇳 ਪੰਜਾਬੀ (Punjabi)</option>
+          <option value="ru">🇷🇺 Русский (Russian)</option>
+          <option value="tr">🇹🇷 Türkçe (Turkish)</option>
+          <option value="ja">🇯🇵 日本語 (Japanese)</option>
+        </select>
+        <button id="glossaryBtn" class="btn-pill" type="button">📖 MLL Glossary</button>
+        <button id="studentBtn" class="btn-pill" type="button">👤 <span id="studentLabel">Sign In</span></button>
+        <button id="reportBtn" class="btn-pill report-btn" type="button">📤 Submit Report</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- UDL ACCESSIBILITY & SCAFFOLD BAR -->
+  <div class="udl-bar">
+    <div class="udl-inner">
+      <div class="udl-group">
+        <span class="udl-label">UDL Scaffolds:</span>
+        <button id="toggleColors" class="chip-toggle on" type="button">🎨 Color O/A/H</button>
+        <button id="toggleFormula" class="chip-toggle on" type="button">📐 SOH-CAH-TOA Card</button>
+        <button id="toggleCalc" class="chip-toggle" type="button">🧮 DEG Calculator</button>
+        <button id="readAloudBtn" class="chip-toggle" type="button">🔊 Read Aloud</button>
+      </div>
+      <div class="udl-group">
+        <span class="udl-label">Display:</span>
+        <button id="toggleTextSize" class="chip-toggle" type="button">Aa Large Text</button>
+        <button id="toggleContrast" class="chip-toggle" type="button">◐ High Contrast</button>
+        <button id="toggleSpacing" class="chip-toggle" type="button">↔ Wide Spacing</button>
+        <span class="stat-badge" id="timerBadge" title="Active work timer (break reminder every 20 min)">⏱ 0m</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODE SELECTOR & ADAPTIVE STATUS -->
+  <div class="mode-strip">
+    <div class="mode-tabs" role="tablist" aria-label="Practice mode">
+      <button class="mode-tab active" data-mode="adaptive" type="button">🧠 Adaptive Mix</button>
+      <button class="mode-tab" data-mode="simple" type="button">📐 Simple Right</button>
+      <button class="mode-tab" data-mode="stacked" type="button">🧱 Stacked Triangles</button>
+      <button class="mode-tab" data-mode="acute" type="button">⚠️ Acute Traps (No 90°)</button>
+      <select id="targetFilter" class="pill-select" aria-label="Filter unknown target">
+        <option value="all">Target: All (Hyp / Opp / Adj / ∠)</option>
+        <option value="hyp">Find Hypotenuse</option>
+        <option value="opp">Find Opposite</option>
+        <option value="adj">Find Adjacent</option>
+        <option value="angle">Find Angle (θ)</option>
+      </select>
+    </div>
+    <div class="stats-row">
+      <span class="stat-badge tier-badge" id="tierBadge">Tier 1 · Foundations</span>
+      <span class="stat-badge" id="scoreBadge">✅ 0 / 0</span>
+      <span class="stat-badge" id="streakBadge">🔥 Streak: 0</span>
+    </div>
+  </div>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="container">
+    <!-- LEFT: VISUAL DIAGRAM + SCAFFOLDS -->
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <strong id="problemTag" style="color:var(--accent-deep);font-size:0.92rem;">Simple Right Triangle</strong>
+          <span id="adaptiveNote" style="display:block;font-size:0.76rem;color:var(--ink-muted);">Adaptive Coach: Check for the 90° square first!</span>
+        </div>
+        <button id="newProblemBtn" class="btn-secondary" type="button">↻ New Problem</button>
+      </div>
+      <div class="card-body">
+        <div class="bilingual-box">
+          <div class="en-line" id="promptEn">Loading problem...</div>
+          <div class="mll-line" id="promptMll" style="display:none;"></div>
+        </div>
+
+        <div class="svg-stage" id="svgStage" aria-label="Interactive triangle diagram"></div>
+
+        <div id="altitudeControl" style="display:none;margin-top:10px;text-align:center;">
+          <button id="showAltitudeBtn" class="btn-secondary" type="button">✂️ Drop 90° Altitude (Visual Proof)</button>
+        </div>
+
+        <div class="svg-legend" id="colorLegend">
+          <span class="legend-pill legend-hyp">■ Hypotenuse (H) — across from 90°</span>
+          <span class="legend-pill legend-opp">■ Opposite (O) — across from θ</span>
+          <span class="legend-pill legend-adj">■ Adjacent (A) — next to θ</span>
+        </div>
+
+        <!-- SOH-CAH-TOA Reference Card (UDL Toggle) -->
+        <div class="soh-card" id="sohCard">
+          <div class="soh-pill">
+            <strong>SOH</strong>
+            <span id="katexSin"></span>
+          </div>
+          <div class="soh-pill">
+            <strong>CAH</strong>
+            <span id="katexCos"></span>
+          </div>
+          <div class="soh-pill">
+            <strong>TOA</strong>
+            <span id="katexTan"></span>
+          </div>
+        </div>
+
+        <!-- Built-in Degree Calculator (UDL Toggle) -->
+        <div class="calc-panel" id="calcPanel">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:0.78rem;font-weight:800;color:var(--accent-deep);">
+            <span>🧮 Built-In Scientific Calculator (Locked in DEG Mode)</span>
+            <button id="useCalcAnsBtn" class="tts-btn" type="button">Use Result ↗</button>
+          </div>
+          <input id="calcDisplay" class="calc-display" type="text" placeholder="e.g. 12 / sin(35)" aria-label="Calculator expression" />
+          <div class="calc-keys">
+            <button class="calc-key fn" data-ins="sin(">sin(</button>
+            <button class="calc-key fn" data-ins="cos(">cos(</button>
+            <button class="calc-key fn" data-ins="tan(">tan(</button>
+            <button class="calc-key fn" data-ins="asin(">sin⁻¹(</button>
+            <button class="calc-key fn" data-ins="acos(">cos⁻¹(</button>
+            <button class="calc-key fn" data-ins="atan(">tan⁻¹(</button>
+            <button class="calc-key" data-ins="(">(</button>
+            <button class="calc-key" data-ins=")">)</button>
+            <button class="calc-key" data-act="back">⌫</button>
+            <button class="calc-key" data-act="clear">C</button>
+            <button class="calc-key" data-ins="7">7</button>
+            <button class="calc-key" data-ins="8">8</button>
+            <button class="calc-key" data-ins="9">9</button>
+            <button class="calc-key" data-ins="/">÷</button>
+            <button class="calc-key" data-ins="*">×</button>
+            <button class="calc-key" data-ins="4">4</button>
+            <button class="calc-key" data-ins="5">5</button>
+            <button class="calc-key" data-ins="6">6</button>
+            <button class="calc-key" data-ins="-">−</button>
+            <button class="calc-key" data-ins="+">+</button>
+            <button class="calc-key" data-ins="1">1</button>
+            <button class="calc-key" data-ins="2">2</button>
+            <button class="calc-key" data-ins="3">3</button>
+            <button class="calc-key" data-ins="0">0</button>
+            <button class="calc-key" data-ins=".">.</button>
+            <button class="calc-key eq" style="grid-column:span 5;" data-act="eval">= Calculate (DEG)</button>
+          </div>
+        </div>
+
+        <!-- Adaptive Mastery Dashboard -->
+        <div class="mastery-grid" id="masteryGrid" aria-label="Adaptive mastery progress"></div>
+      </div>
+    </section>
+
+    <!-- RIGHT: STEP-BY-STEP GATEKEEPER & SOLVER -->
+    <section class="card">
+      <div class="card-head">
+        <strong style="font-size:0.94rem;">🎯 Guided Problem Solver</strong>
+        <div style="display:flex;gap:6px;">
+          <button id="hintBtn" class="tts-btn" type="button">💡 Hint</button>
+          <button id="solutionBtn" class="tts-btn" type="button">📝 Worked Solution</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <!-- STEP 1: THE 90° GATEKEEPER -->
+        <div class="step-box" id="step1Box">
+          <div class="step-header">
+            <span class="step-num"><span class="step-pill">1</span> <span id="s1Title">90° Right-Angle Check (Gatekeeper)</span></span>
+            <span id="s1Status" style="font-size:0.78rem;font-weight:800;"></span>
+          </div>
+          <div class="bilingual-box">
+            <div class="en-line" style="font-size:0.92rem;" id="s1QEn">Does this diagram have a 90° right angle so we can use SOH-CAH-TOA directly?</div>
+            <div class="mll-line" id="s1QMll" style="display:none;"></div>
+          </div>
+          <div class="choice-grid">
+            <button class="choice-btn" id="gateYesBtn" type="button">
+              <span class="choice-title" id="gateYesTitle">✅ YES — Has a 90° angle</span>
+              <span class="choice-sub" id="gateYesSub">Right triangle(s): SOH-CAH-TOA works!</span>
+            </button>
+            <button class="choice-btn" id="gateNoBtn" type="button">
+              <span class="choice-title" id="gateNoTitle">🛑 NO — No 90° angle!</span>
+              <span class="choice-sub" id="gateNoSub">Acute / non-right: Cannot use SOH-CAH-TOA directly</span>
+            </button>
+          </div>
+          <div class="feedback" id="s1Feedback"></div>
+        </div>
+
+        <!-- STEP 2A: ACUTE TRIANGLE CONCEPT CHECK (shown only for acute traps) -->
+        <div class="step-box locked" id="stepAcuteBox" style="display:none;">
+          <div class="step-header">
+            <span class="step-num"><span class="step-pill">2</span> <span id="sAcuteTitle">Why can't we use SOH-CAH-TOA directly?</span></span>
+            <span id="sAcuteStatus" style="font-size:0.78rem;font-weight:800;"></span>
+          </div>
+          <div class="bilingual-box">
+            <div class="en-line" style="font-size:0.9rem;" id="sAcuteQEn">Select the mathematically accurate reason &amp; next strategy:</div>
+            <div class="mll-line" id="sAcuteQMll" style="display:none;"></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;" id="acuteChoices"></div>
+          <div class="feedback" id="sAcuteFeedback"></div>
+        </div>
+
+        <!-- STEP 2B: CHOOSE TRIG RATIO (Right / Stacked) -->
+        <div class="step-box locked" id="step2Box">
+          <div class="step-header">
+            <span class="step-num"><span class="step-pill">2</span> <span id="s2Title">Choose the Primary Trig Ratio</span></span>
+            <span id="s2Status" style="font-size:0.78rem;font-weight:800;"></span>
+          </div>
+          <div class="bilingual-box">
+            <div class="en-line" style="font-size:0.9rem;" id="s2QEn">Look at the given side(s) and unknown relative to the reference angle. Which ratio connects them?</div>
+            <div class="mll-line" id="s2QMll" style="display:none;"></div>
+          </div>
+          <div class="choice-grid cols-3">
+            <button class="choice-btn" data-ratio="sin" type="button">
+              <span class="choice-title">sin (SOH)</span>
+              <span class="choice-sub">Opposite &amp; Hypotenuse</span>
+            </button>
+            <button class="choice-btn" data-ratio="cos" type="button">
+              <span class="choice-title">cos (CAH)</span>
+              <span class="choice-sub">Adjacent &amp; Hypotenuse</span>
+            </button>
+            <button class="choice-btn" data-ratio="tan" type="button">
+              <span class="choice-title">tan (TOA)</span>
+              <span class="choice-sub">Opposite &amp; Adjacent</span>
+            </button>
+          </div>
+          <div class="feedback" id="s2Feedback"></div>
+        </div>
+
+        <!-- STEP 3: SOLVE & CHECK -->
+        <div class="step-box locked" id="step3Box">
+          <div class="step-header">
+            <span class="step-num"><span class="step-pill">3</span> <span id="s3Title">Calculate &amp; Round to 1 Decimal Place</span></span>
+            <span id="s3Status" style="font-size:0.78rem;font-weight:800;"></span>
+          </div>
+          <div class="bilingual-box">
+            <div class="en-line" style="font-size:0.9rem;" id="s3QEn">Enter your answer rounded to 1 decimal place (e.g. 14.3):</div>
+            <div class="mll-line" id="s3QMll" style="display:none;"></div>
+          </div>
+          <div id="equationPreview" style="margin-bottom:8px;padding:8px 10px;background:#f8fafc;border-radius:9px;font-size:0.9rem;display:none;"></div>
+          <div class="solve-row">
+            <input id="answerInput" class="num-input" type="number" step="any" placeholder="e.g. 12.4" aria-label="Numeric answer" />
+            <span id="unitLabel" style="font-weight:800;color:var(--ink-muted);">cm</span>
+            <button id="checkAnswerBtn" class="btn-primary" type="button">Check Answer</button>
+          </div>
+          <div class="feedback" id="s3Feedback"></div>
+        </div>
+
+        <!-- HINT & WORKED SOLUTION -->
+        <div class="feedback info" id="hintBox"></div>
+        <div class="worked-solution" id="workedSolution"></div>
+
+        <div id="nextRow" style="display:none;margin-top:12px;text-align:right;">
+          <button id="nextProblemBtn" class="btn-primary" type="button">Next Adaptive Problem →</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- STUDENT SIGN-IN MODAL -->
+  <div class="modal-backdrop" id="studentModal" role="dialog" aria-modal="true" aria-label="Student sign in">
+    <div class="modal-card">
+      <h2 style="margin:0 0 6px;font-size:1.15rem;">👤 Student Sign-In (MPM2D)</h2>
+      <p style="margin:0 0 14px;font-size:0.85rem;color:var(--ink-muted);">Your progress and mastery report sync automatically to your teacher's Firebase dashboard.</p>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <label style="font-size:0.82rem;font-weight:700;">Full Name
+          <input id="inputName" class="num-input" style="width:100%;margin-top:4px;" type="text" placeholder="e.g. Alex Chen" />
+        </label>
+        <label style="font-size:0.82rem;font-weight:700;">Class / Period
+          <input id="inputClass" class="num-input" style="width:100%;margin-top:4px;" type="text" placeholder="e.g. MPM2D-01" />
+        </label>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
+          <button id="closeStudentModal" class="btn-secondary" type="button">Cancel</button>
+          <button id="saveStudentBtn" class="btn-primary" type="button">Save &amp; Start</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MLL GLOSSARY MODAL -->
+  <div class="modal-backdrop" id="glossaryModal" role="dialog" aria-modal="true" aria-label="Multilingual math glossary">
+    <div class="modal-card" style="max-width:640px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h2 style="margin:0;font-size:1.1rem;">📖 MLL Trigonometry Glossary</h2>
+        <button id="closeGlossaryBtn" class="btn-secondary" type="button">✕ Close</button>
+      </div>
+      <p style="margin:0 0 12px;font-size:0.82rem;color:var(--ink-muted);">Tap 🔊 to hear English pronunciation (uses free browser Web Speech API).</p>
+      <div id="glossaryList"></div>
+    </div>
+  </div>
+
+  <!-- BREAK REMINDER MODAL -->
+  <div class="modal-backdrop" id="breakModal" role="dialog" aria-modal="true" aria-label="Study break reminder">
+    <div class="modal-card">
+      <h2 style="margin:0 0 8px;font-size:1.15rem;">🌿 Time for a 2-Minute Brain Break!</h2>
+      <p style="margin:0 0 14px;font-size:0.88rem;color:var(--ink-muted);">You've been actively practicing trigonometry for 20 minutes. Look away from the screen, stretch your shoulders, and drink some water!</p>
+      <button id="closeBreakBtn" class="btn-primary" type="button">I'm Ready to Continue</button>
+    </div>
+  </div>
+
+<script>
+// ============================================================================
+// 1. 10-LANGUAGE MLL DICTIONARY & TRANSLATIONS (Ontario MPM2D Classroom)
+// ============================================================================
+const LANGUAGES = {
+  en:     { name: 'English', native: 'English', rtl: false },
+  'zh-HK':{ name: 'Chinese (Traditional/HK)', native: '繁體中文', rtl: false },
+  zh:     { name: 'Chinese (Simplified)', native: '简体中文', rtl: false },
+  fa:     { name: 'Persian / Farsi', native: 'فارسی', rtl: true },
+  ko:     { name: 'Korean', native: '한국어', rtl: false },
+  hi:     { name: 'Hindi', native: 'हिन्दी', rtl: false },
+  pa:     { name: 'Punjabi', native: 'ਪੰਜਾਬੀ', rtl: false },
+  ru:     { name: 'Russian', native: 'Русский', rtl: false },
+  tr:     { name: 'Turkish', native: 'Türkçe', rtl: false },
+  ja:     { name: 'Japanese', native: '日本語', rtl: false }
+};
+
+const MLL_STRINGS = {
+  gateQ: {
+    en: 'Does this diagram have a 90° right angle so we can use SOH-CAH-TOA directly?',
+    'zh-HK': '呢個圖有冇 90° 直角符號？我哋可唔可以直接用 sin / cos / tan (SOH-CAH-TOA)？',
+    zh: '这个图形有没有 90° 直角？我们可以直接使用 sin / cos / tan (SOH-CAH-TOA) 吗？',
+    fa: 'آیا این مثلث زاویه ۹۰ درجه (قائمه) دارد تا بتوانیم مستقیماً از sin / cos / tan استفاده کنیم؟',
+    ko: '이 삼각형에 90° 직각이 있어서 sin / cos / tan (SOH-CAH-TOA)을 바로 쓸 수 있나요?',
+    hi: 'क्या इस त्रिभुज में 90° समकोण है ताकि हम सीधे sin / cos / tan का उपयोग कर सकें?',
+    pa: 'ਕੀ ਇਸ ਤਿਕੋਣ ਵਿੱਚ 90° ਸਮਕੋਣ ਹੈ ਤਾਂ ਜੋ ਅਸੀਂ ਸਿੱਧਾ sin / cos / tan ਵਰਤ ਸਕੀਏ?',
+    ru: 'Есть ли на рисунке прямой угол 90°, чтобы можно было напрямую использовать sin / cos / tan?',
+    tr: 'Bu üçgende doğrudan sin / cos / tan kullanabilmemiz için 90° dik açı var mı?',
+    ja: 'この図には90°の直角があり、sin / cos / tan を直接使えますか？'
+  },
+  gateYesOk: {
+    en: 'Correct! There is a 90° right angle — so a Hypotenuse exists and SOH-CAH-TOA works.',
+    'zh-HK': '啱晒！有 90° 直角符號，所以有斜邊 (Hypotenuse)，可以直接用 SOH-CAH-TOA！',
+    zh: '正确！图中有 90° 直角，存在斜边 (Hypotenuse)，可以使用 SOH-CAH-TOA。',
+    fa: 'درست است! زاویه ۹۰ درجه وجود دارد، پس وتر داریم و می‌توان از SOH-CAH-TOA استفاده کرد.',
+    ko: '정답입니다! 90° 직각이 있으므로 빗변이 존재하며 SOH-CAH-TOA를 쓸 수 있습니다.',
+    hi: 'सही! 90° समकोण है, इसलिए कर्ण (Hypotenuse) है और SOH-CAH-TOA काम करता है।',
+    pa: 'ਸਹੀ! 90° ਸਮਕੋਣ ਹੈ, ਇਸ ਲਈ ਕਰਨ (Hypotenuse) ਹੈ ਅਤੇ SOH-CAH-TOA ਵਰਤਿਆ ਜਾ ਸਕਦਾ ਹੈ।',
+    ru: 'Верно! Есть угол 90°, значит есть гипотенуза и можно применять SOH-CAH-TOA.',
+    tr: 'Doğru! 90° dik açı var, yani hipotenüs var ve SOH-CAH-TOA kullanılabilir.',
+    ja: '正解！90°の直角があるので斜辺があり、SOH-CAH-TOAが使えます。'
+  },
+  gateYesTrap: {
+    en: 'STOP! Look closely — there is NO 90° right angle! SOH-CAH-TOA ONLY works in right triangles. Without 90°, there is no hypotenuse!',
+    'zh-HK': '停一停！睇清楚 — 呢個係銳角三角形，冇 90° 直角符號！SOH-CAH-TOA 只可以用喺直角三角形，冇 90° 就冇斜邊！',
+    zh: '停！仔细看——这里没有 90° 直角！SOH-CAH-TOA 只适用于直角三角形，没有 90° 就没有斜边！',
+    fa: 'توقف! با دقت نگاه کنید — هیچ زاویه ۹۰ درجه‌ای وجود ندارد! SOH-CAH-TOA فقط برای مثلث قائم‌الزاویه است.',
+    ko: '잠깐! 잘 보세요 — 90° 직각이 없습니다! SOH-CAH-TOA는 직각삼각형에서만 쓸 수 있습니다.',
+    hi: 'रुकिए! ध्यान से देखें — यहाँ 90° कोण नहीं है! SOH-CAH-TOA केवल समकोण त्रिभुज में काम करता है।',
+    pa: 'ਰੁਕੋ! ਧਿਆਨ ਨਾਲ ਦੇਖੋ — ਇੱਥੇ 90° ਕੋਣ ਨਹੀਂ ਹੈ! SOH-CAH-TOA ਸਿਰਫ਼ ਸਮਕੋਣ ਤਿਕੋਣ ਵਿੱਚ ਕੰਮ ਕਰਦਾ ਹੈ।',
+    ru: 'СТОП! Посмотрите внимательно — угла 90° НЕТ! SOH-CAH-TOA работает только в прямоугольных треугольниках.',
+    tr: 'DUR! Dikkatli bak — 90° dik açı YOK! SOH-CAH-TOA yalnızca dik üçgenlerde geçerlidir.',
+    ja: 'ストップ！よく見てください — 90°の直角がありません！SOH-CAH-TOAは直角三角形でしか使えません。'
+  },
+  gateNoOk: {
+    en: 'Great catch! All angles are acute (none is 90°). You avoided the #1 trig mistake!',
+    'zh-HK': '好眼力！三個角都係銳角（冇一個係 90°），你成功避開咗最常見嘅三角學陷阱！',
+    zh: '抓得好！所有角都是锐角（没有 90°），你成功避开了最常见的错误！',
+    fa: 'عالی تشخیص دادید! همه زاویه‌ها تند (حاده) هستند و هیچ زاویه ۹۰ درجه‌ای نیست.',
+    ko: '잘 찾았어요! 모든 각이 예각(90° 없음)입니다. 가장 흔한 실수를 피했어요!',
+    hi: 'शाबाश! सभी कोण न्यूनकोण हैं (कोई 90° नहीं है)। आपने सबसे आम गलती से बचाव किया!',
+    pa: 'ਸ਼ਾਬਾਸ਼! ਸਾਰੇ ਕੋਣ ਨਿਊਨਕੋਣ ਹਨ (ਕੋਈ 90° ਨਹੀਂ ਹੈ)।',
+    ru: 'Отлично! Все углы острые (нет 90°). Вы избежали самой частой ошибки!',
+    tr: 'Harika fark ettin! Tüm açılar dar açı (90° yok). En yaygın hatadan kaçındın!',
+    ja: 'ナイス！すべての角が鋭角（90°なし）です。よくあるミスを避けました！'
+  },
+  gateNoWrong: {
+    en: 'Look again! Find the small square ⦜ corner — that symbol guarantees a 90° right angle!',
+    'zh-HK': '再睇多次個圖！搵下個小正方形直角符號 ⦜ — 有佢就代表保證係 90° 直角！',
+    zh: '再仔细看看图中的小正方形直角符号 ⦜ —— 它表示保证是 90° 直角！',
+    fa: 'دوباره نگاه کنید! علامت مربع کوچک ⦜ نشان‌دهنده زاویه ۹۰ درجه است.',
+    ko: '다시 보세요! 작은 사각형 ⦜ 기호가 90° 직각을 나타냅니다.',
+    hi: 'फिर से देखें! छोटा वर्ग ⦜ चिह्न 90° समकोण की गारंटी देता है।',
+    pa: 'ਦੁਬਾਰਾ ਦੇਖੋ! ਛੋਟਾ ਵਰਗ ⦜ ਨਿਸ਼ਾਨ 90° ਸਮਕੋਣ ਦਰਸਾਉਂਦਾ ਹੈ।',
+    ru: 'Посмотрите ещё раз! Маленький квадрат ⦜ означает прямой угол 90°.',
+    tr: 'Tekrar bak! Küçük kare ⦜ işareti 90° dik açı olduğunu gösterir.',
+    ja: 'もう一度見て！小さな四角 ⦜ が90°の直角を示しています。'
+  },
+  ratioQ: {
+    en: 'Which trig ratio connects the given side(s) and the unknown?',
+    'zh-HK': '相對於參考角 θ，已知同未知嘅邊係邊兩條？應該揀邊個三角比？',
+    zh: '相对于参考角 θ，已知边和未知边应该用哪个三角比？',
+    fa: 'کدام نسبت مثلثاتی اضلاع داده شده و مجهول را به هم وصل می‌کند؟',
+    ko: '기준각 θ에 대해 주어진 변과 구하려는 변을 연결하는 삼각비는 무엇인가요?',
+    hi: 'दिए गए और अज्ञात भुजाओं को कौन-सा त्रिकोणमितीय अनुपात जोड़ता है?',
+    pa: 'ਦਿੱਤੀਆਂ ਅਤੇ ਅਣਜਾਣ ਭੁਜਾਵਾਂ ਨੂੰ ਕਿਹੜਾ ਤ੍ਰਿਕੋਣਮਿਤੀ ਅਨੁਪਾਤ ਜੋੜਦਾ ਹੈ?',
+    ru: 'Какое тригонометрическое отношение связывает известную и неизвестную стороны?',
+    tr: 'Verilen kenar ile bilinmeyeni hangi trigonometrik oran bağlar?',
+    ja: '基準角θに対して、既知の辺と未知の辺を結ぶ三角比はどれですか？'
+  },
+  solveQ: {
+    en: 'Solve and round your answer to 1 decimal place.',
+    'zh-HK': '計出答案並四捨五入至小數點後 1 個位。',
+    zh: '计算答案并四舍五入保留 1 位小数。',
+    fa: 'مقدار را محاسبه کنید و تا ۱ رقم اعشار گرد کنید.',
+    ko: '답을 구하고 소수 첫째 자리까지 반올림하세요.',
+    hi: 'हल करें और उत्तर को 1 दशमलव स्थान तक पूर्णांकित करें।',
+    pa: 'ਹੱਲ ਕਰੋ ਅਤੇ ਉੱਤਰ ਨੂੰ 1 ਦਸ਼ਮਲਵ ਸਥਾਨ ਤੱਕ ਲਿਖੋ।',
+    ru: 'Вычислите и округлите ответ до 1 знака после запятой.',
+    tr: 'Çöz ve cevabı 1 ondalık basamağa yuvarla.',
+    ja: '計算して小数第1位まで四捨五入してください。'
+  },
+  acuteReasonQ: {
+    en: 'Why can\'t we use SOH-CAH-TOA directly here, and what do we need instead?',
+    'zh-HK': '點解唔可以直接用 SOH-CAH-TOA？我哋需要用咩方法代替？',
+    zh: '为什么不能直接用 SOH-CAH-TOA？我们需要用什么方法？',
+    fa: 'چرا نمی‌توانیم مستقیماً از SOH-CAH-TOA استفاده کنیم و به جای آن چه نیازی داریم؟',
+    ko: '왜 SOH-CAH-TOA를 바로 쓸 수 없으며, 대신 무엇이 필요한가요?',
+    hi: 'हम यहाँ सीधे SOH-CAH-TOA का उपयोग क्यों नहीं कर सकते, और इसके बजाय हमें क्या चाहिए?',
+    pa: 'ਅਸੀਂ ਇੱਥੇ ਸਿੱਧਾ SOH-CAH-TOA ਕਿਉਂ ਨਹੀਂ ਵਰਤ ਸਕਦੇ?',
+    ru: 'Почему нельзя сразу применить SOH-CAH-TOA и что нужно вместо этого?',
+    tr: 'Neden doğrudan SOH-CAH-TOA kullanamayız ve bunun yerine ne gerekir?',
+    ja: 'なぜSOH-CAH-TOAを直接使えず、代わりに何が必要ですか？'
+  }
+};
+
+const GLOSSARY = [
+  {
+    en: 'Right Angle (90°)',
+    def: 'An angle of exactly 90°, marked with a small square ⦜. Required to use SOH-CAH-TOA!',
+    tr: { 'zh-HK':'直角 (90°)', zh:'直角 (90°)', fa:'زاویه قائمه (۹۰ درجه)', ko:'직각 (90°)', hi:'समकोण (90°)', pa:'ਸਮਕੋਣ (90°)', ru:'Прямой угол (90°)', tr:'Dik açı (90°)', ja:'直角 (90°)' }
+  },
+  {
+    en: 'Hypotenuse (H)',
+    def: 'The longest side of a right triangle, always directly across from the 90° right angle.',
+    tr: { 'zh-HK':'斜邊 (對住90°最長嘅邊)', zh:'斜边 (对着90°的最长边)', fa:'وتر (بلندترین ضلع روبروی ۹۰ درجه)', ko:'빗변 (90° 맞은편 가장 긴 변)', hi:'कर्ण (90° के सामने सबसे लंबी भुजा)', pa:'ਕਰਨ (90° ਦੇ ਸਾਹਮਣੇ ਸਭ ਤੋਂ ਲੰਬੀ ਭੁਜਾ)', ru:'Гипотенуза (напротив 90°)', tr:'Hipotenüs (90° karşısındaki en uzun kenar)', ja:'斜辺 (90°の向かい側の最長辺)' }
+  },
+  {
+    en: 'Opposite Side (O)',
+    def: 'The side directly across from the reference angle θ.',
+    tr: { 'zh-HK':'對邊 (對住角 θ 嘅邊)', zh:'对边 (对着角 θ 的边)', fa:'ضلع مقابل زاویه θ', ko:'대변 (각 θ의 맞은편 변)', hi:'सम्मुख भुजा (कोण θ के सामने)', pa:'ਸਾਹਮਣੀ ਭੁਜਾ (ਕੋਣ θ ਦੇ ਸਾਹਮਣੇ)', ru:'Противолежащий катет', tr:'Karşı kenar (θ açısının karşısı)', ja:'対辺 (角θの向かい側)' }
+  },
+  {
+    en: 'Adjacent Side (A)',
+    def: 'The side right next to the reference angle θ (not the hypotenuse).',
+    tr: { 'zh-HK':'鄰邊 (喺角 θ 隔離、唔係斜邊嗰條)', zh:'邻边 (在角 θ 旁边、非斜边)', fa:'ضلع مجاور زاویه θ', ko:'인접변 (각 θ 옆의 변)', hi:'संलग्न भुजा (कोण θ के पास)', pa:'ਲਾਗਵੀਂ ਭੁਜਾ (ਕੋਣ θ ਦੇ ਨਾਲ)', ru:'Прилежащий катет', tr:'Komşu kenar (θ açısının yanı)', ja:'隣辺 (角θの隣の辺)' }
+  },
+  {
+    en: 'Acute Triangle',
+    def: 'A triangle where ALL 3 angles are less than 90°. No 90° angle = NO SOH-CAH-TOA directly!',
+    tr: { 'zh-HK':'銳角三角形 (三個角都細過90°)', zh:'锐角三角形 (三个角都小于90°)', fa:'مثلث حاده‌الزاویه (همه زوایا کمتر از ۹۰°)', ko:'예각삼각형 (세 각 모두 90° 미만)', hi:'न्यूनकोण त्रिभुज (सभी कोण 90° से कम)', pa:'ਨਿਊਨਕੋਣ ਤਿਕੋਣ', ru:'Остроугольный треугольник', tr:'Dar açılı üçgen', ja:'鋭角三角形 (すべて90°未満)' }
+  },
+  {
+    en: 'Inverse Trig (sin⁻¹, cos⁻¹, tan⁻¹)',
+    def: 'Used to find a missing ANGLE θ when you already know two sides.',
+    tr: { 'zh-HK':'反三角函數 (用來搵未知角度 θ)', zh:'反三角函数 (用于求未知角度 θ)', fa:'توابع معکوس مثلثاتی (برای یافتن زاویه)', ko:'역삼각함수 (각 θ를 구할 때 사용)', hi:'प्रतिलोम त्रिकोणमिति (कोण θ खोजने के लिए)', pa:'ਉਲਟ ਤ੍ਰਿਕੋਣਮਿਤੀ (ਕੋਣ ਲੱਭਣ ਲਈ)', ru:'Обратные тригонометрические функции', tr:'Ters trigonometri (açı bulmak için)', ja:'逆三角関数 (角度θを求める)' }
+  },
+  {
+    en: 'Shared Side (Bridge)',
+    def: 'A side belonging to BOTH stacked triangles. Find it in Triangle 1 first, then use it in Triangle 2.',
+    tr: { 'zh-HK':'公共邊 (連接兩個三角形嘅橋樑)', zh:'公共边 (连接两个三角形的桥梁)', fa:'ضلع مشترک بین دو مثلث', ko:'공통변 (두 삼각형을 잇는 변)', hi:'उभयनिष्ठ भुजा (दोनों त्रिभुजों की साझा भुजा)', pa:'ਸਾਂਝੀ ਭੁਜਾ', ru:'Общая сторона двух треугольников', tr:'Ortak kenar (iki üçgen arası köprü)', ja:'共通の辺 (2つの三角形をつなぐ辺)' }
+  },
+  {
+    en: 'Altitude (Height)',
+    def: 'A perpendicular (90°) line from a vertex to the opposite base, splitting an acute triangle into two right triangles.',
+    tr: { 'zh-HK':'高線 (垂直於底邊嘅 90° 線)', zh:'高线 (垂直于底边的 90° 线)', fa:'ارتفاع (خط عمود ۹۰ درجه)', ko:'높이 / 수선 (90°로 내린 선)', hi:'शीर्षलंब / ऊँचाई (90° लंब)', pa:'ਉਚਾਈ / ਲੰਬ (90°)', ru:'Высота (перпендикуляр 90°)', tr:'Yükseklik (90° dikme)', ja:'高さ / 垂線 (90°)' }
+  }
+];
+
+// ============================================================================
+// 2. STATE, STORAGE & ADAPTIVE ENGINE
+// ============================================================================
+const STORAGE_KEY = 'mpm2d_90deg_trig_v1';
+const SKILLS = {
+  gatekeeper: { label: '90° Check', correct: 0, attempts: 0 },
+  find_opp:   { label: 'Find Opp', correct: 0, attempts: 0 },
+  find_adj:   { label: 'Find Adj', correct: 0, attempts: 0 },
+  find_hyp:   { label: 'Find Hyp', correct: 0, attempts: 0 },
+  find_angle: { label: 'Find Angle', correct: 0, attempts: 0 },
+  stacked:    { label: 'Stacked 2-Δ', correct: 0, attempts: 0 }
+};
+
+let state = {
+  student: { name: '', cls: '' },
+  lang: 'en',
+  mode: 'adaptive',
+  targetFilter: 'all',
+  udl: { colors: true, formula: true, calc: false, largeText: false, contrast: false, spacing: false },
+  tier: 1, // 1 = Foundations, 2 = Standard MPM2D, 3 = Mastery
+  totalCorrect: 0,
+  totalAttempts: 0,
+  streak: 0,
+  bestStreak: 0,
+  recentMissSkill: null,
+  consecutiveMisses: 0,
+  activeSec: 0,
+  lastBreakMin: 0,
+  autoReported20: false,
+  modesPracticed: [],
+  skills: JSON.parse(JSON.stringify(SKILLS))
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      state = { ...state, ...parsed, udl: { ...state.udl, ...(parsed.udl || {}) }, skills: { ...JSON.parse(JSON.stringify(SKILLS)), ...(parsed.skills || {}) } };
+    }
+  } catch (e) {}
+}
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+// Current problem state
+let currentProb = null;
+let stepState = {
+  gatePassed: false,
+  ratioPassed: false,
+  stackedSubStep: 1, // 1 = bridge side y, 2 = final target x
+  solved: false,
+  hintLevel: 0,
+  showAltitude: false
+};
+
+// ============================================================================
+// 3. MATH & GEOMETRY PROBLEM GENERATORS
+// ============================================================================
+const deg2rad = d => d * Math.PI / 180;
+const rad2deg = r => r * 180 / Math.PI;
+const round1 = n => Math.round(n * 10) / 10;
+const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+
+function generateSimpleRight(forceTarget = null) {
+  const targets = ['hyp', 'opp', 'adj', 'angle'];
+  const target = (forceTarget && forceTarget !== 'all') ? forceTarget : pick(targets);
+
+  const theta = randInt(24, 66);
+  let ratio, opp, adj, hyp, given1, given2, answer, unit, eqLatex, solSteps;
+
+  if (target === 'hyp') {
+    ratio = pick(['sin', 'cos']);
+    if (ratio === 'sin') {
+      opp = randInt(7, 24);
+      hyp = opp / Math.sin(deg2rad(theta));
+      adj = hyp * Math.cos(deg2rad(theta));
+      answer = round1(hyp);
+      eqLatex = `\\sin(${theta}^\\circ) = \\frac{${opp}}{x} \\implies x = \\frac{${opp}}{\\sin(${theta}^\\circ)}`;
+      solSteps = [
+        `Check 90°: Yes, right triangle! Hypotenuse (x) is across from 90°.`,
+        `Relative to ${theta}°: Opposite = ${opp} cm, Hypotenuse = x.`,
+        `Use SOH: sin(${theta}°) = ${opp} / x`,
+        `Since x is in the denominator, divide: x = ${opp} ÷ sin(${theta}°) ≈ ${answer} cm`
+      ];
+    } else {
+      adj = randInt(7, 24);
+      hyp = adj / Math.cos(deg2rad(theta));
+      opp = hyp * Math.sin(deg2rad(theta));
+      answer = round1(hyp);
+      eqLatex = `\\cos(${theta}^\\circ) = \\frac{${adj}}{x} \\implies x = \\frac{${adj}}{\\cos(${theta}^\\circ)}`;
+      solSteps = [
+        `Check 90°: Yes, right triangle! Hypotenuse (x) is across from 90°.`,
+        `Relative to ${theta}°: Adjacent = ${adj} cm, Hypotenuse = x.`,
+        `Use CAH: cos(${theta}°) = ${adj} / x`,
+        `Divide: x = ${adj} ÷ cos(${theta}°) ≈ ${answer} cm`
+      ];
+    }
+    unit = 'cm';
+  } else if (target === 'opp') {
+    ratio = pick(['sin', 'tan']);
+    if (ratio === 'sin') {
+      hyp = randInt(12, 32);
+      opp = hyp * Math.sin(deg2rad(theta));
+      adj = hyp * Math.cos(deg2rad(theta));
+      answer = round1(opp);
+      eqLatex = `\\sin(${theta}^\\circ) = \\frac{x}{${hyp}} \\implies x = ${hyp}\\sin(${theta}^\\circ)`;
+      solSteps = [
+        `Check 90°: Yes, right triangle! Hypotenuse = ${hyp} cm (across from 90°).`,
+        `Relative to ${theta}°: Opposite = x, Hypotenuse = ${hyp} cm.`,
+        `Use SOH: sin(${theta}°) = x / ${hyp}`,
+        `Multiply: x = ${hyp} × sin(${theta}°) ≈ ${answer} cm`
+      ];
+    } else {
+      adj = randInt(8, 25);
+      opp = adj * Math.tan(deg2rad(theta));
+      hyp = Math.hypot(opp, adj);
+      answer = round1(opp);
+      eqLatex = `\\tan(${theta}^\\circ) = \\frac{x}{${adj}} \\implies x = ${adj}\\tan(${theta}^\\circ)`;
+      solSteps = [
+        `Check 90°: Yes, right triangle!`,
+        `Relative to ${theta}°: Opposite = x, Adjacent = ${adj} cm.`,
+        `Use TOA: tan(${theta}°) = x / ${adj}`,
+        `Multiply: x = ${adj} × tan(${theta}°) ≈ ${answer} cm`
+      ];
+    }
+    unit = 'cm';
+  } else if (target === 'adj') {
+    ratio = pick(['cos', 'tan']);
+    if (ratio === 'cos') {
+      hyp = randInt(12, 32);
+      adj = hyp * Math.cos(deg2rad(theta));
+      opp = hyp * Math.sin(deg2rad(theta));
+      answer = round1(adj);
+      eqLatex = `\\cos(${theta}^\\circ) = \\frac{x}{${hyp}} \\implies x = ${hyp}\\cos(${theta}^\\circ)`;
+      solSteps = [
+        `Check 90°: Yes, right triangle! Hypotenuse = ${hyp} cm.`,
+        `Relative to ${theta}°: Adjacent = x, Hypotenuse = ${hyp} cm.`,
+        `Use CAH: cos(${theta}°) = x / ${hyp}`,
+        `Multiply: x = ${hyp} × cos(${theta}°) ≈ ${answer} cm`
+      ];
+    } else {
+      opp = randInt(8, 24);
+      adj = opp / Math.tan(deg2rad(theta));
+      hyp = Math.hypot(opp, adj);
+      answer = round1(adj);
+      eqLatex = `\\tan(${theta}^\\circ) = \\frac{${opp}}{x} \\implies x = \\frac{${opp}}{\\tan(${theta}^\\circ)}`;
+      solSteps = [
+        `Check 90°: Yes, right triangle!`,
+        `Relative to ${theta}°: Opposite = ${opp} cm, Adjacent = x.`,
+        `Use TOA: tan(${theta}°) = ${opp} / x`,
+        `Divide: x = ${opp} ÷ tan(${theta}°) ≈ ${answer} cm`
+      ];
+    }
+    unit = 'cm';
+  } else {
+    // find angle
+    ratio = pick(['sin', 'cos', 'tan']);
+    if (ratio === 'sin') {
+      opp = randInt(6, 18);
+      hyp = opp + randInt(4, 14);
+      adj = Math.sqrt(hyp * hyp - opp * opp);
+      answer = round1(rad2deg(Math.asin(opp / hyp)));
+      eqLatex = `\\sin(\\theta) = \\frac{${opp}}{${hyp}} \\implies \\theta = \\sin^{-1}\\left(\\frac{${opp}}{${hyp}}\\right)`;
+      solSteps = [
+        `Check 90°: Yes, right triangle! Hypotenuse = ${hyp} cm.`,
+        `Relative to θ: Opposite = ${opp} cm, Hypotenuse = ${hyp} cm.`,
+        `Use SOH: sin(θ) = ${opp} / ${hyp}`,
+        `Use inverse sine: θ = sin⁻¹(${opp}/${hyp}) ≈ ${answer}°`
+      ];
+    } else if (ratio === 'cos') {
+      adj = randInt(6, 18);
+      hyp = adj + randInt(4, 14);
+      opp = Math.sqrt(hyp * hyp - adj * adj);
+      answer = round1(rad2deg(Math.acos(adj / hyp)));
+      eqLatex = `\\cos(\\theta) = \\frac{${adj}}{${hyp}} \\implies \\theta = \\cos^{-1}\\left(\\frac{${adj}}{${hyp}}\\right)`;
+      solSteps = [
+        `Check 90°: Yes, right triangle! Hypotenuse = ${hyp} cm.`,
+        `Relative to θ: Adjacent = ${adj} cm, Hypotenuse = ${hyp} cm.`,
+        `Use CAH: cos(θ) = ${adj} / ${hyp}`,
+        `Use inverse cosine: θ = cos⁻¹(${adj}/${hyp}) ≈ ${answer}°`
+      ];
+    } else {
+      opp = randInt(6, 20);
+      adj = randInt(6, 20);
+      hyp = Math.hypot(opp, adj);
+      answer = round1(rad2deg(Math.atan(opp / adj)));
+      eqLatex = `\\tan(\\theta) = \\frac{${opp}}{${adj}} \\implies \\theta = \\tan^{-1}\\left(\\frac{${opp}}{${adj}}\\right)`;
+      solSteps = [
+        `Check 90°: Yes, right triangle!`,
+        `Relative to θ: Opposite = ${opp} cm, Adjacent = ${adj} cm.`,
+        `Use TOA: tan(θ) = ${opp} / ${adj}`,
+        `Use inverse tangent: θ = tan⁻¹(${opp}/${adj}) ≈ ${answer}°`
+      ];
+    }
+    unit = '°';
+  }
+
+  // Orientation: Tier 1 keeps upright/flipped; Tier 2/3 adds rotations!
+  const rotOptions = state.tier === 1 ? [0, 90] : [0, 28, 90, 145, 210, 325];
+  const rotation = pick(rotOptions);
+
+  // Label display map
+  const labels = {
+    opp: target === 'opp' ? 'x' : (ratio === 'sin' || ratio === 'tan' ? `${round1(opp)} cm` : ''),
+    adj: target === 'adj' ? 'x' : (ratio === 'cos' || ratio === 'tan' ? `${round1(adj)} cm` : ''),
+    hyp: target === 'hyp' ? 'x' : (ratio === 'sin' || ratio === 'cos' ? `${round1(hyp)} cm` : ''),
+    angle: target === 'angle' ? 'θ' : `${theta}°`
+  };
+
+  return {
+    kind: 'simple',
+    isRight: true,
+    skillKey: target === 'angle' ? 'find_angle' : `find_${target}`,
+    tag: 'Simple Right Triangle',
+    promptEn: target === 'angle'
+      ? 'Find the missing angle θ (round to 1 decimal place).'
+      : `Find the length of side x (round to 1 decimal place).`,
+    promptMllKey: target === 'angle' ? 'angle' : 'side',
+    target,
+    ratio,
+    theta: target === 'angle' ? answer : theta,
+    opp, adj, hyp,
+    labels,
+    rotation,
+    answer,
+    unit,
+    eqLatex,
+    solSteps,
+    hints: [
+      `Step 1: Look for the small square ⦜ — it marks the 90° right angle.`,
+      `Across from 90° is the Hypotenuse. Across from ${labels.angle} is the Opposite. Next to ${labels.angle} is the Adjacent.`,
+      `The two sides involved use ${ratio.toUpperCase()} (${ratio === 'sin' ? 'O/H' : ratio === 'cos' ? 'A/H' : 'O/A'}).`
+    ]
+  };
+}
+
+function generateStackedTriangles(forceTarget = null) {
+  // Back-to-back right triangles sharing a vertical altitude y (90° at base D)
+  // Left ΔABD: right angle at D, angle A given, side (AB or AD) given -> find shared side y = BD
+  // Right ΔCBD: right angle at D, shared side y = BD, find x (side BC, CD, or angle C)
+  const ang1 = randInt(28, 58);
+  const ratio1 = pick(['sin', 'tan']);
+  let leftGivenVal, leftGivenSide, yVal, eq1Latex, leftDesc;
+
+  if (ratio1 === 'sin') {
+    leftGivenSide = 'hyp';
+    leftGivenVal = randInt(14, 28);
+    yVal = leftGivenVal * Math.sin(deg2rad(ang1));
+    eq1Latex = `\\sin(${ang1}^\\circ) = \\frac{y}{${leftGivenVal}} \\implies y = ${leftGivenVal}\\sin(${ang1}^\\circ) \\approx ${round1(yVal)}`;
+    leftDesc = `Hypotenuse = ${leftGivenVal} cm, angle = ${ang1}° → use sin to find shared height y`;
+  } else {
+    leftGivenSide = 'adj';
+    leftGivenVal = randInt(10, 22);
+    yVal = leftGivenVal * Math.tan(deg2rad(ang1));
+    eq1Latex = `\\tan(${ang1}^\\circ) = \\frac{y}{${leftGivenVal}} \\implies y = ${leftGivenVal}\\tan(${ang1}^\\circ) \\approx ${round1(yVal)}`;
+    leftDesc = `Adjacent = ${leftGivenVal} cm, angle = ${ang1}° → use tan to find shared height y`;
+  }
+
+  const rightTargets = ['hyp', 'adj', 'angle'];
+  const target2 = (forceTarget && rightTargets.includes(forceTarget)) ? forceTarget : pick(rightTargets);
+  let ang2 = randInt(30, 62);
+  let ratio2, rightGivenVal = null, answer2, unit2, eq2Latex, rightDesc;
+
+  if (target2 === 'hyp') {
+    ratio2 = 'sin';
+    answer2 = round1(yVal / Math.sin(deg2rad(ang2)));
+    unit2 = 'cm';
+    eq2Latex = `\\sin(${ang2}^\\circ) = \\frac{${round1(yVal)}}{x} \\implies x = \\frac{${round1(yVal)}}{\\sin(${ang2}^\\circ)} \\approx ${answer2}`;
+    rightDesc = `Shared height y ≈ ${round1(yVal)} cm is Opposite to ${ang2}° → use sin to find Hypotenuse x`;
+  } else if (target2 === 'adj') {
+    ratio2 = 'tan';
+    answer2 = round1(yVal / Math.tan(deg2rad(ang2)));
+    unit2 = 'cm';
+    eq2Latex = `\\tan(${ang2}^\\circ) = \\frac{${round1(yVal)}}{x} \\implies x = \\frac{${round1(yVal)}}{\\tan(${ang2}^\\circ)} \\approx ${answer2}`;
+    rightDesc = `Shared height y ≈ ${round1(yVal)} cm is Opposite to ${ang2}° → use tan to find Adjacent x`;
+  } else {
+    ratio2 = 'tan';
+    rightGivenVal = randInt(8, 22);
+    answer2 = round1(rad2deg(Math.atan(yVal / rightGivenVal)));
+    ang2 = answer2;
+    unit2 = '°';
+    eq2Latex = `\\tan(\\theta) = \\frac{${round1(yVal)}}{${rightGivenVal}} \\implies \\theta = \\tan^{-1}\\left(\\frac{${round1(yVal)}}{${rightGivenVal}}\\right) \\approx ${answer2}^\\circ`;
+    rightDesc = `Opposite y ≈ ${round1(yVal)} cm and Adjacent = ${rightGivenVal} cm → use tan⁻¹ to find θ`;
+  }
+
+  return {
+    kind: 'stacked',
+    isRight: true,
+    skillKey: 'stacked',
+    tag: 'Stacked Right Triangles (2-Step)',
+    promptEn: target2 === 'angle'
+      ? 'Two right triangles share height y. First find y in Triangle 1 (left), then find angle θ in Triangle 2 (right).'
+      : 'Two right triangles share height y. First find y in Triangle 1 (left), then find x in Triangle 2 (right).',
+    ang1, ratio1, leftGivenSide, leftGivenVal,
+    yExact: yVal, yRounded: round1(yVal),
+    ang2, ratio2, target2, rightGivenVal,
+    answer: answer2,
+    unit: unit2,
+    eq1Latex, eq2Latex,
+    solSteps: [
+      `Check 90°: YES — both left and right triangles have a 90° angle at the base.`,
+      `Triangle 1 (find shared bridge y): ${leftDesc} → y ≈ ${round1(yVal)} cm.`,
+      `Triangle 2 (find target): ${rightDesc} → ${target2 === 'angle' ? 'θ' : 'x'} ≈ ${answer2}${unit2}.`
+    ],
+    hints: [
+      `Break it into TWO right triangles! Start with the left triangle (Triangle 1) because it has enough info.`,
+      `Triangle 1: ${leftDesc}.`,
+      `Triangle 2: ${rightDesc}.`
+    ]
+  };
+}
+
+function generateAcuteTrap() {
+  // Tier 1: clearly acute (52°–68°). Tier 2/3: sneaky near-right acute (78°–86°)!
+  let a1, a2, a3;
+  if (state.tier === 1) {
+    a1 = randInt(48, 66);
+    a2 = randInt(52, 68);
+    a3 = 180 - a1 - a2;
+  } else {
+    a3 = randInt(78, 86); // Looks almost 90° — teaches students to CHECK, never eyeball!
+    a1 = randInt(42, 56);
+    a2 = 180 - a3 - a1;
+  }
+  const s1 = randInt(10, 22);
+  const s2 = randInt(11, 24);
+  const askAngle = Math.random() < 0.4;
+
+  return {
+    kind: 'acute',
+    isRight: false,
+    skillKey: 'gatekeeper',
+    tag: state.tier >= 2 ? 'Acute Triangle Trap (Looks close to 90°!)' : 'Acute Triangle (Non-Right)',
+    promptEn: askAngle
+      ? 'A student wants to use SOH-CAH-TOA to find angle θ. Check the diagram carefully first!'
+      : 'A student wants to use SOH-CAH-TOA to find side x. Check the diagram carefully first!',
+    angles: [a1, a2, a3],
+    s1, s2, askAngle,
+    solSteps: [
+      `Check 90°: The three angles are ${a1}°, ${a2}°, and ${a3}°. NONE of them is 90°!`,
+      `Because there is no 90° right angle, there is NO hypotenuse, so SOH-CAH-TOA CANNOT be used directly.`,
+      `Instead, we must use the Sine Law / Cosine Law, OR draw a 90° altitude to split it into two right triangles.`
+    ],
+    hints: [
+      `Look at all three corners. Is there a 90° square symbol anywhere?`,
+      `Add the angles: ${a1}° + ${a2}° + ${a3}° = 180°. None of them equals 90°!`,
+      `SOH-CAH-TOA ONLY works on right triangles (90°).`
+    ]
+  };
+}
+
+function chooseNextProblem() {
+  const f = state.targetFilter;
+  if (state.mode === 'simple') return generateSimpleRight(f);
+  if (state.mode === 'stacked') return generateStackedTriangles(f);
+  if (state.mode === 'acute') return generateAcuteTrap();
+
+  // ADAPTIVE ENGINE
+  // 1. If student recently missed a skill, remediate it!
+  if (state.recentMissSkill && state.consecutiveMisses >= 1) {
+    const sk = state.recentMissSkill;
+    state.recentMissSkill = null;
+    if (sk === 'gatekeeper') return generateAcuteTrap();
+    if (sk === 'stacked') return generateStackedTriangles(f);
+    const tMap = { find_opp: 'opp', find_adj: 'adj', find_hyp: 'hyp', find_angle: 'angle' };
+    if (tMap[sk]) return generateSimpleRight(tMap[sk]);
+  }
+
+  // 2. Otherwise mix based on Tier
+  const r = Math.random();
+  if (state.tier === 1) {
+    // 65% Simple Right, 35% Acute Trap (drills the 90° habit early!)
+    return r < 0.35 ? generateAcuteTrap() : generateSimpleRight(f);
+  } else if (state.tier === 2) {
+    // 45% Simple Right (rotated), 30% Acute Trap (near-90°), 25% Stacked
+    if (r < 0.30) return generateAcuteTrap();
+    if (r < 0.55) return generateStackedTriangles(f);
+    return generateSimpleRight(f);
+  } else {
+    // Tier 3: 35% Stacked, 35% Sneaky Acute Trap, 30% Simple Right
+    if (r < 0.35) return generateStackedTriangles(f);
+    if (r < 0.70) return generateAcuteTrap();
+    return generateSimpleRight(f);
+  }
+}
+
+// ============================================================================
+// 4. CRISP PROCEDURAL SVG TRIANGLE RENDERER
+// ============================================================================
+function renderDiagram(prob) {
+  const stage = document.getElementById('svgStage');
+  const col = state.udl.colors;
+  const cHyp = col ? '#7c3aed' : '#0f172a';
+  const cOpp = col ? '#dc2626' : '#0f172a';
+  const cAdj = col ? '#2563eb' : '#0f172a';
+  const altCtrl = document.getElementById('altitudeControl');
+  altCtrl.style.display = prob.kind === 'acute' ? 'block' : 'none';
+
+  if (prob.kind === 'simple') {
+    // Normalized triangle vertices in local coords before rotation
+    // Right angle at C=(0,0), A=(w, 0) [angle theta], B=(0, -h)
+    const maxDim = 210;
+    const scale = maxDim / Math.max(prob.opp, prob.adj);
+    const w = Math.max(95, Math.min(220, prob.adj * scale));
+    const h = Math.max(95, Math.min(200, prob.opp * scale));
+
+    const cx = 240, cy = 185;
+    const rad = deg2rad(prob.rotation);
+    // Center of triangle before rotation
+    const ox = w / 3, oy = -h / 3;
+    const rot = (x, y) => {
+      const dx = x - ox, dy = y - oy;
+      return [cx + dx * Math.cos(rad) - dy * Math.sin(rad), cy + dx * Math.sin(rad) + dy * Math.cos(rad)];
+    };
+
+    const C = rot(0, 0);
+    const A = rot(w, 0);
+    const B = rot(0, -h);
+
+    // Right angle square at C
+    const sq = 18;
+    const p1 = rot(sq, 0);
+    const p2 = rot(sq, -sq);
+    const p3 = rot(0, -sq);
+
+    // Exact perpendicular outward normal (away from opposite vertex) for zero-overlap labels
+    const centroid = [(A[0] + B[0] + C[0]) / 3, (A[1] + B[1] + C[1]) / 3];
+    const sideLabelPos = (P, Q, oppV, dist = 30) => {
+      const mx = (P[0] + Q[0]) / 2, my = (P[1] + Q[1]) / 2;
+      const dx = Q[0] - P[0], dy = Q[1] - P[1];
+      const len = Math.hypot(dx, dy) || 1;
+      let nx = -dy / len, ny = dx / len;
+      // Ensure normal points away from opposite vertex oppV
+      if (nx * (oppV[0] - mx) + ny * (oppV[1] - my) > 0) { nx = -nx; ny = -ny; }
+      return [mx + nx * dist, my + ny * dist];
+    };
+
+    const adjPos = sideLabelPos(C, A, B, 30);
+    const oppPos = sideLabelPos(C, B, A, 34);
+    const hypPos = sideLabelPos(A, B, C, 32);
+
+    // Angle label placed along angle bisector inside vertex A
+    const u1 = [(C[0] - A[0]) / Math.hypot(C[0] - A[0], C[1] - A[1]), (C[1] - A[1]) / Math.hypot(C[0] - A[0], C[1] - A[1])];
+    const u2 = [(B[0] - A[0]) / Math.hypot(B[0] - A[0], B[1] - A[1]), (B[1] - A[1]) / Math.hypot(B[0] - A[0], B[1] - A[1])];
+    const bisX = u1[0] + u2[0], bisY = u1[1] + u2[1];
+    const bisLen = Math.hypot(bisX, bisY) || 1;
+    const angPos = [A[0] + (bisX / bisLen) * 52, A[1] + (bisY / bisLen) * 52];
+
+    const arcR = 30;
+    const arcS = [A[0] + u1[0] * arcR, A[1] + u1[1] * arcR];
+    const arcE = [A[0] + u2[0] * arcR, A[1] + u2[1] * arcR];
+    const halo = 'paint-order:stroke;stroke:#ffffff;stroke-width:6px;stroke-linejoin:round;';
+
+    stage.innerHTML = `
+      <svg viewBox="0 0 480 360" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="${C[0]},${C[1]} ${A[0]},${A[1]} ${B[0]},${B[1]}" fill="#f8fafc" stroke="none" />
+        <!-- Right Angle Square -->
+        <polyline points="${p1[0]},${p1[1]} ${p2[0]},${p2[1]} ${p3[0]},${p3[1]}" fill="#ccfbf1" stroke="#0f766e" stroke-width="2.5" />
+        <!-- Sides -->
+        <line x1="${C[0]}" y1="${C[1]}" x2="${A[0]}" y2="${A[1]}" stroke="${cAdj}" stroke-width="4" stroke-linecap="round" />
+        <line x1="${C[0]}" y1="${C[1]}" x2="${B[0]}" y2="${B[1]}" stroke="${cOpp}" stroke-width="4" stroke-linecap="round" />
+        <line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" stroke="${cHyp}" stroke-width="4" stroke-linecap="round" />
+        <!-- Angle Arc -->
+        <path d="M ${arcS[0]} ${arcS[1]} Q ${A[0] + (u1[0]+u2[0])*22} ${A[1] + (u1[1]+u2[1])*22} ${arcE[0]} ${arcE[1]}" fill="none" stroke="#d97706" stroke-width="2.8" />
+        <text x="${angPos[0]}" y="${angPos[1]}" text-anchor="middle" dominant-baseline="middle" font-size="15.5" font-weight="800" fill="#b45309" style="${halo}">${prob.labels.angle}</text>
+        <!-- Side Labels -->
+        ${prob.labels.adj ? `<text x="${adjPos[0]}" y="${adjPos[1]}" text-anchor="middle" dominant-baseline="middle" font-size="15.5" font-weight="800" fill="${cAdj}" style="${halo}">${prob.labels.adj}${col ? ' (A)' : ''}</text>` : (col ? `<text x="${adjPos[0]}" y="${adjPos[1]}" text-anchor="middle" font-size="12" font-weight="700" fill="${cAdj}" opacity="0.7" style="${halo}">Adj</text>` : '')}
+        ${prob.labels.opp ? `<text x="${oppPos[0]}" y="${oppPos[1]}" text-anchor="middle" dominant-baseline="middle" font-size="15.5" font-weight="800" fill="${cOpp}" style="${halo}">${prob.labels.opp}${col ? ' (O)' : ''}</text>` : (col ? `<text x="${oppPos[0]}" y="${oppPos[1]}" text-anchor="middle" font-size="12" font-weight="700" fill="${cOpp}" opacity="0.7" style="${halo}">Opp</text>` : '')}
+        ${prob.labels.hyp ? `<text x="${hypPos[0]}" y="${hypPos[1]}" text-anchor="middle" dominant-baseline="middle" font-size="15.5" font-weight="800" fill="${cHyp}" style="${halo}">${prob.labels.hyp}${col ? ' (H)' : ''}</text>` : (col ? `<text x="${hypPos[0]}" y="${hypPos[1]}" text-anchor="middle" font-size="12" font-weight="700" fill="${cHyp}" opacity="0.7" style="${halo}">Hyp</text>` : '')}
+      </svg>
+    `;
+    return;
+  }
+
+  if (prob.kind === 'stacked') {
+    const activeSub = stepState.stackedSubStep;
+    const fill1 = activeSub === 1 ? '#ecfeff' : '#f8fafc';
+    const fill2 = activeSub === 2 ? '#fef9c3' : '#f8fafc';
+    const yLabel = activeSub === 2 ? `y ≈ ${prob.yRounded} cm` : 'y (shared)';
+    const rightAngLabel = prob.target2 === 'angle' ? 'θ' : `${prob.ang2}°`;
+
+    stage.innerHTML = `
+      <svg viewBox="0 0 500 350" xmlns="http://www.w3.org/2000/svg">
+        <!-- Triangle 1 (Left) -->
+        <polygon points="60,290 250,290 250,80" fill="${fill1}" />
+        <!-- Triangle 2 (Right) -->
+        <polygon points="250,290 440,290 250,80" fill="${fill2}" />
+        <!-- Labels for Triangle 1 & 2 -->
+        <text x="165" y="235" text-anchor="middle" font-size="13" font-weight="800" fill="#0f766e">Triangle 1</text>
+        <text x="325" y="235" text-anchor="middle" font-size="13" font-weight="800" fill="#b45309">Triangle 2</text>
+        <!-- 90° Squares -->
+        <rect x="232" y="272" width="18" height="18" fill="#ccfbf1" stroke="#0f766e" stroke-width="2.2" />
+        <rect x="250" y="272" width="18" height="18" fill="#fef3c7" stroke="#b45309" stroke-width="2.2" />
+        <!-- Outer & Shared Edges -->
+        <line x1="60" y1="290" x2="250" y2="80" stroke="${cHyp}" stroke-width="3.5" />
+        <line x1="250" y1="80" x2="440" y2="290" stroke="${cHyp}" stroke-width="3.5" />
+        <line x1="60" y1="290" x2="440" y2="290" stroke="${cAdj}" stroke-width="3.5" />
+        <line x1="250" y1="80" x2="250" y2="290" stroke="${cOpp}" stroke-width="4" stroke-dasharray="7,4" />
+
+        <!-- Left Angle & Side -->
+        <text x="108" y="275" font-size="15" font-weight="800" fill="#0f766e">${prob.ang1}°</text>
+        ${prob.leftGivenSide === 'hyp'
+          ? `<text x="132" y="165" text-anchor="middle" font-size="15" font-weight="800" fill="${cHyp}">${prob.leftGivenVal} cm</text>`
+          : `<text x="155" y="315" text-anchor="middle" font-size="15" font-weight="800" fill="${cAdj}">${prob.leftGivenVal} cm</text>`}
+
+        <!-- Shared Height y -->
+        <rect x="200" y="170" width="100" height="24" rx="6" fill="#ffffff" stroke="${cOpp}" stroke-width="1.5" />
+        <text x="250" y="186" text-anchor="middle" font-size="13.5" font-weight="800" fill="${cOpp}">${yLabel}</text>
+
+        <!-- Right Angle & Target -->
+        <text x="392" y="275" text-anchor="middle" font-size="15" font-weight="800" fill="#b45309">${rightAngLabel}</text>
+        ${prob.target2 === 'hyp' ? `<text x="368" y="165" text-anchor="middle" font-size="17" font-weight="900" fill="${cHyp}">x</text>` : ''}
+        ${prob.target2 === 'adj' ? `<text x="345" y="315" text-anchor="middle" font-size="17" font-weight="900" fill="${cAdj}">x</text>` : ''}
+        ${prob.target2 === 'angle' ? `<text x="345" y="315" text-anchor="middle" font-size="15" font-weight="800" fill="${cAdj}">${prob.rightGivenVal} cm</text>` : ''}
+      </svg>
+    `;
+    return;
+  }
+
+  // ACUTE TRIANGLE (NO 90° ANGLE!)
+  const [a1, a2, a3] = prob.angles;
+  const baseLen = 300;
+  const A = [90, 290];
+  const B = [90 + baseLen, 290];
+  const sinC = Math.sin(deg2rad(a3));
+  const lenAC = baseLen * Math.sin(deg2rad(a2)) / sinC;
+  const C = [A[0] + lenAC * Math.cos(deg2rad(a1)), A[1] - lenAC * Math.sin(deg2rad(a1))];
+  const scaleY = C[1] < 72 ? (290 - 72) / (290 - C[1]) : 1;
+  const Cdraw = [C[0], 290 - (290 - C[1]) * scaleY];
+  const halo = 'paint-order:stroke;stroke:#ffffff;stroke-width:6px;stroke-linejoin:round;';
+
+  // Outward perpendicular normal for slanted sides
+  const outNormal = (P, Q, oppV, dist = 28) => {
+    const mx = (P[0] + Q[0]) / 2, my = (P[1] + Q[1]) / 2;
+    const dx = Q[0] - P[0], dy = Q[1] - P[1];
+    const len = Math.hypot(dx, dy) || 1;
+    let nx = -dy / len, ny = dx / len;
+    if (nx * (oppV[0] - mx) + ny * (oppV[1] - my) > 0) { nx = -nx; ny = -ny; }
+    return [mx + nx * dist, my + ny * dist];
+  };
+  const leftSidePos = outNormal(A, Cdraw, B, 32);
+  const rightSidePos = outNormal(B, Cdraw, A, 32);
+  const altMidY = (Cdraw[1] + 290) / 2 + 12;
+
+  const altHtml = stepState.showAltitude ? `
+    <line x1="${Cdraw[0]}" y1="${Cdraw[1]}" x2="${Cdraw[0]}" y2="290" stroke="#0f766e" stroke-width="3" stroke-dasharray="6,4" />
+    <rect x="${Cdraw[0]}" y="274" width="16" height="16" fill="#ccfbf1" stroke="#0f766e" stroke-width="2" />
+    <rect x="${Cdraw[0] - 50}" y="${altMidY - 12}" width="100" height="22" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="1.5" />
+    <text x="${Cdraw[0]}" y="${altMidY + 3}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f766e">90° Altitude</text>
+  ` : '';
+
+  const showTrapHighlight = stepState.gatePassed;
+
+  stage.innerHTML = `
+    <svg viewBox="0 0 480 345" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="${A[0]},${A[1]} ${B[0]},${B[1]} ${Cdraw[0]},${Cdraw[1]}" fill="${showTrapHighlight ? '#fffbeb' : '#f8fafc'}" stroke="#0f172a" stroke-width="3.8" stroke-linejoin="round" />
+      ${altHtml}
+      <!-- Angle labels (NO 90° square!) -->
+      <text x="${A[0] + 38}" y="${A[1] - 12}" font-size="15" font-weight="800" fill="${showTrapHighlight ? '#b45309' : '#334155'}" style="${halo}">${a1}°</text>
+      <text x="${B[0] - 46}" y="${B[1] - 12}" font-size="15" font-weight="800" fill="${showTrapHighlight ? '#b45309' : '#334155'}" style="${halo}">${prob.askAngle ? 'θ' : a2 + '°'}</text>
+      <text x="${Cdraw[0]}" y="${Cdraw[1] - 12}" text-anchor="middle" font-size="15" font-weight="800" fill="${showTrapHighlight ? '#dc2626' : '#334155'}" style="${halo}">${a3}°</text>
+      <!-- Side labels -->
+      <text x="${leftSidePos[0]}" y="${leftSidePos[1]}" text-anchor="middle" dominant-baseline="middle" font-size="15" font-weight="800" fill="#0f172a" style="${halo}">${prob.s1} cm</text>
+      <text x="${rightSidePos[0]}" y="${rightSidePos[1]}" text-anchor="middle" dominant-baseline="middle" font-size="16" font-weight="900" fill="#dc2626" style="${halo}">${prob.askAngle ? prob.s2 + ' cm' : 'x'}</text>
+      <text x="${(A[0]+B[0])/2}" y="318" text-anchor="middle" font-size="14" font-weight="700" fill="#475569">${prob.askAngle ? '' : prob.s2 + ' cm'}</text>
+      ${showTrapHighlight ? `<rect x="125" y="8" width="230" height="28" rx="14" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.5" /><text x="240" y="27" text-anchor="middle" font-size="13" font-weight="800" fill="#b91c1c">⚠️ Acute Triangle: NO 90° Angle!</text>` : ''}
+    </svg>
+  `;
+}
+
+// ============================================================================
+// 5. UI & MLL RENDERING
+// ============================================================================
+function t(key) {
+  const entry = MLL_STRINGS[key];
+  if (!entry) return '';
+  return entry[state.lang] || entry.en;
+}
+
+function setBilingual(enId, mllId, enText, mllText) {
+  const enEl = document.getElementById(enId);
+  const mllEl = document.getElementById(mllId);
+  if (enEl) enEl.textContent = enText;
+  if (mllEl) {
+    if (state.lang === 'en' || !mllText) {
+      mllEl.style.display = 'none';
+    } else {
+      mllEl.style.display = 'block';
+      mllEl.textContent = mllText;
+      mllEl.classList.toggle('rtl', !!LANGUAGES[state.lang]?.rtl);
+    }
+  }
+}
+
+function renderKaTeX(el, latex) {
+  if (!el) return;
+  if (window.katex) {
+    katex.render(latex, el, { throwOnError: false });
+  } else {
+    el.textContent = latex;
+  }
+}
+
+function renderSOHCard() {
+  renderKaTeX(document.getElementById('katexSin'), '\\sin\\theta = \\frac{O}{H}');
+  renderKaTeX(document.getElementById('katexCos'), '\\cos\\theta = \\frac{A}{H}');
+  renderKaTeX(document.getElementById('katexTan'), '\\tan\\theta = \\frac{O}{A}');
+}
+
+function renderMasteryGrid() {
+  const grid = document.getElementById('masteryGrid');
+  grid.innerHTML = Object.entries(state.skills).map(([k, s]) => {
+    const pct = s.attempts === 0 ? 0 : Math.round((s.correct / s.attempts) * 100);
+    return `
+      <div class="skill-meter">
+        <div class="skill-meter-head">
+          <span>${s.label}</span>
+          <span>${s.attempts ? pct + '%' : '—'}</span>
+        </div>
+        <div class="meter-track"><div class="meter-fill" style="width:${pct}%"></div></div>
+      </div>
+    `;
+  }).join('');
+}
+
+function updateStatsUI() {
+  const tierNames = { 1: 'Tier 1 · Foundations', 2: 'Tier 2 · Standard MPM2D', 3: 'Tier 3 · Mastery & Traps' };
+  document.getElementById('tierBadge').textContent = tierNames[state.tier];
+  document.getElementById('scoreBadge').textContent = `✅ ${state.totalCorrect} / ${state.totalAttempts}`;
+  document.getElementById('streakBadge').textContent = `🔥 Streak: ${state.streak}`;
+  document.getElementById('studentLabel').textContent = state.student.name ? `${state.student.name} (${state.student.cls || 'MPM2D'})` : 'Sign In';
+  renderMasteryGrid();
+}
+
+function applyUDL() {
+  document.body.classList.toggle('large-text', state.udl.largeText);
+  document.body.classList.toggle('high-contrast', state.udl.contrast);
+  document.body.classList.toggle('dyslexia-spacing', state.udl.spacing);
+  document.getElementById('sohCard').style.display = state.udl.formula ? 'grid' : 'none';
+  document.getElementById('colorLegend').style.display = state.udl.colors ? 'flex' : 'none';
+  document.getElementById('calcPanel').classList.toggle('open', state.udl.calc);
+
+  document.getElementById('toggleColors').classList.toggle('on', state.udl.colors);
+  document.getElementById('toggleFormula').classList.toggle('on', state.udl.formula);
+  document.getElementById('toggleCalc').classList.toggle('on', state.udl.calc);
+  document.getElementById('toggleTextSize').classList.toggle('on', state.udl.largeText);
+  document.getElementById('toggleContrast').classList.toggle('on', state.udl.contrast);
+  document.getElementById('toggleSpacing').classList.toggle('on', state.udl.spacing);
+  if (currentProb) renderDiagram(currentProb);
+}
+
+// ============================================================================
+// 6. PROBLEM LIFECYCLE & INTERACTIVE STEP FLOW
+// ============================================================================
+function loadNewProblem() {
+  currentProb = chooseNextProblem();
+  stepState = { gatePassed: false, ratioPassed: false, stackedSubStep: 1, solved: false, hintLevel: 0, showAltitude: false };
+
+  document.getElementById('problemTag').textContent = currentProb.tag;
+  document.getElementById('adaptiveNote').textContent =
+    state.mode === 'adaptive'
+      ? `Adaptive Coach (Tier ${state.tier}): Always check for a 90° right angle before using SOH-CAH-TOA!`
+      : `Focused Practice Mode: ${currentProb.tag}`;
+
+  const promptMllMap = {
+    'zh-HK': currentProb.kind === 'acute' ? '有位同學想直接用 SOH-CAH-TOA 計數。先幫手檢查個圖！'
+           : currentProb.kind === 'stacked' ? '兩個直角三角形共用邊 y。先喺左邊三角形搵 y，再用 y 喺右邊搵答案。'
+           : (currentProb.target === 'angle' ? '搵出未知角 θ（四捨五入至小數點後1個位）。' : '搵出未知邊長 x（四捨五入至小數點後1個位）。'),
+    zh: currentProb.kind === 'acute' ? '有同学想直接用 SOH-CAH-TOA 求解。请先仔细检查图形！'
+      : currentProb.kind === 'stacked' ? '两个直角三角形共用高 y。先求左边的 y，再求右边未知数。'
+      : (currentProb.target === 'angle' ? '求未知角 θ（保留1位小数）。' : '求未知边长 x（保留1位小数）。'),
+    fa: currentProb.kind === 'acute' ? 'ابتدا شکل را با دقت بررسی کنید! آیا زاویه ۹۰ درجه دارد؟'
+      : 'مقدار مجهول را بیابید و تا یک رقم اعشار گرد کنید.',
+    ko: currentProb.kind === 'acute' ? '먼저 도형을 자세히 확인하세요! 90° 직각이 있나요?'
+      : '미지수를 구하고 소수 첫째 자리까지 반올림하세요.',
+    hi: currentProb.kind === 'acute' ? 'पहले आकृति को ध्यान से जांचें! क्या 90° कोण है?'
+      : 'अज्ञात मान ज्ञात करें (1 दशमलव स्थान तक)।',
+    pa: currentProb.kind === 'acute' ? 'ਪਹਿਲਾਂ ਚਿੱਤਰ ਦੀ ਜਾਂਚ ਕਰੋ! ਕੀ 90° ਕੋਣ ਹੈ?'
+      : 'ਅਣਜਾਣ ਮੁੱਲ ਲੱਭੋ (1 ਦਸ਼ਮਲਵ ਸਥਾਨ ਤੱਕ)।',
+    ru: currentProb.kind === 'acute' ? 'Сначала внимательно проверьте чертёж! Есть ли угол 90°?'
+      : 'Найдите неизвестную величину (округлите до 1 знака).',
+    tr: currentProb.kind === 'acute' ? 'Önce şekli dikkatle kontrol et! 90° dik açı var mı?'
+      : 'Bilinmeyeni bulun (1 ondalık basamağa yuvarlayın).',
+    ja: currentProb.kind === 'acute' ? 'まず図をよく確認してください！90°の直角はありますか？'
+      : '未知の値を求めて小数第1位まで四捨五入してください。'
+  };
+
+  setBilingual('promptEn', 'promptMll', currentProb.promptEn, promptMllMap[state.lang] || '');
+  setBilingual('s1QEn', 's1QMll', MLL_STRINGS.gateQ.en, t('gateQ'));
+  setBilingual('s2QEn', 's2QMll', MLL_STRINGS.ratioQ.en, t('ratioQ'));
+  setBilingual('s3QEn', 's3QMll', MLL_STRINGS.solveQ.en, t('solveQ'));
+  setBilingual('sAcuteQEn', 'sAcuteQMll', MLL_STRINGS.acuteReasonQ.en, t('acuteReasonQ'));
+
+  // Reset step UI
+  ['step1Box', 'step2Box', 'step3Box', 'stepAcuteBox'].forEach(id => {
+    const el = document.getElementById(id);
+    el.classList.remove('completed', 'locked');
+  });
+  document.getElementById('step2Box').classList.add('locked');
+  document.getElementById('step3Box').classList.add('locked');
+  document.getElementById('stepAcuteBox').classList.add('locked');
+
+  if (currentProb.kind === 'acute') {
+    document.getElementById('stepAcuteBox').style.display = 'block';
+    document.getElementById('step2Box').style.display = 'none';
+    document.getElementById('step3Box').style.display = 'none';
+  } else {
+    document.getElementById('stepAcuteBox').style.display = 'none';
+    document.getElementById('step2Box').style.display = 'block';
+    document.getElementById('step3Box').style.display = 'block';
+  }
+
+  document.querySelectorAll('.choice-btn').forEach(b => b.classList.remove('selected', 'correct', 'wrong'));
+  ['s1Feedback', 's2Feedback', 's3Feedback', 'sAcuteFeedback', 'hintBox'].forEach(id => {
+    const el = document.getElementById(id);
+    el.className = 'feedback';
+    el.textContent = '';
+  });
+  ['s1Status', 's2Status', 's3Status', 'sAcuteStatus'].forEach(id => { document.getElementById(id).textContent = ''; });
+
+  document.getElementById('answerInput').value = '';
+  document.getElementById('unitLabel').textContent = currentProb.kind === 'stacked' ? 'cm' : (currentProb.unit || 'cm');
+  document.getElementById('equationPreview').style.display = 'none';
+  document.getElementById('workedSolution').classList.remove('show');
+  document.getElementById('nextRow').style.display = 'none';
+
+  updateStackedStepTitles();
+  renderDiagram(currentProb);
+}
+
+function updateStackedStepTitles() {
+  if (!currentProb || currentProb.kind !== 'stacked') {
+    document.getElementById('s2Title').textContent = 'Choose the Primary Trig Ratio';
+    document.getElementById('s3Title').textContent = 'Calculate & Round to 1 Decimal Place';
+    return;
+  }
+  if (stepState.stackedSubStep === 1) {
+    document.getElementById('s2Title').textContent = 'Triangle 1 (Left): Choose Ratio to Find Shared Side y';
+    document.getElementById('s3Title').textContent = 'Triangle 1 (Left): Calculate Shared Side y';
+    document.getElementById('unitLabel').textContent = 'cm';
+  } else {
+    document.getElementById('s2Title').textContent = `Triangle 2 (Right): Choose Ratio to Find ${currentProb.target2 === 'angle' ? 'θ' : 'x'}`;
+    document.getElementById('s3Title').textContent = `Triangle 2 (Right): Calculate Final Answer (${currentProb.target2 === 'angle' ? 'θ' : 'x'})`;
+    document.getElementById('unitLabel').textContent = currentProb.unit;
+  }
+}
+
+function showFeedback(id, type, enMsg, mllMsg = '') {
+  const el = document.getElementById(id);
+  el.className = `feedback show ${type}`;
+  if (state.lang !== 'en' && mllMsg) {
+    const rtlClass = LANGUAGES[state.lang]?.rtl ? 'rtl' : '';
+    el.innerHTML = `<div>${enMsg}</div><div class="${rtlClass}" style="margin-top:5px;opacity:0.92;">${mllMsg}</div>`;
+  } else {
+    el.textContent = enMsg;
+  }
+}
+
+function recordSkill(skillKey, isCorrect) {
+  const sk = state.skills[skillKey];
+  if (sk) {
+    sk.attempts += 1;
+    if (isCorrect) sk.correct += 1;
+  }
+  if (!isCorrect) {
+    state.recentMissSkill = skillKey;
+    state.consecutiveMisses += 1;
+    if (state.consecutiveMisses >= 2 && state.tier > 1) {
+      state.tier -= 1; // Gentle adaptive step-down
+      state.udl.colors = true;
+      applyUDL();
+    }
+  } else {
+    state.consecutiveMisses = 0;
+  }
+  saveState();
+  updateStatsUI();
+}
+
+function completeProblem(isCorrect) {
+  if (stepState.solved) return;
+  stepState.solved = true;
+  state.totalAttempts += 1;
+  if (isCorrect) {
+    state.totalCorrect += 1;
+    state.streak += 1;
+    state.bestStreak = Math.max(state.bestStreak, state.streak);
+    if (state.streak >= 3 && state.tier < 3) {
+      state.tier += 1; // Adaptive level-up!
+    }
+  } else {
+    state.streak = 0;
+  }
+  if (!state.modesPracticed.includes(currentProb.kind)) {
+    state.modesPracticed.push(currentProb.kind);
+  }
+  saveState();
+  updateStatsUI();
+  document.getElementById('nextRow').style.display = 'block';
+
+  // Auto-sync at 20 correct answers per math-practice-firebase standard
+  if (state.totalCorrect >= 20 && !state.autoReported20) {
+    state.autoReported20 = true;
+    saveState();
+    syncToFirestore('auto_20_correct');
+  }
+}
+
+// STEP 1 HANDLERS (90° GATEKEEPER)
+function handleGatekeeper(saidYes) {
+  if (stepState.gatePassed) return;
+  const yesBtn = document.getElementById('gateYesBtn');
+  const noBtn = document.getElementById('gateNoBtn');
+  yesBtn.classList.remove('correct', 'wrong');
+  noBtn.classList.remove('correct', 'wrong');
+
+  if (saidYes && currentProb.isRight) {
+    yesBtn.classList.add('correct');
+    stepState.gatePassed = true;
+    recordSkill('gatekeeper', true);
+    document.getElementById('step1Box').classList.add('completed');
+    document.getElementById('s1Status').textContent = '✅ 90° Verified';
+    showFeedback('s1Feedback', 'ok', MLL_STRINGS.gateYesOk.en, t('gateYesOk'));
+    document.getElementById('step2Box').classList.remove('locked');
+  } else if (saidYes && !currentProb.isRight) {
+    yesBtn.classList.add('wrong');
+    recordSkill('gatekeeper', false);
+    showFeedback('s1Feedback', 'err', MLL_STRINGS.gateYesTrap.en, t('gateYesTrap'));
+  } else if (!saidYes && !currentProb.isRight) {
+    noBtn.classList.add('correct');
+    stepState.gatePassed = true;
+    recordSkill('gatekeeper', true);
+    document.getElementById('step1Box').classList.add('completed');
+    document.getElementById('s1Status').textContent = '🛑 Trap Caught!';
+    showFeedback('s1Feedback', 'ok', MLL_STRINGS.gateNoOk.en, t('gateNoOk'));
+    renderDiagram(currentProb);
+    setupAcuteConceptStep();
+  } else {
+    noBtn.classList.add('wrong');
+    recordSkill('gatekeeper', false);
+    showFeedback('s1Feedback', 'err', MLL_STRINGS.gateNoWrong.en, t('gateNoWrong'));
+  }
+}
+
+function setupAcuteConceptStep() {
+  const box = document.getElementById('stepAcuteBox');
+  box.classList.remove('locked');
+  const choicesEl = document.getElementById('acuteChoices');
+  const options = [
+    {
+      ok: true,
+      title: 'No 90° angle = No Hypotenuse. Use Sine/Cosine Law or draw a 90° altitude.',
+      sub: 'SOH-CAH-TOA requires a right triangle.'
+    },
+    {
+      ok: false,
+      title: 'Just pick the longest side as the Hypotenuse and use sin(θ) anyway.',
+      sub: 'Common misconception — gives the wrong answer!'
+    },
+    {
+      ok: false,
+      title: 'Round the largest angle up to 90° so it becomes a right triangle.',
+      sub: 'Changing the angle changes the triangle!'
+    }
+  ].sort(() => Math.random() - 0.5);
+
+  choicesEl.innerHTML = '';
+  options.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.type = 'button';
+    btn.innerHTML = `<span class="choice-title">${opt.title}</span><span class="choice-sub">${opt.sub}</span>`;
+    btn.addEventListener('click', () => {
+      if (stepState.solved) return;
+      if (opt.ok) {
+        btn.classList.add('correct');
+        box.classList.add('completed');
+        document.getElementById('sAcuteStatus').textContent = '✅ Concept Mastered';
+        showFeedback('sAcuteFeedback', 'ok', 'Exactly right! Try clicking "Drop 90° Altitude" under the triangle to see how a 90° angle can be created!');
+        completeProblem(true);
+      } else {
+        btn.classList.add('wrong');
+        showFeedback('sAcuteFeedback', 'err', 'Not quite! Never assume a 90° angle or invent a hypotenuse in an acute triangle.');
+      }
+    });
+    choicesEl.appendChild(btn);
+  });
+}
+
+// STEP 2 HANDLERS (RATIO SELECTION)
+document.querySelectorAll('#step2Box .choice-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    if (!stepState.gatePassed || stepState.ratioPassed) return;
+    const chosen = btn.dataset.ratio;
+    const expected = currentProb.kind === 'stacked'
+      ? (stepState.stackedSubStep === 1 ? currentProb.ratio1 : currentProb.ratio2)
+      : currentProb.ratio;
+
+    document.querySelectorAll('#step2Box .choice-btn').forEach(b => b.classList.remove('correct', 'wrong'));
+    if (chosen === expected) {
+      btn.classList.add('correct');
+      stepState.ratioPassed = true;
+      document.getElementById('step2Box').classList.add('completed');
+      document.getElementById('s2Status').textContent = `✅ ${expected.toUpperCase()}`;
+      showFeedback('s2Feedback', 'ok', `Correct! ${expected.toUpperCase()} connects the given and unknown sides.`);
+      document.getElementById('step3Box').classList.remove('locked');
+      const eqEl = document.getElementById('equationPreview');
+      eqEl.style.display = 'block';
+      const latex = currentProb.kind === 'stacked'
+        ? (stepState.stackedSubStep === 1 ? currentProb.eq1Latex.split('\\implies')[0] : currentProb.eq2Latex.split('\\implies')[0])
+        : currentProb.eqLatex.split('\\implies')[0];
+      renderKaTeX(eqEl, latex);
+      document.getElementById('answerInput').focus();
+    } else {
+      btn.classList.add('wrong');
+      const sideExplain = expected === 'sin' ? 'Opposite & Hypotenuse (SOH)' : expected === 'cos' ? 'Adjacent & Hypotenuse (CAH)' : 'Opposite & Adjacent (TOA)';
+      showFeedback('s2Feedback', 'err', `Check the two sides involved! Here we have ${sideExplain}.`);
+    }
+  });
+});
+
+// STEP 3 HANDLER (NUMERIC SOLVE + SMART DIAGNOSTICS)
+function checkNumericAnswer() {
+  if (!stepState.ratioPassed || stepState.solved) return;
+  const val = parseFloat(document.getElementById('answerInput').value);
+  if (Number.isNaN(val)) {
+    showFeedback('s3Feedback', 'info', 'Please enter a number (rounded to 1 decimal place).');
+    return;
+  }
+
+  const targetVal = currentProb.kind === 'stacked'
+    ? (stepState.stackedSubStep === 1 ? currentProb.yExact : currentProb.answer)
+    : currentProb.answer;
+
+  const tol = currentProb.unit === '°' && !(currentProb.kind === 'stacked' && stepState.stackedSubStep === 1) ? 0.6 : 0.25;
+
+  if (Math.abs(val - targetVal) <= tol) {
+    if (currentProb.kind === 'stacked' && stepState.stackedSubStep === 1) {
+      // Advance to Triangle 2!
+      stepState.stackedSubStep = 2;
+      stepState.ratioPassed = false;
+      showFeedback('s3Feedback', 'ok', `Awesome! Shared side y ≈ ${currentProb.yRounded} cm. Now use y in Triangle 2 (right)!`);
+      document.getElementById('answerInput').value = '';
+      document.getElementById('step2Box').classList.remove('completed');
+      document.getElementById('step3Box').classList.add('locked');
+      document.getElementById('s2Status').textContent = '';
+      document.querySelectorAll('#step2Box .choice-btn').forEach(b => b.classList.remove('correct', 'wrong'));
+      document.getElementById('s2Feedback').className = 'feedback';
+      document.getElementById('equationPreview').style.display = 'none';
+      updateStackedStepTitles();
+      renderDiagram(currentProb);
+      return;
+    }
+
+    // Fully solved!
+    document.getElementById('step3Box').classList.add('completed');
+    document.getElementById('s3Status').textContent = `✅ ${round1(targetVal)}${currentProb.unit}`;
+    showFeedback('s3Feedback', 'ok', `Correct! Answer ≈ ${round1(targetVal)}${currentProb.unit}. Great work!`);
+    recordSkill(currentProb.skillKey, true);
+    completeProblem(true);
+  } else {
+    // SMART DIAGNOSTIC FEEDBACK
+    let diag = `Not quite — check your algebra and make sure your calculator is in DEG (degrees) mode!`;
+    if (currentProb.kind === 'simple') {
+      // Check denominator multiply-instead-of-divide error
+      if (currentProb.target === 'hyp') {
+        const wrongMult = currentProb.ratio === 'sin'
+          ? currentProb.opp * Math.sin(deg2rad(currentProb.theta))
+          : currentProb.adj * Math.cos(deg2rad(currentProb.theta));
+        if (Math.abs(val - wrongMult) < 0.4) {
+          diag = `Common Trap! When x is in the DENOMINATOR, you must DIVIDE by ${currentProb.ratio}(${currentProb.theta}°), not multiply! Also, the hypotenuse must be the LONGEST side.`;
+        }
+      }
+      // Check Radian mode error
+      if (currentProb.target === 'angle' && val > 0 && val < 1.6) {
+        diag = `Your answer looks like RADIANS! Switch your calculator to DEG (Degrees) mode (or use the built-in DEG Calculator).`;
+      }
+    }
+    recordSkill(currentProb.skillKey, false);
+    showFeedback('s3Feedback', 'err', diag);
+  }
+}
+
+// ============================================================================
+// 7. FREE WEB SPEECH API READ-ALOUD + DEGREE CALCULATOR + GLOSSARY
+// ============================================================================
+function speakText(text) {
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = 'en-CA';
+  utter.rate = 0.94;
+  window.speechSynthesis.speak(utter);
+}
+
+function renderGlossary() {
+  const list = document.getElementById('glossaryList');
+  const lang = state.lang;
+  list.innerHTML = GLOSSARY.map(g => {
+    const trans = lang !== 'en' && g.tr[lang] ? `<div class="${LANGUAGES[lang]?.rtl ? 'rtl' : ''}" style="color:var(--accent-deep);font-weight:800;margin-top:3px;">${g.tr[lang]}</div>` : '';
+    return `
+      <div class="glossary-item">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong>${g.en}</strong>
+          <button class="tts-btn" type="button" onclick="speakText('${g.en.replace(/'/g, '')}. ${g.def.replace(/'/g, '')}')">🔊 Listen</button>
+        </div>
+        ${trans}
+        <div style="font-size:0.82rem;color:var(--ink-muted);margin-top:4px;">${g.def}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+// Built-in DEG Calculator
+let lastCalcResult = null;
+function evalDegCalc() {
+  const disp = document.getElementById('calcDisplay');
+  const raw = disp.value.trim();
+  if (!raw) return;
+  try {
+    // Whitelist safe math tokens only
+    if (!/^[0-9+\-*/().\s,a-z]+$/i.test(raw)) throw new Error('Invalid');
+    const fn = new Function('sin','cos','tan','asin','acos','atan', `return (${raw});`);
+    const res = fn(
+      d => Math.sin(deg2rad(d)),
+      d => Math.cos(deg2rad(d)),
+      d => Math.tan(deg2rad(d)),
+      x => rad2deg(Math.asin(x)),
+      x => rad2deg(Math.acos(x)),
+      x => rad2deg(Math.atan(x))
+    );
+    if (!Number.isFinite(res)) throw new Error('NaN');
+    lastCalcResult = Math.round(res * 1000) / 1000;
+    disp.value = String(lastCalcResult);
+  } catch (e) {
+    disp.value = 'Error';
+  }
+}
+
+// ============================================================================
+// 8. FIREBASE FIRESTORE TEACHER REPORTING (math-practice-firebase standard)
+// ============================================================================
+function getDb() {
+  try {
+    if (!window.firebase || !window.MATHPRACTICE_FIREBASE_CONFIG) return null;
+    if (!firebase.apps.length) firebase.initializeApp(window.MATHPRACTICE_FIREBASE_CONFIG);
+    return firebase.firestore();
+  } catch (e) { return null; }
+}
+
+async function ensureAnonUid() {
+  try {
+    if (!firebase.auth) return null;
+    if (firebase.auth().currentUser) return firebase.auth().currentUser.uid;
+    const cred = await firebase.auth().signInAnonymously();
+    return cred?.user?.uid || null;
+  } catch (e) { return null; }
+}
+
+function studentDocId(name, cls) {
+  return `${(cls || 'mpm2d')}_${(name || 'student')}`.toLowerCase().replace(/[^a-z0-9]+/g, '_').slice(0, 60);
+}
+
+async function syncToFirestore(reason = 'manual') {
+  const db = getDb();
+  if (!db) {
+    if (reason === 'manual') alert('Firebase is offline right now, but your progress is saved locally!');
+    return false;
+  }
+  if (!state.student.name) {
+    if (reason === 'manual') document.getElementById('studentModal').classList.add('open');
+    return false;
+  }
+  try {
+    const uid = await ensureAnonUid();
+    const baseKey = studentDocId(state.student.name, state.student.cls);
+    const key = uid ? `${baseKey}_${uid.slice(0, 8)}` : baseKey;
+
+    const skillsSummary = {};
+    for (const [k, s] of Object.entries(state.skills)) {
+      skillsSummary[k] = {
+        name: s.label,
+        correct: s.correct,
+        attempts: s.attempts,
+        mastery: s.attempts ? Math.round((s.correct / s.attempts) * 100) : 0
+      };
+    }
+
+    const payload = {
+      ...(uid ? { ownerUid: uid } : {}),
+      name: state.student.name,
+      cls: state.student.cls || 'MPM2D',
+      course: 'MPM2D',
+      practiceType: 'MPM2D 90° Check & SOH-CAH-TOA Adaptive Studio',
+      lastMode: state.mode,
+      modesPracticed: state.modesPracticed,
+      adaptiveTier: state.tier,
+      mllLanguage: state.lang,
+      totalCorrect: state.totalCorrect,
+      totalAttempts: state.totalAttempts,
+      bestStreak: state.bestStreak,
+      activeMin: Math.round(state.activeSec / 60),
+      skills: skillsSummary,
+      lastReason: reason,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    };
+
+    await db.collection('mpm2d_students').doc(key).set(payload, { merge: true });
+    await db.collection('mpm2d_reports').add({
+      ...payload,
+      submittedAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    if (reason === 'manual') alert(`Report submitted to teacher! (${state.totalCorrect}/${state.totalAttempts} correct, Tier ${state.tier})`);
+    return true;
+  } catch (e) {
+    if (reason === 'manual') alert('Could not reach teacher server right now. Progress is saved locally.');
+    return false;
+  }
+}
+
+// ============================================================================
+// 9. EVENT WIRING & ACTIVE-WORK BREAK TIMER
+// ============================================================================
+document.addEventListener('DOMContentLoaded', () => {
+  loadState();
+  document.getElementById('langSelect').value = state.lang;
+  document.getElementById('targetFilter').value = state.targetFilter;
+  document.querySelectorAll('.mode-tab').forEach(tab => {
+    tab.classList.toggle('active', tab.dataset.mode === state.mode);
+    tab.addEventListener('click', () => {
+      state.mode = tab.dataset.mode;
+      document.querySelectorAll('.mode-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      saveState();
+      loadNewProblem();
+    });
+  });
+
+  document.getElementById('langSelect').addEventListener('change', e => {
+    state.lang = e.target.value;
+    saveState();
+    renderGlossary();
+    loadNewProblem();
+  });
+
+  document.getElementById('targetFilter').addEventListener('change', e => {
+    state.targetFilter = e.target.value;
+    saveState();
+    loadNewProblem();
+  });
+
+  document.getElementById('gateYesBtn').addEventListener('click', () => handleGatekeeper(true));
+  document.getElementById('gateNoBtn').addEventListener('click', () => handleGatekeeper(false));
+  document.getElementById('checkAnswerBtn').addEventListener('click', checkNumericAnswer);
+  document.getElementById('answerInput').addEventListener('keydown', e => { if (e.key === 'Enter') checkNumericAnswer(); });
+  document.getElementById('newProblemBtn').addEventListener('click', loadNewProblem);
+  document.getElementById('nextProblemBtn').addEventListener('click', loadNewProblem);
+
+  document.getElementById('showAltitudeBtn').addEventListener('click', () => {
+    stepState.showAltitude = !stepState.showAltitude;
+    renderDiagram(currentProb);
+  });
+
+  document.getElementById('hintBtn').addEventListener('click', () => {
+    const hints = currentProb.hints || [];
+    if (!hints.length) return;
+    const msg = hints[Math.min(stepState.hintLevel, hints.length - 1)];
+    stepState.hintLevel = Math.min(stepState.hintLevel + 1, hints.length - 1);
+    showFeedback('hintBox', 'info', `💡 Hint: ${msg}`);
+  });
+
+  document.getElementById('solutionBtn').addEventListener('click', () => {
+    const el = document.getElementById('workedSolution');
+    el.classList.toggle('show');
+    if (el.classList.contains('show')) {
+      el.innerHTML = `<strong>📝 Worked Solution:</strong><ol style="margin:6px 0 0 18px;padding:0;">${currentProb.solSteps.map(s => `<li style="margin-bottom:4px;">${s}</li>`).join('')}</ol>`;
+    }
+  });
+
+  // UDL Toggles
+  document.getElementById('toggleColors').addEventListener('click', () => { state.udl.colors = !state.udl.colors; saveState(); applyUDL(); });
+  document.getElementById('toggleFormula').addEventListener('click', () => { state.udl.formula = !state.udl.formula; saveState(); applyUDL(); });
+  document.getElementById('toggleCalc').addEventListener('click', () => { state.udl.calc = !state.udl.calc; saveState(); applyUDL(); });
+  document.getElementById('toggleTextSize').addEventListener('click', () => { state.udl.largeText = !state.udl.largeText; saveState(); applyUDL(); });
+  document.getElementById('toggleContrast').addEventListener('click', () => { state.udl.contrast = !state.udl.contrast; saveState(); applyUDL(); });
+  document.getElementById('toggleSpacing').addEventListener('click', () => { state.udl.spacing = !state.udl.spacing; saveState(); applyUDL(); });
+  document.getElementById('readAloudBtn').addEventListener('click', () => {
+    speakText(`${currentProb.tag}. ${currentProb.promptEn} Step 1: Does this diagram have a 90 degree right angle?`);
+  });
+
+  // Calculator keys
+  document.querySelectorAll('.calc-key').forEach(k => {
+    k.addEventListener('click', () => {
+      const disp = document.getElementById('calcDisplay');
+      if (k.dataset.ins) disp.value += k.dataset.ins;
+      else if (k.dataset.act === 'clear') disp.value = '';
+      else if (k.dataset.act === 'back') disp.value = disp.value.slice(0, -1);
+      else if (k.dataset.act === 'eval') evalDegCalc();
+    });
+  });
+  document.getElementById('useCalcAnsBtn').addEventListener('click', () => {
+    if (lastCalcResult !== null) document.getElementById('answerInput').value = round1(lastCalcResult);
+  });
+
+  // Modals
+  document.getElementById('studentBtn').addEventListener('click', () => {
+    document.getElementById('inputName').value = state.student.name;
+    document.getElementById('inputClass').value = state.student.cls;
+    document.getElementById('studentModal').classList.add('open');
+  });
+  document.getElementById('closeStudentModal').addEventListener('click', () => document.getElementById('studentModal').classList.remove('open'));
+  document.getElementById('saveStudentBtn').addEventListener('click', () => {
+    state.student.name = document.getElementById('inputName').value.trim();
+    state.student.cls = document.getElementById('inputClass').value.trim();
+    saveState();
+    updateStatsUI();
+    document.getElementById('studentModal').classList.remove('open');
+  });
+
+  document.getElementById('glossaryBtn').addEventListener('click', () => {
+    renderGlossary();
+    document.getElementById('glossaryModal').classList.add('open');
+  });
+  document.getElementById('closeGlossaryBtn').addEventListener('click', () => document.getElementById('glossaryModal').classList.remove('open'));
+  document.getElementById('closeBreakBtn').addEventListener('click', () => document.getElementById('breakModal').classList.remove('open'));
+  document.getElementById('reportBtn').addEventListener('click', () => syncToFirestore('manual'));
+
+  // Active work timer (every 20 min break reminder)
+  setInterval(() => {
+    if (document.hidden) return;
+    state.activeSec += 5;
+    const mins = Math.floor(state.activeSec / 60);
+    document.getElementById('timerBadge').textContent = `⏱ ${mins}m`;
+    if (mins > 0 && mins % 20 === 0 && mins !== state.lastBreakMin) {
+      state.lastBreakMin = mins;
+      document.getElementById('breakModal').classList.add('open');
+    }
+    saveState();
+  }, 5000);
+
+  applyUDL();
+  updateStatsUI();
+  setTimeout(renderSOHCard, 250);
+  loadNewProblem();
+});
+</script>
+</body>
+</html>
