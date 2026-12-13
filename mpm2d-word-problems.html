@@ -1,0 +1,3070 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MPM2D Nelson Word Problems &amp; MLL Translation Studio</title>
+  <meta name="description" content="Interactive Ontario MPM2D Grade 10 math word problem studio based on Nelson Principles of Mathematics 10, with embedded 9-language MLL translation tools, hover vocabulary tooltips, and printable bilingual glossary." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script defer src="./firebase-config.js"></script>
+  <style>
+    :root {
+      --bg: #f6f8f4;
+      --surface: #ffffff;
+      --surface-soft: #f2f7f3;
+      --surface-warm: #fbf8ef;
+      --border: #d4e0d7;
+      --border-strong: #9ab3a0;
+      --ink: #14241c;
+      --ink-muted: #465c50;
+      --accent: #2d6a4f;
+      --accent-deep: #1b4332;
+      --accent-light: #e2f1e7;
+      --amber: #b45309;
+      --amber-bg: #fef7e6;
+      --amber-border: #ead29c;
+      --blue: #1d4ed8;
+      --blue-bg: #eff6ff;
+      --blue-border: #bfdbfe;
+      --red: #b91c1c;
+      --red-bg: #fef2f2;
+      --radius: 14px;
+      --shadow-sm: 0 2px 6px rgba(20, 36, 28, 0.05);
+      --shadow-md: 0 8px 24px rgba(20, 36, 28, 0.09);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .rtl {
+      direction: rtl;
+      font-family: 'Noto Naskh Arabic', 'Tahoma', 'Inter', sans-serif;
+      text-align: right;
+    }
+
+    /* Top Header */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1.5px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--accent-deep);
+      line-height: 1.2;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    .topbar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lang-picker-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 4px 10px;
+    }
+
+    .lang-picker-wrap label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--accent-deep);
+      white-space: nowrap;
+    }
+
+    .lang-select {
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+      outline: none;
+      padding: 2px 4px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      text-decoration: none;
+    }
+
+    .btn:hover { background: var(--surface-soft); border-color: var(--border-strong); }
+    .btn:active { transform: translateY(1px); }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent-deep);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--accent-deep); border-color: var(--accent-deep); }
+
+    .btn-warm {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+      color: #78350f;
+    }
+    .btn-warm:hover { background: #fdecc8; }
+
+    .btn-sm { padding: 5px 10px; font-size: 0.78rem; border-radius: 8px; }
+
+    /* Main Container */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px 18px 64px;
+    }
+
+    /* Student Status Strip */
+    .status-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 16px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .status-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .metric-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      color: var(--accent-deep);
+      font-weight: 700;
+    }
+
+    /* Primary Tabs */
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .tab-btn {
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1.5px solid transparent;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover { background: var(--surface); color: var(--ink); border-color: var(--border); }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent-deep);
+      box-shadow: 0 3px 10px rgba(27, 67, 50, 0.18);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Cards & Layout */
+    .studio-grid {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .studio-grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--accent-deep);
+    }
+
+    /* Problem Sidebar List */
+    .unit-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .unit-pill {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-muted);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .unit-pill.active {
+      background: var(--accent-deep);
+      color: #fff;
+      border-color: var(--accent-deep);
+    }
+
+    .problem-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 560px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .problem-item {
+      text-align: left;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.14s ease;
+    }
+
+    .problem-item:hover { background: var(--surface-soft); border-color: var(--border-strong); }
+    .problem-item.active {
+      background: var(--accent-light);
+      border-color: var(--accent);
+      box-shadow: inset 3px 0 0 var(--accent);
+    }
+
+    .problem-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 2px;
+    }
+
+    .problem-item-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .solved-badge {
+      background: #dcfce7;
+      color: #166534;
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-size: 0.7rem;
+      font-weight: 800;
+    }
+
+    /* Word Problem Stage */
+    .problem-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .chapter-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent-light);
+      color: var(--accent-deep);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .mll-toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .toggle-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .toggle-chip input { accent-color: var(--accent); cursor: pointer; }
+
+    .problem-box {
+      background: var(--surface-warm);
+      border: 1.5px solid var(--amber-border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      font-size: 1.06rem;
+      line-height: 1.75;
+      color: var(--ink);
+      margin-bottom: 16px;
+      position: relative;
+    }
+
+    .problem-box.no-highlights .mll-term {
+      background: transparent;
+      border-bottom-color: transparent;
+      padding: 0;
+    }
+
+    .mll-term {
+      background: #fef08a80;
+      border-bottom: 2px dashed #b45309;
+      border-radius: 4px;
+      padding: 1px 4px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.15s ease;
+    }
+
+    .mll-term:hover, .mll-term:focus {
+      background: #fde047;
+      outline: none;
+    }
+
+    /* Interactive Tooltip Popover */
+    .mll-popover {
+      position: fixed;
+      z-index: 100;
+      width: min(360px, calc(100vw - 24px));
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: 0 14px 36px rgba(20, 36, 28, 0.22);
+      display: none;
+    }
+
+    .mll-popover.open { display: block; }
+
+    .popover-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .popover-en {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--accent-deep);
+    }
+
+    .popover-symbol {
+      font-size: 0.78rem;
+      font-weight: 800;
+      background: var(--accent-light);
+      color: var(--accent-deep);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .popover-primary-tr {
+      background: var(--blue-bg);
+      border: 1px solid var(--blue-border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin: 8px 0;
+    }
+
+    .popover-primary-tr .tr-lang-label {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--blue);
+      letter-spacing: 0.04em;
+    }
+
+    .popover-primary-tr .tr-value {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+
+    .popover-meaning {
+      font-size: 0.83rem;
+      color: var(--ink-muted);
+      margin: 6px 0 8px;
+    }
+
+    .popover-all-langs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px 10px;
+      font-size: 0.75rem;
+      border-top: 1px dashed var(--border);
+      padding-top: 8px;
+      margin-top: 8px;
+    }
+
+    /* Problem Vocabulary Strip & Bilingual Decoder */
+    .vocab-strip {
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+    }
+
+    .vocab-strip-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent-deep);
+      margin: 0 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .vocab-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .vocab-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .vocab-chip:hover { border-color: var(--accent); background: #fff; }
+    .vocab-chip strong { color: var(--accent-deep); }
+    .vocab-chip .chip-tr { color: var(--blue); font-weight: 700; }
+
+    /* 4-Step Nelson Scaffold */
+    .scaffold-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 680px) {
+      .scaffold-grid { grid-template-columns: 1fr; }
+    }
+
+    .scaffold-step {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .scaffold-step-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .step-num {
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--accent-deep);
+    }
+
+    .step-tr {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--blue);
+    }
+
+    .scaffold-body {
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+    }
+
+    /* Answer Area */
+    .answer-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+      padding-top: 14px;
+      border-top: 1.5px dashed var(--border);
+    }
+
+    .answer-input {
+      flex: 1;
+      min-width: 160px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 2px solid var(--border-strong);
+      font-size: 1rem;
+      font-weight: 700;
+      font-family: inherit;
+      color: var(--ink);
+      outline: none;
+    }
+    .answer-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(45, 106, 79, 0.15); }
+
+    .unit-badge {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--ink-muted);
+      background: var(--surface-soft);
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .feedback-box {
+      margin-top: 14px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: none;
+    }
+    .feedback-box.ok { display: block; background: #ecfdf5; border: 1.5px solid #6ee7b7; color: #065f46; }
+    .feedback-box.err { display: block; background: var(--red-bg); border: 1.5px solid #fca5a5; color: var(--red); }
+    .feedback-box.hint { display: block; background: var(--amber-bg); border: 1.5px solid var(--amber-border); color: #78350f; }
+
+    .solution-box {
+      margin-top: 14px;
+      padding: 16px 18px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      display: none;
+      font-size: 0.92rem;
+    }
+    .solution-box.open { display: block; }
+    .solution-box h4 { margin: 0 0 8px; color: var(--accent-deep); font-size: 0.95rem; }
+    .solution-step { margin: 6px 0; }
+
+    /* Glossary Tab */
+    .glossary-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 240px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-strong);
+      font-family: inherit;
+      font-size: 0.92rem;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--accent); }
+
+    .glossary-table-wrap {
+      overflow-x: auto;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+    }
+
+    table.glossary-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    table.glossary-table th {
+      background: var(--surface-soft);
+      color: var(--accent-deep);
+      font-weight: 800;
+      text-align: left;
+      padding: 11px 12px;
+      border-bottom: 2px solid var(--border);
+      white-space: nowrap;
+      position: sticky;
+      top: 0;
+    }
+
+    table.glossary-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #e6eee8;
+      vertical-align: top;
+    }
+
+    table.glossary-table tr:hover td { background: #f9fcf9; }
+
+    .speak-btn {
+      border: none;
+      background: var(--accent-light);
+      color: var(--accent-deep);
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      margin-left: 6px;
+    }
+    .speak-btn:hover { background: #c5e6d0; }
+
+    .cat-badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--surface-soft);
+      color: var(--accent-deep);
+      border: 1px solid var(--border);
+      margin-top: 3px;
+    }
+
+    /* Decoder / Translator Tab */
+    .decoder-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 860px) {
+      .decoder-grid { grid-template-columns: 1fr; }
+    }
+
+    .decoder-textarea {
+      width: 100%;
+      min-height: 130px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-strong);
+      font-family: inherit;
+      font-size: 0.95rem;
+      resize: vertical;
+      outline: none;
+    }
+    .decoder-textarea:focus { border-color: var(--accent); }
+
+    .decoded-output {
+      background: var(--surface-warm);
+      border: 1.5px solid var(--amber-border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      min-height: 110px;
+      line-height: 1.75;
+      font-size: 0.98rem;
+      margin-top: 12px;
+    }
+
+    .frame-card {
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      background: var(--surface);
+    }
+
+    .frame-en { font-weight: 800; color: var(--ink); font-size: 0.92rem; }
+    .frame-math {
+      display: inline-block;
+      margin: 4px 0;
+      background: var(--accent-light);
+      color: var(--accent-deep);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 0.85rem;
+    }
+    .frame-tr { color: var(--blue); font-weight: 700; font-size: 0.92rem; margin-top: 4px; }
+
+    /* Quick Glossary Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 36, 28, 0.35);
+      z-index: 80;
+      display: none;
+    }
+    .drawer-backdrop.open { display: block; }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: min(440px, 100vw);
+      height: 100vh;
+      background: var(--surface);
+      z-index: 90;
+      box-shadow: -8px 0 30px rgba(20, 36, 28, 0.18);
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.22s ease;
+    }
+    .drawer.open { transform: translateX(0); }
+
+    .drawer-head {
+      padding: 16px 18px;
+      border-bottom: 1.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-soft);
+    }
+    .drawer-body {
+      padding: 14px 18px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 36, 28, 0.48);
+      z-index: 120;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: min(440px, 100%);
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 22px 24px;
+      box-shadow: var(--shadow-md);
+      border: 1.5px solid var(--border);
+    }
+    .modal-card h2 { margin: 0 0 6px; font-size: 1.15rem; color: var(--accent-deep); }
+    .modal-card p { margin: 0 0 14px; font-size: 0.88rem; color: var(--ink-muted); }
+
+    .field-group { margin-bottom: 12px; }
+    .field-group label { display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 4px; color: var(--ink); }
+    .field-group input, .field-group select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-strong);
+      font-family: inherit;
+      font-size: 0.92rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--accent-deep);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      z-index: 200;
+      box-shadow: var(--shadow-md);
+      display: none;
+    }
+    .toast.show { display: block; }
+
+    /* Print Styles for Bilingual Glossary Cheat Sheet */
+    @media print {
+      .topbar, .status-strip, .tab-bar, .glossary-controls, .speak-btn, .drawer, .drawer-backdrop, .mll-popover {
+        display: none !important;
+      }
+      body { background: #fff; }
+      .container { max-width: 100%; padding: 0; }
+      .tab-panel { display: none !important; }
+      #panel-glossary { display: block !important; }
+      .glossary-table-wrap { border: none; }
+      table.glossary-table th, table.glossary-table td {
+        border: 1px solid #bbb;
+        padding: 6px 8px;
+        font-size: 11px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🌍</div>
+        <div>
+          <h1>MPM2D Nelson Word Problems &amp; MLL Studio</h1>
+          <p>Ontario Grade 10 Academic Math · Embedded 9-Language Translation Guide</p>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="lang-picker-wrap">
+          <label for="langSelect">🌐 MLL Language:</label>
+          <select id="langSelect" class="lang-select" aria-label="Select MLL translation language">
+            <option value="zh">🇨🇳 Chinese (简体中文)</option>
+            <option value="fa">🇮🇷 Persian / Farsi (فارسی)</option>
+            <option value="ko">🇰🇷 Korean (한국어)</option>
+            <option value="hi">🇮🇳 Hindi (हिन्दी)</option>
+            <option value="pa">🇮🇳 Punjabi (ਪੰਜਾਬੀ)</option>
+            <option value="ru">🇷🇺 Russian (Русский)</option>
+            <option value="tr">🇹🇷 Turkish (Türkçe)</option>
+            <option value="ja">🇯🇵 Japanese (日本語)</option>
+            <option value="en">🇬🇧 English Only</option>
+          </select>
+        </div>
+        <button type="button" class="btn btn-warm" id="openDrawerBtn">📖 Quick Lookup</button>
+        <a href="index.html" class="btn">← Hub</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Student Identity & Progress Strip -->
+    <section class="status-strip" aria-label="Student progress and teacher reporting">
+      <div class="status-metrics">
+        <span id="studentLabel">👤 Guest Student</span>
+        <button type="button" class="btn btn-sm" id="changeStudentBtn">Sign In / Switch</button>
+        <span class="metric-pill" id="solvedMetric">✅ Solved: 0 / 22</span>
+        <span class="metric-pill" id="streakMetric">🔥 Streak: 0</span>
+        <span class="metric-pill" id="timerMetric">⏱️ Active: 0m</span>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <label style="font-size:0.78rem;font-weight:700;color:var(--ink-muted);">
+          Break every
+          <select id="breakAfterSelect" style="border:1px solid var(--border-strong);border-radius:6px;padding:2px 6px;font-weight:700;">
+            <option value="15">15m</option>
+            <option value="20" selected>20m</option>
+            <option value="30">30m</option>
+            <option value="0">Off</option>
+          </select>
+        </label>
+        <button type="button" class="btn btn-primary btn-sm" id="submitReportBtn">📤 Submit Report to Teacher</button>
+      </div>
+    </section>
+
+    <!-- Main Mode Tabs -->
+    <nav class="tab-bar" role="tablist" aria-label="Studio sections">
+      <button type="button" class="tab-btn active" role="tab" data-tab="practice" aria-selected="true">
+        📝 Nelson Word Problems (22)
+      </button>
+      <button type="button" class="tab-btn" role="tab" data-tab="glossary" aria-selected="false">
+        📚 Multilingual MPM2D Glossary (60+ Terms)
+      </button>
+      <button type="button" class="tab-btn" role="tab" data-tab="decoder" aria-selected="false">
+        🔍 MLL Phrase Translator &amp; Sentence Decoder
+      </button>
+    </nav>
+
+    <!-- TAB 1: NELSON WORD PROBLEMS -->
+    <section id="panel-practice" class="tab-panel active">
+      <div class="studio-grid">
+        <!-- Left Sidebar: Nelson Chapter Filter & Problem Selector -->
+        <aside class="card">
+          <div class="card-header">
+            <h2 class="card-title">Nelson MPM2D Units</h2>
+          </div>
+          <div class="unit-pills" id="unitPills">
+            <button type="button" class="unit-pill active" data-unit="all">All (22)</button>
+            <button type="button" class="unit-pill" data-unit="ls">Ch.1 Linear</button>
+            <button type="button" class="unit-pill" data-unit="ag">Ch.2 Analytic</button>
+            <button type="button" class="unit-pill" data-unit="qr">Ch.3–6 Quad</button>
+            <button type="button" class="unit-pill" data-unit="tr">Ch.7–8 Trig</button>
+          </div>
+          <div class="problem-list" id="problemList"></div>
+        </aside>
+
+        <!-- Right Main Stage: Active Word Problem -->
+        <article class="card" id="problemStage">
+          <div class="problem-meta">
+            <div>
+              <span class="chapter-tag" id="probChapter">Nelson Ch. 1.3 · Linear Systems</span>
+              <h2 id="probTitle" style="margin:6px 0 0;font-size:1.2rem;font-weight:800;color:var(--ink);"></h2>
+            </div>
+            <div class="mll-toggles">
+              <label class="toggle-chip">
+                <input type="checkbox" id="toggleHighlights" checked />
+                <span>MLL Highlights</span>
+              </label>
+              <label class="toggle-chip">
+                <input type="checkbox" id="toggleScaffold" checked />
+                <span>4-Step Guide</span>
+              </label>
+              <button type="button" class="btn btn-sm" id="readAloudBtn" title="Listen to the English word problem">🔊 Listen</button>
+            </div>
+          </div>
+
+          <p style="margin:0 0 8px;font-size:0.8rem;color:var(--ink-muted);font-weight:600;" id="mllInstructionLine">
+            💡 Tap or click any highlighted yellow math term below to see its instant translation and math meaning.
+          </p>
+
+          <!-- Highlighted Word Problem Box -->
+          <div class="problem-box" id="problemText"></div>
+
+          <!-- Auto-extracted Key Vocabulary Strip for This Problem -->
+          <div class="vocab-strip" id="problemVocabStrip">
+            <div class="vocab-strip-title">
+              <span id="vocabStripHeading">Key Vocabulary in This Problem</span>
+              <span id="vocabLangBadge" style="color:var(--blue);"></span>
+            </div>
+            <div class="vocab-chips" id="problemVocabChips"></div>
+          </div>
+
+          <!-- 4-Step Nelson Problem-Solving Scaffold -->
+          <div class="scaffold-grid" id="scaffoldGrid"></div>
+
+          <!-- Answer Input & Action Buttons -->
+          <div class="answer-row">
+            <label for="answerInput" class="sr-only" style="position:absolute;left:-9999px;">Your numerical answer</label>
+            <input type="text" inputmode="decimal" id="answerInput" class="answer-input" placeholder="Enter your final numerical answer..." autocomplete="off" />
+            <span class="unit-badge" id="answerUnit">units</span>
+            <button type="button" class="btn btn-primary" id="checkBtn">✓ Check Answer</button>
+            <button type="button" class="btn btn-warm" id="hintBtn">💡 Hint (0/3)</button>
+            <button type="button" class="btn" id="solutionBtn">📘 Worked Solution</button>
+            <button type="button" class="btn" id="nextProbBtn">Next →</button>
+          </div>
+
+          <div class="feedback-box" id="feedbackBox" role="status" aria-live="polite"></div>
+          <div class="solution-box" id="solutionBox"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- TAB 2: MULTILINGUAL MPM2D GLOSSARY -->
+    <section id="panel-glossary" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">MPM2D Multilingual Math Glossary (9 Languages)</h2>
+            <p style="margin:3px 0 0;font-size:0.84rem;color:var(--ink-muted);">
+              Search in English or any student home language (Chinese, Farsi, Korean, Hindi, Punjabi, Russian, Turkish, Japanese).
+            </p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm" id="toggleMatrixBtn">📊 Show All 9 Languages</button>
+            <button type="button" class="btn btn-primary btn-sm" id="printGlossaryBtn">🖨️ Print Bilingual Cheat Sheet</button>
+          </div>
+        </div>
+
+        <div class="glossary-controls">
+          <input type="search" id="glossarySearch" class="search-input" placeholder="Search any English term or translation (e.g., vertex, 顶点, راس, 꼭짓점, शीर्ष, гипотенуза)..." />
+          <div class="unit-pills" id="glossaryCatPills" style="margin:0;">
+            <button type="button" class="unit-pill active" data-cat="all">All</button>
+            <button type="button" class="unit-pill" data-cat="signal">Signal Words</button>
+            <button type="button" class="unit-pill" data-cat="ls">Linear Systems</button>
+            <button type="button" class="unit-pill" data-cat="ag">Analytic Geom</button>
+            <button type="button" class="unit-pill" data-cat="qr">Quadratics</button>
+            <button type="button" class="unit-pill" data-cat="tr">Trigonometry</button>
+          </div>
+        </div>
+
+        <p id="glossaryCount" style="font-size:0.8rem;font-weight:700;color:var(--ink-muted);margin:0 0 10px;"></p>
+
+        <div class="glossary-table-wrap">
+          <table class="glossary-table" id="glossaryTable">
+            <thead id="glossaryHead"></thead>
+            <tbody id="glossaryBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: MLL PHRASE TRANSLATOR & SENTENCE DECODER -->
+    <section id="panel-decoder" class="tab-panel">
+      <div class="decoder-grid">
+        <!-- Left: Live Word Problem Sentence Decoder -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">🔍 Live Word-Problem Sentence Decoder</h2>
+          </div>
+          <p style="margin:0 0 10px;font-size:0.85rem;color:var(--ink-muted);">
+            Paste any Nelson MPM2D homework question or word problem below. All math keywords will be highlighted automatically—click any word for instant translation!
+          </p>
+          <textarea id="decoderInput" class="decoder-textarea" placeholder="Paste any English math word problem here...">From the top of a cliff, the angle of depression to a boat is 28°. Find the horizontal distance from the base of the cliff to the boat.</textarea>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+            <button type="button" class="btn btn-primary btn-sm" id="decodeNowBtn">✨ Highlight &amp; Translate Terms</button>
+            <button type="button" class="btn btn-sm" id="sampleDecode1">Sample: Quadratic</button>
+            <button type="button" class="btn btn-sm" id="sampleDecode2">Sample: Linear System</button>
+            <button type="button" class="btn btn-sm" id="clearDecodeBtn">Clear</button>
+          </div>
+          <div class="decoded-output" id="decodedOutput"></div>
+          <div class="vocab-strip" id="decodedVocabStrip" style="margin-top:12px;margin-bottom:0;">
+            <div class="vocab-strip-title">
+              <span>Detected Math Terms &amp; Translations</span>
+              <span id="decodedLangTag" style="color:var(--blue);"></span>
+            </div>
+            <div class="vocab-chips" id="decodedVocabChips"></div>
+          </div>
+        </div>
+
+        <!-- Right: High-Frequency Nelson Word-Problem Sentence Frames -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">🧩 Word-to-Algebra Sentence Frames</h2>
+          </div>
+          <p style="margin:0 0 12px;font-size:0.85rem;color:var(--ink-muted);">
+            Common English phrases in Nelson MPM2D word problems, how to turn them into algebra, and their translation in your selected language.
+          </p>
+          <div id="sentenceFramesList"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Inline Term Translation Popover -->
+  <div class="mll-popover" id="mllPopover" role="dialog" aria-label="Term translation">
+    <div class="popover-head">
+      <div>
+        <span class="popover-en" id="popEn"></span>
+        <button type="button" class="speak-btn" id="popSpeakBtn" title="Pronounce in English">🔊</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <span class="popover-symbol" id="popSym"></span>
+        <button type="button" class="btn btn-sm" id="popCloseBtn" aria-label="Close" style="padding:2px 7px;">✕</button>
+      </div>
+    </div>
+    <div class="popover-primary-tr" id="popPrimaryBox">
+      <div class="tr-lang-label" id="popPrimaryLang"></div>
+      <div class="tr-value" id="popPrimaryVal"></div>
+    </div>
+    <div class="popover-meaning" id="popMeaning"></div>
+    <div class="popover-all-langs" id="popAllLangs"></div>
+  </div>
+
+  <!-- Quick Lookup Slide-Out Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="lookupDrawer" aria-label="Quick MLL glossary lookup">
+    <div class="drawer-head">
+      <strong style="color:var(--accent-deep);font-size:0.98rem;">📖 Quick MLL Math Lookup</strong>
+      <button type="button" class="btn btn-sm" id="closeDrawerBtn">✕ Close</button>
+    </div>
+    <div class="drawer-body">
+      <input type="search" id="drawerSearch" class="search-input" style="width:100%;margin-bottom:12px;" placeholder="Type English or home-language word..." />
+      <div id="drawerResults"></div>
+    </div>
+  </aside>
+
+  <!-- Student Sign-In Modal -->
+  <div class="modal-backdrop" id="studentModal">
+    <div class="modal-card">
+      <h2>Student Sign-In</h2>
+      <p>Enter your name and class period so your progress and teacher reports are saved.</p>
+      <form id="studentForm">
+        <div class="field-group">
+          <label for="stuName">Full Name</label>
+          <input type="text" id="stuName" required placeholder="e.g., Alex Chen" />
+        </div>
+        <div class="field-group">
+          <label for="stuClass">Class / Period</label>
+          <input type="text" id="stuClass" required placeholder="e.g., MPM2D Period 2" />
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;">
+          <button type="button" class="btn" id="cancelStudentBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save &amp; Continue</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Break Reminder Modal -->
+  <div class="modal-backdrop" id="breakModal">
+    <div class="modal-card">
+      <h2>🌿 Time for a Quick Stretch Break!</h2>
+      <p id="breakMsg">You have been working steadily. Rest your eyes for 1–2 minutes, drink some water, and come back fresh.</p>
+      <div style="display:flex;justify-content:flex-end;">
+        <button type="button" class="btn btn-primary" id="closeBreakBtn">I'm Ready to Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+// ============================================================================
+// 1. LANGUAGES & UI SCAFFOLD TRANSLATIONS (9 Languages)
+// ============================================================================
+const LANGUAGES = {
+  en: { name: 'English', native: 'English', flag: '🇬🇧', rtl: false },
+  zh: { name: 'Chinese (Simplified)', native: '简体中文', flag: '🇨🇳', rtl: false },
+  fa: { name: 'Persian / Farsi (Iran)', native: 'فارسی', flag: '🇮🇷', rtl: true },
+  ko: { name: 'Korean', native: '한국어', flag: '🇰🇷', rtl: false },
+  hi: { name: 'Hindi (India)', native: 'हिन्दी', flag: '🇮🇳', rtl: false },
+  pa: { name: 'Punjabi (India)', native: 'ਪੰਜਾਬੀ', flag: '🇮🇳', rtl: false },
+  ru: { name: 'Russian', native: 'Русский', flag: '🇷🇺', rtl: false },
+  tr: { name: 'Turkish', native: 'Türkçe', flag: '🇹🇷', rtl: false },
+  ja: { name: 'Japanese', native: '日本語', flag: '🇯🇵', rtl: false }
+};
+
+const UI_STEPS = {
+  step1: {
+    en: '1. Define Variables (Let...)',
+    zh: '1. 定义未知数 (设...)',
+    fa: '۱. تعریف متغیرها',
+    ko: '1. 변수 정하기',
+    hi: '1. चर परिभाषित करें',
+    pa: '1. ਵੇਰੀਏਬਲ ਪਰਿਭਾਸ਼ਿਤ ਕਰੋ',
+    ru: '1. Введите переменные',
+    tr: '1. Değişkenleri Tanımla',
+    ja: '1. 変数を定義する'
+  },
+  step2: {
+    en: '2. Write Equation / Model',
+    zh: '2. 列方程 / 建立模型',
+    fa: '۲. نوشتن معادله / مدل',
+    ko: '2. 방정식 / 식 세우기',
+    hi: '2. समीकरण लिखें',
+    pa: '2. ਸਮੀਕਰਨ ਲਿਖੋ',
+    ru: '2. Составьте уравнение',
+    tr: '2. Denklemi Kur',
+    ja: '2. 方程式を立てる'
+  },
+  step3: {
+    en: '3. Solve Step-by-Step',
+    zh: '3. 逐步求解',
+    fa: '۳. حل گام‌به‌گام',
+    ko: '3. 단계별로 풀기',
+    hi: '3. चरण-दर-चरण हल करें',
+    pa: '3. ਕਦਮ-ਦਰ-ਕਦਮ ਹੱਲ ਕਰੋ',
+    ru: '3. Решите пошагово',
+    tr: '3. Adım Adım Çöz',
+    ja: '3. ステップごとに解く'
+  },
+  step4: {
+    en: '4. Check & State Answer',
+    zh: '4. 检验并作答',
+    fa: '۴. بررسی و بیان پاسخ',
+    ko: '4. 확인하고 답 쓰기',
+    hi: '4. जाँचें और उत्तर लिखें',
+    pa: '4. ਜਾਂਚ ਕਰੋ ਅਤੇ ਉੱਤਰ ਲਿਖੋ',
+    ru: '4. Проверьте и запишите ответ',
+    tr: '4. Kontrol Et ve Cevapla',
+    ja: '4. 確認して答えを書く'
+  }
+};
+
+// ============================================================================
+// 2. COMPREHENSIVE 9-LANGUAGE MPM2D MATH GLOSSARY (60+ TERMS)
+// ============================================================================
+const GLOSSARY = [
+  // --- SIGNAL WORDS & OPERATIONS ---
+  {
+    id: 'sum', cat: 'signal', en: 'sum', aliases: ['total', 'in total', 'combined'],
+    sym: '+', meaning: 'Result of adding two or more quantities together.',
+    zh: '和 / 总计', fa: 'مجموع / جمع کل', ko: '합 / 합계', hi: 'योग / कुल', pa: 'ਜੋੜ / ਕੁੱਲ', ru: 'сумма / всего', tr: 'toplam', ja: '和 / 合計'
+  },
+  {
+    id: 'difference', cat: 'signal', en: 'difference', aliases: ['less than', 'fewer'],
+    sym: '−', meaning: 'Result of subtracting one quantity from another.',
+    zh: '差 / 少于', fa: 'تفاضل / کمتر از', ko: '차 / ~보다 적은', hi: 'अंतर / से कम', pa: 'ਅੰਤਰ / ਤੋਂ ਘੱਟ', ru: 'разность / меньше', tr: 'fark / daha az', ja: '差 / より少ない'
+  },
+  {
+    id: 'product', cat: 'signal', en: 'product', aliases: ['times', 'multiplied by'],
+    sym: '×', meaning: 'Result of multiplying two or more numbers.',
+    zh: '积 / 乘以', fa: 'حاصل‌ضرب', ko: '곱', hi: 'गुणनफल', pa: 'ਗੁਣਨਫਲ', ru: 'произведение', tr: 'çarpım', ja: '積'
+  },
+  {
+    id: 'twice', cat: 'signal', en: 'twice', aliases: ['double'],
+    sym: '2x', meaning: 'Two times a quantity (multiply by 2).',
+    zh: '两倍', fa: 'دو برابر', ko: '두 배', hi: 'दोगुना', pa: 'ਦੁੱਗਣਾ', ru: 'вдвое / в два раза', tr: 'iki katı', ja: '2倍'
+  },
+  {
+    id: 'more_than', cat: 'signal', en: 'more than', aliases: ['exceeds', 'greater than'],
+    sym: '+ / >', meaning: 'Add to a quantity, or larger than another value.',
+    zh: '多于 / 超过', fa: 'بیشتر از', ko: '~보다 큰 / 초과', hi: 'से अधिक', pa: 'ਤੋਂ ਵੱਧ', ru: 'больше чем', tr: 'daha fazla', ja: 'より大きい / 超える'
+  },
+  {
+    id: 'at_least', cat: 'signal', en: 'at least', aliases: ['minimum of', 'no less than'],
+    sym: '≥', meaning: 'Greater than or equal to a given value.',
+    zh: '至少', fa: 'حداقل', ko: '적어도 / 이상', hi: 'कम से कम', pa: 'ਘੱਟੋ-ਘੱਟ', ru: 'по крайней мере / не менее', tr: 'en az', ja: '少なくとも / 以上'
+  },
+  {
+    id: 'at_most', cat: 'signal', en: 'at most', aliases: ['no more than', 'up to'],
+    sym: '≤', meaning: 'Less than or equal to a given value.',
+    zh: '至多 / 最多', fa: 'حداکثر', ko: '최대 / 이하', hi: 'अधिकतम', pa: 'ਵੱਧ ਤੋਂ ਵੱਧ', ru: 'не более', tr: 'en fazla', ja: '多くても / 以下'
+  },
+  {
+    id: 'per', cat: 'signal', en: 'per', aliases: ['each', 'every'],
+    sym: 'rate (÷)', meaning: 'For each single unit (signals a rate or slope).',
+    zh: '每', fa: 'به ازای هر', ko: '~당 / 각각', hi: 'प्रति / प्रत्येक', pa: 'ਪ੍ਰਤੀ / ਹਰੇਕ', ru: 'за каждый / на', tr: 'başına / her', ja: '〜あたり / 毎'
+  },
+  {
+    id: 'rounded', cat: 'signal', en: 'rounded to', aliases: ['nearest tenth', 'one decimal place', 'nearest metre', 'nearest degree'],
+    sym: '≈', meaning: 'Approximate the final decimal answer to the requested place value.',
+    zh: '四舍五入到 / 保留一位小数', fa: 'گرد شده تا', ko: '반올림하여', hi: 'निकटतम तक पूर्णांकित', pa: 'ਨੇੜਲੇ ਅੰਕ ਤੱਕ ਗੋਲ', ru: 'округлить до', tr: 'yuvarlanmış', ja: '四捨五入して'
+  },
+  {
+    id: 'consecutive', cat: 'signal', en: 'consecutive', aliases: ['in a row'],
+    sym: 'n, n+1', meaning: 'Numbers that follow each other in order without gaps.',
+    zh: '连续的', fa: 'متوالی', ko: '연속하는', hi: 'क्रमागत / लगातार', pa: 'ਲਗਾਤਾਰ', ru: 'последовательные', tr: 'ardışık', ja: '連続する'
+  },
+  {
+    id: 'ratio', cat: 'signal', en: 'ratio', aliases: ['proportion'],
+    sym: 'a : b', meaning: 'Comparison of two quantities by division.',
+    zh: '比 / 比例', fa: 'نسبت', ko: '비 / 비율', hi: 'अनुपात', pa: 'ਅਨੁਪਾਤ', ru: 'отношение / пропорция', tr: 'oran', ja: '比 / 比率'
+  },
+
+  // --- LINEAR SYSTEMS (Ch. 1) ---
+  {
+    id: 'linear_system', cat: 'ls', en: 'linear system', aliases: ['system of equations'],
+    sym: '{ eq1, eq2 }', meaning: 'Two or more linear equations considered at the same time.',
+    zh: '线性方程组', fa: 'دستگاه معادلات خطی', ko: '연립일차방정식', hi: 'रैखिक समीकरण निकाय', pa: 'ਰੇਖੀ ਸਮੀਕਰਨ ਪ੍ਰਣਾਲੀ', ru: 'система линейных уравнений', tr: 'doğrusal denklem sistemi', ja: '連立一次方程式'
+  },
+  {
+    id: 'poi', cat: 'ls', en: 'point of intersection', aliases: ['intersect', 'cost the same', 'break even'],
+    sym: '(x, y)', meaning: 'The (x, y) point where two lines cross; satisfies both equations.',
+    zh: '交点 / 盈亏平衡', fa: 'نقطه تقاطع / سر به سر', ko: '교점 / 손익분기점', hi: 'प्रतिच्छेदन बिंदु', pa: 'ਕਾਟ ਬਿੰਦੂ', ru: 'точка пересечения', tr: 'kesişim noktası', ja: '交点 / 損益分岐点'
+  },
+  {
+    id: 'substitution', cat: 'ls', en: 'substitution', aliases: ['substitute'],
+    sym: 'y = ...', meaning: 'Isolate one variable and replace it in the other equation.',
+    zh: '代入法', fa: 'روش جایگذاری', ko: '대입법', hi: 'प्रतिस्थापन विधि', pa: 'ਪ੍ਰਤੀਸਥਾਪਨ ਵਿਧੀ', ru: 'метод подстановки', tr: 'yerine koyma yöntemi', ja: '代入法'
+  },
+  {
+    id: 'elimination', cat: 'ls', en: 'elimination', aliases: ['eliminate'],
+    sym: 'Eq1 ± Eq2', meaning: 'Add or subtract equations to cancel out one variable.',
+    zh: '消元法', fa: 'روش حذفی', ko: '가감법 / 소거법', hi: 'विलोपन विधि', pa: 'ਵਿਲੋਪਨ ਵਿਧੀ', ru: 'метод сложения (исключения)', tr: 'yok etme yöntemi', ja: '加減法 / 消去法'
+  },
+  {
+    id: 'rate_of_change', cat: 'ls', en: 'rate of change', aliases: ['variable cost', 'per minute', 'per month'],
+    sym: 'm', meaning: 'How fast one quantity changes per unit of another (slope).',
+    zh: '变化率 / 单价', fa: 'نرخ تغییر', ko: '변화율', hi: 'परिवर्तन की दर', pa: 'ਬਦਲਾਅ ਦੀ ਦਰ', ru: 'скорость изменения', tr: 'değişim oranı', ja: '変化の割合'
+  },
+  {
+    id: 'initial_value', cat: 'ls', en: 'initial value', aliases: ['fixed cost', 'flat fee', 'base fee'],
+    sym: 'b', meaning: 'Starting amount when x = 0 (the y-intercept).',
+    zh: '初始值 / 固定费用', fa: 'مقدار اولیه / هزینه ثابت', ko: '초깃값 / 기본 요금', hi: 'प्रारंभिक मान / निश्चित शुल्क', pa: 'ਸ਼ੁਰੂਆਤੀ ਮੁੱਲ / ਪੱਕੀ ਫੀਸ', ru: 'начальное значение', tr: 'başlangıç değeri / sabit ücret', ja: '初期値 / 基本料金'
+  },
+  {
+    id: 'revenue', cat: 'ls', en: 'revenue', aliases: ['total revenue', 'sales'],
+    sym: 'R = p × n', meaning: 'Total money collected = (price per item) × (number sold).',
+    zh: '总收入 / 营收', fa: 'درآمد کل', ko: '수입 / 매출', hi: 'कुल आय / राजस्व', pa: 'ਕੁੱਲ ਆਮਦਨ', ru: 'выручка / доход', tr: 'gelir / hasılat', ja: '収入 / 売上'
+  },
+  {
+    id: 'mixture', cat: 'ls', en: 'mixture', aliases: ['mixes', 'trail mix', 'solution', 'concentration'],
+    sym: 'C₁V₁ + C₂V₂', meaning: 'Combining two ingredients or solutions with different prices or percents.',
+    zh: '混合物 / 溶液浓度', fa: 'مخلوط / محلول / غلظت', ko: '혼합물 / 농도', hi: 'मिश्रण / सांद्रता', pa: 'ਮਿਸ਼ਰਣ / ਘੋਲ', ru: 'смесь / раствор / концентрация', tr: 'karışım / çözelti', ja: '混合物 / 濃度'
+  },
+  {
+    id: 'tailwind', cat: 'ls', en: 'tailwind', aliases: ['with the wind', 'downstream', 'with the current'],
+    sym: 'p + w', meaning: 'Wind or current pushing from behind, adding to your speed.',
+    zh: '顺风 / 顺流', fa: 'باد موافق / هم‌جهت آب', ko: '순풍 / 순류', hi: 'अनुकूल हवा / धारा के साथ', pa: 'ਅਨੁਕੂਲ ਹਵਾ / ਧਾਰਾ ਦੇ ਨਾਲ', ru: 'попутный ветер / по течению', tr: 'arka rüzgar / akıntı yönü', ja: '追い風 / 下り（流れと同じ）'
+  },
+  {
+    id: 'headwind', cat: 'ls', en: 'against the same wind', aliases: ['headwind', 'against the wind', 'upstream', 'still air'],
+    sym: 'p − w', meaning: 'Wind or current pushing against you, subtracting from your speed.',
+    zh: '逆风 / 静风速度', fa: 'باد مخالف / هوای ساکن', ko: '맞바람 / 무풍 속력', hi: 'प्रतिकूल हवा / शांत हवा', pa: 'ਉਲਟ ਹਵਾ / ਸ਼ਾਂਤ ਹਵਾ', ru: 'встречный ветер / безветрие', tr: 'karşı rüzgar / durgun hava', ja: '向かい風 / 無風時'
+  },
+  {
+    id: 'simple_interest', cat: 'ls', en: 'simple annual interest', aliases: ['interest', 'invested'],
+    sym: 'I = P·r·t', meaning: 'Money earned on an investment: Principal × rate × time.',
+    zh: '单利 / 投资利息', fa: 'سود ساده سالانه / سرمایه‌گذاری', ko: '단리 / 이자 / 투자', hi: 'साधारण ब्याज / निवेश', pa: 'ਸਧਾਰਨ ਵਿਆਜ / ਨਿਵੇਸ਼', ru: 'простые проценты / вклад', tr: 'basit yıllık faiz / yatırım', ja: '単利 / 利息 / 投資'
+  },
+
+  // --- ANALYTIC GEOMETRY (Ch. 2) ---
+  {
+    id: 'coordinate_grid', cat: 'ag', en: 'coordinate grid', aliases: ['coordinate plane', 'origin'],
+    sym: '(x, y)', meaning: 'A 2D grid with x-axis and y-axis meeting at the origin (0, 0).',
+    zh: '坐标网格 / 原点', fa: 'صفحه مختصات / مبدأ', ko: '좌표평면 / 원점', hi: 'निर्देशांक तल / मूल बिंदु', pa: 'ਨਿਰਦੇਸ਼-ਅੰਕ ਤਲ / ਮੂਲ ਬਿੰਦੂ', ru: 'координатная плоскость / начало координат', tr: 'koordinat düzlemi / orijin', ja: '座標平面 / 原点'
+  },
+  {
+    id: 'distance', cat: 'ag', en: 'distance', aliases: ['straight-line distance', 'length'],
+    sym: 'd = √((Δx)²+(Δy)²)', meaning: 'Length of the straight segment between two points.',
+    zh: '距离 / 长度', fa: 'فاصله / طول', ko: '거리 / 길이', hi: 'दूरी / लंबाई', pa: 'ਦੂਰੀ / ਲੰਬਾਈ', ru: 'расстояние / длина', tr: 'uzaklık / mesafe', ja: '距離 / 長さ'
+  },
+  {
+    id: 'midpoint', cat: 'ag', en: 'midpoint', aliases: ['halfway'],
+    sym: 'M = ((x₁+x₂)/2, (y₁+y₂)/2)', meaning: 'The exact middle point halfway between two endpoints.',
+    zh: '中点', fa: 'نقطه میانی', ko: '중점', hi: 'मध्यबिंदु', pa: 'ਮੱਧ ਬਿੰਦੂ', ru: 'середина отрезка', tr: 'orta nokta', ja: '中点'
+  },
+  {
+    id: 'slope', cat: 'ag', en: 'slope', aliases: ['gradient', 'steepness'],
+    sym: 'm = (y₂−y₁)/(x₂−x₁)', meaning: 'Rise over run; measures the steepness of a line.',
+    zh: '斜率', fa: 'شیب خط', ko: '기울기', hi: 'ढाल (स्लोप)', pa: 'ਢਲਾਣ', ru: 'угловой коэффициент / наклон', tr: 'eğim', ja: '傾き'
+  },
+  {
+    id: 'parallel', cat: 'ag', en: 'parallel', aliases: [],
+    sym: 'm₁ = m₂', meaning: 'Lines in the same plane that never meet; they have equal slopes.',
+    zh: '平行的', fa: 'موازی', ko: '평행한', hi: 'समानांतर', pa: 'ਸਮਾਨਾਂਤਰ', ru: 'параллельные', tr: 'paralel', ja: '平行'
+  },
+  {
+    id: 'perpendicular', cat: 'ag', en: 'perpendicular', aliases: ['right angle', 'shortest distance'],
+    sym: 'm₁ · m₂ = −1', meaning: 'Lines meeting at 90°; slopes are negative reciprocals. Shortest distance is always perpendicular.',
+    zh: '垂直的 / 最短距离', fa: 'عمود / کوتاه‌ترین فاصله', ko: '수직인 / 최단 거리', hi: 'लंबवत / न्यूनतम दूरी', pa: 'ਲੰਬਵਤ / ਸਭ ਤੋਂ ਘੱਟ ਦੂਰੀ', ru: 'перпендикулярный / кратчайшее расстояние', tr: 'dik / en kısa mesafe', ja: '垂直 / 最短距離'
+  },
+  {
+    id: 'circle_eq', cat: 'ag', en: 'radius', aliases: ['circular', 'diameter'],
+    sym: 'x² + y² = r²', meaning: 'Distance from the centre of a circle to any point on its edge.',
+    zh: '半径 / 圆方程', fa: 'شعاع / دایره‌ای', ko: '반지름 / 원', hi: 'त्रिज्या / वृत्ताकार', pa: 'ਅਰਧ-ਵਿਆਸ / ਗੋਲਾਕਾਰ', ru: 'радиус / окружность', tr: 'yarıçap / dairesel', ja: '半径 / 円'
+  },
+  {
+    id: 'right_bisector', cat: 'ag', en: 'right bisector', aliases: ['perpendicular bisector'],
+    sym: '⊥ at M', meaning: 'A line that cuts a segment in half at a 90° angle.',
+    zh: '垂直平分线', fa: 'عمود منصف', ko: '수직이등분선', hi: 'लंब समद्विभाजक', pa: 'ਲੰਬ ਸਮਦੁਭਾਜਕ', ru: 'серединный перпендикуляр', tr: 'kenar orta dikme', ja: '垂直二等分線'
+  },
+  {
+    id: 'median', cat: 'ag', en: 'median', aliases: [],
+    sym: 'vertex → M', meaning: 'Segment from a triangle vertex to the midpoint of the opposite side.',
+    zh: '中线', fa: 'میانه', ko: '중선', hi: 'माध्यिका', pa: 'ਮੱਧਿਕਾ', ru: 'медиана', tr: 'kenarortay', ja: '中線'
+  },
+  {
+    id: 'altitude', cat: 'ag', en: 'altitude', aliases: ['height'],
+    sym: 'vertex ⊥ base', meaning: 'Perpendicular segment from a vertex to the opposite side (height).',
+    zh: '高 / 高度', fa: 'ارتفاع', ko: '높이 / 수선', hi: 'शीर्षलंब / ऊँचाई', pa: 'ਉਚਾਈ / ਲੰਬ', ru: 'высота', tr: 'yükseklik', ja: '高さ / 垂線'
+  },
+
+  // --- QUADRATIC RELATIONS (Ch. 3–6) ---
+  {
+    id: 'parabola', cat: 'qr', en: 'parabola', aliases: ['parabolic', 'arch'],
+    sym: 'y = ax²+bx+c', meaning: 'U-shaped symmetric curve of a quadratic relation.',
+    zh: '抛物线 / 抛物线形拱', fa: 'سهمی / قوس سهمی', ko: '포물선 / 아치', hi: 'परवलय / मेहराब', pa: 'ਪੈਰਾਬੋਲਾ / ਡਾਟ', ru: 'парабола / арка', tr: 'parabol / kemer', ja: '放物線 / アーチ'
+  },
+  {
+    id: 'vertex', cat: 'qr', en: 'vertex', aliases: ['turning point'],
+    sym: '(h, k)', meaning: 'The highest (maximum) or lowest (minimum) point on a parabola.',
+    zh: '顶点', fa: 'رأس سهمی', ko: '꼭짓점', hi: 'शीर्ष (वर्टेक्स)', pa: 'ਸਿਖਰ', ru: 'вершина параболы', tr: 'tepe noktası', ja: '頂点'
+  },
+  {
+    id: 'maximum', cat: 'qr', en: 'maximum', aliases: ['maximum height', 'maximum possible area', 'maximizes', 'optimal value'],
+    sym: 'k (a < 0)', meaning: 'The greatest possible y-value, found at the vertex when a < 0.',
+    zh: '最大值 / 最大高度', fa: 'بیشینه / حداکثر', ko: '최댓값 / 최고 높이', hi: 'अधिकतम मान', pa: 'ਵੱਧ ਤੋਂ ਵੱਧ ਮੁੱਲ', ru: 'максимум / наибольшее значение', tr: 'maksimum / en büyük değer', ja: '最大値 / 最高点'
+  },
+  {
+    id: 'minimum', cat: 'qr', en: 'minimum', aliases: ['lowest'],
+    sym: 'k (a > 0)', meaning: 'The smallest possible y-value, found at the vertex when a > 0.',
+    zh: '最小值', fa: 'کمینه / حداقل', ko: '최솟값', hi: 'न्यूनतम मान', pa: 'ਘੱਟੋ-ਘੱਟ ਮੁੱਲ', ru: 'минимум / наименьшее значение', tr: 'minimum / en küçük değer', ja: '最小値'
+  },
+  {
+    id: 'zeros', cat: 'qr', en: 'zeros', aliases: ['x-intercepts', 'roots', 'hits the ground', 'lands'],
+    sym: 'y = 0', meaning: 'x-values where y = 0 (e.g., when a projectile hits the ground).',
+    zh: '零点 / 落地 (h=0)', fa: 'ریشه‌ها / برخورد به زمین', ko: '해 / x절편 / 지면에 닿다', hi: 'शून्यक / ज़मीन से टकराना', pa: 'ਸਿਫ਼ਰਾਂ / ਜ਼ਮੀਨ ਤੇ ਡਿੱਗਣਾ', ru: 'нули функции / корни / падает на землю', tr: 'kökler / yere düşer', ja: '解 / x切片 / 地面に着く'
+  },
+  {
+    id: 'axis_sym', cat: 'qr', en: 'axis of symmetry', aliases: ['centre', 'center'],
+    sym: 'x = (r+s)/2', meaning: 'Vertical line through the vertex that divides the parabola into two mirror halves.',
+    zh: '对称轴 / 中心', fa: 'محور تقارن / مرکز', ko: '대칭축 / 중심', hi: 'सममिति अक्ष / केंद्र', pa: 'ਸਮਮਿਤੀ ਧੁਰਾ / ਕੇਂਦਰ', ru: 'ось симметрии / центр', tr: 'simetri ekseni / merkez', ja: '対称軸 / 中心'
+  },
+  {
+    id: 'factor', cat: 'qr', en: 'factor', aliases: ['factored form'],
+    sym: 'a(x−r)(x−s)', meaning: 'Rewrite a quadratic expression as a product of binomials.',
+    zh: '因式分解 / 交点式', fa: 'تجزیه کردن', ko: '인수분해', hi: 'गुणनखंडन', pa: 'ਗੁਣਨਖੰਡ ਬਣਾਉਣਾ', ru: 'разложить на множители', tr: 'çarpanlara ayırma', ja: '因数分解'
+  },
+  {
+    id: 'quad_formula', cat: 'qr', en: 'quadratic formula', aliases: ['discriminant'],
+    sym: 'x = (−b±√(b²−4ac))/2a', meaning: 'Formula that solves any quadratic equation ax² + bx + c = 0.',
+    zh: '求根公式', fa: 'فرمول درجه دوم', ko: '근의 공식', hi: 'द्विघात सूत्र', pa: 'ਦੋ-ਘਾਤੀ ਸੂਤਰ', ru: 'формула корней квадратного уравнения', tr: 'ikinci dereceden denklem formülü', ja: '解の公式'
+  },
+  {
+    id: 'area', cat: 'qr', en: 'area', aliases: ['combined area', 'total combined area'],
+    sym: 'A = l × w', meaning: 'Space enclosed inside a 2D shape (measured in square units, m²).',
+    zh: '面积', fa: 'مساحت', ko: '넓이', hi: 'क्षेत्रफल', pa: 'ਖੇਤਰਫਲ', ru: 'площадь', tr: 'alan', ja: '面積'
+  },
+  {
+    id: 'perimeter', cat: 'qr', en: 'perimeter', aliases: ['fencing', 'enclose'],
+    sym: 'P = 2l + 2w', meaning: 'Total distance around the outside of a shape (like fencing).',
+    zh: '周长 / 围栏', fa: 'محیط / حصارکشی', ko: '둘레 / 울타리', hi: 'परिमाप / बाड़ लगाना', pa: 'ਘੇਰਾ / ਵਾੜ', ru: 'периметр / ограда', tr: 'çevre / çit', ja: '周の長さ / フェンス'
+  },
+  {
+    id: 'uniform_width', cat: 'qr', en: 'uniform width', aliases: ['border', 'walkway', 'frame'],
+    sym: 'l + 2x, w + 2x', meaning: 'Same width x added on all four sides (adds 2x to length and 2x to width).',
+    zh: '等宽边框 / 走道', fa: 'عرض یکنواخت / حاشیه', ko: '일정한 폭 / 테두리', hi: 'समान चौड़ाई / किनारा', pa: 'ਇੱਕਸਾਰ ਚੌੜਾਈ / ਕਿਨਾਰਾ', ru: 'одинаковая ширина / рамка', tr: 'eşit genişlik / çerçeve', ja: '一定の幅 / 縁・歩道'
+  },
+  {
+    id: 'increase', cat: 'qr', en: 'increase', aliases: ['price increase', 'fewer'],
+    sym: '(p + kx)(n − mx)', meaning: 'Raising price by k dollars x times while sales drop by m items x times.',
+    zh: '涨价 / 减少', fa: 'افزایش قیمت / کمتر', ko: '인상 / 감소', hi: 'वृद्धि / कम', pa: 'ਵਾਧਾ / ਘੱਟ', ru: 'увеличение / меньше', tr: 'artış / daha az', ja: '値上げ / 減少'
+  },
+
+  // --- TRIGONOMETRY (Ch. 7–8) ---
+  {
+    id: 'right_triangle', cat: 'tr', en: 'right triangle', aliases: ['vertical', 'level ground', 'base'],
+    sym: '90° △', meaning: 'A triangle containing one 90° angle (vertical wall meets level ground).',
+    zh: '直角三角形 / 垂直', fa: 'مثلث قائم‌الزاویه / عمودی', ko: '직각삼각형 / 수직', hi: 'समकोण त्रिभुज / ऊर्ध्वाधर', pa: 'ਸਮਕੋਣ ਤ੍ਰਿਭੁਜ / ਸਿੱਧਾ', ru: 'прямоугольный треугольник / вертикальный', tr: 'dik üçgen / dikey', ja: '直角三角形 / 垂直'
+  },
+  {
+    id: 'hypotenuse', cat: 'tr', en: 'hypotenuse', aliases: ['ladder', 'guy wire'],
+    sym: 'H (longest)', meaning: 'The longest side of a right triangle, directly opposite the 90° angle.',
+    zh: '斜边', fa: 'وتر', ko: '빗변', hi: 'कर्ण (हाइपोटेन्यूज़)', pa: 'ਕਰਣ', ru: 'гипотенуза', tr: 'hipotenüs', ja: '斜辺'
+  },
+  {
+    id: 'opposite', cat: 'tr', en: 'opposite side', aliases: ['opposite'],
+    sym: 'O', meaning: 'The side directly across from the reference angle θ.',
+    zh: '对边', fa: 'ضلع مقابل', ko: '대변 (마주보는 변)', hi: 'सम्मुख भुजा (लंब)', pa: 'ਸਾਹਮਣੀ ਭੁਜਾ', ru: 'противолежащий катет', tr: 'karşı kenar', ja: '対辺'
+  },
+  {
+    id: 'adjacent', cat: 'tr', en: 'adjacent side', aliases: ['adjacent'],
+    sym: 'A', meaning: 'The side next to angle θ that is not the hypotenuse.',
+    zh: '邻边', fa: 'ضلع مجاور', ko: '인접변 (밑변)', hi: 'संलग्न भुजा (आधार)', pa: 'ਨਾਲ ਲੱਗਦੀ ਭੁਜਾ', ru: 'прилежащий катет', tr: 'komşu kenar', ja: '隣辺'
+  },
+  {
+    id: 'elevation', cat: 'tr', en: 'angle of elevation', aliases: ['elevation'],
+    sym: '↗ from horizontal', meaning: 'Angle measured UPWARD from a horizontal line of sight to an object above.',
+    zh: '仰角', fa: 'زاویه صعود / ارتفاع', ko: '올려다본 각 (앙각)', hi: 'उन्नयन कोण', pa: 'ਉੱਚਾਈ ਦਾ ਕੋਣ', ru: 'угол возвышения', tr: 'yükselme açısı', ja: '仰角（見上げる角）'
+  },
+  {
+    id: 'depression', cat: 'tr', en: 'angle of depression', aliases: ['depression'],
+    sym: '↘ from horizontal', meaning: 'Angle measured DOWNWARD from a horizontal line of sight (equals alternate interior angle!).',
+    zh: '俯角', fa: 'زاویه نزول / افت', ko: '내려다본 각 (부각)', hi: 'अवनमन कोण', pa: 'ਨਿਵਾਣ ਦਾ ਕੋਣ', ru: 'угол понижения / снижения', tr: 'alçalma açısı', ja: '俯角（見下ろす角）'
+  },
+  {
+    id: 'horizontal', cat: 'tr', en: 'horizontal', aliases: ['horizontal distance', 'east–west'],
+    sym: '↔', meaning: 'Flat, level left-to-right direction parallel to the ground.',
+    zh: '水平的', fa: 'افقی', ko: '수평의', hi: 'क्षैतिज', pa: 'ਲੇਟਵੀਂ / ਸਮਤਲ', ru: 'горизонтальный', tr: 'yatay', ja: '水平の'
+  },
+  {
+    id: 'sine_law', cat: 'tr', en: 'Sine Law', aliases: ['law of sines'],
+    sym: 'a/sinA = b/sinB', meaning: 'Used in any triangle when you know an angle and its opposite side.',
+    zh: '正弦定理', fa: 'قانون سینوس‌ها', ko: '사인법칙', hi: 'ज्या नियम (साइन लॉ)', pa: 'ਸਾਈਨ ਨਿਯਮ', ru: 'теорема синусов', tr: 'Sinüs Teoremi', ja: '正弦定理'
+  },
+  {
+    id: 'cosine_law', cat: 'tr', en: 'Cosine Law', aliases: ['law of cosines', 'included angle'],
+    sym: 'c² = a²+b²−2ab·cosC', meaning: 'Used in any triangle with SAS (two sides + included angle) or SSS.',
+    zh: '余弦定理 / 夹角', fa: 'قانون کسینوس‌ها / زاویه بین', ko: '코사인법칙 / 끼인각', hi: 'कोज्या नियम / अंतर्गत कोण', pa: 'ਕੋਸਾਈਨ ਨਿਯਮ / ਵਿਚਕਾਰਲਾ ਕੋਣ', ru: 'теорема косинусов / угол между сторонами', tr: 'Kosinüs Teoremi / aradaki açı', ja: '余弦定理 / はさむ角'
+  },
+  {
+    id: 'similar', cat: 'tr', en: 'similar triangles', aliases: ['similar'],
+    sym: '△ABC ~ △DEF', meaning: 'Triangles with equal corresponding angles and proportional sides.',
+    zh: '相似三角形', fa: 'مثلث‌های متشابه', ko: '닮은 삼각형', hi: 'समरूप त्रिभुज', pa: 'ਸਮਰੂਪ ਤ੍ਰਿਭੁਜ', ru: 'подобные треугольники', tr: 'benzer üçgenler', ja: '相似な三角形'
+  },
+  {
+    id: 'inverse_trig', cat: 'tr', en: 'inverse trig', aliases: ['angle does the ladder make'],
+    sym: 'sin⁻¹, cos⁻¹, tan⁻¹', meaning: 'Used to find an unknown ANGLE when you know two side lengths.',
+    zh: '反三角函数 (求角度)', fa: 'معکوس مثلثاتی (یافتن زاویه)', ko: '역삼각함수 (각 구하기)', hi: 'प्रतिलोम त्रिकोणमिति (कोण ज्ञात करना)', pa: 'ਉਲਟ ਤਿਕੋਣਮਿਤੀ (ਕੋਣ ਲੱਭਣਾ)', ru: 'обратные тригонометрические функции', tr: 'ters trigonometri (açı bulma)', ja: '逆三角関数（角度を求める）'
+  },
+  {
+    id: 'surveyor', cat: 'tr', en: 'surveyor', aliases: ['lookout towers', 'near bank', 'far bank'],
+    sym: '△ diagram', meaning: 'A person who measures land distances and angles (sketch a triangle first!).',
+    zh: '测量员 / 河岸', fa: 'نقشه‌بردار / ساحل رودخانه', ko: '측량사 / 강둑', hi: 'सर्वेक्षक / नदी का किनारा', pa: 'ਸਰਵੇਖਣਕਰਤਾ / ਨਦੀ ਦਾ ਕਿਨਾਰਾ', ru: 'геодезист / берег', tr: 'haritacı / nehir kıyısı', ja: '測量士 / 川岸'
+  },
+  {
+    id: 'y_intercept', cat: 'qr', en: 'y-intercept', aliases: ['initial height', 'platform', 'starting height'],
+    sym: '(0, c)', meaning: 'Point where the graph crosses the y-axis (when x = 0 or t = 0).',
+    zh: 'y轴截距 / 初始高度', fa: 'عرض از مبدأ / ارتفاع اولیه', ko: 'y절편 / 처음 높이', hi: 'y-अंतःखंड / प्रारंभिक ऊँचाई', pa: 'y-ਅੰਤਰਖੰਡ / ਸ਼ੁਰੂਆਤੀ ਉਚਾਈ', ru: 'точка пересечения с осью y', tr: 'y-kesişimi / başlangıç yüksekliği', ja: 'y切片 / 最初の高さ'
+  },
+  {
+    id: 'standard_form', cat: 'qr', en: 'standard form', aliases: ['expanded form'],
+    sym: 'y = ax² + bx + c', meaning: 'Expanded quadratic form; c gives the y-intercept.',
+    zh: '一般式 / 标准式', fa: 'فرم استاندارد', ko: '일반형', hi: 'मानक रूप', pa: 'ਮਿਆਰੀ ਰੂਪ', ru: 'стандартная форма', tr: 'standart form', ja: '一般形'
+  },
+  {
+    id: 'vertex_form', cat: 'qr', en: 'vertex form', aliases: ['completing the square'],
+    sym: 'y = a(x−h)² + k', meaning: 'Quadratic form that directly shows the vertex (h, k) and max/min value.',
+    zh: '顶点式 / 配方法', fa: 'فرم رأسی / مربع کامل', ko: '표준형 (꼭짓점 형태)', hi: 'शीर्ष रूप / पूर्ण वर्ग', pa: 'ਸਿਖਰ ਰੂਪ', ru: 'вершинная форма', tr: 'tepe noktası formu', ja: '標準形（頂点形式）'
+  },
+  {
+    id: 'isosceles', cat: 'ag', en: 'isosceles triangle', aliases: ['isosceles', 'equilateral'],
+    sym: '2 equal sides', meaning: 'A triangle with at least two sides of equal length (verify with distance formula).',
+    zh: '等腰三角形 / 等边三角形', fa: 'مثلث متساوی‌الساقین', ko: '이등변삼각형', hi: 'समद्विबाहु त्रिभुज', pa: 'ਸਮਦੋਭੁਜੀ ਤ੍ਰਿਭੁਜ', ru: 'равнобедренный треугольник', tr: 'ikizkenar üçgen', ja: '二等辺三角形'
+  },
+  {
+    id: 'bearing', cat: 'tr', en: 'bearing', aliases: ['compass direction', 'due north'],
+    sym: '000°–360° (N ↻)', meaning: 'Navigation angle measured clockwise from due North.',
+    zh: '方位角 / 正北方向', fa: 'جهت قطب‌نما / آزیموت', ko: '방위각 / 정북', hi: 'दिशा कोण (बेयरिंग)', pa: 'ਦਿਸ਼ਾ ਕੋਣ', ru: 'азимут / пеленг', tr: 'kerteriz / pusula yönü', ja: '方位角 / 真北'
+  },
+  {
+    id: 'acute_obtuse', cat: 'tr', en: 'acute / obtuse angle', aliases: ['acute', 'obtuse'],
+    sym: '< 90° / > 90°', meaning: 'Acute angle is less than 90°; obtuse angle is between 90° and 180°.',
+    zh: '锐角 / 钝角', fa: 'زاویه حاده / منفرجه', ko: '예각 / 둔각', hi: 'न्यून कोण / अधिक कोण', pa: 'ਨਿਊਨ ਕੋਣ / ਅਧਿਕ ਕੋਣ', ru: 'острый / тупой угол', tr: 'dar açı / geniş açı', ja: '鋭角 / 鈍角'
+  }
+];
+
+// ============================================================================
+// 3. NELSON PRINCIPLES OF MATHEMATICS 10 (MPM2D) WORD PROBLEMS (22 PROBLEMS)
+// ============================================================================
+const PROBLEMS = [
+  // --- UNIT 1: LINEAR SYSTEMS ---
+  {
+    id: 'ls-1', unit: 'ls', chapter: 'Nelson Ch. 1.3 · Linear Systems',
+    title: 'Cell Phone Plan Break-Even',
+    text: 'Plan A charges $30 per month plus $0.15 per minute. Plan B charges $42 per month plus $0.05 per minute. After how many minutes do both plans cost the same?',
+    answer: 120, tolerance: 0.01, unit: 'minutes',
+    scaffold: [
+      'Let $m$ = number of minutes, $C$ = total monthly cost ($).',
+      'Plan A: $C = 30 + 0.15m$ &nbsp;|&nbsp; Plan B: $C = 42 + 0.05m$',
+      'Set them equal: $30 + 0.15m = 42 + 0.05m$, then isolate $m$.',
+      'Check both plans at $m = 120$: both cost $\\$48$.'
+    ],
+    hints: [
+      'Write two linear equations of the form $C = b + mx$ using the fixed fee and per-minute rate.',
+      'Since both plans cost the same at the point of intersection, set $30 + 0.15m = 42 + 0.05m$.',
+      'Subtract $0.05m$ and $30$ from both sides: $0.10m = 12 \\implies m = 120$.'
+    ],
+    solution: [
+      'Let $m$ be the number of minutes and $C$ be the monthly cost in dollars.',
+      'Plan A: $C = 30 + 0.15m$. Plan B: $C = 42 + 0.05m$.',
+      'By substitution: $30 + 0.15m = 42 + 0.05m \\implies 0.10m = 12 \\implies m = 120$.',
+      'Therefore, both plans cost the same ($48) after **120 minutes**.'
+    ]
+  },
+  {
+    id: 'ls-2', unit: 'ls', chapter: 'Nelson Ch. 1.4 · Linear Systems',
+    title: 'School Concert Ticket Revenue',
+    text: 'A school play sold 240 tickets in total. Adult tickets cost $12 each and student tickets cost $7 each. The total revenue was $2130. How many adult tickets were sold?',
+    answer: 90, tolerance: 0.01, unit: 'adult tickets',
+    scaffold: [
+      'Let $a$ = number of adult tickets, $s$ = number of student tickets.',
+      'Quantity: $a + s = 240$ &nbsp;|&nbsp; Value: $12a + 7s = 2130$',
+      'Substitute $s = 240 - a$ into the revenue equation and solve for $a$.',
+      'Verify: $90 + 150 = 240$ and $12(90) + 7(150) = 2130$.'
+    ],
+    hints: [
+      'You need two equations: one for the total number of tickets, and one for the total money.',
+      'From $a + s = 240$, isolate $s = 240 - a$ and substitute into $12a + 7s = 2130$.',
+      '$12a + 7(240 - a) = 2130 \\implies 5a + 1680 = 2130 \\implies 5a = 450$.'
+    ],
+    solution: [
+      'Let $a$ = adult tickets and $s$ = student tickets.',
+      '$(1)\\; a + s = 240 \\implies s = 240 - a$. &nbsp; $(2)\\; 12a + 7s = 2130$.',
+      'Substitute $(1)$ into $(2)$: $12a + 7(240 - a) = 2130 \\implies 5a + 1680 = 2130 \\implies 5a = 450 \\implies a = 90$.',
+      'Therefore, **90 adult tickets** were sold.'
+    ]
+  },
+  {
+    id: 'ls-3', unit: 'ls', chapter: 'Nelson Ch. 1.6 · Linear Systems',
+    title: 'Trail Mix Pricing Mixture',
+    text: 'A store mixes cashews costing $14 per kg with peanuts costing $6 per kg to make 20 kg of trail mix selling for $9.20 per kg. How many kilograms of cashews are needed?',
+    answer: 8, tolerance: 0.01, unit: 'kg',
+    scaffold: [
+      'Let $c$ = mass of cashews (kg), $p$ = mass of peanuts (kg).',
+      'Mass: $c + p = 20$ &nbsp;|&nbsp; Value: $14c + 6p = 20(9.20) = 184$',
+      'Use elimination or substitution ($p = 20 - c$) to solve for $c$.',
+      'Check: $8(14) + 12(6) = 112 + 72 = 184$.'
+    ],
+    hints: [
+      'Total value of the 20 kg mixture is $20 \\times 9.20 = \\$184$.',
+      'Write $c + p = 20$ and $14c + 6p = 184$.',
+      'Multiply the first equation by 6: $6c + 6p = 120$. Subtract from $14c + 6p = 184$ to get $8c = 64$.'
+    ],
+    solution: [
+      'Let $c$ = kg of cashews and $p$ = kg of peanuts.',
+      '$(1)\\; c + p = 20$ &nbsp; and &nbsp; $(2)\\; 14c + 6p = 20(9.20) = 184$.',
+      'Multiply $(1)$ by 6: $6c + 6p = 120$. Subtract from $(2)$: $8c = 64 \\implies c = 8$.',
+      'Therefore, **8 kg** of cashews are needed.'
+    ]
+  },
+  {
+    id: 'ls-4', unit: 'ls', chapter: 'Nelson Ch. 1.7 · Linear Systems',
+    title: 'Airplane Flying With & Against the Wind',
+    text: 'An airplane flies 1200 km with a tailwind in 2 hours. The return trip against the same wind takes 2.5 hours. What is the speed of the airplane in still air (in km/h)?',
+    answer: 540, tolerance: 0.1, unit: 'km/h',
+    scaffold: [
+      'Let $p$ = plane speed in still air (km/h), $w$ = wind speed (km/h).',
+      'Recall $\\text{speed} = \\frac{\\text{distance}}{\\text{time}}$: $p + w = 600$ and $p - w = 480$.',
+      'Add the two equations using elimination to cancel $w$.',
+      'Check: $(540 + 60)\\times 2 = 1200$ km and $(540 - 60)\\times 2.5 = 1200$ km.'
+    ],
+    hints: [
+      'With a tailwind, total speed is $p + w = 1200 \\div 2 = 600$ km/h.',
+      'Against the wind, total speed is $p - w = 1200 \\div 2.5 = 480$ km/h.',
+      'Add $(p + w) + (p - w) = 600 + 480 \\implies 2p = 1080$.'
+    ],
+    solution: [
+      'Let $p$ = airplane speed in still air, $w$ = wind speed (both in km/h).',
+      'With tailwind: $p + w = \\frac{1200}{2} = 600$. Against wind: $p - w = \\frac{1200}{2.5} = 480$.',
+      'Add both equations: $2p = 1080 \\implies p = 540$ (and $w = 60$).',
+      'The speed of the airplane in still air is **540 km/h**.'
+    ]
+  },
+  {
+    id: 'ls-5', unit: 'ls', chapter: 'Nelson Ch. 1.6 · Linear Systems',
+    title: 'Chemistry Acid Solution Mixture',
+    text: 'A chemistry lab needs 100 mL of a 25% acid solution. The technician mixes a 10% acid solution with a 40% acid solution. How many millilitres of the 40% acid solution should be used?',
+    answer: 50, tolerance: 0.01, unit: 'mL',
+    scaffold: [
+      'Let $x$ = volume of 10% solution (mL), $y$ = volume of 40% solution (mL).',
+      'Volume: $x + y = 100$ &nbsp;|&nbsp; Pure acid: $0.10x + 0.40y = 0.25(100) = 25$',
+      'Substitute $x = 100 - y$ into the pure acid equation and solve for $y$.',
+      'Notice 25% is exactly halfway between 10% and 40%, so equal amounts (50 mL each) make sense!'
+    ],
+    hints: [
+      'Convert percentages to decimals: $10\\% = 0.10$, $40\\% = 0.40$, $25\\% = 0.25$.',
+      'Pure acid equation: $0.10x + 0.40y = 25$.',
+      'Substitute $x = 100 - y$: $10 - 0.10y + 0.40y = 25 \\implies 0.30y = 15$.'
+    ],
+    solution: [
+      'Let $x$ = mL of 10% solution and $y$ = mL of 40% solution.',
+      '$(1)\\; x + y = 100 \\implies x = 100 - y$. &nbsp; $(2)\\; 0.10x + 0.40y = 25$.',
+      'Substitute: $0.10(100 - y) + 0.40y = 25 \\implies 10 + 0.30y = 25 \\implies 0.30y = 15 \\implies y = 50$.',
+      'Therefore, **50 mL** of the 40% acid solution should be used.'
+    ]
+  },
+  {
+    id: 'ls-6', unit: 'ls', chapter: 'Nelson Ch. 1.7 · Linear Systems',
+    title: 'Split Investment Simple Interest',
+    text: 'Maya invested $5000 in total, part at 4% simple annual interest and the rest at 7% simple annual interest. After 1 year, she earned $290 in total interest. How much (in dollars) did she invest at 7%?',
+    answer: 3000, tolerance: 0.1, unit: '$',
+    scaffold: [
+      'Let $x$ = amount invested at 4%, $y$ = amount invested at 7%.',
+      'Principal: $x + y = 5000$ &nbsp;|&nbsp; Interest: $0.04x + 0.07y = 290$',
+      'Substitute $x = 5000 - y$ into the interest equation and solve for $y$.',
+      'Check: $0.04(2000) + 0.07(3000) = 80 + 210 = \\$290$.'
+    ],
+    hints: [
+      'Use $4\\% = 0.04$ and $7\\% = 0.07$.',
+      'System: $x + y = 5000$ and $0.04x + 0.07y = 290$.',
+      '$0.04(5000 - y) + 0.07y = 290 \\implies 200 + 0.03y = 290 \\implies 0.03y = 90$.'
+    ],
+    solution: [
+      'Let $x$ = dollars at 4% and $y$ = dollars at 7%.',
+      '$(1)\\; x + y = 5000 \\implies x = 5000 - y$. &nbsp; $(2)\\; 0.04x + 0.07y = 290$.',
+      '$0.04(5000 - y) + 0.07y = 290 \\implies 200 + 0.03y = 290 \\implies 0.03y = 90 \\implies y = 3000$.',
+      'Maya invested **$3000** at 7%.'
+    ]
+  },
+
+  // --- UNIT 2: ANALYTIC GEOMETRY ---
+  {
+    id: 'ag-1', unit: 'ag', chapter: 'Nelson Ch. 2.2 · Analytic Geometry',
+    title: 'Straight-Line Distance Between Stations',
+    text: 'On a coordinate grid (where 1 unit = 1 km), Station A is at (−3, 2) and Station B is at (5, 8). What is the straight-line distance between Station A and Station B (in km)?',
+    answer: 10, tolerance: 0.01, unit: 'km',
+    scaffold: [
+      'Identify coordinates: $(x_1, y_1) = (-3, 2)$ and $(x_2, y_2) = (5, 8)$.',
+      'Use the length/distance formula: $d = \\sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2}$.',
+      'Compute $\\Delta x = 5 - (-3) = 8$ and $\\Delta y = 8 - 2 = 6$.',
+      'Evaluate $\\sqrt{8^2 + 6^2} = \\sqrt{100} = 10$ km.'
+    ],
+    hints: [
+      'Watch the double negative when subtracting $x_1 = -3$: $5 - (-3) = 8$.',
+      'Compute $\\Delta y = 8 - 2 = 6$.',
+      '$d = \\sqrt{8^2 + 6^2} = \\sqrt{64 + 36} = \\sqrt{100}$.'
+    ],
+    solution: [
+      'Using $d = \\sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2}$:',
+      '$d = \\sqrt{(5 - (-3))^2 + (8 - 2)^2} = \\sqrt{8^2 + 6^2} = \\sqrt{64 + 36} = \\sqrt{100} = 10$.',
+      'The straight-line distance is **10 km**.'
+    ]
+  },
+  {
+    id: 'ag-2', unit: 'ag', chapter: 'Nelson Ch. 2.1 · Analytic Geometry',
+    title: 'Rescue Helicopter Midpoint Landing',
+    text: 'A rescue helicopter must land at the exact midpoint between Base Alpha at (−4, 10) and Base Beta at (12, −2). What is the x-coordinate of the landing point?',
+    answer: 4, tolerance: 0.01, unit: '(x-coord)',
+    scaffold: [
+      'Identify endpoints: $(-4, 10)$ and $(12, -2)$.',
+      'Use the midpoint formula: $M = \\left(\\frac{x_1 + x_2}{2},\\; \\frac{y_1 + y_2}{2}\\right)$.',
+      'Average the $x$-coordinates: $\\frac{-4 + 12}{2}$.',
+      'The full midpoint is $(4, 4)$, so the $x$-coordinate is 4.'
+    ],
+    hints: [
+      'Midpoint averages the coordinates: add them and divide by 2.',
+      'For the $x$-coordinate: $x_M = \\frac{-4 + 12}{2}$.',
+      '$-4 + 12 = 8$, and $8 \\div 2 = 4$.'
+    ],
+    solution: [
+      '$M = \\left(\\frac{-4 + 12}{2},\\; \\frac{10 + (-2)}{2}\\right) = \\left(\\frac{8}{2},\\; \\frac{8}{2}\\right) = (4, 4)$.',
+      'The $x$-coordinate of the landing point is **4**.'
+    ]
+  },
+  {
+    id: 'ag-3', unit: 'ag', chapter: 'Nelson Ch. 2.3 · Analytic Geometry',
+    title: 'Circular Radio Tower Signal Range',
+    text: 'A circular radio tower located at the origin (0, 0) has a coverage boundary modelled by $x^2 + y^2 = 169$ (in km). A hiker stands at (5, 12). What is the distance from the tower to the hiker (in km)?',
+    answer: 13, tolerance: 0.01, unit: 'km',
+    scaffold: [
+      'Centre is the origin $(0, 0)$; hiker is at $(5, 12)$.',
+      'Distance from origin: $r = \\sqrt{x^2 + y^2}$.',
+      'Substitute $(5, 12)$: $d = \\sqrt{5^2 + 12^2}$.',
+      'Compare with radius $\\sqrt{169} = 13$ km — the hiker is right on the boundary!'
+    ],
+    hints: [
+      'For a circle centred at the origin, distance from $(0,0)$ to $(x,y)$ is $\\sqrt{x^2 + y^2}$.',
+      'Compute $5^2 + 12^2 = 25 + 144 = 169$.',
+      '$\\sqrt{169} = 13$ km.'
+    ],
+    solution: [
+      'Distance from origin $(0,0)$ to $(5, 12)$: $d = \\sqrt{5^2 + 12^2} = \\sqrt{25 + 144} = \\sqrt{169} = 13$ km.',
+      'Since $r^2 = 169 \\implies r = 13$, the hiker is **13 km** from the tower (right on the signal boundary).'
+    ]
+  },
+  {
+    id: 'ag-4', unit: 'ag', chapter: 'Nelson Ch. 2.7 · Analytic Geometry',
+    title: 'Shortest Distance from Cabin to Highway',
+    text: 'On a coordinate grid (1 unit = 1 km), a straight highway follows the line $y = x + 2$. A cabin is at (6, 2). Find the shortest distance from the cabin to the highway, rounded to one decimal place (in km).',
+    answer: 4.2, tolerance: 0.1, unit: 'km',
+    scaffold: [
+      'Shortest distance is along the perpendicular line from $(6, 2)$ to $y = x + 2$.',
+      'Highway slope $m = 1 \\implies$ perpendicular slope $m_{\\perp} = -1$. Line: $y = -x + 8$.',
+      'Find point of intersection of $y = x + 2$ and $y = -x + 8$: $(3, 5)$.',
+      'Find distance from $(6, 2)$ to $(3, 5)$ and round to 1 decimal place.'
+    ],
+    hints: [
+      'The highway has slope $m = 1$, so the perpendicular line has negative reciprocal slope $m_{\\perp} = -1$.',
+      'Through $(6, 2)$: $2 = -1(6) + b \\implies b = 8$, so $y = -x + 8$. Intersect with $y = x + 2$ to get $(3, 5)$.',
+      'Distance from $(6, 2)$ to $(3, 5)$ is $\\sqrt{(6-3)^2 + (2-5)^2} = \\sqrt{18} \\approx 4.2$ km.'
+    ],
+    solution: [
+      'Highway slope $m = 1 \\implies$ perpendicular slope $m_{\\perp} = -1$.',
+      'Perpendicular through $(6, 2)$: $y - 2 = -1(x - 6) \\implies y = -x + 8$.',
+      'Intersection: $x + 2 = -x + 8 \\implies 2x = 6 \\implies x = 3,\\; y = 5$.',
+      'Distance: $d = \\sqrt{(6 - 3)^2 + (2 - 5)^2} = \\sqrt{9 + 9} = \\sqrt{18} \\approx 4.24 \\to$ **4.2 km**.'
+    ]
+  },
+
+  // --- UNIT 3: QUADRATIC RELATIONS ---
+  {
+    id: 'qr-1', unit: 'qr', chapter: 'Nelson Ch. 4.6 · Quadratic Relations',
+    title: 'Soccer Ball Maximum Height (Vertex Form)',
+    text: 'A soccer ball is kicked into the air. Its height $h$ (in metres) after $t$ seconds is modelled by $h = -5(t - 2)^2 + 21$. What is the maximum height reached by the ball (in metres)?',
+    answer: 21, tolerance: 0.01, unit: 'm',
+    scaffold: [
+      'Recognize vertex form: $h = a(t - p)^2 + q$.',
+      'Here $a = -5$ (opens down), $p = 2$, and $q = 21$.',
+      'The vertex $(2, 21)$ gives the time ($t = 2$ s) and maximum height ($h = 21$ m).',
+      'State the optimal value: 21 m.'
+    ],
+    hints: [
+      'The equation is already in vertex form $y = a(x - h)^2 + k$.',
+      'The vertex is at $(2, 21)$. Which coordinate represents height?',
+      'Height is the vertical value $k = 21$ m.'
+    ],
+    solution: [
+      'In vertex form $h = -5(t - 2)^2 + 21$, the parabola opens downward ($a = -5 < 0$).',
+      'The vertex is $(2, 21)$, meaning the ball reaches its **maximum height of 21 m** at $t = 2$ seconds.'
+    ]
+  },
+  {
+    id: 'qr-2', unit: 'qr', chapter: 'Nelson Ch. 6.4 · Quadratic Equations',
+    title: 'Model Rocket Hits the Ground',
+    text: 'A model rocket is launched from a platform. Its height $h$ (in metres) after $t$ seconds is given by $h = -5t^2 + 20t + 25$. After how many seconds does the rocket hit the ground?',
+    answer: 5, tolerance: 0.05, unit: 'seconds',
+    scaffold: [
+      '"Hits the ground" means height $h = 0$.',
+      'Set $-5t^2 + 20t + 25 = 0$.',
+      'Common factor $-5$: $-5(t^2 - 4t - 5) = 0$, then factor the trinomial.',
+      'Reject negative time ($t = -1$) and keep the positive root.'
+    ],
+    hints: [
+      'Set $h = 0$: $-5t^2 + 20t + 25 = 0$. Divide every term by $-5$.',
+      'You get $t^2 - 4t - 5 = 0$. Find two numbers that multiply to $-5$ and add to $-4$.',
+      '$(t - 5)(t + 1) = 0 \\implies t = 5$ or $t = -1$. Time cannot be negative!'
+    ],
+    solution: [
+      'Set $h = 0$: $-5t^2 + 20t + 25 = 0$.',
+      'Factor out $-5$: $-5(t^2 - 4t - 5) = 0 \\implies -5(t - 5)(t + 1) = 0$.',
+      'So $t = 5$ or $t = -1$. Since $t > 0$, the rocket hits the ground after **5 seconds**.'
+    ]
+  },
+  {
+    id: 'qr-3', unit: 'qr', chapter: 'Nelson Ch. 4.6 · Quadratic Relations',
+    title: 'Maximum Rectangular Pen Area Against a Barn',
+    text: 'A farmer has 80 m of fencing to enclose a rectangular pen against the straight wall of a barn (only 3 sides need fencing: two widths and one length). What is the maximum possible area of the pen (in m²)?',
+    answer: 800, tolerance: 0.1, unit: 'm²',
+    scaffold: [
+      'Let $w$ = width (m) perpendicular to the barn, $l$ = length (m) parallel to the barn.',
+      'Fencing: $2w + l = 80 \\implies l = 80 - 2w$. Area: $A = w(80 - 2w)$.',
+      'Find zeros ($w = 0$ and $w = 40$), then axis of symmetry $w = \\frac{0 + 40}{2} = 20$.',
+      'Substitute $w = 20$ into $A = w(80 - 2w)$ to find maximum area.'
+    ],
+    hints: [
+      'Only 3 sides are fenced: $2w + l = 80$, so $l = 80 - 2w$.',
+      'Area is $A = w(80 - 2w)$. Its zeros are $w = 0$ and $w = 40$.',
+      'Maximum occurs halfway between the zeros: $w = 20$ m, $l = 40$ m, so $A = 20 \\times 40 = 800$.'
+    ],
+    solution: [
+      'Since $2w + l = 80$, we have $l = 80 - 2w$.',
+      '$A = w(80 - 2w)$ has zeros at $w = 0$ and $w = 40$.',
+      'Axis of symmetry: $w = \\frac{0 + 40}{2} = 20$ m, giving $l = 80 - 2(20) = 40$ m.',
+      'Maximum area: $A = 20 \\times 40 =$ **800 m²**.'
+    ]
+  },
+  {
+    id: 'qr-4', unit: 'qr', chapter: 'Nelson Ch. 5.5 · Quadratic Relations',
+    title: 'Theatre Ticket Price Revenue Maximization',
+    text: 'A community theatre sells 400 tickets at $20 each. A survey shows that for every $2 increase in ticket price, 20 fewer tickets are sold. What ticket price (in dollars) maximizes the theatre\'s revenue?',
+    answer: 30, tolerance: 0.05, unit: '$',
+    scaffold: [
+      'Let $x$ = number of $2 price increases.',
+      'New price: $(20 + 2x)$ &nbsp;|&nbsp; Tickets sold: $(400 - 20x)$ &nbsp;|&nbsp; $R = (20 + 2x)(400 - 20x)$.',
+      'Find zeros ($x = -10$ and $x = 20$), then axis of symmetry $x = \\frac{-10 + 20}{2} = 5$.',
+      'Compute the optimal ticket price: $20 + 2(5)$.'
+    ],
+    hints: [
+      'Revenue = (Price) × (Quantity): $R = (20 + 2x)(400 - 20x)$.',
+      'Set each bracket to 0: $20 + 2x = 0 \\implies x = -10$; $400 - 20x = 0 \\implies x = 20$.',
+      'Optimal $x = \\frac{-10 + 20}{2} = 5$. Plug $x = 5$ into Price $= 20 + 2x$.'
+    ],
+    solution: [
+      'Let $x$ be the number of $2 increases: $R = (20 + 2x)(400 - 20x)$.',
+      'Zeros: $20 + 2x = 0 \\implies x = -10$ and $400 - 20x = 0 \\implies x = 20$.',
+      'Axis of symmetry: $x = \\frac{-10 + 20}{2} = 5$.',
+      'Optimal ticket price $= 20 + 2(5) =$ **$30** (yielding max revenue $9000).'
+    ]
+  },
+  {
+    id: 'qr-5', unit: 'qr', chapter: 'Nelson Ch. 6.4 · Quadratic Equations',
+    title: 'Uniform Walkway Border Around a Garden',
+    text: 'A rectangular garden measures 6 m by 4 m. A walkway of uniform width $x$ metres is built completely around the outside of the garden, making the total combined area 48 m². What is the width $x$ of the walkway (in metres)?',
+    answer: 1, tolerance: 0.02, unit: 'm',
+    scaffold: [
+      'Because the border goes on all 4 sides, new dimensions are $(6 + 2x)$ by $(4 + 2x)$.',
+      'Area equation: $(6 + 2x)(4 + 2x) = 48$.',
+      'Expand, move 48 to the left, divide by 4, and factor $x^2 + 5x - 6 = 0$.',
+      'Reject $x = -6$ (width must be positive).'
+    ],
+    hints: [
+      'Remember to add $2x$ (not $1x$) to both length and width: $(6 + 2x)(4 + 2x) = 48$.',
+      'Expand: $24 + 20x + 4x^2 = 48 \\implies 4x^2 + 20x - 24 = 0$. Divide by 4.',
+      '$x^2 + 5x - 6 = 0 \\implies (x + 6)(x - 1) = 0 \\implies x = 1$.'
+    ],
+    solution: [
+      'Outer dimensions: $(6 + 2x)$ and $(4 + 2x)$.',
+      '$(6 + 2x)(4 + 2x) = 48 \\implies 4x^2 + 20x + 24 = 48 \\implies 4x^2 + 20x - 24 = 0$.',
+      'Divide by 4: $x^2 + 5x - 6 = 0 \\implies (x + 6)(x - 1) = 0$.',
+      'Since $x > 0$, the walkway width is **1 m**.'
+    ]
+  },
+  {
+    id: 'qr-6', unit: 'qr', chapter: 'Nelson Ch. 5.5 · Quadratic Relations',
+    title: 'Parabolic Arch Bridge Height',
+    text: 'A parabolic arch bridge is 20 m wide at its base and 10 m high at its centre. Placing the vertex at (0, 10) and base endpoints at (−10, 0) and (10, 0), what is the height of the arch at a horizontal distance of 6 m from the centre (in metres)?',
+    answer: 6.4, tolerance: 0.05, unit: 'm',
+    scaffold: [
+      'Start with vertex form: $y = a(x - 0)^2 + 10 = ax^2 + 10$.',
+      'Substitute base point $(10, 0)$ to find $a$: $0 = a(10)^2 + 10$.',
+      'Solve for $a = -0.1$, giving $y = -0.1x^2 + 10$.',
+      'Plug in $x = 6$ to calculate the arch height.'
+    ],
+    hints: [
+      'With vertex $(0, 10)$, the equation is $y = ax^2 + 10$.',
+      'Plug in $(10, 0)$: $0 = 100a + 10 \\implies a = -0.1$.',
+      'At $x = 6$: $y = -0.1(6)^2 + 10 = -3.6 + 10$.'
+    ],
+    solution: [
+      'Vertex form with $(0, 10)$: $y = ax^2 + 10$.',
+      'Using $(10, 0)$: $0 = a(100) + 10 \\implies a = -0.1$.',
+      'At $x = 6$: $y = -0.1(36) + 10 = -3.6 + 10 =$ **6.4 m**.'
+    ]
+  },
+
+  // --- UNIT 4: TRIGONOMETRY ---
+  {
+    id: 'tr-1', unit: 'tr', chapter: 'Nelson Ch. 7.5 · Right Triangle Trig',
+    title: 'Angle of Elevation to a Flagpole',
+    text: 'Standing 18 m away from the base of a vertical flagpole on level ground, a student measures the angle of elevation to the top of the flagpole as 35°. Find the height of the flagpole, rounded to one decimal place (in metres).',
+    answer: 12.6, tolerance: 0.15, unit: 'm',
+    scaffold: [
+      'Sketch a right triangle: adjacent side = 18 m, angle = $35^\\circ$, opposite side = $h$.',
+      'Opposite & Adjacent $\\implies$ use Tangent: $\\tan 35^\\circ = \\frac{h}{18}$.',
+      'Multiply both sides by 18: $h = 18 \\tan 35^\\circ$.',
+      'Make sure your calculator is in DEGREE mode and round to 1 decimal place.'
+    ],
+    hints: [
+      'Relative to $35^\\circ$, the flagpole height $h$ is the Opposite side and 18 m is the Adjacent side.',
+      'Use TOA: $\\tan 35^\\circ = \\frac{h}{18}$.',
+      '$h = 18 \\times \\tan 35^\\circ \\approx 18 \\times 0.7002 = 12.6$ m.'
+    ],
+    solution: [
+      'In the right triangle, $\\text{Opposite} = h$ and $\\text{Adjacent} = 18$ m.',
+      '$\\tan 35^\\circ = \\frac{h}{18} \\implies h = 18 \\tan 35^\\circ \\approx 12.60$ m.',
+      'The height of the flagpole is **12.6 m**.'
+    ]
+  },
+  {
+    id: 'tr-2', unit: 'tr', chapter: 'Nelson Ch. 7.5 · Right Triangle Trig',
+    title: 'Angle of Depression from a Lighthouse',
+    text: 'From the top of a 40 m tall lighthouse, the angle of depression to a sailboat on the water is 22°. How far is the sailboat from the base of the lighthouse, rounded to one decimal place (in metres)?',
+    answer: 99.0, tolerance: 0.2, unit: 'm',
+    scaffold: [
+      'By alternate interior angles (Z-pattern), the angle of elevation from the boat is also $22^\\circ$.',
+      'Opposite = 40 m, Adjacent = $d \\implies \\tan 22^\\circ = \\frac{40}{d}$.',
+      'Solve for $d$ in the denominator: $d = \\frac{40}{\\tan 22^\\circ}$.',
+      'Evaluate in DEGREE mode and round to one decimal place.'
+    ],
+    hints: [
+      'The angle of depression from the top equals the angle of elevation from the sailboat ($22^\\circ$).',
+      'Set up $\\tan 22^\\circ = \\frac{40}{d}$.',
+      'Swap $d$ and $\\tan 22^\\circ$: $d = \\frac{40}{\\tan 22^\\circ} \\approx 99.0$ m.'
+    ],
+    solution: [
+      'The angle of depression ($22^\\circ$) equals the angle at the sailboat.',
+      '$\\tan 22^\\circ = \\frac{40}{d} \\implies d = \\frac{40}{\\tan 22^\\circ} \\approx \\frac{40}{0.4040} \\approx 99.0$ m.',
+      'The sailboat is **99.0 m** from the base of the lighthouse.'
+    ]
+  },
+  {
+    id: 'tr-3', unit: 'tr', chapter: 'Nelson Ch. 7.4 · Inverse Trig',
+    title: 'Ladder Safety Angle Against a Wall',
+    text: 'A 6.5 m ladder leans against a vertical wall so that the foot of the ladder is 2.5 m from the base of the wall. What angle does the ladder make with the ground, rounded to the nearest degree?',
+    answer: 67, tolerance: 0.6, unit: '°',
+    scaffold: [
+      'Ladder = hypotenuse (6.5 m); ground distance = adjacent side (2.5 m).',
+      'Adjacent & Hypotenuse $\\implies$ use Cosine: $\\cos \\theta = \\frac{2.5}{6.5}$.',
+      'Use inverse trig: $\\theta = \\cos^{-1}\\!\\left(\\frac{2.5}{6.5}\\right)$.',
+      'Round to the nearest whole degree.'
+    ],
+    hints: [
+      'The ladder is the longest side (Hypotenuse = 6.5 m), and 2.5 m is Adjacent to the ground angle $\\theta$.',
+      'Use CAH: $\\cos \\theta = \\frac{2.5}{6.5} \\approx 0.3846$.',
+      '$\\theta = \\cos^{-1}(0.3846) \\approx 67.4^\\circ \\to 67^\\circ$.'
+    ],
+    solution: [
+      '$\\cos \\theta = \\frac{\\text{Adjacent}}{\\text{Hypotenuse}} = \\frac{2.5}{6.5}$.',
+      '$\\theta = \\cos^{-1}\\!\\left(\\frac{2.5}{6.5}\\right) \\approx 67.38^\\circ \\to$ **67°**.'
+    ]
+  },
+  {
+    id: 'tr-4', unit: 'tr', chapter: 'Nelson Ch. 7.6 · Two Right Triangles',
+    title: 'Width of a River from a Cliff',
+    text: 'From the top of a 30 m cliff overlooking a river, a surveyor measures the angle of depression to the near bank as 50° and to the far bank directly across as 28°. Find the width of the river, rounded to one decimal place (in metres).',
+    answer: 31.2, tolerance: 0.25, unit: 'm',
+    scaffold: [
+      'Draw two overlapping right triangles sharing the 30 m vertical cliff.',
+      'Near bank: $d_1 = \\frac{30}{\\tan 50^\\circ}$ &nbsp;|&nbsp; Far bank: $d_2 = \\frac{30}{\\tan 28^\\circ}$.',
+      'Subtract the near distance from the far distance: $\\text{width} = d_2 - d_1$.',
+      'Keep full decimals until the final step, then round to 1 decimal place.'
+    ],
+    hints: [
+      'Find horizontal distance to the near bank: $d_1 = \\frac{30}{\\tan 50^\\circ} \\approx 25.17$ m.',
+      'Find horizontal distance to the far bank: $d_2 = \\frac{30}{\\tan 28^\\circ} \\approx 56.42$ m.',
+      'Width $= d_2 - d_1 = 56.42 - 25.17 \\approx 31.2$ m.'
+    ],
+    solution: [
+      'Distance to near bank: $d_1 = \\frac{30}{\\tan 50^\\circ} \\approx 25.173$ m.',
+      'Distance to far bank: $d_2 = \\frac{30}{\\tan 28^\\circ} \\approx 56.422$ m.',
+      'Width of river $= 56.422 - 25.173 = 31.249 \\to$ **31.2 m**.'
+    ]
+  },
+  {
+    id: 'tr-5', unit: 'tr', chapter: 'Nelson Ch. 8.2 · Sine Law',
+    title: 'Two Forest Fire Lookout Towers',
+    text: 'Two fire lookout towers, A and B, are 12 km apart on an east–west line. Both spot a fire at point F. From Tower A, angle FAB = 48°, and from Tower B, angle FBA = 64°. How far is the fire from Tower A, rounded to one decimal place (in km)?',
+    answer: 11.6, tolerance: 0.2, unit: 'km',
+    scaffold: [
+      'Find the third angle at the fire: $\\angle F = 180^\\circ - 48^\\circ - 64^\\circ = 68^\\circ$.',
+      'Side $AF$ is opposite $\\angle B = 64^\\circ$; side $AB = 12$ is opposite $\\angle F = 68^\\circ$.',
+      'Apply the Sine Law: $\\frac{AF}{\\sin 64^\\circ} = \\frac{12}{\\sin 68^\\circ}$.',
+      'Multiply both sides by $\\sin 64^\\circ$ and round to 1 decimal place.'
+    ],
+    hints: [
+      'First find $\\angle F = 180^\\circ - 48^\\circ - 64^\\circ = 68^\\circ$.',
+      'Use Sine Law: $\\frac{AF}{\\sin 64^\\circ} = \\frac{12}{\\sin 68^\\circ}$.',
+      '$AF = \\frac{12 \\sin 64^\\circ}{\\sin 68^\\circ} \\approx 11.6$ km.'
+    ],
+    solution: [
+      '$\\angle F = 180^\\circ - 48^\\circ - 64^\\circ = 68^\\circ$.',
+      'By Sine Law: $\\frac{AF}{\\sin 64^\\circ} = \\frac{12}{\\sin 68^\\circ} \\implies AF = \\frac{12 \\sin 64^\\circ}{\\sin 68^\\circ} \\approx 11.63$ km.',
+      'The fire is **11.6 km** from Tower A.'
+    ]
+  },
+  {
+    id: 'tr-6', unit: 'tr', chapter: 'Nelson Ch. 8.4 · Cosine Law',
+    title: 'Surveyor Measuring Distance Across a Lake',
+    text: 'A surveyor wants to find the distance across a lake between points P and Q. Standing at point R, she measures RP = 240 m, RQ = 310 m, and the included angle PRQ = 62°. Find the distance PQ across the lake, rounded to the nearest metre.',
+    answer: 290, tolerance: 1.0, unit: 'm',
+    scaffold: [
+      'We know two sides ($240$ m, $310$ m) and the included angle ($62^\\circ$) $\\implies$ SAS.',
+      'Apply Cosine Law: $PQ^2 = 240^2 + 310^2 - 2(240)(310)\\cos 62^\\circ$.',
+      'Evaluate $PQ^2 \\approx 83842.6$, then take the square root!',
+      'Round to the nearest whole metre.'
+    ],
+    hints: [
+      'SAS (two sides and the included angle) always uses the Cosine Law.',
+      '$PQ^2 = 57600 + 96100 - 148800 \\cos 62^\\circ \\approx 83842.6$.',
+      'Take the square root: $PQ = \\sqrt{83842.6} \\approx 289.6 \\to 290$ m.'
+    ],
+    solution: [
+      'By the Cosine Law: $PQ^2 = 240^2 + 310^2 - 2(240)(310)\\cos 62^\\circ$.',
+      '$PQ^2 = 153700 - 148800(0.46947) \\approx 83842.63$.',
+      '$PQ = \\sqrt{83842.63} \\approx 289.56 \\to$ **290 m**.'
+    ]
+  }
+];
+
+// ============================================================================
+// 4. COMMON NELSON WORD-TO-ALGEBRA SENTENCE FRAMES
+// ============================================================================
+const SENTENCE_FRAMES = [
+  {
+    en: '"Both plans cost the same" / "Break even"',
+    math: 'Cost A = Cost B (Point of Intersection)',
+    zh: '两个方案费用相同（求交点）',
+    fa: 'هزینه هر دو طرح برابر است (نقطه تقاطع)',
+    ko: '두 요금제가 같아진다 (교점 구하기)',
+    hi: 'दोनों योजनाओं की लागत समान है (प्रतिच्छेदन बिंदु)',
+    pa: 'ਦੋਵਾਂ ਯੋਜਨਾਵਾਂ ਦੀ ਲਾਗਤ ਬਰਾਬਰ ਹੈ',
+    ru: 'Оба тарифа стоят одинаково (точка пересечения)',
+    tr: 'Her iki plan aynı ücrete gelir (kesişim noktası)',
+    ja: '2つのプランの料金が同じになる（交点）'
+  },
+  {
+    en: '"With a tailwind" vs. "Against the wind"',
+    math: 'p + w = d/t₁   and   p − w = d/t₂',
+    zh: '顺风速度 = 机速 + 风速；逆风速度 = 机速 − 风速',
+    fa: 'با باد موافق: p+w  |  در برابر باد: p−w',
+    ko: '순풍: p + w  |  맞바람: p − w',
+    hi: 'हवा के साथ: p + w  |  हवा के विपरीत: p − w',
+    pa: 'ਹਵਾ ਦੇ ਨਾਲ: p + w  |  ਹਵਾ ਦੇ ਉਲਟ: p − w',
+    ru: 'По ветру: p + w  |  Против ветра: p − w',
+    tr: 'Rüzgarla: p + w  |  Rüzgara karşı: p − w',
+    ja: '追い風: p + w  |  向かい風: p − w'
+  },
+  {
+    en: '"Hits the ground" / "Lands in the water"',
+    math: 'Set height h = 0 and solve for t (keep t > 0)',
+    zh: '落地 / 落水：令高度 h = 0，解出正的时间 t',
+    fa: 'به زمین می‌خورد: ارتفاع h = 0 قرار دهید و t > 0 را بیابید',
+    ko: '지면에 닿는다: 높이 h = 0으로 두고 t > 0 구하기',
+    hi: 'ज़मीन से टकराता है: h = 0 रखें और t > 0 हल करें',
+    pa: 'ਜ਼ਮੀਨ ਤੇ ਡਿੱਗਦਾ ਹੈ: h = 0 ਰੱਖੋ ਅਤੇ t > 0 ਲੱਭੋ',
+    ru: 'Падает на землю: приравняйте h = 0 и найдите t > 0',
+    tr: 'Yere düşer: h = 0 yapıp pozitif t değerini bulun',
+    ja: '地面に着く：高さ h = 0 として正の t を求める'
+  },
+  {
+    en: '"Maximum height / area / revenue"',
+    math: 'Find the Vertex (h, k) — axis of symmetry x = (r+s)/2',
+    zh: '最大高度 / 面积 / 收入：求抛物线顶点 (h, k)',
+    fa: 'حداکثر ارتفاع / مساحت / درآمد: رأس سهمی را بیابید',
+    ko: '최대 높이 / 넓이 / 수입: 꼭짓점 (h, k) 구하기',
+    hi: 'अधिकतम ऊँचाई / क्षेत्रफल / आय: शीर्ष (vertex) ज्ञात करें',
+    pa: 'ਵੱਧ ਤੋਂ ਵੱਧ ਉਚਾਈ / ਖੇਤਰਫਲ: ਸਿਖਰ (vertex) ਲੱਭੋ',
+    ru: 'Максимум высоты / площади / выручки: найдите вершину параболы',
+    tr: 'Maksimum yükseklik / alan / gelir: Tepe noktasını bulun',
+    ja: '最大の高さ・面積・収入：放物線の頂点 (h, k) を求める'
+  },
+  {
+    en: '"For every $2 increase, 20 fewer tickets sold"',
+    math: 'R = (Price + 2x)(Qty − 20x)',
+    zh: '每涨价2元少卖20张：收入 = (原价+2x)(原销量−20x)',
+    fa: 'به ازای هر ۲ دلار افزایش، ۲۰ بلیط کمتر: (قیمت+2x)(تعداد−20x)',
+    ko: '2달러 인상할 때마다 20장 감소: (가격+2x)(수량−20x)',
+    hi: 'हर $2 वृद्धि पर 20 कम टिकट: (मूल्य+2x)(संख्या−20x)',
+    pa: 'ਹਰ $2 ਵਾਧੇ ਤੇ 20 ਘੱਟ ਟਿਕਟਾਂ: (ਕੀਮਤ+2x)(ਗਿਣਤੀ−20x)',
+    ru: 'На каждые +2$ продаётся на 20 меньше: (цена+2x)(кол-во−20x)',
+    tr: 'Her 2$ artışta 20 bilet azalır: (fiyat+2x)(adet−20x)',
+    ja: '2ドル値上げごとに20枚減少：(価格+2x)(枚数−20x)'
+  },
+  {
+    en: '"Uniform border / walkway of width x"',
+    math: 'Outer Area = (L + 2x)(W + 2x)',
+    zh: '四周等宽x的走道：总面积 = (长+2x)(宽+2x)',
+    fa: 'حاشیه با عرض یکنواخت x در اطراف: مساحت کل = (L+2x)(W+2x)',
+    ko: '폭이 일정한 x인 테두리: 전체 넓이 = (L+2x)(W+2x)',
+    hi: 'चारों ओर समान चौड़ाई x का रास्ता: कुल क्षेत्रफल = (L+2x)(W+2x)',
+    pa: 'ਚਾਰੇ ਪਾਸੇ ਇੱਕਸਾਰ ਚੌੜਾਈ x: ਕੁੱਲ ਖੇਤਰਫਲ = (L+2x)(W+2x)',
+    ru: 'Дорожка одинаковой ширины x вокруг: S = (L+2x)(W+2x)',
+    tr: 'Etrafında eşit x genişliğinde yol: Alan = (L+2x)(W+2x)',
+    ja: '周囲に一定の幅 x の歩道：全体の面積 = (L+2x)(W+2x)'
+  },
+  {
+    en: '"Angle of depression of θ° from the top"',
+    math: 'Horizontal ↘ line = alternate interior angle θ° at the bottom',
+    zh: '从顶部的俯角θ° = 底部仰角θ°（内错角相等）',
+    fa: 'زاویه نزول θ از بالا برابر با زاویه صعود θ از پایین است',
+    ko: '위에서 내려다본 각(부각) θ° = 아래에서 올려다본 각(엇각)',
+    hi: 'ऊपर से अवनमन कोण θ° = नीचे से उन्नयन कोण θ° (एकांतर कोण)',
+    pa: 'ਉੱਪਰੋਂ ਨਿਵਾਣ ਦਾ ਕੋਣ θ° = ਹੇਠੋਂ ਉੱਚਾਈ ਦਾ ਕੋਣ θ°',
+    ru: 'Угол понижения θ° сверху равен накрест лежащему углу θ° снизу',
+    tr: 'Yukarıdan alçalma açısı θ° = aşağıdan yükselme açısı (iç ters)',
+    ja: '上からの俯角 θ° ＝ 下からの仰角 θ°（錯角）'
+  },
+  {
+    en: '"Shortest distance from a point to a line"',
+    math: 'Perpendicular slope (−1/m) → Intersection → Length formula',
+    zh: '点到直线的最短距离：求垂线 → 求交点 → 距离公式',
+    fa: 'کوتاه‌ترین فاصله نقطه تا خط: خط عمود ← تقاطع ← فرمول فاصله',
+    ko: '점과 직선 사이의 최단 거리: 수직선 → 교점 → 거리 공식',
+    hi: 'बिंदु से रेखा की न्यूनतम दूरी: लंब रेखा → प्रतिच्छेदन → दूरी सूत्र',
+    pa: 'ਬਿੰਦੂ ਤੋਂ ਰੇਖਾ ਦੀ ਸਭ ਤੋਂ ਘੱਟ ਦੂਰੀ: ਲੰਬ ਰੇਖਾ → ਕਾਟ → ਦੂਰੀ ਸੂਤਰ',
+    ru: 'Кратчайшее расстояние: перпендикуляр → пересечение → длина',
+    tr: 'Noktadan doğruya en kısa mesafe: Dik doğru → Kesişim → Uzaklık',
+    ja: '点と直線の最短距離：垂線 → 交点 → 距離の公式'
+  }
+];
+
+// ============================================================================
+// 5. STATE, LOCALSTORAGE & FIREBASE FIRESTORE (math-practice-firebase)
+// ============================================================================
+const STORAGE_PREFIX = 'mpm2d_word_problems_v1_';
+const MILESTONE = 20;
+
+let currentLang = localStorage.getItem('mpm2d_mll_lang') || 'zh';
+let currentUnit = 'all';
+let currentProblemId = PROBLEMS[0].id;
+let hintLevel = 0;
+let glossaryCat = 'all';
+let showAllMatrix = false;
+
+let activeSec = 0;
+let nextBreakAt = 20 * 60;
+let _fsDb = null;
+
+function studentDocId(name, cls) {
+  return `${(name || 'guest').toLowerCase().replace(/[^a-z0-9]+/g, '_')}_${(cls || 'class').toLowerCase().replace(/[^a-z0-9]+/g, '_')}`;
+}
+
+function emptyStore(student) {
+  return {
+    student: student || null,
+    solved: {},       // { problemId: { attempts, correct } }
+    streak: 0,
+    bestStreak: 0,
+    totalSec: 0,
+    breakAfter: 20,
+    reportedMilestones: 0
+  };
+}
+
+function loadStore() {
+  const savedStu = JSON.parse(localStorage.getItem(STORAGE_PREFIX + 'last_student') || 'null');
+  if (savedStu && savedStu.name) {
+    const raw = localStorage.getItem(STORAGE_PREFIX + studentDocId(savedStu.name, savedStu.cls));
+    if (raw) return JSON.parse(raw);
+    return emptyStore(savedStu);
+  }
+  const guestRaw = localStorage.getItem(STORAGE_PREFIX + 'guest');
+  return guestRaw ? JSON.parse(guestRaw) : emptyStore(null);
+}
+
+let store = loadStore();
+
+function saveStore() {
+  if (store.student && store.student.name) {
+    localStorage.setItem(STORAGE_PREFIX + 'last_student', JSON.stringify(store.student));
+    localStorage.setItem(STORAGE_PREFIX + studentDocId(store.student.name, store.student.cls), JSON.stringify(store));
+  } else {
+    localStorage.setItem(STORAGE_PREFIX + 'guest', JSON.stringify(store));
+  }
+}
+
+function totalCorrectCount() {
+  return Object.values(store.solved).reduce((sum, s) => sum + (s.correct || 0), 0);
+}
+function totalAttemptCount() {
+  return Object.values(store.solved).reduce((sum, s) => sum + (s.attempts || 0), 0);
+}
+function uniqueSolvedCount() {
+  return Object.values(store.solved).filter(s => s.correct > 0).length;
+}
+
+function getDb() {
+  if (_fsDb) return _fsDb;
+  const cfg = window.MATHPRACTICE_FIREBASE_CONFIG;
+  if (!cfg || !cfg.apiKey || typeof firebase === 'undefined') return null;
+  if (!firebase.apps.length) firebase.initializeApp(cfg);
+  _fsDb = firebase.firestore();
+  return _fsDb;
+}
+
+async function ensureAnonUid() {
+  if (typeof firebase === 'undefined' || typeof firebase.auth !== 'function') return null;
+  try {
+    const auth = firebase.auth();
+    if (auth.currentUser) return auth.currentUser.uid;
+    const cred = await auth.signInAnonymously();
+    return cred?.user?.uid || null;
+  } catch { return null; }
+}
+
+async function syncToFirestore(reason = 'manual') {
+  const db = getDb();
+  if (!db || !store.student?.name) return false;
+  const uid = await ensureAnonUid();
+  const baseKey = studentDocId(store.student.name, store.student.cls);
+  const key = uid ? `${baseKey}_${uid.slice(0, 8)}` : baseKey;
+
+  const modesPracticed = [...new Set(
+    Object.keys(store.solved).map(pid => PROBLEMS.find(p => p.id === pid)?.unit).filter(Boolean)
+  )];
+
+  const skillsSummary = {};
+  for (const [pid, st] of Object.entries(store.solved)) {
+    const prob = PROBLEMS.find(p => p.id === pid);
+    if (prob && st.attempts) {
+      skillsSummary[pid] = {
+        name: `${prob.chapter}: ${prob.title}`,
+        correct: st.correct,
+        attempts: st.attempts,
+        mastery: st.correct > 0 ? 100 : 0
+      };
+    }
+  }
+
+  const payload = {
+    ...(uid ? { ownerUid: uid } : {}),
+    name: store.student.name,
+    cls: store.student.cls,
+    course: 'MPM2D',
+    practiceType: 'MPM2D Nelson Word Problems & MLL Studio',
+    lastMode: currentUnit,
+    modesPracticed,
+    mllLanguage: currentLang,
+    totalCorrect: totalCorrectCount(),
+    uniqueSolved: uniqueSolvedCount(),
+    totalAttempts: totalAttemptCount(),
+    bestStreak: store.bestStreak,
+    activeMin: Math.round(store.totalSec / 60),
+    skills: skillsSummary,
+    lastReason: reason,
+    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+  };
+
+  await db.collection('mpm2d_students').doc(key).set(payload, { merge: true });
+  await db.collection('mpm2d_reports').add({
+    ...payload,
+    submittedAt: firebase.firestore.FieldValue.serverTimestamp()
+  });
+  return true;
+}
+
+// ============================================================================
+// 6. INLINE MLL KEYWORD HIGHLIGHTING & TOOLTIP ENGINE
+// ============================================================================
+// Build a sorted list of matchable phrases (longest first) pointing to GLOSSARY entries
+const PHRASE_INDEX = [];
+GLOSSARY.forEach(entry => {
+  const allPhrases = [entry.en, ...(entry.aliases || [])];
+  allPhrases.forEach(ph => {
+    if (ph && ph.trim().length >= 3) {
+      PHRASE_INDEX.push({ phrase: ph.trim(), entry });
+    }
+  });
+});
+PHRASE_INDEX.sort((a, b) => b.phrase.length - a.phrase.length);
+
+function escapeRegex(s) {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+const COMBINED_REGEX = new RegExp(
+  '\\b(' + PHRASE_INDEX.map(p => escapeRegex(p.phrase)).join('|') + ')\\b',
+  'gi'
+);
+
+const PHRASE_LOOKUP = new Map();
+PHRASE_INDEX.forEach(p => {
+  const key = p.phrase.toLowerCase();
+  if (!PHRASE_LOOKUP.has(key)) PHRASE_LOOKUP.set(key, p.entry);
+});
+
+function highlightMllTerms(rawText) {
+  const foundIds = new Set();
+  // Protect LaTeX $...$ spans so we don't highlight inside formulas
+  const mathParts = [];
+  const safeText = rawText.replace(/\$[^$]+\$/g, match => {
+    mathParts.push(match);
+    return `@@MATH${mathParts.length - 1}@@`;
+  });
+
+  const html = safeText.replace(COMBINED_REGEX, match => {
+    const entry = PHRASE_LOOKUP.get(match.toLowerCase());
+    if (!entry) return match;
+    foundIds.add(entry.id);
+    return `<span class="mll-term" tabindex="0" role="button" data-term-id="${entry.id}">${match}</span>`;
+  }).replace(/@@MATH(\d+)@@/g, (_, idx) => mathParts[Number(idx)]);
+
+  const foundEntries = [...foundIds].map(id => GLOSSARY.find(g => g.id === id)).filter(Boolean);
+  return { html, foundEntries };
+}
+
+function speakEnglish(text) {
+  if (!('speechSynthesis' in window)) {
+    showToast('Speech synthesis is not supported in this browser.');
+    return;
+  }
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = 'en-CA';
+  utter.rate = 0.92;
+  window.speechSynthesis.speak(utter);
+}
+
+// Popover controls
+const popover = document.getElementById('mllPopover');
+let activePopEntry = null;
+
+function openTermPopover(entry, anchorEl) {
+  if (!entry) return;
+  activePopEntry = entry;
+  const langMeta = LANGUAGES[currentLang];
+
+  document.getElementById('popEn').textContent = entry.en;
+  document.getElementById('popSym').textContent = entry.sym;
+  document.getElementById('popMeaning').textContent = entry.meaning;
+
+  const primaryBox = document.getElementById('popPrimaryBox');
+  if (currentLang === 'en') {
+    primaryBox.style.display = 'none';
+  } else {
+    primaryBox.style.display = 'block';
+    document.getElementById('popPrimaryLang').textContent = `${langMeta.flag} ${langMeta.name} (${langMeta.native})`;
+    const valEl = document.getElementById('popPrimaryVal');
+    valEl.textContent = entry[currentLang] || entry.en;
+    valEl.className = 'tr-value' + (langMeta.rtl ? ' rtl' : '');
+  }
+
+  const allLangsEl = document.getElementById('popAllLangs');
+  allLangsEl.innerHTML = Object.entries(LANGUAGES)
+    .filter(([code]) => code !== 'en' && code !== currentLang)
+    .map(([code, meta]) => `
+      <div>
+        <span style="color:var(--ink-muted);font-weight:700;">${meta.flag} ${code.toUpperCase()}:</span>
+        <span class="${meta.rtl ? 'rtl' : ''}" style="font-weight:600;">${entry[code]}</span>
+      </div>
+    `).join('');
+
+  popover.classList.add('open');
+
+  // Position near anchorEl
+  if (anchorEl) {
+    const rect = anchorEl.getBoundingClientRect();
+    const popW = Math.min(360, window.innerWidth - 24);
+    const popH = popover.offsetHeight || 240;
+    let left = rect.left;
+    if (left + popW > window.innerWidth - 12) left = window.innerWidth - popW - 12;
+    if (left < 12) left = 12;
+    let top = rect.bottom + 8;
+    if (top + popH > window.innerHeight - 12) top = Math.max(12, rect.top - popH - 8);
+    popover.style.left = `${left}px`;
+    popover.style.top = `${top}px`;
+  }
+}
+
+function closeTermPopover() {
+  popover.classList.remove('open');
+  activePopEntry = null;
+}
+
+document.getElementById('popCloseBtn').onclick = closeTermPopover;
+document.getElementById('popSpeakBtn').onclick = () => {
+  if (activePopEntry) speakEnglish(activePopEntry.en);
+};
+document.addEventListener('click', e => {
+  const termEl = e.target.closest('.mll-term, .vocab-chip');
+  if (termEl) {
+    const entry = GLOSSARY.find(g => g.id === termEl.dataset.termId);
+    if (entry) {
+      e.stopPropagation();
+      openTermPopover(entry, termEl);
+      return;
+    }
+  }
+  if (!e.target.closest('#mllPopover')) closeTermPopover();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    closeTermPopover();
+    closeDrawer();
+  }
+});
+
+// ============================================================================
+// 7. RENDERING FUNCTIONS (PRACTICE, GLOSSARY, DECODER)
+// ============================================================================
+function renderMathIn(el) {
+  if (typeof renderMathInElement === 'function') {
+    renderMathInElement(el, {
+      delimiters: [
+        { left: '$$', right: '$$', display: true },
+        { left: '$', right: '$', display: false }
+      ],
+      throwOnError: false
+    });
+  }
+}
+
+function renderStatus() {
+  document.getElementById('studentLabel').textContent = store.student?.name
+    ? `👤 ${store.student.name} (${store.student.cls})`
+    : '👤 Guest Student';
+  document.getElementById('solvedMetric').textContent = `✅ Solved: ${uniqueSolvedCount()} / ${PROBLEMS.length}`;
+  document.getElementById('streakMetric').textContent = `🔥 Streak: ${store.streak}`;
+  document.getElementById('timerMetric').textContent = `⏱️ Active: ${Math.floor(store.totalSec / 60)}m`;
+  document.getElementById('breakAfterSelect').value = String(store.breakAfter);
+}
+
+function renderProblemList() {
+  const listEl = document.getElementById('problemList');
+  const filtered = currentUnit === 'all' ? PROBLEMS : PROBLEMS.filter(p => p.unit === currentUnit);
+  listEl.innerHTML = filtered.map((p, idx) => {
+    const isSolved = (store.solved[p.id]?.correct || 0) > 0;
+    const isActive = p.id === currentProblemId;
+    return `
+      <button type="button" class="problem-item ${isActive ? 'active' : ''}" data-prob-id="${p.id}">
+        <div class="problem-item-top">
+          <span>${p.chapter}</span>
+          ${isSolved ? '<span class="solved-badge">✓ Done</span>' : `<span>#${idx + 1}</span>`}
+        </div>
+        <div class="problem-item-title">${p.title}</div>
+      </button>
+    `;
+  }).join('');
+
+  listEl.querySelectorAll('.problem-item').forEach(btn => {
+    btn.onclick = () => selectProblem(btn.dataset.probId);
+  });
+}
+
+function selectProblem(probId) {
+  currentProblemId = probId;
+  hintLevel = 0;
+  document.getElementById('answerInput').value = '';
+  const fb = document.getElementById('feedbackBox');
+  fb.className = 'feedback-box';
+  fb.textContent = '';
+  const sol = document.getElementById('solutionBox');
+  sol.className = 'solution-box';
+  sol.innerHTML = '';
+  document.getElementById('hintBtn').textContent = '💡 Hint (0/3)';
+  renderProblemList();
+  renderActiveProblem();
+}
+
+function renderActiveProblem() {
+  const prob = PROBLEMS.find(p => p.id === currentProblemId) || PROBLEMS[0];
+  const langMeta = LANGUAGES[currentLang];
+
+  document.getElementById('probChapter').textContent = prob.chapter;
+  document.getElementById('probTitle').textContent = prob.title;
+  document.getElementById('answerUnit').textContent = prob.unit;
+
+  const { html, foundEntries } = highlightMllTerms(prob.text);
+  const probBox = document.getElementById('problemText');
+  probBox.innerHTML = html;
+  probBox.classList.toggle('no-highlights', !document.getElementById('toggleHighlights').checked);
+  renderMathIn(probBox);
+
+  // Key vocabulary strip
+  const vocabChips = document.getElementById('problemVocabChips');
+  document.getElementById('vocabLangBadge').textContent = currentLang === 'en'
+    ? 'English Math Cues'
+    : `${langMeta.flag} ${langMeta.name} (${langMeta.native})`;
+
+  vocabChips.innerHTML = foundEntries.map(entry => {
+    const trText = currentLang === 'en' ? entry.sym : entry[currentLang];
+    return `
+      <span class="vocab-chip" data-term-id="${entry.id}" tabindex="0" role="button">
+        <strong>${entry.en}</strong>
+        <span>→</span>
+        <span class="chip-tr ${langMeta.rtl ? 'rtl' : ''}">${trText}</span>
+      </span>
+    `;
+  }).join('') || '<span style="font-size:0.82rem;color:var(--ink-muted);">Use Quick Lookup for any term.</span>';
+
+  // 4-step Nelson scaffold
+  const scaffoldGrid = document.getElementById('scaffoldGrid');
+  scaffoldGrid.style.display = document.getElementById('toggleScaffold').checked ? 'grid' : 'none';
+  const stepKeys = ['step1', 'step2', 'step3', 'step4'];
+  scaffoldGrid.innerHTML = prob.scaffold.map((body, idx) => {
+    const key = stepKeys[idx];
+    const trLabel = currentLang === 'en' ? '' : UI_STEPS[key][currentLang];
+    return `
+      <div class="scaffold-step">
+        <div class="scaffold-step-head">
+          <span class="step-num">${UI_STEPS[key].en}</span>
+          ${trLabel ? `<span class="step-tr ${langMeta.rtl ? 'rtl' : ''}">${trLabel}</span>` : ''}
+        </div>
+        <div class="scaffold-body">${body}</div>
+      </div>
+    `;
+  }).join('');
+  renderMathIn(scaffoldGrid);
+}
+
+// Answer Checking
+function checkAnswer() {
+  const prob = PROBLEMS.find(p => p.id === currentProblemId);
+  const raw = document.getElementById('answerInput').value.trim().replace(/[$,°\s]/g, '');
+  const fb = document.getElementById('feedbackBox');
+  if (!raw) {
+    fb.className = 'feedback-box hint';
+    fb.textContent = 'Please type a numerical answer first.';
+    return;
+  }
+  const val = Number(raw);
+  if (Number.isNaN(val)) {
+    fb.className = 'feedback-box err';
+    fb.textContent = 'Enter numbers only (e.g., 12.6 or 540) — units are already shown beside the box.';
+    return;
+  }
+
+  if (!store.solved[prob.id]) store.solved[prob.id] = { attempts: 0, correct: 0 };
+  store.solved[prob.id].attempts += 1;
+
+  if (Math.abs(val - prob.answer) <= prob.tolerance) {
+    store.solved[prob.id].correct += 1;
+    store.streak += 1;
+    if (store.streak > store.bestStreak) store.bestStreak = store.streak;
+    fb.className = 'feedback-box ok';
+    fb.innerHTML = `✅ Correct! <strong>${prob.answer} ${prob.unit}</strong>. Great job decoding this Nelson MPM2D problem!`;
+
+    const totalC = totalCorrectCount();
+    if (totalC > 0 && totalC % MILESTONE === 0 && totalC > store.reportedMilestones) {
+      store.reportedMilestones = totalC;
+      syncToFirestore('milestone_20').then(ok => {
+        if (ok) showToast(`🎉 ${totalC} correct answers! Progress automatically synced to teacher.`);
+      }).catch(() => {});
+    }
+  } else {
+    store.streak = 0;
+    fb.className = 'feedback-box err';
+    fb.innerHTML = `Not quite yet (${val} ${prob.unit}). Check your setup in the 4-Step Guide or click <strong>💡 Hint</strong> for help.`;
+  }
+  saveStore();
+  renderStatus();
+  renderProblemList();
+}
+
+function showHint() {
+  const prob = PROBLEMS.find(p => p.id === currentProblemId);
+  if (hintLevel < prob.hints.length) hintLevel += 1;
+  document.getElementById('hintBtn').textContent = `💡 Hint (${hintLevel}/${prob.hints.length})`;
+  const fb = document.getElementById('feedbackBox');
+  fb.className = 'feedback-box hint';
+  fb.innerHTML = `<strong>Hint ${hintLevel}:</strong> ${prob.hints[hintLevel - 1]}`;
+  renderMathIn(fb);
+}
+
+function toggleSolution() {
+  const prob = PROBLEMS.find(p => p.id === currentProblemId);
+  const sol = document.getElementById('solutionBox');
+  if (sol.classList.contains('open')) {
+    sol.classList.remove('open');
+    return;
+  }
+  sol.innerHTML = `
+    <h4>📘 Worked Solution — ${prob.title}</h4>
+    ${prob.solution.map((s, i) => `<div class="solution-step"><strong>Step ${i + 1}:</strong> ${s}</div>`).join('')}
+  `;
+  sol.classList.add('open');
+  renderMathIn(sol);
+}
+
+function nextProblem() {
+  const filtered = currentUnit === 'all' ? PROBLEMS : PROBLEMS.filter(p => p.unit === currentUnit);
+  const idx = filtered.findIndex(p => p.id === currentProblemId);
+  const next = filtered[(idx + 1) % filtered.length] || PROBLEMS[0];
+  selectProblem(next.id);
+}
+
+// ============================================================================
+// 8. GLOSSARY TABLE & QUICK LOOKUP DRAWER
+// ============================================================================
+const CAT_LABELS = {
+  signal: 'Signal Words',
+  ls: 'Ch.1 Linear',
+  ag: 'Ch.2 Analytic',
+  qr: 'Ch.3–6 Quadratics',
+  tr: 'Ch.7–8 Trig'
+};
+
+function filterGlossary(query, cat = 'all') {
+  const q = (query || '').trim().toLowerCase();
+  return GLOSSARY.filter(g => {
+    if (cat !== 'all' && g.cat !== cat) return false;
+    if (!q) return true;
+    const hay = [
+      g.en, ...(g.aliases || []), g.sym, g.meaning,
+      g.zh, g.fa, g.ko, g.hi, g.pa, g.ru, g.tr, g.ja
+    ].join(' ').toLowerCase();
+    return hay.includes(q);
+  });
+}
+
+function renderGlossaryTable() {
+  const q = document.getElementById('glossarySearch').value;
+  const rows = filterGlossary(q, glossaryCat);
+  const langMeta = LANGUAGES[currentLang];
+
+  document.getElementById('glossaryCount').textContent = `Showing ${rows.length} of ${GLOSSARY.length} MPM2D math terms`;
+
+  const headEl = document.getElementById('glossaryHead');
+  const bodyEl = document.getElementById('glossaryBody');
+
+  if (showAllMatrix) {
+    headEl.innerHTML = `
+      <tr>
+        <th>English Term</th>
+        <th>Math Cue</th>
+        <th>🇨🇳 中文</th>
+        <th>🇮🇷 فارسی</th>
+        <th>🇰🇷 한국어</th>
+        <th>🇮🇳 हिन्दी</th>
+        <th>🇮🇳 ਪੰਜਾਬੀ</th>
+        <th>🇷🇺 Русский</th>
+        <th>🇹🇷 Türkçe</th>
+        <th>🇯🇵 日本語</th>
+      </tr>
+    `;
+    bodyEl.innerHTML = rows.map(g => `
+      <tr>
+        <td>
+          <strong>${g.en}</strong>
+          <button type="button" class="speak-btn" data-speak="${g.en.replace(/"/g, '&quot;')}" title="Listen">🔊</button>
+          <div><span class="cat-badge">${CAT_LABELS[g.cat]}</span></div>
+        </td>
+        <td style="font-weight:700;color:var(--accent-deep);white-space:nowrap;">${g.sym}</td>
+        <td>${g.zh}</td>
+        <td class="rtl">${g.fa}</td>
+        <td>${g.ko}</td>
+        <td>${g.hi}</td>
+        <td>${g.pa}</td>
+        <td>${g.ru}</td>
+        <td>${g.tr}</td>
+        <td>${g.ja}</td>
+      </tr>
+    `).join('');
+  } else {
+    headEl.innerHTML = `
+      <tr>
+        <th style="width:22%;">English Term</th>
+        <th style="width:14%;">Math Cue</th>
+        ${currentLang !== 'en' ? `<th style="width:26%;">${langMeta.flag} ${langMeta.name} (${langMeta.native})</th>` : ''}
+        <th>Plain-English Math Meaning</th>
+      </tr>
+    `;
+    bodyEl.innerHTML = rows.map(g => `
+      <tr>
+        <td>
+          <strong>${g.en}</strong>
+          <button type="button" class="speak-btn" data-speak="${g.en.replace(/"/g, '&quot;')}" title="Listen">🔊</button>
+          <div><span class="cat-badge">${CAT_LABELS[g.cat]}</span></div>
+        </td>
+        <td style="font-weight:700;color:var(--accent-deep);">${g.sym}</td>
+        ${currentLang !== 'en' ? `<td class="${langMeta.rtl ? 'rtl' : ''}" style="font-weight:700;font-size:0.96rem;color:var(--blue);">${g[currentLang]}</td>` : ''}
+        <td style="color:var(--ink-muted);">${g.meaning}</td>
+      </tr>
+    `).join('');
+  }
+
+  bodyEl.querySelectorAll('.speak-btn').forEach(btn => {
+    btn.onclick = () => speakEnglish(btn.dataset.speak);
+  });
+}
+
+function renderDrawerResults() {
+  const q = document.getElementById('drawerSearch').value;
+  const rows = filterGlossary(q, 'all');
+  const langMeta = LANGUAGES[currentLang];
+  const container = document.getElementById('drawerResults');
+
+  container.innerHTML = rows.slice(0, 40).map(g => `
+    <div style="border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;background:var(--surface);">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+        <div>
+          <strong style="color:var(--accent-deep);">${g.en}</strong>
+          <button type="button" class="speak-btn" data-speak="${g.en.replace(/"/g, '&quot;')}">🔊</button>
+        </div>
+        <span class="popover-symbol">${g.sym}</span>
+      </div>
+      ${currentLang !== 'en' ? `<div class="${langMeta.rtl ? 'rtl' : ''}" style="color:var(--blue);font-weight:800;font-size:1rem;margin:4px 0;">${langMeta.flag} ${g[currentLang]}</div>` : ''}
+      <div style="font-size:0.8rem;color:var(--ink-muted);">${g.meaning}</div>
+    </div>
+  `).join('') || '<p style="font-size:0.85rem;color:var(--ink-muted);">No matching terms found.</p>';
+
+  container.querySelectorAll('.speak-btn').forEach(btn => {
+    btn.onclick = () => speakEnglish(btn.dataset.speak);
+  });
+}
+
+// ============================================================================
+// 9. MLL SENTENCE DECODER & FRAMES TAB
+// ============================================================================
+function runSentenceDecoder() {
+  const text = document.getElementById('decoderInput').value.trim();
+  const outEl = document.getElementById('decodedOutput');
+  const chipsEl = document.getElementById('decodedVocabChips');
+  const langMeta = LANGUAGES[currentLang];
+
+  document.getElementById('decodedLangTag').textContent = currentLang === 'en'
+    ? 'English Cues'
+    : `${langMeta.flag} ${langMeta.name}`;
+
+  if (!text) {
+    outEl.innerHTML = '<span style="color:var(--ink-muted);">Paste a word problem above to highlight and translate its math vocabulary.</span>';
+    chipsEl.innerHTML = '';
+    return;
+  }
+
+  const { html, foundEntries } = highlightMllTerms(text);
+  outEl.innerHTML = html;
+  chipsEl.innerHTML = foundEntries.map(entry => {
+    const tr = currentLang === 'en' ? entry.sym : entry[currentLang];
+    return `
+      <span class="vocab-chip" data-term-id="${entry.id}" tabindex="0" role="button">
+        <strong>${entry.en}</strong> → <span class="chip-tr ${langMeta.rtl ? 'rtl' : ''}">${tr}</span>
+      </span>
+    `;
+  }).join('') || '<span style="font-size:0.82rem;color:var(--ink-muted);">No MPM2D glossary terms detected yet. Try pasting a full word problem!</span>';
+}
+
+function renderSentenceFrames() {
+  const langMeta = LANGUAGES[currentLang];
+  document.getElementById('sentenceFramesList').innerHTML = SENTENCE_FRAMES.map(f => `
+    <div class="frame-card">
+      <div class="frame-en">${f.en}</div>
+      <div class="frame-math">${f.math}</div>
+      ${currentLang !== 'en' ? `<div class="frame-tr ${langMeta.rtl ? 'rtl' : ''}">${langMeta.flag} ${f[currentLang]}</div>` : ''}
+    </div>
+  `).join('');
+}
+
+// ============================================================================
+// 10. DRAWER, MODALS, TOAST, BREAK TIMER & EVENT BINDINGS
+// ============================================================================
+function openDrawer() {
+  document.getElementById('drawerBackdrop').classList.add('open');
+  document.getElementById('lookupDrawer').classList.add('open');
+  renderDrawerResults();
+  document.getElementById('drawerSearch').focus();
+}
+function closeDrawer() {
+  document.getElementById('drawerBackdrop').classList.remove('open');
+  document.getElementById('lookupDrawer').classList.remove('open');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3600);
+}
+
+function refreshAllViews() {
+  renderActiveProblem();
+  renderGlossaryTable();
+  renderDrawerResults();
+  runSentenceDecoder();
+  renderSentenceFrames();
+}
+
+// Language selector
+const langSelect = document.getElementById('langSelect');
+langSelect.value = currentLang;
+langSelect.onchange = () => {
+  currentLang = langSelect.value;
+  localStorage.setItem('mpm2d_mll_lang', currentLang);
+  closeTermPopover();
+  refreshAllViews();
+};
+
+// Tabs
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.tab-btn').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    btn.setAttribute('aria-selected', 'true');
+    document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+    closeTermPopover();
+  };
+});
+
+// Unit pills (Practice)
+document.querySelectorAll('#unitPills .unit-pill').forEach(pill => {
+  pill.onclick = () => {
+    document.querySelectorAll('#unitPills .unit-pill').forEach(p => p.classList.remove('active'));
+    pill.classList.add('active');
+    currentUnit = pill.dataset.unit;
+    const filtered = currentUnit === 'all' ? PROBLEMS : PROBLEMS.filter(p => p.unit === currentUnit);
+    if (!filtered.some(p => p.id === currentProblemId) && filtered.length) {
+      selectProblem(filtered[0].id);
+    } else {
+      renderProblemList();
+    }
+  };
+});
+
+// Glossary category pills & controls
+document.querySelectorAll('#glossaryCatPills .unit-pill').forEach(pill => {
+  pill.onclick = () => {
+    document.querySelectorAll('#glossaryCatPills .unit-pill').forEach(p => p.classList.remove('active'));
+    pill.classList.add('active');
+    glossaryCat = pill.dataset.cat;
+    renderGlossaryTable();
+  };
+});
+document.getElementById('glossarySearch').oninput = renderGlossaryTable;
+document.getElementById('toggleMatrixBtn').onclick = () => {
+  showAllMatrix = !showAllMatrix;
+  document.getElementById('toggleMatrixBtn').textContent = showAllMatrix ? '📋 Show Single Language' : '📊 Show All 9 Languages';
+  renderGlossaryTable();
+};
+document.getElementById('printGlossaryBtn').onclick = () => window.print();
+
+// Practice controls
+document.getElementById('toggleHighlights').onchange = renderActiveProblem;
+document.getElementById('toggleScaffold').onchange = renderActiveProblem;
+document.getElementById('readAloudBtn').onclick = () => {
+  const prob = PROBLEMS.find(p => p.id === currentProblemId);
+  if (prob) speakEnglish(prob.text.replace(/\$/g, ''));
+};
+document.getElementById('checkBtn').onclick = checkAnswer;
+document.getElementById('answerInput').onkeydown = e => { if (e.key === 'Enter') checkAnswer(); };
+document.getElementById('hintBtn').onclick = showHint;
+document.getElementById('solutionBtn').onclick = toggleSolution;
+document.getElementById('nextProbBtn').onclick = nextProblem;
+
+// Decoder controls
+document.getElementById('decodeNowBtn').onclick = runSentenceDecoder;
+document.getElementById('decoderInput').oninput = runSentenceDecoder;
+document.getElementById('sampleDecode1').onclick = () => {
+  document.getElementById('decoderInput').value = 'A rectangular garden has a walkway of uniform width built around it. Find the maximum area and the vertex of the parabola before the rocket hits the ground.';
+  runSentenceDecoder();
+};
+document.getElementById('sampleDecode2').onclick = () => {
+  document.getElementById('decoderInput').value = 'An airplane flies with a tailwind and returns against the same wind. Set up a linear system using elimination to find the point of intersection where both plans cost the same.';
+  runSentenceDecoder();
+};
+document.getElementById('clearDecodeBtn').onclick = () => {
+  document.getElementById('decoderInput').value = '';
+  runSentenceDecoder();
+};
+
+// Drawer controls
+document.getElementById('openDrawerBtn').onclick = openDrawer;
+document.getElementById('closeDrawerBtn').onclick = closeDrawer;
+document.getElementById('drawerBackdrop').onclick = closeDrawer;
+document.getElementById('drawerSearch').oninput = renderDrawerResults;
+
+// Student Sign-In Modal
+function openStudentModal() {
+  document.getElementById('stuName').value = store.student?.name || '';
+  document.getElementById('stuClass').value = store.student?.cls || '';
+  document.getElementById('studentModal').classList.add('open');
+  document.getElementById('stuName').focus();
+}
+document.getElementById('changeStudentBtn').onclick = openStudentModal;
+document.getElementById('cancelStudentBtn').onclick = () => document.getElementById('studentModal').classList.remove('open');
+document.getElementById('studentForm').onsubmit = e => {
+  e.preventDefault();
+  const nextStu = {
+    name: document.getElementById('stuName').value.trim(),
+    cls: document.getElementById('stuClass').value.trim()
+  };
+  if (!nextStu.name) return;
+  saveStore();
+  const existing = localStorage.getItem(STORAGE_PREFIX + studentDocId(nextStu.name, nextStu.cls));
+  store = existing ? JSON.parse(existing) : emptyStore(nextStu);
+  store.student = nextStu;
+  saveStore();
+  document.getElementById('studentModal').classList.remove('open');
+  renderStatus();
+  renderProblemList();
+  showToast(`Signed in as ${nextStu.name} (${nextStu.cls})`);
+};
+
+// Manual Teacher Report Button
+document.getElementById('submitReportBtn').onclick = async () => {
+  if (!store.student?.name) {
+    openStudentModal();
+    showToast('Please sign in first so your teacher knows whose report this is.');
+    return;
+  }
+  try {
+    const ok = await syncToFirestore('manual_report');
+    if (ok) {
+      showToast(`✅ Report submitted to teacher for ${store.student.name}!`);
+    } else {
+      showToast('Progress saved locally (Firebase offline).');
+    }
+  } catch (err) {
+    console.error(err);
+    showToast('Could not reach Firebase right now — progress is saved locally.');
+  }
+};
+
+// Break Timer
+document.getElementById('breakAfterSelect').onchange = e => {
+  store.breakAfter = Number(e.target.value);
+  nextBreakAt = store.breakAfter > 0 ? activeSec + store.breakAfter * 60 : Infinity;
+  saveStore();
+};
+document.getElementById('closeBreakBtn').onclick = () => {
+  document.getElementById('breakModal').classList.remove('open');
+  if (store.breakAfter > 0) nextBreakAt = activeSec + store.breakAfter * 60;
+};
+
+setInterval(() => {
+  if (document.visibilityState !== 'visible') return;
+  activeSec += 1;
+  store.totalSec += 1;
+  if (activeSec % 15 === 0) {
+    saveStore();
+    renderStatus();
+  }
+  if (store.breakAfter > 0 && activeSec >= nextBreakAt) {
+    document.getElementById('breakModal').classList.add('open');
+    nextBreakAt = activeSec + store.breakAfter * 60;
+  }
+}, 1000);
+
+// URL parameter support (?tab=glossary, ?tab=decoder, ?lang=fa, ?unit=tr)
+(function initFromUrl() {
+  const params = new URLSearchParams(window.location.search);
+  const langParam = params.get('lang');
+  if (langParam && LANGUAGES[langParam]) {
+    currentLang = langParam;
+    langSelect.value = currentLang;
+  }
+  const unitParam = params.get('unit');
+  if (unitParam && ['all', 'ls', 'ag', 'qr', 'tr'].includes(unitParam)) {
+    currentUnit = unitParam;
+    document.querySelectorAll('#unitPills .unit-pill').forEach(p => {
+      p.classList.toggle('active', p.dataset.unit === currentUnit);
+    });
+    const firstInUnit = PROBLEMS.find(p => currentUnit === 'all' || p.unit === currentUnit);
+    if (firstInUnit) currentProblemId = firstInUnit.id;
+  }
+  const tabParam = params.get('tab');
+  if (tabParam && ['practice', 'glossary', 'decoder'].includes(tabParam)) {
+    const btn = document.querySelector(`.tab-btn[data-tab="${tabParam}"]`);
+    if (btn) btn.click();
+  }
+})();
+
+// Initial Render (wait for defer KaTeX if needed)
+window.addEventListener('DOMContentLoaded', () => {
+  renderStatus();
+  renderProblemList();
+  refreshAllViews();
+});
+window.addEventListener('load', () => {
+  renderActiveProblem();
+});
+</script>
+</body>
+</html>
