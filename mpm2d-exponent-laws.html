@@ -620,6 +620,7 @@
       font-size: 0.92rem;
     }
   </style>
+  <script defer src="./completion-card.js"></script>
 </head>
 <body>
   <header class="topbar">
@@ -901,39 +902,11 @@
   </main>
 
   <!-- Student Sign-In Modal -->
-  <div id="studentModal" class="modal-backdrop hidden">
-    <div class="modal-card">
-      <h3 style="margin:0 0 6px;">Student Sign-In</h3>
-      <p style="margin:0 0 14px; font-size:0.86rem; color:var(--ink-muted);">Enter your name and class to sync your practice report with Mr. Ngan's dashboard.</p>
-      <div class="field">
-        <label for="stuName">Your Name</label>
-        <input type="text" id="stuName" placeholder="e.g. Alex Chen" maxlength="60">
-      </div>
-      <div class="field">
-        <label for="stuCourse">Course</label>
-        <select id="stuCourse">
-          <option value="MPM2D">MPM2D (Grade 10)</option>
-          <option value="MTH1W">MTH1W (Grade 9)</option>
-        </select>
-      </div>
-      <div class="field">
-        <label for="stuCls">Class / Period</label>
-        <input type="text" id="stuCls" placeholder="e.g. MPM2D-01 or MTH1W-02" maxlength="35">
-      </div>
-      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:16px;">
-        <button class="btn btn-secondary" onclick="closeStudentModal()">Cancel</button>
-        <button class="btn btn-primary" onclick="saveStudentInfo()">Save &amp; Sync</button>
-      </div>
-    </div>
-  </div>
+  
 
-  <!-- Firebase SDKs -->
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-  <script src="./firebase-config.js"></script>
 
-  <script>
+
+<script>
     // =========================================================================
     // 1. STATE & URL PARAMS
     // =========================================================================
@@ -1794,5 +1767,88 @@
     else if (params.get('tab') === 'traps') setExploreTab('traps');
     if (params.get('mode') === 'practice') setAppMode('practice');
   </script>
+
+<script>
+// Guest-Only Privacy Adapter & Completion Summary Card
+(function() {
+  function readLocalStats() {
+    const s = (typeof store !== 'undefined' && store) || (typeof state !== 'undefined' && state) || {};
+    const stats = [];
+    if (typeof s.totalCorrect === 'number') stats.push({ label: 'Correct Answers', value: String(s.totalCorrect) });
+    else if (typeof s.correct === 'number') stats.push({ label: 'Correct Answers', value: String(s.correct) });
+    else if (s.solved && typeof s.solved === 'object') {
+      const done = Object.values(s.solved).filter(x => x && (x.correct > 0 || x === true || x.stars > 0)).length;
+      stats.push({ label: 'Completed', value: String(done) });
+    }
+    if (typeof s.totalAttempts === 'number' && s.totalAttempts > 0) {
+      const c = s.totalCorrect || s.correct || 0;
+      stats.push({ label: 'Accuracy', value: Math.round((c / s.totalAttempts) * 100) + '%' });
+    } else if (typeof s.attempts === 'number' && s.attempts > 0) {
+      const c = s.correct || s.totalCorrect || 0;
+      stats.push({ label: 'Accuracy', value: Math.round((c / s.attempts) * 100) + '%' });
+    }
+    if (typeof s.bestStreak === 'number') stats.push({ label: 'Best Streak', value: String(s.bestStreak) });
+    else if (typeof s.streak === 'number') stats.push({ label: 'Streak', value: String(s.streak) });
+    if (typeof s.totalSec === 'number') stats.push({ label: 'Active Time', value: Math.floor(s.totalSec / 60) + ' min' });
+    else if (typeof activeSec === 'number') stats.push({ label: 'Active Time', value: Math.floor(activeSec / 60) + ' min' });
+    if (stats.length === 0) {
+      stats.push({ label: 'Mode', value: 'Guest (Local Only)' });
+    }
+    return stats;
+  }
+
+  function openCard() {
+    if (typeof window.openCompletionCard === 'function') {
+      window.openCompletionCard({
+        course: 'MPM2D',
+        title: 'Exponent Laws Studio',
+        stats: readLocalStats()
+      });
+    }
+  }
+
+  // Override any legacy sign-in / report functions so nothing ever prompts for name or hits Firebase
+  window.openStudentModal = openCard;
+  window.syncToFirestore = async () => false;
+  window.submitReport = openCard;
+  window.sendReport = openCard;
+  window.initFirebase = async () => null;
+
+  document.addEventListener('DOMContentLoaded', () => {
+    // Convert student / report buttons into Completion Card button, hide duplicate sign-in controls
+    const cardBtnIds = ['submitReportBtn', 'studentBtn', 'studentChip'];
+    let wired = false;
+    for (const id of cardBtnIds) {
+      const el = document.getElementById(id);
+      if (!el) continue;
+      if (!wired) {
+        el.innerHTML = '📋 Completion Card';
+        el.title = 'Open Completion Summary Card (Local Only)';
+        const clone = el.cloneNode(true);
+        el.parentNode.replaceChild(clone, el);
+        clone.addEventListener('click', openCard);
+        wired = true;
+      } else {
+        el.style.display = 'none';
+      }
+    }
+    // Also convert any button whose text mentions Submit Report or Sign In
+    document.querySelectorAll('button').forEach(btn => {
+      const txt = (btn.textContent || '').trim();
+      if (/Submit Report/i.test(txt)) {
+        btn.innerHTML = '📋 Completion Card';
+        const clone = btn.cloneNode(true);
+        btn.parentNode.replaceChild(clone, btn);
+        clone.addEventListener('click', openCard);
+        wired = true;
+      } else if (/^(Sign In|Sign in \(Optional\)|change)$/i.test(txt) || btn.id === 'changeStudent') {
+        btn.style.display = 'none';
+      }
+    });
+    const lbl = document.getElementById('studentLabel');
+    if (lbl) lbl.textContent = 'Guest Mode (Local Only)';
+  });
+})();
+</script>
 </body>
 </html>

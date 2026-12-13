@@ -6,9 +6,8 @@
 <title>MPM2D Math Drill Center</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script defer src="https://unpkg.com/mathlive"></script>
-<script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-<script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-<script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
+
 <style>
   .comic { border: 3px solid #1e293b; box-shadow: 5px 5px 0 #1e293b; border-radius: 14px; }
   .btn { border: 3px solid #1e293b; box-shadow: 3px 3px 0 #1e293b; border-radius: 10px; font-weight: 800; transition: .1s; }
@@ -23,6 +22,7 @@
   .shake { animation: shake .3s; }
   @media (prefers-reduced-motion: reduce) { .shake { animation: none; } }
 </style>
+  <script defer src="./completion-card.js"></script>
 </head>
 <body class="bg-yellow-50 text-slate-800 min-h-screen p-4">
 <div class="max-w-5xl mx-auto">
@@ -267,17 +267,7 @@
 </div>
 
 <!-- Student sign-in modal -->
-<div id="studentModal" class="fixed inset-0 bg-slate-900/70 hidden items-center justify-center p-4 z-50">
-  <form id="studentForm" class="comic bg-white p-6 max-w-sm w-full space-y-3">
-    <h2 class="text-2xl font-black">👋 Who's practising?</h2>
-    <p class="text-sm text-slate-600">Your teacher uses this to recognize your work.</p>
-    <label class="block font-bold text-sm">First name &amp; last initial
-      <input id="stuName" required maxlength="40" class="w-full p-2 border-4 border-slate-800 rounded-lg mt-1" placeholder="e.g. Alex C."></label>
-    <label class="block font-bold text-sm">Class / Period
-      <input id="stuClass" required maxlength="30" class="w-full p-2 border-4 border-slate-800 rounded-lg mt-1" placeholder="e.g. MPM2D P3"></label>
-    <button class="btn bg-green-400 px-4 py-2 w-full">Start practising</button>
-  </form>
-</div>
+
 
 <!-- Break modal -->
 <div id="breakModal" class="fixed inset-0 bg-slate-900/70 hidden items-center justify-center p-4 z-50">
@@ -1808,7 +1798,7 @@ function askStudent() {
   $('stuName').value = store.student?.name || ''; $('stuClass').value = store.student?.cls || '';
   $('studentModal').classList.replace('hidden', 'flex'); $('stuName').focus();
 }
-$('studentForm').onsubmit = e => {
+if ($('studentForm')) $('studentForm').onsubmit = e => {
   e.preventDefault();
   const nextStudent = { name: $('stuName').value.trim(), cls: $('stuClass').value.trim() };
   const prevId = store.student?.name ? studentDocId(store.student.name, store.student.cls) : null;
@@ -2682,6 +2672,89 @@ function endBreak(addSec) {
 renderChips(); renderProgress(); newQuestion();
 if (store.student) $('studentLabel').textContent = `${store.student.name} (${store.student.cls})`; else askStudent();
 flushEmails(); // retry any reports that failed to send earlier
+</script>
+
+<script>
+// Guest-Only Privacy Adapter & Completion Summary Card
+(function() {
+  function readLocalStats() {
+    const s = (typeof store !== 'undefined' && store) || (typeof state !== 'undefined' && state) || {};
+    const stats = [];
+    if (typeof s.totalCorrect === 'number') stats.push({ label: 'Correct Answers', value: String(s.totalCorrect) });
+    else if (typeof s.correct === 'number') stats.push({ label: 'Correct Answers', value: String(s.correct) });
+    else if (s.solved && typeof s.solved === 'object') {
+      const done = Object.values(s.solved).filter(x => x && (x.correct > 0 || x === true || x.stars > 0)).length;
+      stats.push({ label: 'Completed', value: String(done) });
+    }
+    if (typeof s.totalAttempts === 'number' && s.totalAttempts > 0) {
+      const c = s.totalCorrect || s.correct || 0;
+      stats.push({ label: 'Accuracy', value: Math.round((c / s.totalAttempts) * 100) + '%' });
+    } else if (typeof s.attempts === 'number' && s.attempts > 0) {
+      const c = s.correct || s.totalCorrect || 0;
+      stats.push({ label: 'Accuracy', value: Math.round((c / s.attempts) * 100) + '%' });
+    }
+    if (typeof s.bestStreak === 'number') stats.push({ label: 'Best Streak', value: String(s.bestStreak) });
+    else if (typeof s.streak === 'number') stats.push({ label: 'Streak', value: String(s.streak) });
+    if (typeof s.totalSec === 'number') stats.push({ label: 'Active Time', value: Math.floor(s.totalSec / 60) + ' min' });
+    else if (typeof activeSec === 'number') stats.push({ label: 'Active Time', value: Math.floor(activeSec / 60) + ' min' });
+    if (stats.length === 0) {
+      stats.push({ label: 'Mode', value: 'Guest (Local Only)' });
+    }
+    return stats;
+  }
+
+  function openCard() {
+    if (typeof window.openCompletionCard === 'function') {
+      window.openCompletionCard({
+        course: 'MPM2D',
+        title: 'MPM2D Math Drill Center',
+        stats: readLocalStats()
+      });
+    }
+  }
+
+  // Override any legacy sign-in / report functions so nothing ever prompts for name or hits Firebase
+  window.openStudentModal = openCard;
+  window.syncToFirestore = async () => false;
+  window.submitReport = openCard;
+  window.sendReport = openCard;
+  window.initFirebase = async () => null;
+
+  document.addEventListener('DOMContentLoaded', () => {
+    // Convert student / report buttons into Completion Card button, hide duplicate sign-in controls
+    const cardBtnIds = ['submitReportBtn', 'studentBtn', 'studentChip'];
+    let wired = false;
+    for (const id of cardBtnIds) {
+      const el = document.getElementById(id);
+      if (!el) continue;
+      if (!wired) {
+        el.innerHTML = '📋 Completion Card';
+        el.title = 'Open Completion Summary Card (Local Only)';
+        const clone = el.cloneNode(true);
+        el.parentNode.replaceChild(clone, el);
+        clone.addEventListener('click', openCard);
+        wired = true;
+      } else {
+        el.style.display = 'none';
+      }
+    }
+    // Also convert any button whose text mentions Submit Report or Sign In
+    document.querySelectorAll('button').forEach(btn => {
+      const txt = (btn.textContent || '').trim();
+      if (/Submit Report/i.test(txt)) {
+        btn.innerHTML = '📋 Completion Card';
+        const clone = btn.cloneNode(true);
+        btn.parentNode.replaceChild(clone, btn);
+        clone.addEventListener('click', openCard);
+        wired = true;
+      } else if (/^(Sign In|Sign in \(Optional\)|change)$/i.test(txt) || btn.id === 'changeStudent') {
+        btn.style.display = 'none';
+      }
+    });
+    const lbl = document.getElementById('studentLabel');
+    if (lbl) lbl.textContent = 'Guest Mode (Local Only)';
+  });
+})();
 </script>
 </body>
 </html>

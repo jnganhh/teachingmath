@@ -5,11 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Trig Rescue — MPM2D SOH-CAH-TOA Mission</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-  <script src="./firebase-config.js"></script>
-  <style>
+
+
+
+<style>
     :root {
       --ink: #0f172a;
     }
@@ -113,6 +112,7 @@
     }
     .modal-pop { animation: popIn 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
   </style>
+  <script defer src="./completion-card.js"></script>
 </head>
 <body>
   <div class="app-shell">
@@ -314,35 +314,7 @@
   </div>
 
   <!-- Student Sign-In & Teacher Report Modal -->
-  <div id="studentModal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl modal-pop">
-      <div class="flex items-center justify-between mb-3">
-        <h2 class="text-lg font-black text-slate-900">👤 Student Progress &amp; Report</h2>
-        <button id="closeStudentModal" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-black text-slate-600 cursor-pointer">✕</button>
-      </div>
-      <p class="text-xs text-slate-500 font-medium mb-3">Enter your name and class to sync your stars and SOH-CAH-TOA mastery to Mr. Ngan's MPM2D dashboard.</p>
-      <div class="space-y-2.5 mb-4">
-        <div>
-          <label class="block text-xs font-black text-slate-700 mb-1">Student Name</label>
-          <input id="inputName" type="text" maxlength="60" placeholder="e.g. Alex Chen" class="w-full px-3 py-2 border-2 border-slate-300 rounded-lg text-sm font-bold focus:outline-none focus:border-cyan-500" />
-        </div>
-        <div>
-          <label class="block text-xs font-black text-slate-700 mb-1">Class / Section</label>
-          <input id="inputCls" type="text" maxlength="30" placeholder="e.g. MPM2D-01" class="w-full px-3 py-2 border-2 border-slate-300 rounded-lg text-sm font-bold focus:outline-none focus:border-cyan-500" />
-        </div>
-      </div>
-      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs font-bold text-slate-700 mb-4 space-y-1">
-        <div class="flex justify-between"><span>Levels Cleared:</span><span id="repCleared">0 / 18</span></div>
-        <div class="flex justify-between"><span>Total Stars:</span><span id="repStars">0 / 54</span></div>
-        <div class="flex justify-between"><span>Total Missions Run:</span><span id="repAttempts">0</span></div>
-        <div class="flex justify-between"><span>Active Time:</span><span id="repTime">0 min</span></div>
-      </div>
-      <div class="flex flex-col gap-2">
-        <button id="saveStudentBtn" class="w-full py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white font-black text-sm cursor-pointer">Save &amp; Submit Report to Teacher</button>
-        <p id="reportFeedback" class="text-xs font-bold text-center text-slate-500 min-h-[16px]"></p>
-      </div>
-    </div>
-  </div>
+  
 
   <!-- Break Reminder Toast -->
   <div id="breakToast" class="fixed bottom-16 left-1/2 -translate-x-1/2 bg-indigo-900 text-white px-4 py-2.5 rounded-xl shadow-xl text-xs font-bold hidden items-center gap-3 z-40">
@@ -673,15 +645,7 @@
   }
 
   // Inline Firebase config fallback so the file works even when pasted directly into Google Sites
-  const FALLBACK_FB_CONFIG = {
-    apiKey: "AIzaSyCRaUzNdJR7r5QL_v65kSIkch7IedxarSk",
-    authDomain: "mathpractice-9a4cc.firebaseapp.com",
-    projectId: "mathpractice-9a4cc",
-    storageBucket: "mathpractice-9a4cc.firebasestorage.app",
-    messagingSenderId: "128215048205",
-    appId: "1:128215048205:web:4f368a6255467fb1b3f544",
-    measurementId: "G-VVJ9ZXQS9Q"
-  };
+  // Guest-only mode: no external Firebase config
 
   let db = null;
   let fbUid = null;
@@ -1970,11 +1934,11 @@
     document.getElementById('studentModal').classList.remove('hidden');
     document.getElementById('studentModal').classList.add('flex');
   });
-  document.getElementById('closeStudentModal').addEventListener('click', () => {
+  document.getElementById('closeStudentModal')?.addEventListener('click', () => {
     document.getElementById('studentModal').classList.add('hidden');
     document.getElementById('studentModal').classList.remove('flex');
   });
-  document.getElementById('saveStudentBtn').addEventListener('click', async () => {
+  document.getElementById('saveStudentBtn')?.addEventListener('click', async () => {
     const name = document.getElementById('inputName').value.trim();
     const cls = document.getElementById('inputCls').value.trim();
     const fb = document.getElementById('reportFeedback');
@@ -2040,6 +2004,89 @@
   resizeCanvases();
   setTimeout(resizeCanvases, 180);
   requestAnimationFrame(idleLoop);
+})();
+</script>
+
+<script>
+// Guest-Only Privacy Adapter & Completion Summary Card
+(function() {
+  function readLocalStats() {
+    const s = (typeof store !== 'undefined' && store) || (typeof state !== 'undefined' && state) || {};
+    const stats = [];
+    if (typeof s.totalCorrect === 'number') stats.push({ label: 'Correct Answers', value: String(s.totalCorrect) });
+    else if (typeof s.correct === 'number') stats.push({ label: 'Correct Answers', value: String(s.correct) });
+    else if (s.solved && typeof s.solved === 'object') {
+      const done = Object.values(s.solved).filter(x => x && (x.correct > 0 || x === true || x.stars > 0)).length;
+      stats.push({ label: 'Completed', value: String(done) });
+    }
+    if (typeof s.totalAttempts === 'number' && s.totalAttempts > 0) {
+      const c = s.totalCorrect || s.correct || 0;
+      stats.push({ label: 'Accuracy', value: Math.round((c / s.totalAttempts) * 100) + '%' });
+    } else if (typeof s.attempts === 'number' && s.attempts > 0) {
+      const c = s.correct || s.totalCorrect || 0;
+      stats.push({ label: 'Accuracy', value: Math.round((c / s.attempts) * 100) + '%' });
+    }
+    if (typeof s.bestStreak === 'number') stats.push({ label: 'Best Streak', value: String(s.bestStreak) });
+    else if (typeof s.streak === 'number') stats.push({ label: 'Streak', value: String(s.streak) });
+    if (typeof s.totalSec === 'number') stats.push({ label: 'Active Time', value: Math.floor(s.totalSec / 60) + ' min' });
+    else if (typeof activeSec === 'number') stats.push({ label: 'Active Time', value: Math.floor(activeSec / 60) + ' min' });
+    if (stats.length === 0) {
+      stats.push({ label: 'Mode', value: 'Guest (Local Only)' });
+    }
+    return stats;
+  }
+
+  function openCard() {
+    if (typeof window.openCompletionCard === 'function') {
+      window.openCompletionCard({
+        course: 'MPM2D',
+        title: 'Trig Rescue — SOH-CAH-TOA Mission',
+        stats: readLocalStats()
+      });
+    }
+  }
+
+  // Override any legacy sign-in / report functions so nothing ever prompts for name or hits Firebase
+  window.openStudentModal = openCard;
+  window.syncToFirestore = async () => false;
+  window.submitReport = openCard;
+  window.sendReport = openCard;
+  window.initFirebase = async () => null;
+
+  document.addEventListener('DOMContentLoaded', () => {
+    // Convert student / report buttons into Completion Card button, hide duplicate sign-in controls
+    const cardBtnIds = ['submitReportBtn', 'studentBtn', 'studentChip'];
+    let wired = false;
+    for (const id of cardBtnIds) {
+      const el = document.getElementById(id);
+      if (!el) continue;
+      if (!wired) {
+        el.innerHTML = '📋 Completion Card';
+        el.title = 'Open Completion Summary Card (Local Only)';
+        const clone = el.cloneNode(true);
+        el.parentNode.replaceChild(clone, el);
+        clone.addEventListener('click', openCard);
+        wired = true;
+      } else {
+        el.style.display = 'none';
+      }
+    }
+    // Also convert any button whose text mentions Submit Report or Sign In
+    document.querySelectorAll('button').forEach(btn => {
+      const txt = (btn.textContent || '').trim();
+      if (/Submit Report/i.test(txt)) {
+        btn.innerHTML = '📋 Completion Card';
+        const clone = btn.cloneNode(true);
+        btn.parentNode.replaceChild(clone, btn);
+        clone.addEventListener('click', openCard);
+        wired = true;
+      } else if (/^(Sign In|Sign in \(Optional\)|change)$/i.test(txt) || btn.id === 'changeStudent') {
+        btn.style.display = 'none';
+      }
+    });
+    const lbl = document.getElementById('studentLabel');
+    if (lbl) lbl.textContent = 'Guest Mode (Local Only)';
+  });
 })();
 </script>
 </body>

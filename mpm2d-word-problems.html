@@ -11,10 +11,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-  <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-  <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-  <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-  <script defer src="./firebase-config.js"></script>
+  <script defer src="./completion-card.js"></script>
   <style>
     :root {
       --bg: #f6f8f4;
@@ -963,11 +960,10 @@
   </header>
 
   <main class="container">
-    <!-- Student Identity & Progress Strip -->
-    <section class="status-strip" aria-label="Student progress and teacher reporting">
+    <!-- Guest Progress Strip (Local Only) -->
+    <section class="status-strip" aria-label="Local practice progress">
       <div class="status-metrics">
-        <span id="studentLabel">👤 Guest Student</span>
-        <button type="button" class="btn btn-sm" id="changeStudentBtn">Sign In / Switch</button>
+        <span id="studentLabel">👤 Guest Mode (Local Only)</span>
         <span class="metric-pill" id="solvedMetric">✅ Solved: 0 / 22</span>
         <span class="metric-pill" id="streakMetric">🔥 Streak: 0</span>
         <span class="metric-pill" id="timerMetric">⏱️ Active: 0m</span>
@@ -982,7 +978,7 @@
             <option value="0">Off</option>
           </select>
         </label>
-        <button type="button" class="btn btn-primary btn-sm" id="submitReportBtn">📤 Submit Report to Teacher</button>
+        <button type="button" class="btn btn-primary btn-sm" id="completionCardBtn">📋 Completion Card</button>
       </div>
     </section>
 
@@ -1186,28 +1182,6 @@
       <div id="drawerResults"></div>
     </div>
   </aside>
-
-  <!-- Student Sign-In Modal -->
-  <div class="modal-backdrop" id="studentModal">
-    <div class="modal-card">
-      <h2>Student Sign-In</h2>
-      <p>Enter your name and class period so your progress and teacher reports are saved.</p>
-      <form id="studentForm">
-        <div class="field-group">
-          <label for="stuName">Full Name</label>
-          <input type="text" id="stuName" required placeholder="e.g., Alex Chen" />
-        </div>
-        <div class="field-group">
-          <label for="stuClass">Class / Period</label>
-          <input type="text" id="stuClass" required placeholder="e.g., MPM2D Period 2" />
-        </div>
-        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;">
-          <button type="button" class="btn" id="cancelStudentBtn">Cancel</button>
-          <button type="submit" class="btn btn-primary">Save &amp; Continue</button>
-        </div>
-      </form>
-    </div>
-  </div>
 
   <!-- Break Reminder Modal -->
   <div class="modal-backdrop" id="breakModal">
@@ -1616,10 +1590,10 @@ const GLOSSARY = [
 const PROBLEMS = [
   // --- UNIT 1: LINEAR SYSTEMS ---
   {
-    id: 'ls-1', unit: 'ls', chapter: 'Nelson Ch. 1.3 · Linear Systems',
+    id: 'ls-1', topic: 'ls', chapter: 'Nelson Ch. 1.3 · Linear Systems',
     title: 'Cell Phone Plan Break-Even',
     text: 'Plan A charges $30 per month plus $0.15 per minute. Plan B charges $42 per month plus $0.05 per minute. After how many minutes do both plans cost the same?',
-    answer: 120, tolerance: 0.01, unit: 'minutes',
+    answer: 120, tolerance: 0.01, answerUnit: 'minutes',
     scaffold: [
       'Let $m$ = number of minutes, $C$ = total monthly cost ($).',
       'Plan A: $C = 30 + 0.15m$ &nbsp;|&nbsp; Plan B: $C = 42 + 0.05m$',
@@ -1639,10 +1613,10 @@ const PROBLEMS = [
     ]
   },
   {
-    id: 'ls-2', unit: 'ls', chapter: 'Nelson Ch. 1.4 · Linear Systems',
+    id: 'ls-2', topic: 'ls', chapter: 'Nelson Ch. 1.4 · Linear Systems',
     title: 'School Concert Ticket Revenue',
     text: 'A school play sold 240 tickets in total. Adult tickets cost $12 each and student tickets cost $7 each. The total revenue was $2130. How many adult tickets were sold?',
-    answer: 90, tolerance: 0.01, unit: 'adult tickets',
+    answer: 90, tolerance: 0.01, answerUnit: 'adult tickets',
     scaffold: [
       'Let $a$ = number of adult tickets, $s$ = number of student tickets.',
       'Quantity: $a + s = 240$ &nbsp;|&nbsp; Value: $12a + 7s = 2130$',
@@ -1662,10 +1636,10 @@ const PROBLEMS = [
     ]
   },
   {
-    id: 'ls-3', unit: 'ls', chapter: 'Nelson Ch. 1.6 · Linear Systems',
+    id: 'ls-3', topic: 'ls', chapter: 'Nelson Ch. 1.6 · Linear Systems',
     title: 'Trail Mix Pricing Mixture',
     text: 'A store mixes cashews costing $14 per kg with peanuts costing $6 per kg to make 20 kg of trail mix selling for $9.20 per kg. How many kilograms of cashews are needed?',
-    answer: 8, tolerance: 0.01, unit: 'kg',
+    answer: 8, tolerance: 0.01, answerUnit: 'kg',
     scaffold: [
       'Let $c$ = mass of cashews (kg), $p$ = mass of peanuts (kg).',
       'Mass: $c + p = 20$ &nbsp;|&nbsp; Value: $14c + 6p = 20(9.20) = 184$',
@@ -1685,10 +1659,10 @@ const PROBLEMS = [
     ]
   },
   {
-    id: 'ls-4', unit: 'ls', chapter: 'Nelson Ch. 1.7 · Linear Systems',
+    id: 'ls-4', topic: 'ls', chapter: 'Nelson Ch. 1.7 · Linear Systems',
     title: 'Airplane Flying With & Against the Wind',
     text: 'An airplane flies 1200 km with a tailwind in 2 hours. The return trip against the same wind takes 2.5 hours. What is the speed of the airplane in still air (in km/h)?',
-    answer: 540, tolerance: 0.1, unit: 'km/h',
+    answer: 540, tolerance: 0.1, answerUnit: 'km/h',
     scaffold: [
       'Let $p$ = plane speed in still air (km/h), $w$ = wind speed (km/h).',
       'Recall $\\text{speed} = \\frac{\\text{distance}}{\\text{time}}$: $p + w = 600$ and $p - w = 480$.',
@@ -1708,10 +1682,10 @@ const PROBLEMS = [
     ]
   },
   {
-    id: 'ls-5', unit: 'ls', chapter: 'Nelson Ch. 1.6 · Linear Systems',
+    id: 'ls-5', topic: 'ls', chapter: 'Nelson Ch. 1.6 · Linear Systems',
     title: 'Chemistry Acid Solution Mixture',
     text: 'A chemistry lab needs 100 mL of a 25% acid solution. The technician mixes a 10% acid solution with a 40% acid solution. How many millilitres of the 40% acid solution should be used?',
-    answer: 50, tolerance: 0.01, unit: 'mL',
+    answer: 50, tolerance: 0.01, answerUnit: 'mL',
     scaffold: [
       'Let $x$ = volume of 10% solution (mL), $y$ = volume of 40% solution (mL).',
       'Volume: $x + y = 100$ &nbsp;|&nbsp; Pure acid: $0.10x + 0.40y = 0.25(100) = 25$',
@@ -1731,10 +1705,10 @@ const PROBLEMS = [
     ]
   },
   {
-    id: 'ls-6', unit: 'ls', chapter: 'Nelson Ch. 1.7 · Linear Systems',
+    id: 'ls-6', topic: 'ls', chapter: 'Nelson Ch. 1.7 · Linear Systems',
     title: 'Split Investment Simple Interest',
     text: 'Maya invested $5000 in total, part at 4% simple annual interest and the rest at 7% simple annual interest. After 1 year, she earned $290 in total interest. How much (in dollars) did she invest at 7%?',
-    answer: 3000, tolerance: 0.1, unit: '$',
+    answer: 3000, tolerance: 0.1, answerUnit: '$',
     scaffold: [
       'Let $x$ = amount invested at 4%, $y$ = amount invested at 7%.',
       'Principal: $x + y = 5000$ &nbsp;|&nbsp; Interest: $0.04x + 0.07y = 290$',
@@ -1756,10 +1730,10 @@ const PROBLEMS = [
 
   // --- UNIT 2: ANALYTIC GEOMETRY ---
   {
-    id: 'ag-1', unit: 'ag', chapter: 'Nelson Ch. 2.2 · Analytic Geometry',
+    id: 'ag-1', topic: 'ag', chapter: 'Nelson Ch. 2.2 · Analytic Geometry',
     title: 'Straight-Line Distance Between Stations',
     text: 'On a coordinate grid (where 1 unit = 1 km), Station A is at (−3, 2) and Station B is at (5, 8). What is the straight-line distance between Station A and Station B (in km)?',
-    answer: 10, tolerance: 0.01, unit: 'km',
+    answer: 10, tolerance: 0.01, answerUnit: 'km',
     scaffold: [
       'Identify coordinates: $(x_1, y_1) = (-3, 2)$ and $(x_2, y_2) = (5, 8)$.',
       'Use the length/distance formula: $d = \\sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2}$.',
@@ -1778,10 +1752,10 @@ const PROBLEMS = [
     ]
   },
   {
-    id: 'ag-2', unit: 'ag', chapter: 'Nelson Ch. 2.1 · Analytic Geometry',
+    id: 'ag-2', topic: 'ag', chapter: 'Nelson Ch. 2.1 · Analytic Geometry',
     title: 'Rescue Helicopter Midpoint Landing',
     text: 'A rescue helicopter must land at the exact midpoint between Base Alpha at (−4, 10) and Base Beta at (12, −2). What is the x-coordinate of the landing point?',
-    answer: 4, tolerance: 0.01, unit: '(x-coord)',
+    answer: 4, tolerance: 0.01, answerUnit: '(x-coord)',
     scaffold: [
       'Identify endpoints: $(-4, 10)$ and $(12, -2)$.',
       'Use the midpoint formula: $M = \\left(\\frac{x_1 + x_2}{2},\\; \\frac{y_1 + y_2}{2}\\right)$.',
@@ -1799,10 +1773,10 @@ const PROBLEMS = [
     ]
   },
   {
-    id: 'ag-3', unit: 'ag', chapter: 'Nelson Ch. 2.3 · Analytic Geometry',
+    id: 'ag-3', topic: 'ag', chapter: 'Nelson Ch. 2.3 · Analytic Geometry',
     title: 'Circular Radio Tower Signal Range',
     text: 'A circular radio tower located at the origin (0, 0) has a coverage boundary modelled by $x^2 + y^2 = 169$ (in km). A hiker stands at (5, 12). What is the distance from the tower to the hiker (in km)?',
-    answer: 13, tolerance: 0.01, unit: 'km',
+    answer: 13, tolerance: 0.01, answerUnit: 'km',
     scaffold: [
       'Centre is the origin $(0, 0)$; hiker is at $(5, 12)$.',
       'Distance from origin: $r = \\sqrt{x^2 + y^2}$.',
@@ -1820,10 +1794,10 @@ const PROBLEMS = [
     ]
   },
   {
-    id: 'ag-4', unit: 'ag', chapter: 'Nelson Ch. 2.7 · Analytic Geometry',
+    id: 'ag-4', topic: 'ag', chapter: 'Nelson Ch. 2.7 · Analytic Geometry',
     title: 'Shortest Distance from Cabin to Highway',
     text: 'On a coordinate grid (1 unit = 1 km), a straight highway follows the line $y = x + 2$. A cabin is at (6, 2). Find the shortest distance from the cabin to the highway, rounded to one decimal place (in km).',
-    answer: 4.2, tolerance: 0.1, unit: 'km',
+    answer: 4.2, tolerance: 0.1, answerUnit: 'km',
     scaffold: [
       'Shortest distance is along the perpendicular line from $(6, 2)$ to $y = x + 2$.',
       'Highway slope $m = 1 \\implies$ perpendicular slope $m_{\\perp} = -1$. Line: $y = -x + 8$.',
@@ -1845,10 +1819,10 @@ const PROBLEMS = [
 
   // --- UNIT 3: QUADRATIC RELATIONS ---
   {
-    id: 'qr-1', unit: 'qr', chapter: 'Nelson Ch. 4.6 · Quadratic Relations',
+    id: 'qr-1', topic: 'qr', chapter: 'Nelson Ch. 4.6 · Quadratic Relations',
     title: 'Soccer Ball Maximum Height (Vertex Form)',
     text: 'A soccer ball is kicked into the air. Its height $h$ (in metres) after $t$ seconds is modelled by $h = -5(t - 2)^2 + 21$. What is the maximum height reached by the ball (in metres)?',
-    answer: 21, tolerance: 0.01, unit: 'm',
+    answer: 21, tolerance: 0.01, answerUnit: 'm',
     scaffold: [
       'Recognize vertex form: $h = a(t - p)^2 + q$.',
       'Here $a = -5$ (opens down), $p = 2$, and $q = 21$.',
@@ -1866,10 +1840,10 @@ const PROBLEMS = [
     ]
   },
   {
-    id: 'qr-2', unit: 'qr', chapter: 'Nelson Ch. 6.4 · Quadratic Equations',
+    id: 'qr-2', topic: 'qr', chapter: 'Nelson Ch. 6.4 · Quadratic Equations',
     title: 'Model Rocket Hits the Ground',
     text: 'A model rocket is launched from a platform. Its height $h$ (in metres) after $t$ seconds is given by $h = -5t^2 + 20t + 25$. After how many seconds does the rocket hit the ground?',
-    answer: 5, tolerance: 0.05, unit: 'seconds',
+    answer: 5, tolerance: 0.05, answerUnit: 'seconds',
     scaffold: [
       '"Hits the ground" means height $h = 0$.',
       'Set $-5t^2 + 20t + 25 = 0$.',
@@ -1888,10 +1862,10 @@ const PROBLEMS = [
     ]
   },
   {
-    id: 'qr-3', unit: 'qr', chapter: 'Nelson Ch. 4.6 · Quadratic Relations',
+    id: 'qr-3', topic: 'qr', chapter: 'Nelson Ch. 4.6 · Quadratic Relations',
     title: 'Maximum Rectangular Pen Area Against a Barn',
     text: 'A farmer has 80 m of fencing to enclose a rectangular pen against the straight wall of a barn (only 3 sides need fencing: two widths and one length). What is the maximum possible area of the pen (in m²)?',
-    answer: 800, tolerance: 0.1, unit: 'm²',
+    answer: 800, tolerance: 0.1, answerUnit: 'm²',
     scaffold: [
       'Let $w$ = width (m) perpendicular to the barn, $l$ = length (m) parallel to the barn.',
       'Fencing: $2w + l = 80 \\implies l = 80 - 2w$. Area: $A = w(80 - 2w)$.',
@@ -1911,10 +1885,10 @@ const PROBLEMS = [
     ]
   },
   {
-    id: 'qr-4', unit: 'qr', chapter: 'Nelson Ch. 5.5 · Quadratic Relations',
+    id: 'qr-4', topic: 'qr', chapter: 'Nelson Ch. 5.5 · Quadratic Relations',
     title: 'Theatre Ticket Price Revenue Maximization',
     text: 'A community theatre sells 400 tickets at $20 each. A survey shows that for every $2 increase in ticket price, 20 fewer tickets are sold. What ticket price (in dollars) maximizes the theatre\'s revenue?',
-    answer: 30, tolerance: 0.05, unit: '$',
+    answer: 30, tolerance: 0.05, answerUnit: '$',
     scaffold: [
       'Let $x$ = number of $2 price increases.',
       'New price: $(20 + 2x)$ &nbsp;|&nbsp; Tickets sold: $(400 - 20x)$ &nbsp;|&nbsp; $R = (20 + 2x)(400 - 20x)$.',
@@ -1934,10 +1908,10 @@ const PROBLEMS = [
     ]
   },
   {
-    id: 'qr-5', unit: 'qr', chapter: 'Nelson Ch. 6.4 · Quadratic Equations',
+    id: 'qr-5', topic: 'qr', chapter: 'Nelson Ch. 6.4 · Quadratic Equations',
     title: 'Uniform Walkway Border Around a Garden',
     text: 'A rectangular garden measures 6 m by 4 m. A walkway of uniform width $x$ metres is built completely around the outside of the garden, making the total combined area 48 m². What is the width $x$ of the walkway (in metres)?',
-    answer: 1, tolerance: 0.02, unit: 'm',
+    answer: 1, tolerance: 0.02, answerUnit: 'm',
     scaffold: [
       'Because the border goes on all 4 sides, new dimensions are $(6 + 2x)$ by $(4 + 2x)$.',
       'Area equation: $(6 + 2x)(4 + 2x) = 48$.',
@@ -1957,10 +1931,10 @@ const PROBLEMS = [
     ]
   },
   {
-    id: 'qr-6', unit: 'qr', chapter: 'Nelson Ch. 5.5 · Quadratic Relations',
+    id: 'qr-6', topic: 'qr', chapter: 'Nelson Ch. 5.5 · Quadratic Relations',
     title: 'Parabolic Arch Bridge Height',
     text: 'A parabolic arch bridge is 20 m wide at its base and 10 m high at its centre. Placing the vertex at (0, 10) and base endpoints at (−10, 0) and (10, 0), what is the height of the arch at a horizontal distance of 6 m from the centre (in metres)?',
-    answer: 6.4, tolerance: 0.05, unit: 'm',
+    answer: 6.4, tolerance: 0.05, answerUnit: 'm',
     scaffold: [
       'Start with vertex form: $y = a(x - 0)^2 + 10 = ax^2 + 10$.',
       'Substitute base point $(10, 0)$ to find $a$: $0 = a(10)^2 + 10$.',
@@ -1981,10 +1955,10 @@ const PROBLEMS = [
 
   // --- UNIT 4: TRIGONOMETRY ---
   {
-    id: 'tr-1', unit: 'tr', chapter: 'Nelson Ch. 7.5 · Right Triangle Trig',
+    id: 'tr-1', topic: 'tr', chapter: 'Nelson Ch. 7.5 · Right Triangle Trig',
     title: 'Angle of Elevation to a Flagpole',
     text: 'Standing 18 m away from the base of a vertical flagpole on level ground, a student measures the angle of elevation to the top of the flagpole as 35°. Find the height of the flagpole, rounded to one decimal place (in metres).',
-    answer: 12.6, tolerance: 0.15, unit: 'm',
+    answer: 12.6, tolerance: 0.15, answerUnit: 'm',
     scaffold: [
       'Sketch a right triangle: adjacent side = 18 m, angle = $35^\\circ$, opposite side = $h$.',
       'Opposite & Adjacent $\\implies$ use Tangent: $\\tan 35^\\circ = \\frac{h}{18}$.',
@@ -2003,10 +1977,10 @@ const PROBLEMS = [
     ]
   },
   {
-    id: 'tr-2', unit: 'tr', chapter: 'Nelson Ch. 7.5 · Right Triangle Trig',
+    id: 'tr-2', topic: 'tr', chapter: 'Nelson Ch. 7.5 · Right Triangle Trig',
     title: 'Angle of Depression from a Lighthouse',
     text: 'From the top of a 40 m tall lighthouse, the angle of depression to a sailboat on the water is 22°. How far is the sailboat from the base of the lighthouse, rounded to one decimal place (in metres)?',
-    answer: 99.0, tolerance: 0.2, unit: 'm',
+    answer: 99.0, tolerance: 0.2, answerUnit: 'm',
     scaffold: [
       'By alternate interior angles (Z-pattern), the angle of elevation from the boat is also $22^\\circ$.',
       'Opposite = 40 m, Adjacent = $d \\implies \\tan 22^\\circ = \\frac{40}{d}$.',
@@ -2025,10 +1999,10 @@ const PROBLEMS = [
     ]
   },
   {
-    id: 'tr-3', unit: 'tr', chapter: 'Nelson Ch. 7.4 · Inverse Trig',
+    id: 'tr-3', topic: 'tr', chapter: 'Nelson Ch. 7.4 · Inverse Trig',
     title: 'Ladder Safety Angle Against a Wall',
     text: 'A 6.5 m ladder leans against a vertical wall so that the foot of the ladder is 2.5 m from the base of the wall. What angle does the ladder make with the ground, rounded to the nearest degree?',
-    answer: 67, tolerance: 0.6, unit: '°',
+    answer: 67, tolerance: 0.6, answerUnit: '°',
     scaffold: [
       'Ladder = hypotenuse (6.5 m); ground distance = adjacent side (2.5 m).',
       'Adjacent & Hypotenuse $\\implies$ use Cosine: $\\cos \\theta = \\frac{2.5}{6.5}$.',
@@ -2046,10 +2020,10 @@ const PROBLEMS = [
     ]
   },
   {
-    id: 'tr-4', unit: 'tr', chapter: 'Nelson Ch. 7.6 · Two Right Triangles',
+    id: 'tr-4', topic: 'tr', chapter: 'Nelson Ch. 7.6 · Two Right Triangles',
     title: 'Width of a River from a Cliff',
     text: 'From the top of a 30 m cliff overlooking a river, a surveyor measures the angle of depression to the near bank as 50° and to the far bank directly across as 28°. Find the width of the river, rounded to one decimal place (in metres).',
-    answer: 31.2, tolerance: 0.25, unit: 'm',
+    answer: 31.2, tolerance: 0.25, answerUnit: 'm',
     scaffold: [
       'Draw two overlapping right triangles sharing the 30 m vertical cliff.',
       'Near bank: $d_1 = \\frac{30}{\\tan 50^\\circ}$ &nbsp;|&nbsp; Far bank: $d_2 = \\frac{30}{\\tan 28^\\circ}$.',
@@ -2068,10 +2042,10 @@ const PROBLEMS = [
     ]
   },
   {
-    id: 'tr-5', unit: 'tr', chapter: 'Nelson Ch. 8.2 · Sine Law',
+    id: 'tr-5', topic: 'tr', chapter: 'Nelson Ch. 8.2 · Sine Law',
     title: 'Two Forest Fire Lookout Towers',
     text: 'Two fire lookout towers, A and B, are 12 km apart on an east–west line. Both spot a fire at point F. From Tower A, angle FAB = 48°, and from Tower B, angle FBA = 64°. How far is the fire from Tower A, rounded to one decimal place (in km)?',
-    answer: 11.6, tolerance: 0.2, unit: 'km',
+    answer: 11.6, tolerance: 0.2, answerUnit: 'km',
     scaffold: [
       'Find the third angle at the fire: $\\angle F = 180^\\circ - 48^\\circ - 64^\\circ = 68^\\circ$.',
       'Side $AF$ is opposite $\\angle B = 64^\\circ$; side $AB = 12$ is opposite $\\angle F = 68^\\circ$.',
@@ -2090,10 +2064,10 @@ const PROBLEMS = [
     ]
   },
   {
-    id: 'tr-6', unit: 'tr', chapter: 'Nelson Ch. 8.4 · Cosine Law',
+    id: 'tr-6', topic: 'tr', chapter: 'Nelson Ch. 8.4 · Cosine Law',
     title: 'Surveyor Measuring Distance Across a Lake',
     text: 'A surveyor wants to find the distance across a lake between points P and Q. Standing at point R, she measures RP = 240 m, RQ = 310 m, and the included angle PRQ = 62°. Find the distance PQ across the lake, rounded to the nearest metre.',
-    answer: 290, tolerance: 1.0, unit: 'm',
+    answer: 290, tolerance: 1.0, answerUnit: 'm',
     scaffold: [
       'We know two sides ($240$ m, $310$ m) and the included angle ($62^\\circ$) $\\implies$ SAS.',
       'Apply Cosine Law: $PQ^2 = 240^2 + 310^2 - 2(240)(310)\\cos 62^\\circ$.',
@@ -2216,10 +2190,9 @@ const SENTENCE_FRAMES = [
 ];
 
 // ============================================================================
-// 5. STATE, LOCALSTORAGE & FIREBASE FIRESTORE (math-practice-firebase)
+// 5. STATE & LOCALSTORAGE (GUEST-ONLY, NO EXTERNAL REPORTING)
 // ============================================================================
 const STORAGE_PREFIX = 'mpm2d_word_problems_v1_';
-const MILESTONE = 20;
 
 let currentLang = localStorage.getItem('mpm2d_mll_lang') || 'zh';
 let currentUnit = 'all';
@@ -2230,124 +2203,36 @@ let showAllMatrix = false;
 
 let activeSec = 0;
 let nextBreakAt = 20 * 60;
-let _fsDb = null;
 
-function studentDocId(name, cls) {
-  return `${(name || 'guest').toLowerCase().replace(/[^a-z0-9]+/g, '_')}_${(cls || 'class').toLowerCase().replace(/[^a-z0-9]+/g, '_')}`;
-}
-
-function emptyStore(student) {
+function emptyStore() {
   return {
-    student: student || null,
     solved: {},       // { problemId: { attempts, correct } }
     streak: 0,
     bestStreak: 0,
     totalSec: 0,
-    breakAfter: 20,
-    reportedMilestones: 0
+    breakAfter: 20
   };
 }
 
 function loadStore() {
-  const savedStu = JSON.parse(localStorage.getItem(STORAGE_PREFIX + 'last_student') || 'null');
-  if (savedStu && savedStu.name) {
-    const raw = localStorage.getItem(STORAGE_PREFIX + studentDocId(savedStu.name, savedStu.cls));
-    if (raw) return JSON.parse(raw);
-    return emptyStore(savedStu);
+  try {
+    const guestRaw = localStorage.getItem(STORAGE_PREFIX + 'guest');
+    return guestRaw ? JSON.parse(guestRaw) : emptyStore();
+  } catch {
+    return emptyStore();
   }
-  const guestRaw = localStorage.getItem(STORAGE_PREFIX + 'guest');
-  return guestRaw ? JSON.parse(guestRaw) : emptyStore(null);
 }
 
 let store = loadStore();
 
 function saveStore() {
-  if (store.student && store.student.name) {
-    localStorage.setItem(STORAGE_PREFIX + 'last_student', JSON.stringify(store.student));
-    localStorage.setItem(STORAGE_PREFIX + studentDocId(store.student.name, store.student.cls), JSON.stringify(store));
-  } else {
+  try {
     localStorage.setItem(STORAGE_PREFIX + 'guest', JSON.stringify(store));
-  }
+  } catch {}
 }
 
-function totalCorrectCount() {
-  return Object.values(store.solved).reduce((sum, s) => sum + (s.correct || 0), 0);
-}
-function totalAttemptCount() {
-  return Object.values(store.solved).reduce((sum, s) => sum + (s.attempts || 0), 0);
-}
 function uniqueSolvedCount() {
   return Object.values(store.solved).filter(s => s.correct > 0).length;
-}
-
-function getDb() {
-  if (_fsDb) return _fsDb;
-  const cfg = window.MATHPRACTICE_FIREBASE_CONFIG;
-  if (!cfg || !cfg.apiKey || typeof firebase === 'undefined') return null;
-  if (!firebase.apps.length) firebase.initializeApp(cfg);
-  _fsDb = firebase.firestore();
-  return _fsDb;
-}
-
-async function ensureAnonUid() {
-  if (typeof firebase === 'undefined' || typeof firebase.auth !== 'function') return null;
-  try {
-    const auth = firebase.auth();
-    if (auth.currentUser) return auth.currentUser.uid;
-    const cred = await auth.signInAnonymously();
-    return cred?.user?.uid || null;
-  } catch { return null; }
-}
-
-async function syncToFirestore(reason = 'manual') {
-  const db = getDb();
-  if (!db || !store.student?.name) return false;
-  const uid = await ensureAnonUid();
-  const baseKey = studentDocId(store.student.name, store.student.cls);
-  const key = uid ? `${baseKey}_${uid.slice(0, 8)}` : baseKey;
-
-  const modesPracticed = [...new Set(
-    Object.keys(store.solved).map(pid => PROBLEMS.find(p => p.id === pid)?.unit).filter(Boolean)
-  )];
-
-  const skillsSummary = {};
-  for (const [pid, st] of Object.entries(store.solved)) {
-    const prob = PROBLEMS.find(p => p.id === pid);
-    if (prob && st.attempts) {
-      skillsSummary[pid] = {
-        name: `${prob.chapter}: ${prob.title}`,
-        correct: st.correct,
-        attempts: st.attempts,
-        mastery: st.correct > 0 ? 100 : 0
-      };
-    }
-  }
-
-  const payload = {
-    ...(uid ? { ownerUid: uid } : {}),
-    name: store.student.name,
-    cls: store.student.cls,
-    course: 'MPM2D',
-    practiceType: 'MPM2D Nelson Word Problems & MLL Studio',
-    lastMode: currentUnit,
-    modesPracticed,
-    mllLanguage: currentLang,
-    totalCorrect: totalCorrectCount(),
-    uniqueSolved: uniqueSolvedCount(),
-    totalAttempts: totalAttemptCount(),
-    bestStreak: store.bestStreak,
-    activeMin: Math.round(store.totalSec / 60),
-    skills: skillsSummary,
-    lastReason: reason,
-    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-  };
-
-  await db.collection('mpm2d_students').doc(key).set(payload, { merge: true });
-  await db.collection('mpm2d_reports').add({
-    ...payload,
-    submittedAt: firebase.firestore.FieldValue.serverTimestamp()
-  });
-  return true;
 }
 
 // ============================================================================
@@ -2507,9 +2392,7 @@ function renderMathIn(el) {
 }
 
 function renderStatus() {
-  document.getElementById('studentLabel').textContent = store.student?.name
-    ? `👤 ${store.student.name} (${store.student.cls})`
-    : '👤 Guest Student';
+  document.getElementById('studentLabel').textContent = '👤 Guest Mode (Local Only)';
   document.getElementById('solvedMetric').textContent = `✅ Solved: ${uniqueSolvedCount()} / ${PROBLEMS.length}`;
   document.getElementById('streakMetric').textContent = `🔥 Streak: ${store.streak}`;
   document.getElementById('timerMetric').textContent = `⏱️ Active: ${Math.floor(store.totalSec / 60)}m`;
@@ -2518,7 +2401,7 @@ function renderStatus() {
 
 function renderProblemList() {
   const listEl = document.getElementById('problemList');
-  const filtered = currentUnit === 'all' ? PROBLEMS : PROBLEMS.filter(p => p.unit === currentUnit);
+  const filtered = currentUnit === 'all' ? PROBLEMS : PROBLEMS.filter(p => p.topic === currentUnit);
   listEl.innerHTML = filtered.map((p, idx) => {
     const isSolved = (store.solved[p.id]?.correct || 0) > 0;
     const isActive = p.id === currentProblemId;
@@ -2559,7 +2442,7 @@ function renderActiveProblem() {
 
   document.getElementById('probChapter').textContent = prob.chapter;
   document.getElementById('probTitle').textContent = prob.title;
-  document.getElementById('answerUnit').textContent = prob.unit;
+  document.getElementById('answerUnit').textContent = prob.answerUnit;
 
   const { html, foundEntries } = highlightMllTerms(prob.text);
   const probBox = document.getElementById('problemText');
@@ -2629,19 +2512,11 @@ function checkAnswer() {
     store.streak += 1;
     if (store.streak > store.bestStreak) store.bestStreak = store.streak;
     fb.className = 'feedback-box ok';
-    fb.innerHTML = `✅ Correct! <strong>${prob.answer} ${prob.unit}</strong>. Great job decoding this Nelson MPM2D problem!`;
-
-    const totalC = totalCorrectCount();
-    if (totalC > 0 && totalC % MILESTONE === 0 && totalC > store.reportedMilestones) {
-      store.reportedMilestones = totalC;
-      syncToFirestore('milestone_20').then(ok => {
-        if (ok) showToast(`🎉 ${totalC} correct answers! Progress automatically synced to teacher.`);
-      }).catch(() => {});
-    }
+    fb.innerHTML = `✅ Correct! <strong>${prob.answer} ${prob.answerUnit}</strong>. Great job decoding this Nelson MPM2D problem!`;
   } else {
     store.streak = 0;
     fb.className = 'feedback-box err';
-    fb.innerHTML = `Not quite yet (${val} ${prob.unit}). Check your setup in the 4-Step Guide or click <strong>💡 Hint</strong> for help.`;
+    fb.innerHTML = `Not quite yet (${val} ${prob.answerUnit}). Check your setup in the 4-Step Guide or click <strong>💡 Hint</strong> for help.`;
   }
   saveStore();
   renderStatus();
@@ -2674,7 +2549,7 @@ function toggleSolution() {
 }
 
 function nextProblem() {
-  const filtered = currentUnit === 'all' ? PROBLEMS : PROBLEMS.filter(p => p.unit === currentUnit);
+  const filtered = currentUnit === 'all' ? PROBLEMS : PROBLEMS.filter(p => p.topic === currentUnit);
   const idx = filtered.findIndex(p => p.id === currentProblemId);
   const next = filtered[(idx + 1) % filtered.length] || PROBLEMS[0];
   selectProblem(next.id);
@@ -2899,7 +2774,7 @@ document.querySelectorAll('#unitPills .unit-pill').forEach(pill => {
     document.querySelectorAll('#unitPills .unit-pill').forEach(p => p.classList.remove('active'));
     pill.classList.add('active');
     currentUnit = pill.dataset.unit;
-    const filtered = currentUnit === 'all' ? PROBLEMS : PROBLEMS.filter(p => p.unit === currentUnit);
+    const filtered = currentUnit === 'all' ? PROBLEMS : PROBLEMS.filter(p => p.topic === currentUnit);
     if (!filtered.some(p => p.id === currentProblemId) && filtered.length) {
       selectProblem(filtered[0].id);
     } else {
@@ -2960,51 +2835,29 @@ document.getElementById('closeDrawerBtn').onclick = closeDrawer;
 document.getElementById('drawerBackdrop').onclick = closeDrawer;
 document.getElementById('drawerSearch').oninput = renderDrawerResults;
 
-// Student Sign-In Modal
-function openStudentModal() {
-  document.getElementById('stuName').value = store.student?.name || '';
-  document.getElementById('stuClass').value = store.student?.cls || '';
-  document.getElementById('studentModal').classList.add('open');
-  document.getElementById('stuName').focus();
-}
-document.getElementById('changeStudentBtn').onclick = openStudentModal;
-document.getElementById('cancelStudentBtn').onclick = () => document.getElementById('studentModal').classList.remove('open');
-document.getElementById('studentForm').onsubmit = e => {
-  e.preventDefault();
-  const nextStu = {
-    name: document.getElementById('stuName').value.trim(),
-    cls: document.getElementById('stuClass').value.trim()
-  };
-  if (!nextStu.name) return;
-  saveStore();
-  const existing = localStorage.getItem(STORAGE_PREFIX + studentDocId(nextStu.name, nextStu.cls));
-  store = existing ? JSON.parse(existing) : emptyStore(nextStu);
-  store.student = nextStu;
-  saveStore();
-  document.getElementById('studentModal').classList.remove('open');
-  renderStatus();
-  renderProblemList();
-  showToast(`Signed in as ${nextStu.name} (${nextStu.cls})`);
-};
-
-// Manual Teacher Report Button
-document.getElementById('submitReportBtn').onclick = async () => {
-  if (!store.student?.name) {
-    openStudentModal();
-    showToast('Please sign in first so your teacher knows whose report this is.');
-    return;
-  }
-  try {
-    const ok = await syncToFirestore('manual_report');
-    if (ok) {
-      showToast(`✅ Report submitted to teacher for ${store.student.name}!`);
-    } else {
-      showToast('Progress saved locally (Firebase offline).');
-    }
-  } catch (err) {
-    console.error(err);
-    showToast('Could not reach Firebase right now — progress is saved locally.');
-  }
+// Completion Summary Card (Local Only)
+document.getElementById('completionCardBtn').onclick = () => {
+  const solvedCount = uniqueSolvedCount();
+  const totalAttempts = Object.values(store.solved).reduce((s, x) => s + (x.attempts || 0), 0);
+  const totalCorrect = Object.values(store.solved).reduce((s, x) => s + (x.correct || 0), 0);
+  const acc = totalAttempts > 0 ? Math.round((totalCorrect / totalAttempts) * 100) + '%' : '—';
+  const topicNames = { ls: 'Ch.1 Linear Systems', ag: 'Ch.2 Analytic Geometry', qr: 'Ch.3–6 Quadratics', tr: 'Ch.7–8 Trigonometry' };
+  const breakdown = Object.entries(topicNames).map(([code, label]) => {
+    const inTopic = PROBLEMS.filter(p => p.topic === code);
+    const done = inTopic.filter(p => (store.solved[p.id]?.correct || 0) > 0).length;
+    return `${label}: ${done} / ${inTopic.length} solved`;
+  });
+  window.openCompletionCard({
+    course: 'MPM2D',
+    title: 'Nelson Word Problems & MLL Studio',
+    stats: [
+      { label: 'Problems Solved', value: `${solvedCount} / ${PROBLEMS.length}` },
+      { label: 'Accuracy', value: acc },
+      { label: 'Best Streak', value: String(store.bestStreak || 0) },
+      { label: 'Active Time', value: `${Math.floor((store.totalSec || 0) / 60)} min` }
+    ],
+    breakdown
+  });
 };
 
 // Break Timer
@@ -3046,7 +2899,7 @@ setInterval(() => {
     document.querySelectorAll('#unitPills .unit-pill').forEach(p => {
       p.classList.toggle('active', p.dataset.unit === currentUnit);
     });
-    const firstInUnit = PROBLEMS.find(p => currentUnit === 'all' || p.unit === currentUnit);
+    const firstInUnit = PROBLEMS.find(p => currentUnit === 'all' || p.topic === currentUnit);
     if (firstInUnit) currentProblemId = firstInUnit.id;
   }
   const tabParam = params.get('tab');
