@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KinemaLab — MCV4U Particle Motion, Related Rates &amp; Exp/Trig Derivatives</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #f7f9f5;
+      --surface: #ffffff;
+      --border: #d5e0d7;
+      --ink: #14241c;
+      --muted: #51665a;
+      --primary: #2d6a4f;
+      --primary-deep: #1b4332;
+      --primary-soft: #f2f8f4;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-math {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .studio-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      box-shadow: 0 1px 3px rgba(20, 36, 28, 0.04), 0 8px 24px -12px rgba(20, 36, 28, 0.06);
+    }
+    .tab-btn {
+      transition: all 0.16s ease;
+    }
+    .tab-btn.active {
+      background-color: #2d6a4f;
+      color: #ffffff;
+      box-shadow: 0 2px 8px -2px rgba(45, 106, 79, 0.45);
+    }
+    .tab-btn:not(.active) {
+      color: #41594c;
+    }
+    .tab-btn:not(.active):hover {
+      background-color: #e6f0ea;
+      color: #1b4332;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: #d5e0d7;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #2d6a4f;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(20, 36, 28, 0.3);
+      cursor: pointer;
+    }
+    input[type="range"].accent-amber::-webkit-slider-thumb { background: #d97706; }
+    input[type="range"].accent-indigo::-webkit-slider-thumb { background: #4f46e5; }
+    svg text { user-select: none; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Sticky Header -->
+  <header class="bg-[#153427] text-white border-b border-[#254d3b] sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div class="flex items-center gap-3 flex-wrap">
+        <a href="./index.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 text-[#d8f3dc] border border-white/15 transition-colors shrink-0">
+          ← Learning Hub
+        </a>
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-[#2d6a4f] border border-[#52b788]/40 flex items-center justify-center shrink-0 font-math font-bold text-sm text-[#d8f3dc]">
+            dx/dt
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h1 class="text-base sm:text-lg font-extrabold tracking-tight truncate">KinemaLab</h1>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#40916c]/30 text-[#d8f3dc] border border-[#74c69d]/30">MCV4U</span>
+            </div>
+            <p class="text-xs text-[#b7e4c7] truncate">Particle Motion · Related Rates · e<sup>x</sup> &amp; Trig Derivatives</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3-Tab Switcher -->
+      <nav aria-label="KinemaLab Modules" class="flex items-center gap-1 bg-[#f2f8f4] p-1 rounded-xl overflow-x-auto self-start lg:self-auto">
+        <button type="button" data-tab="motion" class="tab-btn active px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap">
+          1. Particle Motion
+        </button>
+        <button type="button" data-tab="related" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap">
+          2. Related Rates
+        </button>
+        <button type="button" data-tab="exp_trig" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap">
+          3. Why e<sup>x</sup> &amp; Radians?
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+    <!-- ============================================================ -->
+    <!-- TAB 1: 1D PARTICLE MOTION & KINEMATICS                       -->
+    <!-- ============================================================ -->
+    <section id="panel-motion" class="tab-panel active space-y-5">
+      <!-- Top Controls Bar -->
+      <div class="studio-card p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="space-y-1.5">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-xs font-bold uppercase tracking-wider text-[#51665a]">Motion Model</span>
+            <div class="inline-flex rounded-lg bg-[#f2f8f4] p-1 border border-[#d5e0d7] gap-1">
+              <button type="button" data-motion-preset="cubic" class="motion-preset-btn px-2.5 py-1 rounded-md text-xs font-semibold bg-[#2d6a4f] text-white">Cubic Turnaround</button>
+              <button type="button" data-motion-preset="projectile" class="motion-preset-btn px-2.5 py-1 rounded-md text-xs font-semibold text-[#41594c] hover:bg-[#e6f0ea]">Vertical Ball</button>
+              <button type="button" data-motion-preset="trig" class="motion-preset-btn px-2.5 py-1 rounded-md text-xs font-semibold text-[#41594c] hover:bg-[#e6f0ea]">Oscillator</button>
+            </div>
+          </div>
+          <div id="motion-formula-banner" class="font-math text-sm sm:text-base font-bold text-[#14241c]"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <button id="motion-play-btn" type="button" class="px-4 py-2 rounded-xl bg-[#2d6a4f] hover:bg-[#1b4332] text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors flex items-center gap-1.5">
+            <span id="motion-play-icon">&#9654;</span>
+            <span id="motion-play-label">Play</span>
+          </button>
+          <button id="motion-reset-btn" type="button" class="px-3 py-2 rounded-xl border border-[#d5e0d7] bg-white hover:bg-[#f2f8f4] text-xs sm:text-sm font-semibold text-[#41594c]">
+            Reset
+          </button>
+          <div class="flex items-center gap-2 bg-[#f2f8f4] border border-[#d5e0d7] rounded-xl px-3 py-1.5">
+            <span class="text-xs font-semibold text-[#51665a]">Time t:</span>
+            <input id="motion-t-slider" type="range" min="0" max="5" step="0.02" value="1.5" class="w-32 sm:w-44" />
+            <span id="motion-t-val" class="font-math text-xs sm:text-sm font-bold text-[#1b4332] w-14 text-right">1.50 s</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Animated Particle Track + Speeding Up / Slowing Down Detector -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        <div class="lg:col-span-8 studio-card p-4 sm:p-5 flex flex-col justify-between space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-[#14241c]">Live 1D Particle Track</h2>
+              <p class="text-xs text-[#51665a]">Watch velocity <span class="font-math font-semibold text-emerald-700">v(t)</span> and acceleration <span class="font-math font-semibold text-amber-600">a(t)</span> arrows pull together or fight each other.</p>
+            </div>
+            <div class="flex items-center gap-3 text-xs font-medium">
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-1 rounded bg-emerald-600"></span>v(t)</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-1 rounded bg-amber-500"></span>a(t)</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>Turnaround (v=0)</span>
+            </div>
+          </div>
+
+          <div class="bg-[#f7f9f5] rounded-xl border border-[#d5e0d7] p-2 overflow-hidden">
+            <svg id="motion-track-svg" viewBox="0 0 700 140" class="w-full h-auto block"></svg>
+          </div>
+
+          <!-- Displacement vs Total Distance -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+            <div class="rounded-xl bg-[#f2f8f4] border border-[#d5e0d7] p-3">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-[#51665a]">Position s(t)</div>
+              <div id="motion-kpi-s" class="font-math text-lg font-bold text-[#14241c] mt-0.5">0.00 m</div>
+            </div>
+            <div class="rounded-xl bg-sky-50/70 border border-sky-200 p-3">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-sky-700">Net Displacement Δs</div>
+              <div id="motion-kpi-disp" class="font-math text-lg font-bold text-sky-900 mt-0.5">0.00 m</div>
+              <div class="text-[11px] text-sky-700/80">s(t) − s(0)</div>
+            </div>
+            <div class="rounded-xl bg-indigo-50/70 border border-indigo-200 p-3">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-700">Total Distance Traveled</div>
+              <div id="motion-kpi-dist" class="font-math text-lg font-bold text-indigo-900 mt-0.5">0.00 m</div>
+              <div class="text-[11px] text-indigo-700/80">Splits at v(t) = 0 turns</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Speeding Up vs Slowing Down Card -->
+        <div class="lg:col-span-4 studio-card p-4 sm:p-5 flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-[#14241c]">Speeding Up or Slowing Down?</h3>
+              <span class="text-[11px] font-math font-semibold text-[#51665a]">v(t)·a(t) test</span>
+            </div>
+
+            <div id="motion-state-badge" class="rounded-xl p-3.5 border-2 transition-colors">
+              <div id="motion-state-title" class="text-base font-extrabold"></div>
+              <div id="motion-state-desc" class="text-xs mt-1 leading-relaxed"></div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div class="rounded-xl bg-emerald-50/70 border border-emerald-200 p-2.5">
+                <div class="text-[11px] font-bold uppercase text-emerald-700">Velocity v(t)</div>
+                <div id="motion-kpi-v" class="font-math text-base font-bold text-emerald-900 mt-0.5">0.00 m/s</div>
+                <div id="motion-dir-text" class="text-[11px] text-emerald-700"></div>
+              </div>
+              <div class="rounded-xl bg-amber-50/70 border border-amber-200 p-2.5">
+                <div class="text-[11px] font-bold uppercase text-amber-700">Accel a(t)</div>
+                <div id="motion-kpi-a" class="font-math text-base font-bold text-amber-900 mt-0.5">0.00 m/s²</div>
+                <div id="motion-acc-text" class="text-[11px] text-amber-700"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-[#f7f9f5] border border-[#d5e0d7] p-3 text-xs text-[#41594c] leading-relaxed">
+            <strong class="text-[#14241c]">MCV4U Misconception Buster:</strong> Negative acceleration (<span class="font-math">a &lt; 0</span>) does <em>not</em> always mean slowing down! Check <span class="font-math">t = 1.5 s</span> on the Cubic preset: both <span class="font-math">v &lt; 0</span> and <span class="font-math">a &lt; 0</span>, so the particle speeds up to the left.
+          </div>
+        </div>
+      </div>
+
+      <!-- Synchronized s(t), v(t), a(t) Graphs -->
+      <div class="studio-card p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-[#14241c]">Synchronized Kinematics Stack: s(t) → v(t) → a(t)</h2>
+            <p class="text-xs text-[#51665a]">Green shading on <span class="font-math">v(t)</span> shows intervals where the particle is <strong>speeding up</strong> (<span class="font-math">v·a &gt; 0</span>); rose shading shows <strong>slowing down</strong> (<span class="font-math">v·a &lt; 0</span>).</p>
+          </div>
+          <div class="text-xs font-math text-[#51665a]">Click or scrub timeline above</div>
+        </div>
+        <div class="bg-[#f7f9f5] rounded-xl border border-[#d5e0d7] p-2 overflow-hidden">
+          <svg id="motion-graphs-svg" viewBox="0 0 900 390" class="w-full h-auto block"></svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- TAB 2: VISUAL RELATED RATES STUDIO                           -->
+    <!-- ============================================================ -->
+    <section id="panel-related" class="tab-panel space-y-5">
+      <!-- Scenario Selector -->
+      <div class="studio-card p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-[#51665a] mr-1">Related Rates Lab:</span>
+          <button type="button" data-rr="ladder" class="rr-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#2d6a4f] text-white shadow-sm">
+            1. Sliding Ladder
+          </button>
+          <button type="button" data-rr="cone" class="rr-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#f2f8f4] text-[#41594c] border border-[#d5e0d7] hover:bg-[#e6f0ea]">
+            2. Conical Tank
+          </button>
+          <button type="button" data-rr="shadow" class="rr-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#f2f8f4] text-[#41594c] border border-[#d5e0d7] hover:bg-[#e6f0ea]">
+            3. Lamppost Shadow
+          </button>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="rr-play-btn" type="button" class="px-4 py-2 rounded-xl bg-[#2d6a4f] hover:bg-[#1b4332] text-white text-xs sm:text-sm font-semibold shadow-sm flex items-center gap-1.5">
+            <span id="rr-play-icon">&#9654;</span>
+            <span id="rr-play-label">Animate</span>
+          </button>
+          <button id="rr-reset-btn" type="button" class="px-3 py-2 rounded-xl border border-[#d5e0d7] bg-white hover:bg-[#f2f8f4] text-xs sm:text-sm font-semibold text-[#41594c]">
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Left: Live Animated Geometry SVG -->
+        <div class="lg:col-span-7 studio-card p-4 sm:p-5 space-y-4">
+          <div>
+            <h2 id="rr-title" class="text-base sm:text-lg font-bold text-[#14241c]"></h2>
+            <p id="rr-subtitle" class="text-xs text-[#51665a] mt-0.5"></p>
+          </div>
+
+          <div class="bg-[#f7f9f5] rounded-xl border border-[#d5e0d7] p-2 overflow-hidden">
+            <svg id="rr-svg" viewBox="0 0 600 380" class="w-full h-auto block"></svg>
+          </div>
+
+          <!-- Controls -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-[#f2f8f4] rounded-xl border border-[#d5e0d7] p-3.5">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-xs">
+                <label id="rr-param-label" for="rr-param-slider" class="font-bold text-[#14241c]"></label>
+                <span id="rr-param-val" class="font-math font-bold text-[#2d6a4f]"></span>
+              </div>
+              <input id="rr-param-slider" type="range" class="w-full" />
+            </div>
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-xs">
+                <label id="rr-rate-label" for="rr-rate-slider" class="font-bold text-[#14241c]"></label>
+                <span id="rr-rate-val" class="font-math font-bold text-amber-700"></span>
+              </div>
+              <input id="rr-rate-slider" type="range" class="w-full accent-amber" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Live Implicit Differentiation & Insight Card -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="studio-card p-4 sm:p-5 space-y-3.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-[#14241c]">Live Implicit Differentiation</h3>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#f2f8f4] text-[#2d6a4f] border border-[#d5e0d7]">Chain Rule d/dt</span>
+            </div>
+
+            <div id="rr-steps" class="space-y-2.5 text-xs sm:text-sm"></div>
+          </div>
+
+          <div id="rr-output-card" class="rounded-2xl bg-[#153427] text-white p-4 sm:p-5 shadow-sm space-y-2">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-[#b7e4c7]">Instantaneous Target Rate</div>
+            <div id="rr-output-main" class="font-math text-2xl sm:text-3xl font-extrabold text-white"></div>
+            <div id="rr-output-sub" class="text-xs text-[#d8f3dc] leading-relaxed"></div>
+          </div>
+
+          <div class="studio-card p-4 text-xs text-[#41594c] leading-relaxed space-y-1.5">
+            <div class="font-bold text-[#14241c]">Why does this rate behave this way?</div>
+            <p id="rr-insight"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- TAB 3: VISUAL DISCOVERY — WHY e^x AND RADIANS ARE SPECIAL    -->
+    <!-- ============================================================ -->
+    <section id="panel-exp_trig" class="tab-panel space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
+
+        <!-- Panel A: Base b^x Derivative Discovery -->
+        <div class="studio-card p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-[#2d6a4f]">Discovery 1 · Exponential Derivatives</span>
+              <h2 class="text-base sm:text-lg font-bold text-[#14241c]">Why is <span class="font-math">e ≈ 2.718</span> the Natural Base?</h2>
+              <p class="text-xs text-[#51665a] mt-0.5">Compare <span class="font-math font-semibold text-[#2d6a4f]">f(x) = b<sup>x</sup></span> with its derivative <span class="font-math font-semibold text-amber-600">f′(x) = (ln b)·b<sup>x</sup></span>.</p>
+            </div>
+            <span id="exp-match-badge" class="hidden px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
+              Exact Overlap: f′(x) = f(x)
+            </span>
+          </div>
+
+          <div class="bg-[#f7f9f5] rounded-xl border border-[#d5e0d7] p-2 overflow-hidden">
+            <svg id="exp-svg" viewBox="0 0 540 330" class="w-full h-auto block"></svg>
+          </div>
+
+          <!-- Base Slider + Presets -->
+          <div class="space-y-3 bg-[#f2f8f4] rounded-xl border border-[#d5e0d7] p-3.5">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="exp-b-slider" class="font-bold text-[#14241c]">Base b:</label>
+              <span id="exp-b-val" class="font-math font-bold text-[#2d6a4f]">b = 2.000</span>
+            </div>
+            <input id="exp-b-slider" type="range" min="1.2" max="4.5" step="0.01" value="2.0" class="w-full" />
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[11px] font-semibold text-[#51665a] mr-1">Snap:</span>
+              <button type="button" data-exp-b="1.5" class="exp-snap-btn px-2.5 py-1 rounded-md text-xs font-math font-semibold bg-white border border-[#d5e0d7] hover:border-[#2d6a4f]">1.5</button>
+              <button type="button" data-exp-b="2" class="exp-snap-btn px-2.5 py-1 rounded-md text-xs font-math font-semibold bg-white border border-[#d5e0d7] hover:border-[#2d6a4f]">2</button>
+              <button type="button" data-exp-b="2.71828" class="exp-snap-btn px-2.5 py-1 rounded-md text-xs font-math font-bold bg-[#2d6a4f] text-white">e ≈ 2.718</button>
+              <button type="button" data-exp-b="3" class="exp-snap-btn px-2.5 py-1 rounded-md text-xs font-math font-semibold bg-white border border-[#d5e0d7] hover:border-[#2d6a4f]">3</button>
+              <button type="button" data-exp-b="4" class="exp-snap-btn px-2.5 py-1 rounded-md text-xs font-math font-semibold bg-white border border-[#d5e0d7] hover:border-[#2d6a4f]">4</button>
+            </div>
+          </div>
+
+          <!-- Ratio Readouts -->
+          <div class="grid grid-cols-2 gap-3">
+            <div class="rounded-xl border border-[#d5e0d7] bg-white p-3">
+              <div class="text-[11px] font-bold uppercase text-[#51665a]">Slope at x = 0</div>
+              <div id="exp-slope0" class="font-math text-lg font-bold text-amber-700 mt-0.5">0.6931</div>
+              <div class="text-[11px] text-[#51665a]">f′(0) = ln(b)</div>
+            </div>
+            <div class="rounded-xl border border-[#d5e0d7] bg-white p-3">
+              <div class="text-[11px] font-bold uppercase text-[#51665a]">Constant Ratio f′(x)/f(x)</div>
+              <div id="exp-ratio" class="font-math text-lg font-bold text-[#14241c] mt-0.5">0.6931</div>
+              <div id="exp-status" class="text-[11px] font-semibold text-amber-700">Derivative sits BELOW f(x)</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel B: d/dx(sin x) = cos x & Radian vs Degree Trap -->
+        <div class="studio-card p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-700">Discovery 2 · Trig Derivatives</span>
+              <h2 class="text-base sm:text-lg font-bold text-[#14241c]">Why Calculus Requires Radians</h2>
+              <p class="text-xs text-[#51665a] mt-0.5">Trace the tangent slope of <span class="font-math font-semibold text-indigo-700">sin(x)</span> onto its derivative graph below.</p>
+            </div>
+            <div class="inline-flex rounded-lg bg-[#f2f8f4] p-1 border border-[#d5e0d7] gap-1">
+              <button type="button" data-trig-mode="rad" class="trig-mode-btn px-2.5 py-1 rounded-md text-xs font-bold bg-[#2d6a4f] text-white">Radians</button>
+              <button type="button" data-trig-mode="deg" class="trig-mode-btn px-2.5 py-1 rounded-md text-xs font-bold text-[#41594c] hover:bg-[#e6f0ea]">Degrees</button>
+            </div>
+          </div>
+
+          <div class="bg-[#f7f9f5] rounded-xl border border-[#d5e0d7] p-2 overflow-hidden">
+            <svg id="trig-svg" viewBox="0 0 540 330" class="w-full h-auto block"></svg>
+          </div>
+
+          <!-- Angle Scrub + Play -->
+          <div class="space-y-3 bg-[#f2f8f4] rounded-xl border border-[#d5e0d7] p-3.5">
+            <div class="flex items-center gap-3">
+              <button id="trig-play-btn" type="button" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shrink-0 flex items-center gap-1.5">
+                <span id="trig-play-icon">&#9654;</span>
+                <span id="trig-play-label">Trace</span>
+              </button>
+              <input id="trig-x-slider" type="range" min="0" max="6.283185" step="0.02" value="0" class="w-full accent-indigo" />
+              <span id="trig-x-val" class="font-math text-xs font-bold text-indigo-800 w-20 text-right">x = 0.00</span>
+            </div>
+            <div id="trig-formula-box" class="font-math text-xs sm:text-sm font-bold text-[#14241c] bg-white border border-[#d5e0d7] rounded-lg px-3 py-2"></div>
+          </div>
+
+          <!-- Slope Readouts -->
+          <div class="grid grid-cols-2 gap-3">
+            <div class="rounded-xl border border-indigo-200 bg-indigo-50/60 p-3">
+              <div class="text-[11px] font-bold uppercase text-indigo-700">Height sin(x)</div>
+              <div id="trig-val-sin" class="font-math text-lg font-bold text-indigo-950 mt-0.5">0.0000</div>
+            </div>
+            <div class="rounded-xl border border-rose-200 bg-rose-50/60 p-3">
+              <div class="text-[11px] font-bold uppercase text-rose-700">Tangent Slope d/dx[sin]</div>
+              <div id="trig-val-slope" class="font-math text-lg font-bold text-rose-900 mt-0.5">1.0000</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ================================================================
+      // TAB ROUTING + URL ?tab= SYNC
+      // ================================================================
+      const VALID_TABS = ['motion', 'related', 'exp_trig'];
+      let activeTab = 'motion';
+
+      function setActiveTab(tab, pushUrl = true) {
+        if (!VALID_TABS.includes(tab)) tab = 'motion';
+        activeTab = tab;
+
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.tab === tab);
+        });
+        document.querySelectorAll('.tab-panel').forEach(panel => {
+          panel.classList.toggle('active', panel.id === 'panel-' + tab);
+        });
+
+        if (pushUrl && window.history && window.history.replaceState) {
+          const url = new URL(window.location.href);
+          url.searchParams.set('tab', tab);
+          window.history.replaceState({}, '', url.toString());
+        }
+      }
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => setActiveTab(btn.dataset.tab));
+      });
+
+      const initParams = new URLSearchParams(window.location.search);
+      const initTab = initParams.get('tab');
+      if (initTab && VALID_TABS.includes(initTab)) {
+        setActiveTab(initTab, false);
+      }
+
+      // ================================================================
+      // TAB 1: 1D PARTICLE MOTION & KINEMATICS
+      // ================================================================
+      const MOTION_PRESETS = {
+        cubic: {
+          name: 'Cubic Turnaround',
+          formula: 's(t) = t³ − 6t² + 9t   |   v(t) = 3t² − 12t + 9   |   a(t) = 6t − 12',
+          tMin: 0,
+          tMax: 5,
+          tInit: 1.5,
+          s: t => t * t * t - 6 * t * t + 9 * t,
+          v: t => 3 * t * t - 12 * t + 9,
+          a: t => 6 * t - 12,
+          turns: [1, 3],
+          sRange: [-2, 22],
+          vRange: [-6, 26],
+          aRange: [-14, 20],
+          trackRange: [-1, 21]
+        },
+        projectile: {
+          name: 'Vertical Ball',
+          formula: 'h(t) = −4.9t² + 19.6t + 2   |   v(t) = −9.8t + 19.6   |   a(t) = −9.8',
+          tMin: 0,
+          tMax: 4.1,
+          tInit: 1.0,
+          s: t => -4.9 * t * t + 19.6 * t + 2,
+          v: t => -9.8 * t + 19.6,
+          a: () => -9.8,
+          turns: [2.0],
+          sRange: [-2, 24],
+          vRange: [-22, 22],
+          aRange: [-14, 6],
+          trackRange: [0, 23]
+        },
+        trig: {
+          name: 'Harmonic Oscillator',
+          formula: 's(t) = 4sin(t)   |   v(t) = 4cos(t)   |   a(t) = −4sin(t)',
+          tMin: 0,
+          tMax: 6.283,
+          tInit: 2.2,
+          s: t => 4 * Math.sin(t),
+          v: t => 4 * Math.cos(t),
+          a: t => -4 * Math.sin(t),
+          turns: [Math.PI / 2, 1.5 * Math.PI],
+          sRange: [-5, 5],
+          vRange: [-5, 5],
+          aRange: [-5, 5],
+          trackRange: [-5, 5]
+        }
+      };
+
+      let motionKey = 'cubic';
+      let motionT = 1.5;
+      let motionPlaying = false;
+      let motionRaf = null;
+      let motionLastTs = null;
+
+      const motionTSlider = document.getElementById('motion-t-slider');
+      const motionTVal = document.getElementById('motion-t-val');
+      const motionPlayBtn = document.getElementById('motion-play-btn');
+      const motionPlayIcon = document.getElementById('motion-play-icon');
+      const motionPlayLabel = document.getElementById('motion-play-label');
+
+      function computeTotalDistance(preset, tNow) {
+        const pts = [preset.tMin];
+        for (const tp of preset.turns) {
+          if (tp > preset.tMin && tp < tNow) pts.push(tp);
+        }
+        pts.push(tNow);
+        let total = 0;
+        for (let i = 0; i < pts.length - 1; i++) {
+          total += Math.abs(preset.s(pts[i + 1]) - preset.s(pts[i]));
+        }
+        return total;
+      }
+
+      function setMotionPreset(key) {
+        motionKey = key;
+        const p = MOTION_PRESETS[key];
+        motionT = p.tInit;
+        motionTSlider.min = p.tMin;
+        motionTSlider.max = p.tMax;
+        motionTSlider.value = motionT;
+        document.getElementById('motion-formula-banner').textContent = p.formula;
+        document.querySelectorAll('.motion-preset-btn').forEach(btn => {
+          const active = btn.dataset.motionPreset === key;
+          btn.className = active
+            ? 'motion-preset-btn px-2.5 py-1 rounded-md text-xs font-semibold bg-[#2d6a4f] text-white'
+            : 'motion-preset-btn px-2.5 py-1 rounded-md text-xs font-semibold text-[#41594c] hover:bg-[#e6f0ea]';
+        });
+        renderMotion();
+      }
+
+      function renderMotion() {
+        const p = MOTION_PRESETS[motionKey];
+        const sVal = p.s(motionT);
+        const vVal = p.v(motionT);
+        const aVal = p.a(motionT);
+        const disp = sVal - p.s(p.tMin);
+        const dist = computeTotalDistance(p, motionT);
+
+        motionTVal.textContent = motionT.toFixed(2) + ' s';
+        document.getElementById('motion-kpi-s').textContent = sVal.toFixed(2) + ' m';
+        document.getElementById('motion-kpi-disp').textContent = (disp >= 0 ? '+' : '') + disp.toFixed(2) + ' m';
+        document.getElementById('motion-kpi-dist').textContent = dist.toFixed(2) + ' m';
+        document.getElementById('motion-kpi-v').textContent = (vVal >= 0 ? '+' : '') + vVal.toFixed(2) + ' m/s';
+        document.getElementById('motion-kpi-a').textContent = (aVal >= 0 ? '+' : '') + aVal.toFixed(2) + ' m/s²';
+
+        document.getElementById('motion-dir-text').textContent =
+          Math.abs(vVal) < 0.08 ? 'Momentarily at rest' : (vVal > 0 ? 'Moving Right (+)' : 'Moving Left (−)');
+        document.getElementById('motion-acc-text').textContent =
+          Math.abs(aVal) < 0.08 ? 'Zero acceleration' : (aVal > 0 ? 'Pushing Right (+)' : 'Pushing Left (−)');
+
+        const prod = vVal * aVal;
+        const badge = document.getElementById('motion-state-badge');
+        const title = document.getElementById('motion-state-title');
+        const desc = document.getElementById('motion-state-desc');
+
+        if (Math.abs(vVal) < 0.08) {
+          badge.className = 'rounded-xl p-3.5 border-2 bg-rose-50 border-rose-300 text-rose-900';
+          title.textContent = 'Turning Point (At Rest)';
+          desc.textContent = 'v(t) ≈ 0 here — the particle momentarily stops before reversing direction.';
+        } else if (Math.abs(aVal) < 0.08) {
+          badge.className = 'rounded-xl p-3.5 border-2 bg-slate-50 border-slate-300 text-slate-800';
+          title.textContent = 'Constant Instantaneous Speed';
+          desc.textContent = 'a(t) ≈ 0 here — speed is momentarily neither increasing nor decreasing.';
+        } else if (prod > 0) {
+          badge.className = 'rounded-xl p-3.5 border-2 bg-emerald-50 border-emerald-400 text-emerald-950';
+          title.textContent = 'SPEEDING UP (v · a > 0)';
+          desc.textContent = vVal > 0
+            ? 'Both v(t) > 0 and a(t) > 0: velocity and acceleration point right together.'
+            : 'Both v(t) < 0 and a(t) < 0: velocity and acceleration point left together!';
+        } else {
+          badge.className = 'rounded-xl p-3.5 border-2 bg-amber-50 border-amber-400 text-amber-950';
+          title.textContent = 'SLOWING DOWN (v · a < 0)';
+          desc.textContent = vVal > 0
+            ? 'v(t) > 0 (moving right) while a(t) < 0 (braking left) — opposite signs.'
+            : 'v(t) < 0 (moving left) while a(t) > 0 (braking right) — opposite signs.';
+        }
+
+        renderMotionTrack(p, sVal, vVal, aVal);
+        renderMotionGraphs(p);
+      }
+
+      function renderMotionTrack(p, sVal, vVal, aVal) {
+        const svg = document.getElementById('motion-track-svg');
+        const W = 700, H = 140;
+        const padL = 44, padR = 44;
+        const [minS, maxS] = p.trackRange;
+        const mapX = val => padL + ((val - minS) / (maxS - minS)) * (W - padL - padR);
+        const yMid = 84;
+
+        let html = '';
+        // Axis line
+        html += `<line x1="${padL}" y1="${yMid}" x2="${W - padR}" y2="${yMid}" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/>`;
+
+        // Ticks
+        const step = (maxS - minS) > 12 ? 5 : 1;
+        for (let x = Math.ceil(minS / step) * step; x <= maxS; x += step) {
+          const px = mapX(x);
+          html += `<line x1="${px}" y1="${yMid - 6}" x2="${px}" y2="${yMid + 6}" stroke="#64748b" stroke-width="1.5"/>`;
+          html += `<text x="${px}" y="${yMid + 22}" text-anchor="middle" font-size="11" font-family="JetBrains Mono" fill="#475569">${x}</text>`;
+        }
+
+        // Turning points markers on track
+        p.turns.forEach(tp => {
+          const tx = mapX(p.s(tp));
+          html += `<circle cx="${tx}" cy="${yMid}" r="4.5" fill="#e11d48" opacity="0.85"/>`;
+          html += `<text x="${tx}" y="${yMid + 38}" text-anchor="middle" font-size="10" font-weight="600" fill="#be123c">turn t=${tp.toFixed(1)}</text>`;
+        });
+
+        // Particle position
+        const px = mapX(sVal);
+
+        // Velocity arrow (above track)
+        const vScale = Math.max(-110, Math.min(110, vVal * 8));
+        if (Math.abs(vScale) > 3) {
+          const vx2 = px + vScale;
+          const dir = vScale > 0 ? 1 : -1;
+          html += `<line x1="${px}" y1="${yMid - 28}" x2="${vx2}" y2="${yMid - 28}" stroke="#059669" stroke-width="3.5" stroke-linecap="round"/>`;
+          html += `<polygon points="${vx2},${yMid - 28} ${vx2 - dir * 9},${yMid - 34} ${vx2 - dir * 9},${yMid - 22}" fill="#059669"/>`;
+          html += `<text x="${(px + vx2) / 2}" y="${yMid - 38}" text-anchor="middle" font-size="11" font-weight="700" font-family="JetBrains Mono" fill="#047857">v=${vVal.toFixed(1)}</text>`;
+        }
+
+        // Acceleration arrow (higher above track)
+        const aScale = Math.max(-100, Math.min(100, aVal * 6));
+        if (Math.abs(aScale) > 3) {
+          const ax2 = px + aScale;
+          const dir = aScale > 0 ? 1 : -1;
+          html += `<line x1="${px}" y1="${yMid - 54}" x2="${ax2}" y2="${yMid - 54}" stroke="#d97706" stroke-width="3" stroke-linecap="round" stroke-dasharray="5 3"/>`;
+          html += `<polygon points="${ax2},${yMid - 54} ${ax2 - dir * 8},${yMid - 59} ${ax2 - dir * 8},${yMid - 49}" fill="#d97706"/>`;
+          html += `<text x="${(px + ax2) / 2}" y="${yMid - 64}" text-anchor="middle" font-size="11" font-weight="700" font-family="JetBrains Mono" fill="#b45309">a=${aVal.toFixed(1)}</text>`;
+        }
+
+        // Particle dot
+        html += `<circle cx="${px}" cy="${yMid}" r="11" fill="#1b4332" stroke="#ffffff" stroke-width="3"/>`;
+        html += `<circle cx="${px}" cy="${yMid}" r="4" fill="#d8f3dc"/>`;
+
+        svg.innerHTML = html;
+      }
+
+      function renderMotionGraphs(p) {
+        const svg = document.getElementById('motion-graphs-svg');
+        const W = 900, H = 390;
+        const padL = 72, padR = 26;
+        const plotW = W - padL - padR;
+        const rows = [
+          { label: 's(t)', unit: 'm', color: '#1b4332', fn: p.s, range: p.sRange, yTop: 14, h: 105 },
+          { label: 'v(t)', unit: 'm/s', color: '#059669', fn: p.v, range: p.vRange, yTop: 140, h: 105, shadeSpeed: true },
+          { label: 'a(t)', unit: 'm/s²', color: '#d97706', fn: p.a, range: p.aRange, yTop: 266, h: 105 }
+        ];
+
+        const mapX = t => padL + ((t - p.tMin) / (p.tMax - p.tMin)) * plotW;
+        let html = '';
+
+        rows.forEach(row => {
+          const [yMin, yMax] = row.range;
+          const mapY = val => row.yTop + row.h - ((val - yMin) / (yMax - yMin)) * row.h;
+
+          // Panel background
+          html += `<rect x="${padL}" y="${row.yTop}" width="${plotW}" height="${row.h}" rx="8" fill="#ffffff" stroke="#d5e0d7" stroke-width="1"/>`;
+
+          // Speeding up / slowing down vertical bands on v(t)
+          if (row.shadeSpeed) {
+            const N = 90;
+            const dt = (p.tMax - p.tMin) / N;
+            for (let i = 0; i < N; i++) {
+              const tMid = p.tMin + (i + 0.5) * dt;
+              const prod = p.v(tMid) * p.a(tMid);
+              const x1 = mapX(p.tMin + i * dt);
+              const x2 = mapX(p.tMin + (i + 1) * dt);
+              const fill = prod > 0 ? 'rgba(16,185,129,0.12)' : 'rgba(244,63,94,0.10)';
+              html += `<rect x="${x1}" y="${row.yTop + 1}" width="${x2 - x1 + 0.4}" height="${row.h - 2}" fill="${fill}"/>`;
+            }
+          }
+
+          // Zero line
+          if (yMin <= 0 && yMax >= 0) {
+            const y0 = mapY(0);
+            html += `<line x1="${padL}" y1="${y0}" x2="${padL + plotW}" y2="${y0}" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3"/>`;
+            html += `<text x="${padL - 8}" y="${y0 + 3}" text-anchor="end" font-size="10" font-family="JetBrains Mono" fill="#64748b">0</text>`;
+          }
+
+          // Label on left
+          html += `<text x="14" y="${row.yTop + row.h / 2 - 4}" font-size="13" font-weight="800" font-family="JetBrains Mono" fill="${row.color}">${row.label}</text>`;
+          html += `<text x="14" y="${row.yTop + row.h / 2 + 12}" font-size="10" fill="#64748b">${row.unit}</text>`;
+
+          // Turning-point vertical guides
+          p.turns.forEach(tp => {
+            const tx = mapX(tp);
+            html += `<line x1="${tx}" y1="${row.yTop}" x2="${tx}" y2="${row.yTop + row.h}" stroke="#f43f5e" stroke-width="1" stroke-dasharray="3 3" opacity="0.5"/>`;
+          });
+
+          // Curve polyline
+          const pts = [];
+          const steps = 160;
+          for (let i = 0; i <= steps; i++) {
+            const t = p.tMin + (i / steps) * (p.tMax - p.tMin);
+            const val = Math.max(yMin, Math.min(yMax, row.fn(t)));
+            pts.push(`${mapX(t).toFixed(1)},${mapY(val).toFixed(1)}`);
+          }
+          html += `<polyline points="${pts.join(' ')}" fill="none" stroke="${row.color}" stroke-width="2.6" stroke-linejoin="round"/>`;
+
+          // Current time point
+          const cx = mapX(motionT);
+          const cy = mapY(Math.max(yMin, Math.min(yMax, row.fn(motionT))));
+          html += `<circle cx="${cx}" cy="${cy}" r="5.5" fill="${row.color}" stroke="#ffffff" stroke-width="2"/>`;
+        });
+
+        // Vertical time scrubber across all 3 graphs
+        const txNow = mapX(motionT);
+        html += `<line x1="${txNow}" y1="10" x2="${txNow}" y2="375" stroke="#14241c" stroke-width="1.6" stroke-dasharray="4 3"/>`;
+
+        // Time axis labels at bottom
+        const tTicks = 5;
+        for (let i = 0; i <= tTicks; i++) {
+          const tv = p.tMin + (i / tTicks) * (p.tMax - p.tMin);
+          const x = mapX(tv);
+          html += `<text x="${x}" y="386" text-anchor="middle" font-size="10.5" font-family="JetBrains Mono" fill="#475569">t=${tv.toFixed(1)}</text>`;
+        }
+
+        svg.innerHTML = html;
+      }
+
+      function toggleMotionPlay() {
+        motionPlaying = !motionPlaying;
+        motionPlayIcon.innerHTML = motionPlaying ? '&#10074;&#10074;' : '&#9654;';
+        motionPlayLabel.textContent = motionPlaying ? 'Pause' : 'Play';
+        if (motionPlaying) {
+          motionLastTs = null;
+          const p = MOTION_PRESETS[motionKey];
+          if (motionT >= p.tMax - 0.03) motionT = p.tMin;
+          motionRaf = requestAnimationFrame(stepMotion);
+        } else if (motionRaf) {
+          cancelAnimationFrame(motionRaf);
+        }
+      }
+
+      function stepMotion(ts) {
+        if (!motionPlaying) return;
+        if (motionLastTs === null) motionLastTs = ts;
+        const dt = Math.min(0.05, (ts - motionLastTs) / 1000);
+        motionLastTs = ts;
+        const p = MOTION_PRESETS[motionKey];
+        motionT += dt * 0.85;
+        if (motionT >= p.tMax) {
+          motionT = p.tMax;
+          toggleMotionPlay();
+        }
+        motionTSlider.value = motionT;
+        renderMotion();
+        if (motionPlaying) motionRaf = requestAnimationFrame(stepMotion);
+      }
+
+      document.querySelectorAll('.motion-preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (motionPlaying) toggleMotionPlay();
+          setMotionPreset(btn.dataset.motionPreset);
+        });
+      });
+      motionTSlider.addEventListener('input', e => {
+        if (motionPlaying) toggleMotionPlay();
+        motionT = parseFloat(e.target.value);
+        renderMotion();
+      });
+      motionPlayBtn.addEventListener('click', toggleMotionPlay);
+      document.getElementById('motion-reset-btn').addEventListener('click', () => {
+        if (motionPlaying) toggleMotionPlay();
+        motionT = MOTION_PRESETS[motionKey].tMin;
+        motionTSlider.value = motionT;
+        renderMotion();
+      });
+
+      // ================================================================
+      // TAB 2: VISUAL RELATED RATES STUDIO
+      // ================================================================
+      let rrKey = 'ladder';
+      let rrParam = 3.0;
+      let rrRate = 0.8;
+      let rrPlaying = false;
+      let rrRaf = null;
+      let rrLastTs = null;
+
+      const rrParamSlider = document.getElementById('rr-param-slider');
+      const rrRateSlider = document.getElementById('rr-rate-slider');
+      const rrPlayBtn = document.getElementById('rr-play-btn');
+
+      const RR_CONFIG = {
+        ladder: {
+          title: 'Sliding 5 m Ladder Against a Wall',
+          subtitle: 'Pull the base away at constant dx/dt — watch the top accelerate downward as y → 0.',
+          paramLabel: 'Base distance x',
+          paramMin: 0.6, paramMax: 4.9, paramStep: 0.02, paramInit: 3.0, paramUnit: 'm',
+          rateLabel: 'Pull speed dx/dt',
+          rateMin: 0.2, rateMax: 2.0, rateStep: 0.1, rateInit: 0.8, rateUnit: 'm/s',
+          insight: 'Because dy/dt = −(x/y)·(dx/dt), as the ladder slides down, x grows while y shrinks toward 0. Even at a constant pull speed dx/dt, the ratio x/y explodes — so the top slams into the floor faster and faster!'
+        },
+        cone: {
+          title: 'Filling an Inverted Conical Tank (R = 3 m, H = 6 m)',
+          subtitle: 'Water pours in at constant dV/dt — watch the water level dh/dt slow down as the cone widens.',
+          paramLabel: 'Water height h',
+          paramMin: 0.6, paramMax: 6.0, paramStep: 0.02, paramInit: 2.5, paramUnit: 'm',
+          rateLabel: 'Inflow rate dV/dt',
+          rateMin: 0.5, rateMax: 4.0, rateStep: 0.1, rateInit: 2.0, rateUnit: 'm³/min',
+          insight: 'By similar triangles r/h = 3/6 = 1/2, so V = (π/12)h³ and dh/dt = (4 / (πh²))·(dV/dt). Because h² is in the denominator, the water level rises dramatically fast near the narrow tip and slows down near the wide rim.'
+        },
+        shadow: {
+          title: 'Walking Away from a 5 m Lamppost (Person: 1.8 m)',
+          subtitle: 'Compare how fast the shadow TIP moves (ds/dt) vs. how fast the shadow LENGTH grows (dL/dt).',
+          paramLabel: 'Distance from post x',
+          paramMin: 0.8, paramMax: 7.5, paramStep: 0.05, paramInit: 3.0, paramUnit: 'm',
+          rateLabel: 'Walking speed dx/dt',
+          rateMin: 0.5, rateMax: 3.0, rateStep: 0.1, rateInit: 1.6, rateUnit: 'm/s',
+          insight: 'Unlike the ladder or cone, similar triangles give linear equations L = (1.8/3.2)x and s = (5/3.2)x. Therefore BOTH dL/dt and ds/dt are constant regardless of x! Students often confuse shadow tip speed ds/dt with shadow length growth dL/dt.'
+        }
+      };
+
+      function setRRScenario(key) {
+        rrKey = key;
+        const c = RR_CONFIG[key];
+        rrParam = c.paramInit;
+        rrRate = c.rateInit;
+
+        document.querySelectorAll('.rr-btn').forEach(btn => {
+          const active = btn.dataset.rr === key;
+          btn.className = active
+            ? 'rr-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#2d6a4f] text-white shadow-sm'
+            : 'rr-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#f2f8f4] text-[#41594c] border border-[#d5e0d7] hover:bg-[#e6f0ea]';
+        });
+
+        document.getElementById('rr-title').textContent = c.title;
+        document.getElementById('rr-subtitle').textContent = c.subtitle;
+        document.getElementById('rr-param-label').textContent = c.paramLabel;
+        document.getElementById('rr-rate-label').textContent = c.rateLabel;
+        document.getElementById('rr-insight').textContent = c.insight;
+
+        rrParamSlider.min = c.paramMin;
+        rrParamSlider.max = c.paramMax;
+        rrParamSlider.step = c.paramStep;
+        rrParamSlider.value = rrParam;
+
+        rrRateSlider.min = c.rateMin;
+        rrRateSlider.max = c.rateMax;
+        rrRateSlider.step = c.rateStep;
+        rrRateSlider.value = rrRate;
+
+        renderRR();
+      }
+
+      function renderRR() {
+        const c = RR_CONFIG[rrKey];
+        document.getElementById('rr-param-val').textContent = rrParam.toFixed(2) + ' ' + c.paramUnit;
+        document.getElementById('rr-rate-val').textContent = rrRate.toFixed(1) + ' ' + c.rateUnit;
+
+        const svg = document.getElementById('rr-svg');
+        const stepsEl = document.getElementById('rr-steps');
+        const outMain = document.getElementById('rr-output-main');
+        const outSub = document.getElementById('rr-output-sub');
+
+        if (rrKey === 'ladder') {
+          const L = 5;
+          const x = rrParam;
+          const y = Math.sqrt(Math.max(0.01, L * L - x * x));
+          const dydt = -(x / y) * rrRate;
+
+          const ox = 110, oy = 325, scale = 52;
+          const bx = ox + x * scale;
+          const ty = oy - y * scale;
+
+          let html = '';
+          // Wall & Floor
+          html += `<rect x="70" y="35" width="40" height="290" fill="#e2e8f0" stroke="#94a3b8"/>`;
+          html += `<rect x="70" y="325" width="480" height="22" fill="#cbd5e1" stroke="#94a3b8"/>`;
+          // Right angle mark
+          html += `<rect x="${ox}" y="${oy - 14}" width="14" height="14" fill="none" stroke="#64748b" stroke-width="1.5"/>`;
+          // Ladder beam
+          html += `<line x1="${ox}" y1="${ty}" x2="${bx}" y2="${oy}" stroke="#b45309" stroke-width="8" stroke-linecap="round"/>`;
+          html += `<line x1="${ox}" y1="${ty}" x2="${bx}" y2="${oy}" stroke="#fbbf24" stroke-width="3" stroke-linecap="round" stroke-dasharray="10 12"/>`;
+          // Labels
+          html += `<text x="${(ox + bx) / 2 + 16}" y="${(ty + oy) / 2 - 10}" font-size="13" font-weight="700" font-family="JetBrains Mono" fill="#92400e">L = 5 m</text>`;
+          html += `<text x="${(ox + bx) / 2}" y="${oy + 38}" text-anchor="middle" font-size="12" font-weight="700" font-family="JetBrains Mono" fill="#1b4332">x = ${x.toFixed(2)} m</text>`;
+          html += `<text x="${ox - 16}" y="${(ty + oy) / 2}" text-anchor="end" font-size="12" font-weight="700" font-family="JetBrains Mono" fill="#4f46e5">y = ${y.toFixed(2)} m</text>`;
+          // dx/dt arrow
+          const vxLen = Math.min(90, rrRate * 42);
+          html += `<line x1="${bx + 6}" y1="${oy - 6}" x2="${bx + 6 + vxLen}" y2="${oy - 6}" stroke="#059669" stroke-width="3.5"/>`;
+          html += `<polygon points="${bx + 6 + vxLen},${oy - 6} ${bx - 2 + vxLen},${oy - 12} ${bx - 2 + vxLen},${oy}" fill="#059669"/>`;
+          html += `<text x="${bx + 10 + vxLen / 2}" y="${oy - 16}" text-anchor="middle" font-size="11" font-weight="700" font-family="JetBrains Mono" fill="#047857">dx/dt=+${rrRate.toFixed(1)}</text>`;
+          // dy/dt arrow
+          const vyLen = Math.min(120, Math.abs(dydt) * 28);
+          html += `<line x1="${ox + 18}" y1="${ty + 6}" x2="${ox + 18}" y2="${ty + 6 + vyLen}" stroke="#e11d48" stroke-width="3.5"/>`;
+          html += `<polygon points="${ox + 18},${ty + 6 + vyLen} ${ox + 12},${ty - 2 + vyLen} ${ox + 24},${ty - 2 + vyLen}" fill="#e11d48"/>`;
+          html += `<text x="${ox + 30}" y="${ty + 14 + vyLen / 2}" font-size="11" font-weight="700" font-family="JetBrains Mono" fill="#be123c">dy/dt=${dydt.toFixed(2)}</text>`;
+          // Endpoints
+          html += `<circle cx="${ox}" cy="${ty}" r="6" fill="#4f46e5" stroke="#fff" stroke-width="2"/>`;
+          html += `<circle cx="${bx}" cy="${oy}" r="6" fill="#059669" stroke="#fff" stroke-width="2"/>`;
+          svg.innerHTML = html;
+
+          stepsEl.innerHTML = `
+            <div class="p-2.5 rounded-lg bg-[#f7f9f5] border border-[#d5e0d7] font-math">1. Geometry: x² + y² = 25</div>
+            <div class="p-2.5 rounded-lg bg-[#f7f9f5] border border-[#d5e0d7] font-math">2. Differentiate w.r.t. t: 2x(dx/dt) + 2y(dy/dt) = 0</div>
+            <div class="p-2.5 rounded-lg bg-[#f7f9f5] border border-[#d5e0d7] font-math">3. Solve: dy/dt = −(x / y) · (dx/dt)</div>
+            <div class="p-2.5 rounded-lg bg-indigo-50 border border-indigo-200 font-math text-indigo-900">4. Plug in: −(${x.toFixed(2)} / ${y.toFixed(2)}) · (${rrRate.toFixed(1)}) = <strong>${dydt.toFixed(2)} m/s</strong></div>
+          `;
+          outMain.textContent = `dy/dt = ${dydt.toFixed(2)} m/s`;
+          outSub.textContent = `At x = ${x.toFixed(2)} m (y = ${y.toFixed(2)} m), the top of the ladder slides downward at ${Math.abs(dydt).toFixed(2)} m/s.`;
+
+        } else if (rrKey === 'cone') {
+          const R = 3, H = 6;
+          const h = rrParam;
+          const r = h / 2;
+          const dhdt = (4 / (Math.PI * h * h)) * rrRate;
+
+          const cx = 300, topY = 55, botY = 325;
+          const coneH = botY - topY;
+          const coneR = 135;
+          const waterY = botY - (h / H) * coneH;
+          const waterR = (h / H) * coneR;
+
+          let html = '';
+          // Water fill triangle
+          html += `<polygon points="${cx},${botY} ${cx - waterR},${waterY} ${cx + waterR},${waterY}" fill="#38bdf8" opacity="0.45"/>`;
+          // Water surface ellipse
+          html += `<ellipse cx="${cx}" cy="${waterY}" rx="${waterR}" ry="${Math.max(4, waterR * 0.14)}" fill="#0ea5e9" opacity="0.65" stroke="#0284c7" stroke-width="1.5"/>`;
+          // Cone outline
+          html += `<line x1="${cx - coneR}" y1="${topY}" x2="${cx}" y2="${botY}" stroke="#334155" stroke-width="3"/>`;
+          html += `<line x1="${cx + coneR}" y1="${topY}" x2="${cx}" y2="${botY}" stroke="#334155" stroke-width="3"/>`;
+          html += `<ellipse cx="${cx}" cy="${topY}" rx="${coneR}" ry="18" fill="none" stroke="#334155" stroke-width="2.5"/>`;
+          // Centerline
+          html += `<line x1="${cx}" y1="${topY}" x2="${cx}" y2="${botY}" stroke="#64748b" stroke-width="1.2" stroke-dasharray="4 4"/>`;
+          // Radius & height markers
+          html += `<line x1="${cx}" y1="${waterY}" x2="${cx + waterR}" y2="${waterY}" stroke="#1b4332" stroke-width="2.5"/>`;
+          html += `<text x="${cx + waterR / 2}" y="${waterY - 8}" text-anchor="middle" font-size="11.5" font-weight="700" font-family="JetBrains Mono" fill="#1b4332">r=${r.toFixed(2)}m</text>`;
+          html += `<text x="${cx + coneR + 18}" y="${(topY + botY) / 2}" font-size="12" font-family="JetBrains Mono" fill="#475569">H = 6 m</text>`;
+          html += `<text x="${cx + coneR / 2}" y="${topY - 22}" text-anchor="middle" font-size="12" font-family="JetBrains Mono" fill="#475569">R = 3 m</text>`;
+          // dh/dt arrow
+          const arrowLen = Math.min(85, dhdt * 40);
+          html += `<line x1="${cx - 16}" y1="${waterY}" x2="${cx - 16}" y2="${waterY - arrowLen}" stroke="#e11d48" stroke-width="3.5"/>`;
+          html += `<polygon points="${cx - 16},${waterY - arrowLen} ${cx - 22},${waterY - arrowLen + 8} ${cx - 10},${waterY - arrowLen + 8}" fill="#e11d48"/>`;
+          html += `<text x="${cx - 26}" y="${waterY - arrowLen / 2}" text-anchor="end" font-size="11" font-weight="700" font-family="JetBrains Mono" fill="#be123c">dh/dt=${dhdt.toFixed(2)}</text>`;
+          html += `<text x="${cx}" y="${botY + 26}" text-anchor="middle" font-size="12" font-weight="700" font-family="JetBrains Mono" fill="#0369a1">h = ${h.toFixed(2)} m</text>`;
+          svg.innerHTML = html;
+
+          stepsEl.innerHTML = `
+            <div class="p-2.5 rounded-lg bg-[#f7f9f5] border border-[#d5e0d7] font-math">1. Similar Triangles: r / h = 3 / 6 ⇒ r = h / 2</div>
+            <div class="p-2.5 rounded-lg bg-[#f7f9f5] border border-[#d5e0d7] font-math">2. Volume: V = (1/3)πr²h = (π / 12)h³</div>
+            <div class="p-2.5 rounded-lg bg-[#f7f9f5] border border-[#d5e0d7] font-math">3. Differentiate: dV/dt = (π / 4)h² · (dh/dt)</div>
+            <div class="p-2.5 rounded-lg bg-sky-50 border border-sky-200 font-math text-sky-900">4. Plug in: dh/dt = 4(${rrRate.toFixed(1)}) / (π · ${h.toFixed(2)}²) = <strong>${dhdt.toFixed(3)} m/min</strong></div>
+          `;
+          outMain.textContent = `dh/dt = ${dhdt.toFixed(3)} m/min`;
+          outSub.textContent = `Water radius is r = ${r.toFixed(2)} m. Notice how dh/dt drops rapidly as h increases!`;
+
+        } else {
+          // Lamppost shadow
+          const H = 5.0, h = 1.8;
+          const x = rrParam;
+          const L = (h / (H - h)) * x;
+          const s = x + L;
+          const dLdt = (h / (H - h)) * rrRate;
+          const dsdt = (H / (H - h)) * rrRate;
+
+          const ox = 70, groundY = 315, scale = 38;
+          const postTopY = groundY - H * scale;
+          const px = ox + x * scale;
+          const personTopY = groundY - h * scale;
+          const tipX = ox + s * scale;
+
+          let html = '';
+          // Ground
+          html += `<rect x="30" y="${groundY}" width="540" height="20" fill="#cbd5e1" stroke="#94a3b8"/>`;
+          // Light cone
+          html += `<polygon points="${ox},${postTopY} ${tipX},${groundY} ${ox},${groundY}" fill="#fef08a" opacity="0.28"/>`;
+          // Shadow bar on ground
+          html += `<line x1="${px}" y1="${groundY}" x2="${tipX}" y2="${groundY}" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>`;
+          // Light ray
+          html += `<line x1="${ox}" y1="${postTopY}" x2="${tipX}" y2="${groundY}" stroke="#d97706" stroke-width="2" stroke-dasharray="6 4"/>`;
+          // Lamppost
+          html += `<line x1="${ox}" y1="${groundY}" x2="${ox}" y2="${postTopY}" stroke="#334155" stroke-width="6"/>`;
+          html += `<circle cx="${ox}" cy="${postTopY}" r="9" fill="#facc15" stroke="#ca8a04" stroke-width="2"/>`;
+          html += `<text x="${ox - 10}" y="${(groundY + postTopY) / 2}" text-anchor="end" font-size="11.5" font-weight="700" font-family="JetBrains Mono" fill="#334155">5m</text>`;
+          // Person
+          html += `<line x1="${px}" y1="${groundY}" x2="${px}" y2="${personTopY + 12}" stroke="#2d6a4f" stroke-width="5" stroke-linecap="round"/>`;
+          html += `<circle cx="${px}" cy="${personTopY + 5}" r="7" fill="#2d6a4f"/>`;
+          html += `<text x="${px}" y="${personTopY - 8}" text-anchor="middle" font-size="11" font-weight="700" font-family="JetBrains Mono" fill="#1b4332">1.8m</text>`;
+          // Distance labels
+          html += `<text x="${(ox + px) / 2}" y="${groundY + 34}" text-anchor="middle" font-size="11.5" font-weight="700" font-family="JetBrains Mono" fill="#2d6a4f">x = ${x.toFixed(2)}m</text>`;
+          html += `<text x="${(px + tipX) / 2}" y="${groundY + 34}" text-anchor="middle" font-size="11.5" font-weight="700" font-family="JetBrains Mono" fill="#0f172a">L = ${L.toFixed(2)}m</text>`;
+          // Shadow tip marker
+          html += `<circle cx="${tipX}" cy="${groundY}" r="5.5" fill="#e11d48" stroke="#fff" stroke-width="2"/>`;
+          html += `<text x="${tipX}" y="${groundY - 12}" text-anchor="middle" font-size="11" font-weight="700" font-family="JetBrains Mono" fill="#be123c">Tip s=${s.toFixed(2)}m</text>`;
+          svg.innerHTML = html;
+
+          stepsEl.innerHTML = `
+            <div class="p-2.5 rounded-lg bg-[#f7f9f5] border border-[#d5e0d7] font-math">1. Similar Triangles: L / 1.8 = (x + L) / 5</div>
+            <div class="p-2.5 rounded-lg bg-[#f7f9f5] border border-[#d5e0d7] font-math">2. Shadow Length: L = (1.8 / 3.2)x = 0.5625x</div>
+            <div class="p-2.5 rounded-lg bg-[#f7f9f5] border border-[#d5e0d7] font-math">3. Length Rate: dL/dt = 0.5625 · (${rrRate.toFixed(1)}) = <strong>${dLdt.toFixed(2)} m/s</strong></div>
+            <div class="p-2.5 rounded-lg bg-rose-50 border border-rose-200 font-math text-rose-900">4. Tip Speed: ds/dt = dx/dt + dL/dt = <strong>${dsdt.toFixed(2)} m/s</strong></div>
+          `;
+          outMain.textContent = `ds/dt = ${dsdt.toFixed(2)} m/s`;
+          outSub.textContent = `Shadow tip moves at ${dsdt.toFixed(2)} m/s, while shadow length grows at dL/dt = ${dLdt.toFixed(2)} m/s (both constant!).`;
+        }
+      }
+
+      function toggleRRPlay() {
+        rrPlaying = !rrPlaying;
+        document.getElementById('rr-play-icon').innerHTML = rrPlaying ? '&#10074;&#10074;' : '&#9654;';
+        document.getElementById('rr-play-label').textContent = rrPlaying ? 'Pause' : 'Animate';
+        if (rrPlaying) {
+          rrLastTs = null;
+          const c = RR_CONFIG[rrKey];
+          if (rrParam >= c.paramMax - 0.05) rrParam = c.paramMin;
+          rrRaf = requestAnimationFrame(stepRR);
+        } else if (rrRaf) {
+          cancelAnimationFrame(rrRaf);
+        }
+      }
+
+      function stepRR(ts) {
+        if (!rrPlaying) return;
+        if (rrLastTs === null) rrLastTs = ts;
+        const dt = Math.min(0.05, (ts - rrLastTs) / 1000);
+        rrLastTs = ts;
+        const c = RR_CONFIG[rrKey];
+
+        if (rrKey === 'cone') {
+          // Advance physically using dh/dt = 4/(pi h^2) * dV/dt
+          const dhdt = (4 / (Math.PI * rrParam * rrParam)) * rrRate;
+          rrParam += dhdt * dt * 1.1;
+        } else {
+          rrParam += rrRate * dt * 0.9;
+        }
+
+        if (rrParam >= c.paramMax) {
+          rrParam = c.paramMax;
+          toggleRRPlay();
+        }
+        rrParamSlider.value = rrParam;
+        renderRR();
+        if (rrPlaying) rrRaf = requestAnimationFrame(stepRR);
+      }
+
+      document.querySelectorAll('.rr-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (rrPlaying) toggleRRPlay();
+          setRRScenario(btn.dataset.rr);
+        });
+      });
+      rrParamSlider.addEventListener('input', e => {
+        if (rrPlaying) toggleRRPlay();
+        rrParam = parseFloat(e.target.value);
+        renderRR();
+      });
+      rrRateSlider.addEventListener('input', e => {
+        rrRate = parseFloat(e.target.value);
+        renderRR();
+      });
+      rrPlayBtn.addEventListener('click', toggleRRPlay);
+      document.getElementById('rr-reset-btn').addEventListener('click', () => {
+        if (rrPlaying) toggleRRPlay();
+        setRRScenario(rrKey);
+      });
+
+      // ================================================================
+      // TAB 3: VISUAL DISCOVERY — WHY e^x AND RADIANS ARE SPECIAL
+      // ================================================================
+      let expB = 2.0;
+      const expBSlider = document.getElementById('exp-b-slider');
+
+      function renderExp() {
+        const lnB = Math.log(expB);
+        const isE = Math.abs(expB - Math.E) < 0.02;
+
+        document.getElementById('exp-b-val').textContent = isE ? 'b ≈ e (2.718)' : 'b = ' + expB.toFixed(3);
+        document.getElementById('exp-slope0').textContent = lnB.toFixed(4);
+        document.getElementById('exp-ratio').textContent = lnB.toFixed(4);
+        document.getElementById('exp-match-badge').classList.toggle('hidden', !isE);
+
+        const statusEl = document.getElementById('exp-status');
+        if (isE) {
+          statusEl.textContent = 'Exact overlap: f′(x) = f(x)!';
+          statusEl.className = 'text-[11px] font-bold text-emerald-700';
+        } else if (expB < Math.E) {
+          statusEl.textContent = 'ln(b) < 1 → f′(x) sits BELOW f(x)';
+          statusEl.className = 'text-[11px] font-semibold text-amber-700';
+        } else {
+          statusEl.textContent = 'ln(b) > 1 → f′(x) sits ABOVE f(x)';
+          statusEl.className = 'text-[11px] font-semibold text-rose-700';
+        }
+
+        const svg = document.getElementById('exp-svg');
+        const W = 540, H = 330, pad = 38;
+        const xMin = -2.2, xMax = 2.4, yMin = -0.5, yMax = 8.5;
+        const mapX = x => pad + ((x - xMin) / (xMax - xMin)) * (W - 2 * pad);
+        const mapY = y => H - pad - ((y - yMin) / (yMax - yMin)) * (H - 2 * pad);
+
+        let html = '';
+        // Grid
+        for (let gx = -2; gx <= 2; gx++) {
+          const px = mapX(gx);
+          html += `<line x1="${px}" y1="${pad}" x2="${px}" y2="${H - pad}" stroke="#e2e8f0" stroke-width="1"/>`;
+          html += `<text x="${px}" y="${mapY(0) + 15}" text-anchor="middle" font-size="10.5" font-family="JetBrains Mono" fill="#64748b">${gx}</text>`;
+        }
+        for (let gy = 0; gy <= 8; gy += 2) {
+          const py = mapY(gy);
+          html += `<line x1="${pad}" y1="${py}" x2="${W - pad}" y2="${py}" stroke="#e2e8f0" stroke-width="1"/>`;
+          html += `<text x="${mapX(0) - 8}" y="${py + 3}" text-anchor="end" font-size="10.5" font-family="JetBrains Mono" fill="#64748b">${gy}</text>`;
+        }
+        // Axes
+        html += `<line x1="${pad}" y1="${mapY(0)}" x2="${W - pad}" y2="${mapY(0)}" stroke="#64748b" stroke-width="1.6"/>`;
+        html += `<line x1="${mapX(0)}" y1="${pad}" x2="${mapX(0)}" y2="${H - pad}" stroke="#64748b" stroke-width="1.6"/>`;
+
+        // Curves
+        const ptsF = [], ptsD = [];
+        for (let i = 0; i <= 140; i++) {
+          const x = xMin + (i / 140) * (xMax - xMin);
+          const yF = Math.pow(expB, x);
+          const yD = lnB * yF;
+          if (yF <= yMax + 0.5) ptsF.push(`${mapX(x).toFixed(1)},${mapY(yF).toFixed(1)}`);
+          if (yD <= yMax + 0.5) ptsD.push(`${mapX(x).toFixed(1)},${mapY(yD).toFixed(1)}`);
+        }
+
+        // Tangent at x = 0: y = 1 + ln(b)*x
+        const tx1 = -1.1, tx2 = 1.2;
+        html += `<line x1="${mapX(tx1)}" y1="${mapY(1 + lnB * tx1)}" x2="${mapX(tx2)}" y2="${mapY(1 + lnB * tx2)}" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="4 3"/>`;
+
+        // f(x) = b^x
+        html += `<polyline points="${ptsF.join(' ')}" fill="none" stroke="#2d6a4f" stroke-width="3.2"/>`;
+        // f'(x) = (ln b) b^x
+        html += `<polyline points="${ptsD.join(' ')}" fill="none" stroke="${isE ? '#10b981' : '#d97706'}" stroke-width="2.8" stroke-dasharray="${isE ? '8 5' : '6 4'}"/>`;
+
+        // Highlight (0, 1) and (0, ln b)
+        html += `<circle cx="${mapX(0)}" cy="${mapY(1)}" r="5" fill="#2d6a4f" stroke="#fff" stroke-width="2"/>`;
+        html += `<circle cx="${mapX(0)}" cy="${mapY(lnB)}" r="5" fill="${isE ? '#10b981' : '#d97706'}" stroke="#fff" stroke-width="2"/>`;
+
+        // Legend box
+        html += `<rect x="${pad + 8}" y="${pad + 6}" width="175" height="48" rx="8" fill="#ffffff" fill-opacity="0.92" stroke="#d5e0d7"/>`;
+        html += `<line x1="${pad + 18}" y1="${pad + 22}" x2="${pad + 42}" y2="${pad + 22}" stroke="#2d6a4f" stroke-width="3"/>`;
+        html += `<text x="${pad + 50}" y="${pad + 26}" font-size="11.5" font-weight="700" font-family="JetBrains Mono" fill="#14241c">f(x) = bˣ</text>`;
+        html += `<line x1="${pad + 18}" y1="${pad + 40}" x2="${pad + 42}" y2="${pad + 40}" stroke="${isE ? '#10b981' : '#d97706'}" stroke-width="2.8" stroke-dasharray="5 3"/>`;
+        html += `<text x="${pad + 50}" y="${pad + 44}" font-size="11.5" font-weight="700" font-family="JetBrains Mono" fill="${isE ? '#047857' : '#b45309'}">f′(x) = (ln b)bˣ</text>`;
+
+        svg.innerHTML = html;
+      }
+
+      expBSlider.addEventListener('input', e => {
+        expB = parseFloat(e.target.value);
+        renderExp();
+      });
+      document.querySelectorAll('.exp-snap-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          expB = parseFloat(btn.dataset.expB);
+          expBSlider.value = expB;
+          renderExp();
+        });
+      });
+
+      // ---- Sub-panel B: sin(x) Derivative & Radian vs Degree Trap ----
+      let trigMode = 'rad';
+      let trigX = 0.0; // always stored in radians [0, 2pi]
+      let trigPlaying = false;
+      let trigRaf = null;
+      let trigLastTs = null;
+
+      const trigXSlider = document.getElementById('trig-x-slider');
+
+      function renderTrig() {
+        const isRad = trigMode === 'rad';
+        const deg = trigX * 180 / Math.PI;
+        const sinV = Math.sin(trigX);
+        const slope = isRad ? Math.cos(trigX) : (Math.PI / 180) * Math.cos(trigX);
+
+        document.getElementById('trig-x-val').textContent = isRad
+          ? `x = ${trigX.toFixed(2)} rad`
+          : `x = ${deg.toFixed(0)}°`;
+        document.getElementById('trig-val-sin').textContent = sinV.toFixed(4);
+        document.getElementById('trig-val-slope').textContent = slope.toFixed(4);
+        document.getElementById('trig-formula-box').innerHTML = isRad
+          ? `Radians: <span class="text-indigo-700">d/dx [sin(x)] = cos(x)</span>  → clean unit amplitude (±1)!`
+          : `Degrees: <span class="text-rose-700">d/dx [sin(x°)] = (π/180)cos(x°) ≈ 0.0175·cos(x°)</span>  → nearly flat!`;
+
+        const svg = document.getElementById('trig-svg');
+        const W = 540, H = 330, padL = 46, padR = 20;
+        const plotW = W - padL - padR;
+        const mapX = rad => padL + (rad / (2 * Math.PI)) * plotW;
+
+        const topBox = { y0: 16, h: 130 };
+        const botBox = { y0: 174, h: 130 };
+        const mapYTop = v => topBox.y0 + topBox.h / 2 - v * (topBox.h * 0.4);
+        const mapYBot = v => botBox.y0 + botBox.h / 2 - v * (botBox.h * 0.4);
+
+        let html = '';
+        // Two plot boxes
+        [topBox, botBox].forEach((b, idx) => {
+          html += `<rect x="${padL}" y="${b.y0}" width="${plotW}" height="${b.h}" rx="8" fill="#ffffff" stroke="#d5e0d7"/>`;
+          const midY = b.y0 + b.h / 2;
+          html += `<line x1="${padL}" y1="${midY}" x2="${padL + plotW}" y2="${midY}" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3"/>`;
+          html += `<text x="${padL - 8}" y="${midY + 3}" text-anchor="end" font-size="10" font-family="JetBrains Mono" fill="#64748b">0</text>`;
+          html += `<text x="${padL - 8}" y="${(idx === 0 ? mapYTop(1) : mapYBot(1)) + 3}" text-anchor="end" font-size="10" font-family="JetBrains Mono" fill="#64748b">+1</text>`;
+          html += `<text x="${padL - 8}" y="${(idx === 0 ? mapYTop(-1) : mapYBot(-1)) + 3}" text-anchor="end" font-size="10" font-family="JetBrains Mono" fill="#64748b">−1</text>`;
+        });
+
+        // Labels
+        html += `<text x="${padL + 10}" y="${topBox.y0 + 18}" font-size="11.5" font-weight="700" font-family="JetBrains Mono" fill="#4338ca">f(x) = sin(x)</text>`;
+        html += `<text x="${padL + 10}" y="${botBox.y0 + 18}" font-size="11.5" font-weight="700" font-family="JetBrains Mono" fill="#be123c">${isRad ? 'f′(x) = cos(x)' : 'f′(x°) = 0.0175·cos(x°)'}</text>`;
+
+        // Top curve: sin(x)
+        const sinPts = [], derPts = [], ghostCosPts = [];
+        for (let i = 0; i <= 140; i++) {
+          const r = (i / 140) * 2 * Math.PI;
+          sinPts.push(`${mapX(r).toFixed(1)},${mapYTop(Math.sin(r)).toFixed(1)}`);
+          const dv = isRad ? Math.cos(r) : (Math.PI / 180) * Math.cos(r);
+          derPts.push(`${mapX(r).toFixed(1)},${mapYBot(dv).toFixed(1)}`);
+          ghostCosPts.push(`${mapX(r).toFixed(1)},${mapYBot(Math.cos(r)).toFixed(1)}`);
+        }
+
+        html += `<polyline points="${sinPts.join(' ')}" fill="none" stroke="#4f46e5" stroke-width="2.8"/>`;
+        if (!isRad) {
+          // Ghost cos(x) for contrast
+          html += `<polyline points="${ghostCosPts.join(' ')}" fill="none" stroke="#cbd5e1" stroke-width="1.8" stroke-dasharray="4 4"/>`;
+        }
+        html += `<polyline points="${derPts.join(' ')}" fill="none" stroke="#e11d48" stroke-width="2.8"/>`;
+
+        // Vertical guide at trigX
+        const cx = mapX(trigX);
+        html += `<line x1="${cx}" y1="${topBox.y0}" x2="${cx}" y2="${botBox.y0 + botBox.h}" stroke="#14241c" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.65"/>`;
+
+        // Tangent segment on top curve
+        const dxVis = 0.55;
+        const slopeVis = isRad ? Math.cos(trigX) : (Math.PI / 180) * Math.cos(trigX) * (180 / Math.PI) * 0.08;
+        const tSlope = isRad ? Math.cos(trigX) : 0.05 * Math.cos(trigX);
+        html += `<line x1="${mapX(Math.max(0, trigX - dxVis))}" y1="${mapYTop(sinV - tSlope * Math.min(dxVis, trigX))}" x2="${mapX(Math.min(2 * Math.PI, trigX + dxVis))}" y2="${mapYTop(sinV + tSlope * Math.min(dxVis, 2 * Math.PI - trigX))}" stroke="#e11d48" stroke-width="2.4"/>`;
+
+        // Dots
+        html += `<circle cx="${cx}" cy="${mapYTop(sinV)}" r="5.5" fill="#4f46e5" stroke="#fff" stroke-width="2"/>`;
+        html += `<circle cx="${cx}" cy="${mapYBot(slope)}" r="5.5" fill="#e11d48" stroke="#fff" stroke-width="2"/>`;
+
+        // X ticks
+        const ticks = isRad
+          ? [[0, '0'], [Math.PI / 2, 'π/2'], [Math.PI, 'π'], [1.5 * Math.PI, '3π/2'], [2 * Math.PI, '2π']]
+          : [[0, '0°'], [Math.PI / 2, '90°'], [Math.PI, '180°'], [1.5 * Math.PI, '270°'], [2 * Math.PI, '360°']];
+        ticks.forEach(([r, lbl]) => {
+          html += `<text x="${mapX(r)}" y="322" text-anchor="middle" font-size="10.5" font-family="JetBrains Mono" fill="#475569">${lbl}</text>`;
+        });
+
+        svg.innerHTML = html;
+      }
+
+      function toggleTrigPlay() {
+        trigPlaying = !trigPlaying;
+        document.getElementById('trig-play-icon').innerHTML = trigPlaying ? '&#10074;&#10074;' : '&#9654;';
+        document.getElementById('trig-play-label').textContent = trigPlaying ? 'Pause' : 'Trace';
+        if (trigPlaying) {
+          trigLastTs = null;
+          if (trigX >= 6.24) trigX = 0;
+          trigRaf = requestAnimationFrame(stepTrig);
+        } else if (trigRaf) {
+          cancelAnimationFrame(trigRaf);
+        }
+      }
+
+      function stepTrig(ts) {
+        if (!trigPlaying) return;
+        if (trigLastTs === null) trigLastTs = ts;
+        const dt = Math.min(0.05, (ts - trigLastTs) / 1000);
+        trigLastTs = ts;
+        trigX += dt * 1.25;
+        if (trigX >= 2 * Math.PI) {
+          trigX = 2 * Math.PI;
+          toggleTrigPlay();
+        }
+        trigXSlider.value = trigX;
+        renderTrig();
+        if (trigPlaying) trigRaf = requestAnimationFrame(stepTrig);
+      }
+
+      document.querySelectorAll('.trig-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          trigMode = btn.dataset.trigMode;
+          document.querySelectorAll('.trig-mode-btn').forEach(b => {
+            const active = b.dataset.trigMode === trigMode;
+            b.className = active
+              ? 'trig-mode-btn px-2.5 py-1 rounded-md text-xs font-bold bg-[#2d6a4f] text-white'
+              : 'trig-mode-btn px-2.5 py-1 rounded-md text-xs font-bold text-[#41594c] hover:bg-[#e6f0ea]';
+          });
+          renderTrig();
+        });
+      });
+      trigXSlider.addEventListener('input', e => {
+        if (trigPlaying) toggleTrigPlay();
+        trigX = parseFloat(e.target.value);
+        renderTrig();
+      });
+      document.getElementById('trig-play-btn').addEventListener('click', toggleTrigPlay);
+
+      // ================================================================
+      // INITIAL RENDER
+      // ================================================================
+      setMotionPreset('cubic');
+      setRRScenario('ladder');
+      renderExp();
+      renderTrig();
+    })();
+  </script>
+</body>
+</html>

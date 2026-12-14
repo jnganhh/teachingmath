@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MCV4U Visual Warm-Ups: Always, Sometimes, or Never?</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    body {
+      background: radial-gradient(circle at top left, #f7f9f5 0%, #edf4ee 100%);
+      color: #14241c;
+      min-height: 100vh;
+    }
+    .font-math {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 9999px;
+      background: #dce7df;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #2d6a4f;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(20, 36, 28, 0.28);
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #1b4332;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #2d6a4f;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(20, 36, 28, 0.28);
+      cursor: pointer;
+    }
+    .vote-btn {
+      transition: transform 0.1s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+    .vote-btn:active {
+      transform: scale(0.97);
+    }
+    .fade-in {
+      animation: fadeSlide 0.24s ease-out;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    svg text {
+      user-select: none;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#dfeee4] selection:text-[#153427]">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 flex flex-col gap-4 sm:gap-5">
+
+    <!-- Top Header & Teacher Controls -->
+    <header class="bg-white/95 backdrop-blur border border-[#d5e0d7] rounded-2xl shadow-sm px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0 flex-wrap">
+        <a href="./index.html"
+           class="text-xs font-bold px-2.5 py-1.5 rounded-lg border-2 border-[#1b4332] bg-[#f2f8f4] hover:bg-[#dfeee4] text-[#153427] shadow-[2px_2px_0px_#1b4332] transition-all whitespace-nowrap shrink-0"
+           title="Back to Learning Hub">
+          ← Learning Hub
+        </a>
+        <div class="w-10 h-10 rounded-xl bg-[#2d6a4f] text-white flex items-center justify-center font-extrabold text-sm tracking-tight shrink-0 shadow-sm">
+          CV
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-[#14241c] leading-tight truncate">
+            MCV4U Visual Warm-Ups
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-500 font-medium truncate">
+            Always, Sometimes, or Never? &middot; Calculus &amp; Vectors BTC Debate Deck
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3 flex-wrap">
+        <div class="hidden md:flex items-center gap-1.5 text-xs text-slate-500 bg-slate-100 px-2.5 py-1.5 rounded-lg font-medium">
+          <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-slate-700 font-semibold text-[11px]">&larr;</kbd>
+          <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-slate-700 font-semibold text-[11px]">&rarr;</kbd>
+          <span>Navigate</span>
+        </div>
+
+        <button id="teacherModeBtn" type="button" aria-pressed="true"
+                class="flex items-center gap-2.5 px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition-all cursor-pointer shadow-sm">
+          <span id="teacherDot" class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+          <span id="teacherModeLabel">Teacher Mode: ON</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Strand Filter Bar -->
+    <nav aria-label="MCV4U Strand Filter" class="flex items-center gap-2 overflow-x-auto pb-1" id="strandFilterBar"></nav>
+
+    <!-- Main Projector Card -->
+    <main class="bg-white border border-[#d5e0d7] rounded-3xl shadow-md overflow-hidden">
+      <!-- Card Meta Bar -->
+      <div class="px-5 sm:px-8 pt-5 pb-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3 bg-[#f7f9f5]">
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <span id="cardStrandBadge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold tracking-wide uppercase"></span>
+          <span id="cardCounter" class="text-sm font-semibold text-slate-500"></span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="prevBtnTop" type="button"
+                  class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer">
+            &larr; Prev
+          </button>
+          <button id="nextBtnTop" type="button"
+                  class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer">
+            Next &rarr;
+          </button>
+        </div>
+      </div>
+
+      <!-- Projector-Sized Claim -->
+      <section class="px-5 sm:px-10 pt-7 pb-6 text-center">
+        <p class="text-xs font-bold uppercase tracking-widest text-slate-400 mb-3">
+          Discuss at your whiteboard &mdash; Always, Sometimes, or Never?
+        </p>
+        <h2 id="statementText"
+            class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-[#14241c] leading-snug tracking-tight max-w-4xl mx-auto"></h2>
+      </section>
+
+      <!-- Class Vote Tally Section -->
+      <section class="px-5 sm:px-10 pb-7">
+        <div class="max-w-3xl mx-auto bg-slate-50 border border-slate-200/80 rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-3 gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-600">Class Vote Tally</span>
+              <span id="totalVotesBadge" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">0 votes</span>
+            </div>
+            <button id="resetVotesBtn" type="button"
+                    class="text-xs font-semibold text-slate-500 hover:text-rose-600 transition cursor-pointer px-2 py-1 rounded-md hover:bg-rose-50">
+              Reset Votes
+            </button>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5 sm:gap-4">
+            <div class="flex flex-col gap-1.5">
+              <button type="button" data-vote="always"
+                      class="vote-btn w-full py-3 sm:py-3.5 px-3 rounded-xl border-2 border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100 hover:border-emerald-400 text-emerald-900 flex flex-col items-center justify-center gap-0.5 cursor-pointer shadow-sm">
+                <span class="text-sm sm:text-base font-extrabold tracking-tight">Always</span>
+                <span id="countAlways" class="text-xl sm:text-2xl font-black text-emerald-700">0</span>
+                <span id="pctAlways" class="text-[11px] font-semibold text-emerald-600">0%</span>
+              </button>
+              <button type="button" data-unvote="always" class="text-[11px] font-semibold text-slate-400 hover:text-slate-700 py-0.5 cursor-pointer">&minus;1</button>
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <button type="button" data-vote="sometimes"
+                      class="vote-btn w-full py-3 sm:py-3.5 px-3 rounded-xl border-2 border-amber-200 bg-amber-50/70 hover:bg-amber-100 hover:border-amber-400 text-amber-900 flex flex-col items-center justify-center gap-0.5 cursor-pointer shadow-sm">
+                <span class="text-sm sm:text-base font-extrabold tracking-tight">Sometimes</span>
+                <span id="countSometimes" class="text-xl sm:text-2xl font-black text-amber-700">0</span>
+                <span id="pctSometimes" class="text-[11px] font-semibold text-amber-600">0%</span>
+              </button>
+              <button type="button" data-unvote="sometimes" class="text-[11px] font-semibold text-slate-400 hover:text-slate-700 py-0.5 cursor-pointer">&minus;1</button>
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <button type="button" data-vote="never"
+                      class="vote-btn w-full py-3 sm:py-3.5 px-3 rounded-xl border-2 border-rose-200 bg-rose-50/70 hover:bg-rose-100 hover:border-rose-400 text-rose-900 flex flex-col items-center justify-center gap-0.5 cursor-pointer shadow-sm">
+                <span class="text-sm sm:text-base font-extrabold tracking-tight">Never</span>
+                <span id="countNever" class="text-xl sm:text-2xl font-black text-rose-700">0</span>
+                <span id="pctNever" class="text-[11px] font-semibold text-rose-600">0%</span>
+              </button>
+              <button type="button" data-unvote="never" class="text-[11px] font-semibold text-slate-400 hover:text-slate-700 py-0.5 cursor-pointer">&minus;1</button>
+            </div>
+          </div>
+
+          <div class="mt-3 h-2.5 w-full rounded-full bg-slate-200 overflow-hidden flex">
+            <div id="barAlways" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+            <div id="barSometimes" class="h-full bg-amber-500 transition-all duration-300" style="width: 0%"></div>
+            <div id="barNever" class="h-full bg-rose-500 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Reveal Action Button -->
+        <div class="mt-6 flex justify-center">
+          <button id="revealBtn" type="button"
+                  class="px-7 py-3.5 rounded-2xl bg-[#2d6a4f] hover:bg-[#1b4332] text-white font-bold text-base sm:text-lg shadow-md hover:shadow-lg transition-all cursor-pointer flex items-center gap-2.5">
+            <span id="revealBtnIcon">🔍</span>
+            <span id="revealBtnText">Reveal Verdict &amp; Visual Proof</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Revealed Verdict & Interactive Visual Proof -->
+      <section id="proofSection" class="hidden border-t border-slate-200 bg-[#f7f9f5] px-5 sm:px-10 py-7 fade-in">
+        <!-- Verdict Banner -->
+        <div id="verdictBanner" class="rounded-2xl p-4 sm:p-5 mb-6 border flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-5">
+          <div id="verdictPill" class="inline-flex items-center justify-center px-4 py-1.5 rounded-xl font-black text-base sm:text-lg tracking-wide uppercase shrink-0"></div>
+          <p id="verdictSummary" class="text-sm sm:text-base font-medium leading-relaxed"></p>
+        </div>
+
+        <!-- Interactive Visual Proof Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div class="lg:col-span-7 bg-white border border-[#d5e0d7] rounded-2xl p-4 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <span id="proofVisualTitle" class="text-xs sm:text-sm font-bold text-slate-800"></span>
+              <span id="proofReadoutBadge" class="font-math text-xs font-bold px-2.5 py-1 rounded-lg bg-[#f2f8f4] text-[#1b4332] border border-[#c0ddc9]"></span>
+            </div>
+            <div class="bg-slate-50 rounded-xl border border-slate-200 overflow-hidden">
+              <svg id="proofSvg" viewBox="0 0 560 340" class="w-full h-auto block"></svg>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 space-y-4">
+            <!-- Sliders Card -->
+            <div class="bg-white border border-[#d5e0d7] rounded-2xl p-4 shadow-sm space-y-3.5">
+              <div class="flex items-center justify-between">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Explore Counterexample / Proof</h3>
+                <button id="resetSlidersBtn" type="button" class="text-xs font-semibold text-[#2d6a4f] hover:underline">Reset</button>
+              </div>
+              <div id="slidersContainer" class="space-y-3"></div>
+              <div id="proofLiveNote" class="text-xs font-math bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-slate-700 leading-relaxed"></div>
+            </div>
+
+            <!-- Key MCV4U Takeaway -->
+            <div class="bg-[#153427] text-white rounded-2xl p-4 sm:p-5 shadow-sm space-y-1.5">
+              <div class="text-[11px] font-bold uppercase tracking-widest text-emerald-300">Key MCV4U Takeaway</div>
+              <p id="takeawayText" class="text-xs sm:text-sm text-emerald-50 leading-relaxed"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bottom Card Navigation -->
+      <footer class="px-5 sm:px-8 py-4 border-t border-slate-100 bg-white flex flex-wrap items-center justify-between gap-3">
+        <button id="prevBtnBottom" type="button"
+                class="px-4 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 text-sm font-bold transition cursor-pointer">
+          &larr; Previous Card
+        </button>
+        <div id="dotNav" class="flex items-center gap-1.5 flex-wrap justify-center"></div>
+        <button id="nextBtnBottom" type="button"
+                class="px-4 py-2 rounded-xl bg-[#2d6a4f] hover:bg-[#1b4332] text-white text-sm font-bold transition cursor-pointer">
+          Next Card &rarr;
+        </button>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    // =========================================================================
+    // SVG & MATH HELPERS (2D + LIGHTWEIGHT 3D PROJECTION)
+    // =========================================================================
+    const MINUS = '−';
+    function fmt(n, d = 2) {
+      if (!Number.isFinite(n)) return 'undef';
+      const v = Math.abs(n) < 1e-9 ? 0 : Number(n.toFixed(d));
+      return String(v).replace('-', MINUS);
+    }
+
+    function makePlane(xMin, xMax, yMin, yMax, pad = 34) {
+      const W = 560, H = 340;
+      const iw = W - pad * 2, ih = H - pad * 2;
+      return {
+        W, H, xMin, xMax, yMin, yMax, pad,
+        tx: x => pad + ((x - xMin) / (xMax - xMin)) * iw,
+        ty: y => pad + ((yMax - y) / (yMax - yMin)) * ih
+      };
+    }
+
+    function gridSVG(p, xStep = 1, yStep = 1) {
+      let s = `<rect x="${p.pad}" y="${p.pad}" width="${p.W - p.pad * 2}" height="${p.H - p.pad * 2}" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>`;
+      for (let x = Math.ceil(p.xMin / xStep) * xStep; x <= p.xMax + 1e-9; x += xStep) {
+        const px = p.tx(x);
+        const z = Math.abs(x) < 1e-7;
+        s += `<line x1="${px.toFixed(1)}" y1="${p.pad}" x2="${px.toFixed(1)}" y2="${p.H - p.pad}" stroke="${z ? '#64748b' : '#f1f5f9'}" stroke-width="${z ? 1.5 : 1}"/>`;
+        if (!z) {
+          const ay = Math.min(Math.max(p.ty(0) + 14, p.pad + 14), p.H - 12);
+          s += `<text x="${px.toFixed(1)}" y="${ay.toFixed(1)}" text-anchor="middle" font-size="10" fill="#64748b" font-family="JetBrains Mono, monospace">${fmt(x, 0)}</text>`;
+        }
+      }
+      for (let y = Math.ceil(p.yMin / yStep) * yStep; y <= p.yMax + 1e-9; y += yStep) {
+        const py = p.ty(y);
+        const z = Math.abs(y) < 1e-7;
+        s += `<line x1="${p.pad}" y1="${py.toFixed(1)}" x2="${p.W - p.pad}" y2="${py.toFixed(1)}" stroke="${z ? '#64748b' : '#f1f5f9'}" stroke-width="${z ? 1.5 : 1}"/>`;
+        if (!z) {
+          const ax = Math.min(Math.max(p.tx(0) - 6, 26), p.W - 14);
+          s += `<text x="${ax.toFixed(1)}" y="${(py + 3.5).toFixed(1)}" text-anchor="end" font-size="10" fill="#64748b" font-family="JetBrains Mono, monospace">${fmt(y, 1)}</text>`;
+        }
+      }
+      return s;
+    }
+
+    function curvePath(p, fn, samples = 360) {
+      let d = '', pen = false, prevY = null;
+      const ySpan = p.yMax - p.yMin;
+      for (let i = 0; i <= samples; i++) {
+        const x = p.xMin + (i / samples) * (p.xMax - p.xMin);
+        const y = fn(x);
+        if (!Number.isFinite(y) || y > p.yMax + ySpan * 0.5 || y < p.yMin - ySpan * 0.5) {
+          pen = false; prevY = null; continue;
+        }
+        if (prevY !== null && Math.abs(y - prevY) > ySpan * 0.8) pen = false;
+        d += `${pen ? 'L' : 'M'} ${p.tx(x).toFixed(1)} ${p.ty(y).toFixed(1)} `;
+        pen = true; prevY = y;
+      }
+      return d;
+    }
+
+    function arrowSVG(x1, y1, x2, y2, color, width = 3, label = '') {
+      const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy);
+      if (len < 2) return '';
+      const ang = Math.atan2(dy, dx), h = Math.min(11, len * 0.35);
+      const ax1 = x2 - h * Math.cos(ang - 0.45), ay1 = y2 - h * Math.sin(ang - 0.45);
+      const ax2 = x2 - h * Math.cos(ang + 0.45), ay2 = y2 - h * Math.sin(ang + 0.45);
+      let out = `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${color}" stroke-width="${width}" stroke-linecap="round"/>`;
+      out += `<polygon points="${x2.toFixed(1)},${y2.toFixed(1)} ${ax1.toFixed(1)},${ay1.toFixed(1)} ${ax2.toFixed(1)},${ay2.toFixed(1)}" fill="${color}"/>`;
+      if (label) {
+        const mx = (x1 + x2) / 2 - (dy / len) * 14;
+        const my = (y1 + y2) / 2 + (dx / len) * 14;
+        out += `<text x="${mx.toFixed(1)}" y="${my.toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700" fill="${color}" font-family="JetBrains Mono, monospace">${label}</text>`;
+      }
+      return out;
+    }
+
+    // Simple 3D orthographic-perspective projector for R³ vector/plane proofs
+    function make3D(yawDeg, pitchDeg = 24, scale = 42) {
+      const yaw = (yawDeg * Math.PI) / 180;
+      const pitch = (pitchDeg * Math.PI) / 180;
+      const cx = 280, cy = 178;
+      return (x, y, z) => {
+        const x1 = x * Math.cos(yaw) - y * Math.sin(yaw);
+        const y1 = x * Math.sin(yaw) + y * Math.cos(yaw);
+        const y2 = y1 * Math.sin(pitch) - z * Math.cos(pitch);
+        return { x: cx + x1 * scale, y: cy + y2 * scale };
+      };
+    }
+
+    function axes3DSVG(proj, len = 3.2) {
+      const o = proj(0, 0, 0);
+      const px = proj(len, 0, 0), py = proj(0, len, 0), pz = proj(0, 0, len);
+      const nx = proj(-len, 0, 0), ny = proj(0, -len, 0), nz = proj(0, 0, -len);
+      return `
+        <rect x="0" y="0" width="560" height="340" fill="#0f172a"/>
+        <line x1="${nx.x}" y1="${nx.y}" x2="${px.x}" y2="${px.y}" stroke="#334155" stroke-width="1.3" stroke-dasharray="4 3"/>
+        <line x1="${ny.x}" y1="${ny.y}" x2="${py.x}" y2="${py.y}" stroke="#334155" stroke-width="1.3" stroke-dasharray="4 3"/>
+        <line x1="${nz.x}" y1="${nz.y}" x2="${pz.x}" y2="${pz.y}" stroke="#334155" stroke-width="1.3" stroke-dasharray="4 3"/>
+        ${arrowSVG(o.x, o.y, px.x, px.y, '#94a3b8', 1.6)}
+        ${arrowSVG(o.x, o.y, py.x, py.y, '#94a3b8', 1.6)}
+        ${arrowSVG(o.x, o.y, pz.x, pz.y, '#94a3b8', 1.6)}
+        <text x="${px.x + 8}" y="${px.y + 4}" fill="#cbd5e1" font-size="11" font-weight="700" font-family="JetBrains Mono, monospace">x</text>
+        <text x="${py.x + 8}" y="${py.y + 4}" fill="#cbd5e1" font-size="11" font-weight="700" font-family="JetBrains Mono, monospace">y</text>
+        <text x="${pz.x + 6}" y="${pz.y - 4}" fill="#cbd5e1" font-size="11" font-weight="700" font-family="JetBrains Mono, monospace">z</text>
+      `;
+    }
+
+    // =========================================================================
+    // 16 MCV4U WARM-UP CARDS (4 PER STRAND)
+    // =========================================================================
+    const STRANDS = [
+      { id: 'all',     label: 'All Strands (16)',       badge: 'bg-slate-100 text-slate-700' },
+      { id: 'limits',  label: 'Limits & Derivatives',   badge: 'bg-indigo-100 text-indigo-800' },
+      { id: 'sketch',  label: 'Curve Sketching & Opt.', badge: 'bg-emerald-100 text-emerald-800' },
+      { id: 'vectors', label: 'Vectors & Dot/Cross',    badge: 'bg-amber-100 text-amber-800' },
+      { id: 'space',   label: 'Lines & Planes in ℝ³',   badge: 'bg-rose-100 text-rose-800' }
+    ];
+    const STRAND_MAP = Object.fromEntries(STRANDS.map(s => [s.id, s]));
+
+    const CARDS = [
+      // ---------------- STRAND 1: LIMITS & DERIVATIVES ----------------
+      {
+        id: 'lim-1', strand: 'limits', verdict: 'sometimes',
+        statement: 'If f(x) is continuous at x = c, then f(x) is differentiable at x = c.',
+        summary: 'Smooth curves are differentiable, but continuous functions with sharp corners (like |x|) or vertical cusps (like x^(2/3)) have NO derivative at the corner!',
+        takeaway: 'Differentiability implies continuity, but continuity does NOT guarantee differentiability. Watch for corners, cusps, and vertical tangents.',
+        visualTitle: 'Corner Zoom: f(x) = |x| vs. Smooth f(x) = x²',
+        sliders: [
+          { key: 'mode', label: '0 = Smooth x², 1 = Corner |x|', min: 0, max: 1, step: 1, def: 1 },
+          { key: 'zoom', label: 'Microscope Zoom', min: 1, max: 10, step: 1, def: 4 }
+        ],
+        render(v) {
+          const half = 4 / v.zoom;
+          const p = makePlane(-half, half, -half * 0.4, half * 1.4);
+          const fn = v.mode === 1 ? (x => Math.abs(x)) : (x => x * x);
+          const svg = gridSVG(p, half / 2, half / 2) +
+            `<path d="${curvePath(p, fn)}" fill="none" stroke="${v.mode === 1 ? '#e11d48' : '#2d6a4f'}" stroke-width="3"/>` +
+            `<circle cx="${p.tx(0)}" cy="${p.ty(0)}" r="5.5" fill="#ffffff" stroke="${v.mode === 1 ? '#e11d48' : '#2d6a4f'}" stroke-width="2.8"/>`;
+          return {
+            svg,
+            badge: v.mode === 1 ? 'L-slope = −1 ≠ R-slope = +1' : 'Locally linear! f′(0) = 0',
+            note: v.mode === 1
+              ? `Even at ${v.zoom}× zoom, |x| stays a sharp V-corner. Continuous at x = 0, but NOT differentiable.`
+              : `At ${v.zoom}× zoom, x² flattens into a horizontal line y = 0. Smooth & differentiable!`
+          };
+        }
+      },
+      {
+        id: 'lim-2', strand: 'limits', verdict: 'sometimes',
+        statement: 'If lim (x → a) f(x) = L, then f(a) = L.',
+        summary: 'A limit only cares about what f(x) approaches NEAR x = a, never what happens AT x = a. A removable hole can shift or delete the single point f(a)!',
+        takeaway: 'lim_{x→a} f(x) = f(a) is the exact definition of CONTINUITY at x = a. Without continuity, the limit and the point value can disagree.',
+        visualTitle: 'Removable Hole: Limit L = 2 vs. Point Value f(1)',
+        sliders: [
+          { key: 'fa', label: 'Point Value f(1)', min: -1, max: 4, step: 0.5, def: 3.5 }
+        ],
+        render(v) {
+          const p = makePlane(-2, 4, -2, 5);
+          const matches = Math.abs(v.fa - 2) < 1e-6;
+          const svg = gridSVG(p, 1, 1) +
+            `<path d="${curvePath(p, x => x + 1)}" fill="none" stroke="#4f46e5" stroke-width="3"/>` +
+            `<circle cx="${p.tx(1)}" cy="${p.ty(2)}" r="6.5" fill="#ffffff" stroke="#e11d48" stroke-width="2.8"/>` +
+            `<circle cx="${p.tx(1)}" cy="${p.ty(v.fa)}" r="6" fill="${matches ? '#059669' : '#d97706'}" stroke="#ffffff" stroke-width="2"/>`;
+          return {
+            svg,
+            badge: matches ? 'f(1) = L = 2 (Continuous)' : `L = 2, but f(1) = ${fmt(v.fa, 1)}`,
+            note: matches
+              ? 'Here the hole is plugged: lim_{x→1} f(x) = 2 = f(1).'
+              : `Counterexample! From both sides f(x) → 2, yet the solid dot sits at f(1) = ${fmt(v.fa, 1)} ≠ 2.`
+          };
+        }
+      },
+      {
+        id: 'lim-3', strand: 'limits', verdict: 'sometimes',
+        statement: 'The derivative of a product f(x)·g(x) equals f′(x)·g′(x).',
+        summary: 'Almost always FALSE — the Product Rule is f′g + fg′. It only coincides by accident for rare special pairs (like f(x) = 0, or constant 0 functions)!',
+        takeaway: 'Never differentiate a product term-by-term! Use (fg)′ = f′g + fg′.',
+        visualTitle: 'f(x) = x² and g(x) = x³: True (fg)′ = 5x⁴ vs. Trap f′g′ = 6x³',
+        sliders: [
+          { key: 'x', label: 'Test x', min: -1.5, max: 2, step: 0.1, def: 1.5 }
+        ],
+        render(v) {
+          const p = makePlane(-2, 2.5, -10, 40);
+          const trueY = 5 * Math.pow(v.x, 4);
+          const trapY = 6 * Math.pow(v.x, 3);
+          const svg = gridSVG(p, 1, 10) +
+            `<path d="${curvePath(p, x => 5 * Math.pow(x, 4))}" fill="none" stroke="#059669" stroke-width="3"/>` +
+            `<path d="${curvePath(p, x => 6 * Math.pow(x, 3))}" fill="none" stroke="#e11d48" stroke-width="2.6" stroke-dasharray="6 4"/>` +
+            `<line x1="${p.tx(v.x)}" y1="${p.ty(trueY)}" x2="${p.tx(v.x)}" y2="${p.ty(trapY)}" stroke="#d97706" stroke-width="3.5"/>` +
+            `<circle cx="${p.tx(v.x)}" cy="${p.ty(trueY)}" r="5" fill="#059669"/>` +
+            `<circle cx="${p.tx(v.x)}" cy="${p.ty(trapY)}" r="5" fill="#e11d48"/>`;
+          return {
+            svg,
+            badge: `Gap = ${fmt(Math.abs(trueY - trapY), 2)}`,
+            note: `At x = ${fmt(v.x, 1)}: True (x⁵)′ = 5x⁴ = ${fmt(trueY, 2)}, while naive (2x)(3x²) = 6x³ = ${fmt(trapY, 2)}.`
+          };
+        }
+      },
+      {
+        id: 'lim-4', strand: 'limits', verdict: 'always',
+        statement: 'If f(x) is differentiable at x = c, then f(x) is continuous at x = c.',
+        summary: 'If the finite limit f′(c) = lim_{h→0} [f(c+h) − f(c)] / h exists, then as h → 0 the numerator f(c+h) − f(c) MUST shrink to 0, forcing lim_{x→c} f(x) = f(c)!',
+        takeaway: 'Differentiability is a STRONGER condition than continuity: every differentiable point is guaranteed to be connected with no holes or jumps.',
+        visualTitle: 'Local Linearity Proof: f(c + h) − f(c) ≈ f′(c)·h → 0',
+        sliders: [
+          { key: 'h', label: 'Shrink h → 0', min: 0.05, max: 1.5, step: 0.05, def: 0.8 }
+        ],
+        render(v) {
+          const p = makePlane(-1, 3.5, -1, 5);
+          const fn = x => 0.4 * x * x + 0.8;
+          const c = 1, fc = fn(c), fch = fn(c + v.h);
+          const slope = 0.8 * c;
+          const svg = gridSVG(p, 1, 1) +
+            `<path d="${curvePath(p, fn)}" fill="none" stroke="#4f46e5" stroke-width="3"/>` +
+            `<path d="${curvePath(p, x => fc + slope * (x - c))}" fill="none" stroke="#059669" stroke-width="2" stroke-dasharray="5 4"/>` +
+            `<line x1="${p.tx(c)}" y1="${p.ty(fc)}" x2="${p.tx(c + v.h)}" y2="${p.ty(fc)}" stroke="#0284c7" stroke-width="2"/>` +
+            `<line x1="${p.tx(c + v.h)}" y1="${p.ty(fc)}" x2="${p.tx(c + v.h)}" y2="${p.ty(fch)}" stroke="#d97706" stroke-width="2.5"/>` +
+            `<circle cx="${p.tx(c)}" cy="${p.ty(fc)}" r="5.5" fill="#4f46e5"/>` +
+            `<circle cx="${p.tx(c + v.h)}" cy="${p.ty(fch)}" r="5" fill="#d97706"/>`;
+          return {
+            svg,
+            badge: `Δy = ${fmt(fch - fc, 3)} → 0`,
+            note: `Because f′(1) = 0.8 is finite, Δy ≈ 0.8 · ${fmt(v.h, 2)} = ${fmt(0.8 * v.h, 3)} must vanish as h → 0. No jump or hole is possible.`
+          };
+        }
+      },
+
+      // ---------------- STRAND 2: CURVE SKETCHING & OPTIMIZATION ----------------
+      {
+        id: 'sk-1', strand: 'sketch', verdict: 'sometimes',
+        statement: 'If f′(c) = 0, then f(x) has a local maximum or minimum at x = c.',
+        summary: 'A horizontal tangent f′(c) = 0 is a CANDIDATE, not a guarantee! For f(x) = x³, f′(0) = 0 yet the curve rises before AND after x = 0 (a terrace / saddle inflection).',
+        takeaway: 'You MUST check that f′(x) changes sign across c (First Derivative Test) before calling it a local max or min.',
+        visualTitle: 'Counterexample: f(x) = x³ vs. f(x) = x² at x = 0',
+        sliders: [
+          { key: 'deg', label: 'Exponent n (2 = Min, 3 = Terrace)', min: 2, max: 3, step: 1, def: 3 },
+          { key: 'x', label: 'Tangent Probe x', min: -1.5, max: 1.5, step: 0.1, def: 0 }
+        ],
+        render(v) {
+          const p = makePlane(-2.5, 2.5, -4, 4);
+          const fn = x => Math.pow(x, v.deg);
+          const df = x => v.deg * Math.pow(x, v.deg - 1);
+          const y0 = fn(v.x), m = df(v.x);
+          const svg = gridSVG(p, 1, 1) +
+            `<path d="${curvePath(p, fn)}" fill="none" stroke="#4f46e5" stroke-width="3"/>` +
+            `<path d="${curvePath(p, x => y0 + m * (x - v.x))}" fill="none" stroke="#059669" stroke-width="2.2" stroke-dasharray="5 4"/>` +
+            `<circle cx="${p.tx(v.x)}" cy="${p.ty(y0)}" r="5.5" fill="#059669"/>`;
+          return {
+            svg,
+            badge: `f′(${fmt(v.x, 1)}) = ${fmt(m, 2)}`,
+            note: v.deg === 3
+              ? 'For f(x) = x³, f′(x) = 3x² ≥ 0 everywhere! At x = 0, slope is 0 but never changes sign → NO extremum.'
+              : 'For f(x) = x², f′(x) = 2x switches from − to + at x = 0 → Local Minimum.'
+          };
+        }
+      },
+      {
+        id: 'sk-2', strand: 'sketch', verdict: 'sometimes',
+        statement: 'If f″(c) = 0, then (c, f(c)) is a point of inflection.',
+        summary: 'Just like f′(c) = 0, f″(c) = 0 is only a candidate! For f(x) = x⁴, f″(x) = 12x² is 0 at x = 0, yet the curve stays concave UP on both sides!',
+        takeaway: 'A Point of Inflection requires CONCAVITY (the sign of f″(x)) to actually change across x = c.',
+        visualTitle: 'Counterexample: f(x) = x⁴ (Always Concave Up) vs. f(x) = x³',
+        sliders: [
+          { key: 'deg', label: 'Exponent n (3 = POI, 4 = No POI)', min: 3, max: 4, step: 1, def: 4 }
+        ],
+        render(v) {
+          const p = makePlane(-2, 2, -4, 5);
+          const fn = x => Math.pow(x, v.deg);
+          const svg = gridSVG(p, 1, 1) +
+            `<rect x="${p.tx(-2)}" y="${p.pad}" width="${p.tx(0) - p.tx(-2)}" height="${p.H - p.pad * 2}" fill="${v.deg === 4 ? 'rgba(16,185,129,0.10)' : 'rgba(244,63,94,0.10)'}"/>` +
+            `<rect x="${p.tx(0)}" y="${p.pad}" width="${p.tx(2) - p.tx(0)}" height="${p.H - p.pad * 2}" fill="rgba(16,185,129,0.10)"/>` +
+            `<path d="${curvePath(p, fn)}" fill="none" stroke="#4f46e5" stroke-width="3"/>` +
+            `<circle cx="${p.tx(0)}" cy="${p.ty(0)}" r="6" fill="${v.deg === 4 ? '#e11d48' : '#059669'}" stroke="#ffffff" stroke-width="2"/>`;
+          return {
+            svg,
+            badge: v.deg === 4 ? 'f″(0)=0, Concave UP both sides' : 'f″(0)=0, Down → Up (POI!)',
+            note: v.deg === 4
+              ? 'Counterexample! f(x) = x⁴ has f″(x) = 12x² ≥ 0 everywhere — no concavity change at x = 0.'
+              : 'For f(x) = x³, f″(x) = 6x changes from − to + at x = 0, so (0, 0) IS a Point of Inflection.'
+          };
+        }
+      },
+      {
+        id: 'sk-3', strand: 'sketch', verdict: 'always',
+        statement: 'A polynomial of degree n ≥ 1 has at most n − 1 local extrema.',
+        summary: 'Local extrema of a polynomial can only occur where f′(x) = 0. Since f′(x) is a polynomial of degree n − 1, it can have at most n − 1 real roots!',
+        takeaway: 'Degree n ⇒ f′ has degree n − 1 ⇒ at most n − 1 turning points (and at most n − 2 inflection points).',
+        visualTitle: 'Cubic (n = 3): Varying b changes 2 extrema → 0 extrema (never 3!)',
+        sliders: [
+          { key: 'b', label: 'Linear coeff b in f(x) = x³ + bx', min: -3, max: 3, step: 0.5, def: -3 }
+        ],
+        render(v) {
+          const p = makePlane(-3, 3, -5, 5);
+          const fn = x => 0.4 * (x * x * x + v.b * x);
+          let dots = '';
+          let count = 0;
+          if (v.b < 0) {
+            const r = Math.sqrt(-v.b / 3);
+            count = 2;
+            dots += `<circle cx="${p.tx(-r)}" cy="${p.ty(fn(-r))}" r="5.5" fill="#059669" stroke="#fff" stroke-width="2"/>`;
+            dots += `<circle cx="${p.tx(r)}" cy="${p.ty(fn(r))}" r="5.5" fill="#059669" stroke="#fff" stroke-width="2"/>`;
+          }
+          const svg = gridSVG(p, 1, 1) +
+            `<path d="${curvePath(p, fn)}" fill="none" stroke="#4f46e5" stroke-width="3"/>` + dots;
+          return {
+            svg,
+            badge: `${count} local extrema (max = 2)`,
+            note: `f′(x) = 0.4(3x² + ${fmt(v.b, 1)}) is quadratic, so it can cross 0 at most twice (here: ${count} turning points).`
+          };
+        }
+      },
+      {
+        id: 'sk-4', strand: 'sketch', verdict: 'sometimes',
+        statement: 'The absolute maximum of a continuous function on [a, b] occurs where f′(x) = 0.',
+        summary: 'On a closed interval [a, b], the highest point can easily occur at one of the ENDPOINTS a or b — even if there is a local maximum inside!',
+        takeaway: 'Extreme Value Theorem Algorithm: Always compare f(x) at ALL critical points AND BOTH endpoints a and b.',
+        visualTitle: 'Closed Interval [−1, b]: Interior Local Max vs. Right Endpoint',
+        sliders: [
+          { key: 'b', label: 'Right Endpoint b', min: 1.5, max: 3.5, step: 0.1, def: 3.2 }
+        ],
+        render(v) {
+          const p = makePlane(-2, 4, -2, 6);
+          const fn = x => 0.35 * x * x * x - 0.9 * x * x + 2.2;
+          const fa = fn(-1), f0 = fn(0), fb = fn(v.b);
+          const endWins = fb > f0;
+          const svg = gridSVG(p, 1, 1) +
+            `<rect x="${p.tx(-1)}" y="${p.pad}" width="${p.tx(v.b) - p.tx(-1)}" height="${p.H - p.pad * 2}" fill="rgba(45,106,79,0.08)"/>` +
+            `<path d="${curvePath(p, fn)}" fill="none" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="4 4"/>` +
+            `<path d="${curvePath(p, x => (x >= -1 && x <= v.b) ? fn(x) : NaN)}" fill="none" stroke="#4f46e5" stroke-width="3.2"/>` +
+            `<circle cx="${p.tx(0)}" cy="${p.ty(f0)}" r="6" fill="${endWins ? '#64748b' : '#059669'}" stroke="#fff" stroke-width="2"/>` +
+            `<circle cx="${p.tx(v.b)}" cy="${p.ty(fb)}" r="6.5" fill="${endWins ? '#e11d48' : '#64748b'}" stroke="#fff" stroke-width="2"/>`;
+          return {
+            svg,
+            badge: endWins ? `Endpoint wins! f(${fmt(v.b, 1)}) = ${fmt(fb, 2)}` : `Critical pt wins! f(0) = ${fmt(f0, 2)}`,
+            note: endWins
+              ? `Counterexample! At x = 0, f′(0) = 0 gives f(0) = ${fmt(f0, 2)}, but right endpoint f(${fmt(v.b, 1)}) = ${fmt(fb, 2)} is HIGHER!`
+              : `On [−1, ${fmt(v.b, 1)}], the interior critical point x = 0 is the absolute max. Drag b past 2.6 to break it!`
+          };
+        }
+      },
+
+      // ---------------- STRAND 3: VECTORS & DOT/CROSS PRODUCT ----------------
+      {
+        id: 'vec-1', strand: 'vectors', verdict: 'sometimes',
+        statement: 'If a · b = 0, then either a = 0 or b = 0.',
+        summary: 'Unlike real numbers (zero-product property), two NON-ZERO vectors have a · b = 0 whenever they are perpendicular (θ = 90°)!',
+        takeaway: 'a · b = 0 ⇔ a = 0, b = 0, OR a ⊥ b. Orthogonality is the #1 test for the dot product.',
+        visualTitle: 'Rotate Vector b: Watch a · b Hit Zero at θ = 90°',
+        sliders: [
+          { key: 'deg', label: 'Angle θ (degrees)', min: 0, max: 180, step: 5, def: 90 }
+        ],
+        render(v) {
+          const p = makePlane(-4, 4, -2.5, 4);
+          const rad = (v.deg * Math.PI) / 180;
+          const bx = 3 * Math.cos(rad), by = 3 * Math.sin(rad);
+          const dot = 3 * bx;
+          const ortho = Math.abs(dot) < 1e-4;
+          const svg = gridSVG(p, 1, 1) +
+            arrowSVG(p.tx(0), p.ty(0), p.tx(3), p.ty(0), '#4f46e5', 3.5, 'a') +
+            arrowSVG(p.tx(0), p.ty(0), p.tx(bx), p.ty(by), ortho ? '#059669' : '#d97706', 3.5, 'b') +
+            (ortho ? `<rect x="${p.tx(0)}" y="${p.ty(0) - 16}" width="16" height="16" fill="none" stroke="#059669" stroke-width="2"/>` : '');
+          return {
+            svg,
+            badge: `a · b = ${fmt(dot, 2)}`,
+            note: ortho
+              ? 'Counterexample! |a| = 3 ≠ 0 and |b| = 3 ≠ 0, yet a · b = 9·cos(90°) = 0 because a ⊥ b.'
+              : `At θ = ${v.deg}°, a · b = ${fmt(dot, 2)}. Slide to 90° to get a · b = 0 with non-zero vectors.`
+          };
+        }
+      },
+      {
+        id: 'vec-2', strand: 'vectors', verdict: 'sometimes',
+        statement: 'If a · b = a · c (with a ≠ 0), then b = c.',
+        summary: 'You CANNOT "cancel" a vector from a dot product! Any two vectors b and c that cast the same perpendicular shadow onto a give the exact same dot product.',
+        takeaway: 'a · b = a · c means a · (b − c) = 0, so (b − c) is merely perpendicular to a — not necessarily zero!',
+        visualTitle: 'Same Shadow on a = (3, 0): Different Vectors b & c, Identical Dot Product',
+        sliders: [
+          { key: 'cy', label: 'Vertical height of c (c_y)', min: -2.5, max: 3, step: 0.5, def: 2.5 }
+        ],
+        render(v) {
+          const p = makePlane(-1, 5, -3, 3.5);
+          const svg = gridSVG(p, 1, 1) +
+            `<line x1="${p.tx(2)}" y1="${p.pad}" x2="${p.tx(2)}" y2="${p.H - p.pad}" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="5 4"/>` +
+            arrowSVG(p.tx(0), p.ty(0), p.tx(3), p.ty(0), '#4f46e5', 3.5, 'a') +
+            arrowSVG(p.tx(0), p.ty(0), p.tx(2), p.ty(1), '#059669', 3, 'b=(2,1)') +
+            arrowSVG(p.tx(0), p.ty(0), p.tx(2), p.ty(v.cy), '#e11d48', 3, `c=(2,${fmt(v.cy, 1)})`);
+          return {
+            svg,
+            badge: 'a · b = 6 = a · c',
+            note: Math.abs(v.cy - 1) < 1e-6
+              ? 'Here b = c. Drag c_y anywhere along the dashed line x = 2 to see b ≠ c with the same dot product!'
+              : `Counterexample! b = (2, 1) ≠ c = (2, ${fmt(v.cy, 1)}), yet a · b = 6 and a · c = 6.`
+          };
+        }
+      },
+      {
+        id: 'vec-3', strand: 'vectors', verdict: 'sometimes',
+        statement: 'For vectors in ℝ³, a × b = b × a.',
+        summary: 'The cross product is ANTI-COMMUTATIVE: a × b = −(b × a). They are only equal in the degenerate case when a × b = 0 (parallel or zero vectors)!',
+        takeaway: 'Swapping order in a cross product flips the normal vector 180° (Right-Hand Rule). Only equal when a ∥ b so both equal 0.',
+        visualTitle: '3D Right-Hand Rule: a × b (Emerald) vs. b × a (Rose)',
+        sliders: [
+          { key: 'ang', label: 'Angle between a & b (°)', min: 0, max: 180, step: 15, def: 90 },
+          { key: 'yaw', label: 'Orbit 3D View (°)', min: -60, max: 60, step: 5, def: 25 }
+        ],
+        render(v) {
+          const proj = make3D(v.yaw, 24, 42);
+          const rad = (v.ang * Math.PI) / 180;
+          const ax = 2.2, ay = 0, az = 0;
+          const bx = 2.2 * Math.cos(rad), by = 2.2 * Math.sin(rad), bz = 0;
+          const cz = (ax * by - ay * bx) * 0.45;
+          const o = proj(0, 0, 0), pa = proj(ax, ay, az), pb = proj(bx, by, bz);
+          const pc1 = proj(0, 0, cz), pc2 = proj(0, 0, -cz);
+          const parallel = Math.abs(cz) < 1e-4;
+          const svg = axes3DSVG(proj, 3) +
+            arrowSVG(o.x, o.y, pa.x, pa.y, '#60a5fa', 3, 'a') +
+            arrowSVG(o.x, o.y, pb.x, pb.y, '#fbbf24', 3, 'b') +
+            (!parallel ? arrowSVG(o.x, o.y, pc1.x, pc1.y, '#34d399', 3.5, 'a×b') + arrowSVG(o.x, o.y, pc2.x, pc2.y, '#fb7185', 3.5, 'b×a') : '');
+          return {
+            svg,
+            badge: parallel ? 'a×b = b×a = 0 (Parallel)' : 'Opposite directions!',
+            note: parallel
+              ? 'Special case: when θ = 0° or 180°, a and b are collinear so a × b = b × a = 0.'
+              : `At θ = ${v.ang}°, a × b points UP (+z) while b × a points DOWN (−z). Anti-commutative!`
+          };
+        }
+      },
+      {
+        id: 'vec-4', strand: 'vectors', verdict: 'always',
+        statement: '|a + b| ≤ |a| + |b| for any two vectors a and b.',
+        summary: 'This is the Triangle Inequality! The shortest path between two points is a straight line: |a + b| equals |a| + |b| only when a and b point in the exact same direction (θ = 0°).',
+        takeaway: 'Resultant magnitude is bounded by ||a| − |b|| ≤ |a + b| ≤ |a| + |b|.',
+        visualTitle: 'Tip-to-Tail Triangle Inequality: |a| = 3, |b| = 2',
+        sliders: [
+          { key: 'deg', label: 'Angle between a & b (°)', min: 0, max: 180, step: 5, def: 60 }
+        ],
+        render(v) {
+          const p = makePlane(-1, 6, -1.5, 3.5);
+          const rad = (v.deg * Math.PI) / 180;
+          const bx = 2 * Math.cos(rad), by = 2 * Math.sin(rad);
+          const rx = 3 + bx, ry = by;
+          const rMag = Math.hypot(rx, ry);
+          const svg = gridSVG(p, 1, 1) +
+            arrowSVG(p.tx(0), p.ty(0), p.tx(3), p.ty(0), '#4f46e5', 3, 'a (3)') +
+            arrowSVG(p.tx(3), p.ty(0), p.tx(rx), p.ty(ry), '#059669', 3, 'b (2)') +
+            arrowSVG(p.tx(0), p.ty(0), p.tx(rx), p.ty(ry), '#e11d48', 3.5, `a+b (${fmt(rMag, 2)})`);
+          return {
+            svg,
+            badge: `${fmt(rMag, 2)} ≤ 5.00`,
+            note: `|a + b| = ${fmt(rMag, 2)} is always ≤ |a| + |b| = 3 + 2 = 5. Equality holds only at θ = 0°.`
+          };
+        }
+      },
+
+      // ---------------- STRAND 4: LINES & PLANES IN R^3 ----------------
+      {
+        id: 'sp-1', strand: 'space', verdict: 'sometimes',
+        statement: 'In ℝ³, two lines that do not intersect must be parallel.',
+        summary: 'True in 2D (ℝ²), but FALSE in 3D (ℝ³)! Two non-parallel lines can pass over and under each other in different planes without ever touching — called SKEW lines.',
+        takeaway: 'In ℝ³, two lines have 4 possible relationships: Intersecting, Parallel & Distinct, Coincident, or SKEW.',
+        visualTitle: 'Orbit 3D View: Skew Lines (Vertical Gap d > 0) vs. Intersecting',
+        sliders: [
+          { key: 'gap', label: 'Vertical Separation d', min: 0, max: 2.5, step: 0.5, def: 1.5 },
+          { key: 'yaw', label: 'Orbit 3D View (°)', min: -70, max: 70, step: 5, def: 30 }
+        ],
+        render(v) {
+          const proj = make3D(v.yaw, 24, 42);
+          const l1a = proj(-2.5, 0, 0), l1b = proj(2.5, 0, 0);
+          const l2a = proj(0, -2.5, v.gap), l2b = proj(0, 2.5, v.gap);
+          const g1 = proj(0, 0, 0), g2 = proj(0, 0, v.gap);
+          const svg = axes3DSVG(proj, 3) +
+            `<line x1="${l1a.x}" y1="${l1a.y}" x2="${l1b.x}" y2="${l1b.y}" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"/>` +
+            `<line x1="${l2a.x}" y1="${l2a.y}" x2="${l2b.x}" y2="${l2b.y}" stroke="#fbbf24" stroke-width="3.5" stroke-linecap="round"/>` +
+            (v.gap > 0 ? `<line x1="${g1.x}" y1="${g1.y}" x2="${g2.x}" y2="${g2.y}" stroke="#fb7185" stroke-width="2.5" stroke-dasharray="4 3"/>` : `<circle cx="${g1.x}" cy="${g1.y}" r="5.5" fill="#34d399"/>`);
+          return {
+            svg,
+            badge: v.gap > 0 ? `SKEW! Gap = ${fmt(v.gap, 1)}` : 'Intersecting at (0,0,0)',
+            note: v.gap > 0
+              ? 'Counterexample! The cyan (x-axis) and amber (y-direction) lines are NOT parallel, yet miss each other by z = ' + fmt(v.gap, 1) + '.'
+              : 'At d = 0 they intersect. Increase d to separate them into skew lines!'
+          };
+        }
+      },
+      {
+        id: 'sp-2', strand: 'space', verdict: 'always',
+        statement: 'Two non-parallel planes in ℝ³ intersect in a line.',
+        summary: 'If normals n₁ and n₂ are not scalar multiples (n₁ × n₂ ≠ 0), the two planes must slice through each other along a single infinite line with direction d = n₁ × n₂!',
+        takeaway: 'Two planes in ℝ³ can only be: Coincident, Parallel & Distinct, or Intersecting in a Line.',
+        visualTitle: 'Two Non-Parallel Planes Meeting Along a Line (d = n₁ × n₂)',
+        sliders: [
+          { key: 'yaw', label: 'Orbit 3D View (°)', min: -70, max: 70, step: 5, def: 28 }
+        ],
+        render(v) {
+          const proj = make3D(v.yaw, 24, 42);
+          const poly = pts => pts.map(q => { const r = proj(q[0], q[1], q[2]); return `${r.x.toFixed(1)},${r.y.toFixed(1)}`; }).join(' ');
+          const p1 = poly([[-2.2, -2, 0], [2.2, -2, 0], [2.2, 2, 0], [-2.2, 2, 0]]);
+          const p2 = poly([[-2.2, 0, -1.8], [2.2, 0, -1.8], [2.2, 0, 1.8], [-2.2, 0, 1.8]]);
+          const la = proj(-2.4, 0, 0), lb = proj(2.4, 0, 0);
+          const svg = axes3DSVG(proj, 3) +
+            `<polygon points="${p1}" fill="#38bdf8" fill-opacity="0.28" stroke="#38bdf8" stroke-width="1.5"/>` +
+            `<polygon points="${p2}" fill="#a78bfa" fill-opacity="0.28" stroke="#a78bfa" stroke-width="1.5"/>` +
+            `<line x1="${la.x}" y1="${la.y}" x2="${lb.x}" y2="${lb.y}" stroke="#34d399" stroke-width="4" stroke-linecap="round"/>`;
+          return {
+            svg,
+            badge: 'Always a Line of Intersection',
+            note: 'Here z = 0 and y = 0 meet along the green x-axis (direction d = k × j = −i). Orbit to see the line clearly!'
+          };
+        }
+      },
+      {
+        id: 'sp-3', strand: 'space', verdict: 'sometimes',
+        statement: 'Three planes in ℝ³ whose normals are not parallel must meet at a single point.',
+        summary: 'Watch out for the TRIANGULAR PRISM! Even if NO two planes are parallel, if their three normals are COPLANAR (n₁ · (n₂ × n₃) = 0), the planes can form an open prism with NO common point!',
+        takeaway: 'Check the triple scalar product n₁ · (n₂ × n₃): if ≠ 0 → unique point; if = 0 → sheaf (line) or triangular prism (no solution)!',
+        visualTitle: 'Counterexample: 3 Non-Parallel Planes Forming a Triangular Prism',
+        sliders: [
+          { key: 'shift', label: 'Shift 3rd Plane (0 = Line, >0 = Prism)', min: 0, max: 1.5, step: 0.3, def: 1.2 },
+          { key: 'yaw', label: 'Orbit 3D View (°)', min: -60, max: 60, step: 5, def: 22 }
+        ],
+        render(v) {
+          const proj = make3D(v.yaw, 24, 42);
+          const poly = pts => pts.map(q => { const r = proj(q[0], q[1], q[2]); return `${r.x.toFixed(1)},${r.y.toFixed(1)}`; }).join(' ');
+          const s = v.shift;
+          // 3 vertical-ish planes parallel to x-axis forming a triangle cross-section in yz-plane
+          const p1 = poly([[-2, -1.6, -1.2], [2, -1.6, -1.2], [2, 1.6, -1.2], [-2, 1.6, -1.2]]);
+          const p2 = poly([[-2, -1.6, -1.2], [2, -1.6, -1.2], [2, 0.2, 1.6], [-2, 0.2, 1.6]]);
+          const p3 = poly([[-2, 1.6 + s * 0.4, -1.2], [2, 1.6 + s * 0.4, -1.2], [2, -0.2 + s * 0.4, 1.6], [-2, -0.2 + s * 0.4, 1.6]]);
+          const svg = axes3DSVG(proj, 3) +
+            `<polygon points="${p1}" fill="#38bdf8" fill-opacity="0.28" stroke="#38bdf8" stroke-width="1.5"/>` +
+            `<polygon points="${p2}" fill="#34d399" fill-opacity="0.28" stroke="#34d399" stroke-width="1.5"/>` +
+            `<polygon points="${p3}" fill="#fbbf24" fill-opacity="0.28" stroke="#fbbf24" stroke-width="1.5"/>`;
+          return {
+            svg,
+            badge: s > 0 ? 'Triangular Prism (No Solution!)' : 'Common Line (Infinite Sols)',
+            note: s > 0
+              ? 'Counterexample! No two planes are parallel, yet all three meet only in pairwise lines — NO single point lies on all 3!'
+              : 'Even at shift = 0, the 3 planes meet in a whole LINE, not a single point.'
+          };
+        }
+      },
+      {
+        id: 'sp-4', strand: 'space', verdict: 'sometimes',
+        statement: 'A line perpendicular to a plane’s normal vector must lie inside the plane.',
+        summary: 'If m · n = 0, the line is PARALLEL to the plane — it could lie inside the plane (if its base point satisfies the plane equation), OR float strictly above/below it with ZERO intersection!',
+        takeaway: 'When m · n = 0, always substitute the line’s base point r₀ into Ax + By + Cz + D = 0 to tell "Lies in Plane" from "Parallel & Distinct".',
+        visualTitle: 'Line with m ⊥ n: Inside Plane (z = 0) vs. Floating Above (z > 0)',
+        sliders: [
+          { key: 'z', label: 'Line Height z₀', min: 0, max: 2, step: 0.5, def: 1.5 },
+          { key: 'yaw', label: 'Orbit 3D View (°)', min: -60, max: 60, step: 5, def: 28 }
+        ],
+        render(v) {
+          const proj = make3D(v.yaw, 24, 42);
+          const poly = pts => pts.map(q => { const r = proj(q[0], q[1], q[2]); return `${r.x.toFixed(1)},${r.y.toFixed(1)}`; }).join(' ');
+          const pl = poly([[-2.3, -2, 0], [2.3, -2, 0], [2.3, 2, 0], [-2.3, 2, 0]]);
+          const o = proj(0, 0, 0), nTip = proj(0, 0, 2.2);
+          const la = proj(-2.2, 0, v.z), lb = proj(2.2, 0, v.z);
+          const inside = Math.abs(v.z) < 1e-6;
+          const svg = axes3DSVG(proj, 3) +
+            `<polygon points="${pl}" fill="#38bdf8" fill-opacity="0.25" stroke="#38bdf8" stroke-width="1.5"/>` +
+            arrowSVG(o.x, o.y, nTip.x, nTip.y, '#fb7185', 3, 'n') +
+            `<line x1="${la.x}" y1="${la.y}" x2="${lb.x}" y2="${lb.y}" stroke="${inside ? '#34d399' : '#fbbf24'}" stroke-width="4" stroke-linecap="round"/>`;
+          return {
+            svg,
+            badge: inside ? 'Lies Inside Plane (∞ pts)' : `Parallel & Distinct (z = ${fmt(v.z, 1)})`,
+            note: inside
+              ? 'Here z₀ = 0 satisfies the plane z = 0, so the entire line lies inside the plane.'
+              : `Counterexample! m · n = 0, yet the amber line hovers at z = ${fmt(v.z, 1)} and NEVER touches the plane.`
+          };
+        }
+      }
+    ];
+
+    // =========================================================================
+    // APP STATE & RENDERING
+    // =========================================================================
+    const state = {
+      strand: 'all',
+      index: 0,
+      teacherMode: true,
+      votes: {},
+      revealed: {},
+      sliderVals: {}
+    };
+
+    CARDS.forEach(c => {
+      state.votes[c.id] = { always: 0, sometimes: 0, never: 0 };
+      state.revealed[c.id] = false;
+      state.sliderVals[c.id] = {};
+      c.sliders.forEach(s => { state.sliderVals[c.id][s.key] = s.def; });
+    });
+
+    function getFiltered() {
+      return state.strand === 'all' ? CARDS : CARDS.filter(c => c.strand === state.strand);
+    }
+    function getCurrentCard() {
+      const list = getFiltered();
+      if (state.index >= list.length) state.index = 0;
+      if (state.index < 0) state.index = list.length - 1;
+      return list[state.index];
+    }
+
+    function renderFilterBar() {
+      const bar = document.getElementById('strandFilterBar');
+      bar.innerHTML = STRANDS.map(s => {
+        const active = s.id === state.strand;
+        return `<button type="button" data-strand="${s.id}" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition cursor-pointer border ${
+          active
+            ? 'bg-[#2d6a4f] text-white border-[#1b4332] shadow-sm'
+            : 'bg-white text-slate-700 border-[#d5e0d7] hover:bg-[#f2f8f4]'
+        }">${s.label}</button>`;
+      }).join('');
+    }
+
+    function renderTeacherToggle() {
+      const btn = document.getElementById('teacherModeBtn');
+      const dot = document.getElementById('teacherDot');
+      const lbl = document.getElementById('teacherModeLabel');
+      btn.setAttribute('aria-pressed', String(state.teacherMode));
+      if (state.teacherMode) {
+        btn.className = 'flex items-center gap-2.5 px-3.5 py-2 rounded-xl border border-[#c0ddc9] bg-[#f2f8f4] text-[#153427] text-xs sm:text-sm font-semibold transition-all cursor-pointer shadow-sm';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
+        lbl.textContent = 'Teacher Mode: ON (Hide Answers)';
+      } else {
+        btn.className = 'flex items-center gap-2.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-600 text-xs sm:text-sm font-semibold transition-all cursor-pointer shadow-sm';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-300';
+        lbl.textContent = 'Teacher Mode: OFF (Auto-Show)';
+      }
+    }
+
+    function renderVotes(card) {
+      const v = state.votes[card.id];
+      const total = v.always + v.sometimes + v.never;
+      document.getElementById('totalVotesBadge').textContent = `${total} vote${total === 1 ? '' : 's'}`;
+      const pA = total ? Math.round((v.always / total) * 100) : 0;
+      const pS = total ? Math.round((v.sometimes / total) * 100) : 0;
+      const pN = total ? Math.round((v.never / total) * 100) : 0;
+
+      document.getElementById('countAlways').textContent = v.always;
+      document.getElementById('countSometimes').textContent = v.sometimes;
+      document.getElementById('countNever').textContent = v.never;
+      document.getElementById('pctAlways').textContent = `${pA}%`;
+      document.getElementById('pctSometimes').textContent = `${pS}%`;
+      document.getElementById('pctNever').textContent = `${pN}%`;
+      document.getElementById('barAlways').style.width = `${pA}%`;
+      document.getElementById('barSometimes').style.width = `${pS}%`;
+      document.getElementById('barNever').style.width = `${pN}%`;
+    }
+
+    function renderSliders(card) {
+      const box = document.getElementById('slidersContainer');
+      const vals = state.sliderVals[card.id];
+      box.innerHTML = card.sliders.map(s => `
+        <div class="space-y-1">
+          <div class="flex items-center justify-between text-xs">
+            <label class="font-semibold text-slate-700">${s.label}</label>
+            <span id="val_${s.key}" class="font-math font-bold text-[#1b4332]">${fmt(vals[s.key], 2)}</span>
+          </div>
+          <input type="range" data-slider-key="${s.key}" min="${s.min}" max="${s.max}" step="${s.step}" value="${vals[s.key]}" class="w-full" />
+        </div>
+      `).join('');
+    }
+
+    function renderProofVisual(card) {
+      const res = card.render(state.sliderVals[card.id]);
+      document.getElementById('proofVisualTitle').textContent = card.visualTitle;
+      document.getElementById('proofReadoutBadge').textContent = res.badge;
+      document.getElementById('proofSvg').innerHTML = res.svg;
+      document.getElementById('proofLiveNote').textContent = res.note;
+    }
+
+    function renderCard() {
+      const list = getFiltered();
+      const card = getCurrentCard();
+      const st = STRAND_MAP[card.strand];
+
+      const badge = document.getElementById('cardStrandBadge');
+      badge.textContent = st.label;
+      badge.className = `inline-flex items-center px-3 py-1 rounded-full text-xs font-bold tracking-wide uppercase ${st.badge}`;
+      document.getElementById('cardCounter').textContent = `Card ${state.index + 1} of ${list.length}`;
+      document.getElementById('statementText').textContent = `“${card.statement}”`;
+
+      renderVotes(card);
+
+      const isRev = !state.teacherMode || state.revealed[card.id];
+      const proofSec = document.getElementById('proofSection');
+      document.getElementById('revealBtnText').textContent = isRev ? 'Hide Verdict & Visual Proof' : 'Reveal Verdict & Visual Proof';
+      document.getElementById('revealBtnIcon').textContent = isRev ? '🙈' : '🔍';
+
+      if (isRev) {
+        proofSec.classList.remove('hidden');
+        const vBanner = document.getElementById('verdictBanner');
+        const vPill = document.getElementById('verdictPill');
+        const styles = {
+          always:    { b: 'bg-emerald-50 border-emerald-200 text-emerald-950', p: 'bg-emerald-600 text-white', txt: 'Always True' },
+          sometimes: { b: 'bg-amber-50 border-amber-200 text-amber-950',       p: 'bg-amber-500 text-white',   txt: 'Sometimes True' },
+          never:     { b: 'bg-rose-50 border-rose-200 text-rose-950',          p: 'bg-rose-600 text-white',    txt: 'Never True' }
+        }[card.verdict];
+        vBanner.className = `rounded-2xl p-4 sm:p-5 mb-6 border flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-5 ${styles.b}`;
+        vPill.className = `inline-flex items-center justify-center px-4 py-1.5 rounded-xl font-black text-base sm:text-lg tracking-wide uppercase shrink-0 ${styles.p}`;
+        vPill.textContent = styles.txt;
+        document.getElementById('verdictSummary').textContent = card.summary;
+        document.getElementById('takeawayText').textContent = card.takeaway;
+
+        renderSliders(card);
+        renderProofVisual(card);
+      } else {
+        proofSec.classList.add('hidden');
+      }
+
+      // Bottom Dot Navigation
+      document.getElementById('dotNav').innerHTML = list.map((c, idx) => `
+        <button type="button" data-jump="${idx}" title="Card ${idx + 1}"
+                class="w-2.5 h-2.5 rounded-full transition-all cursor-pointer ${
+                  idx === state.index ? 'bg-[#2d6a4f] w-6' : 'bg-slate-300 hover:bg-slate-400'
+                }"></button>
+      `).join('');
+    }
+
+    function navigate(delta) {
+      const list = getFiltered();
+      state.index = (state.index + delta + list.length) % list.length;
+      renderCard();
+    }
+
+    // Event Listeners
+    document.getElementById('strandFilterBar').addEventListener('click', e => {
+      const btn = e.target.closest('[data-strand]');
+      if (!btn) return;
+      state.strand = btn.dataset.strand;
+      state.index = 0;
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set('strand', state.strand);
+        window.history.replaceState(null, '', url.toString());
+      } catch (_) {}
+      renderFilterBar();
+      renderCard();
+    });
+
+    document.getElementById('teacherModeBtn').addEventListener('click', () => {
+      state.teacherMode = !state.teacherMode;
+      renderTeacherToggle();
+      renderCard();
+    });
+
+    document.addEventListener('click', e => {
+      const vBtn = e.target.closest('[data-vote]');
+      if (vBtn) {
+        const card = getCurrentCard();
+        state.votes[card.id][vBtn.dataset.vote]++;
+        renderVotes(card);
+        return;
+      }
+      const uBtn = e.target.closest('[data-unvote]');
+      if (uBtn) {
+        const card = getCurrentCard();
+        const k = uBtn.dataset.unvote;
+        state.votes[card.id][k] = Math.max(0, state.votes[card.id][k] - 1);
+        renderVotes(card);
+        return;
+      }
+      const jBtn = e.target.closest('[data-jump]');
+      if (jBtn) {
+        state.index = Number(jBtn.dataset.jump);
+        renderCard();
+      }
+    });
+
+    document.getElementById('resetVotesBtn').addEventListener('click', () => {
+      const card = getCurrentCard();
+      state.votes[card.id] = { always: 0, sometimes: 0, never: 0 };
+      renderVotes(card);
+    });
+
+    document.getElementById('revealBtn').addEventListener('click', () => {
+      const card = getCurrentCard();
+      state.revealed[card.id] = !state.revealed[card.id];
+      renderCard();
+    });
+
+    document.getElementById('slidersContainer').addEventListener('input', e => {
+      const input = e.target.closest('input[type="range"]');
+      if (!input) return;
+      const card = getCurrentCard();
+      const key = input.dataset.sliderKey;
+      const val = Number(input.value);
+      state.sliderVals[card.id][key] = val;
+      const badge = document.getElementById(`val_${key}`);
+      if (badge) badge.textContent = fmt(val, 2);
+      renderProofVisual(card);
+    });
+
+    document.getElementById('resetSlidersBtn').addEventListener('click', () => {
+      const card = getCurrentCard();
+      card.sliders.forEach(s => { state.sliderVals[card.id][s.key] = s.def; });
+      renderSliders(card);
+      renderProofVisual(card);
+    });
+
+    ['prevBtnTop', 'prevBtnBottom'].forEach(id => document.getElementById(id).addEventListener('click', () => navigate(-1)));
+    ['nextBtnTop', 'nextBtnBottom'].forEach(id => document.getElementById(id).addEventListener('click', () => navigate(1)));
+
+    document.addEventListener('keydown', e => {
+      const tag = document.activeElement ? document.activeElement.tagName : '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.key === 'ArrowRight') { e.preventDefault(); navigate(1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); navigate(-1); }
+    });
+
+    // Deep-link ?strand= support
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const qStrand = (params.get('strand') || '').toLowerCase();
+      if (STRANDS.some(s => s.id === qStrand)) state.strand = qStrand;
+    } catch (_) {}
+
+    renderFilterBar();
+    renderTeacherToggle();
+    renderCard();
+  })();
+  </script>
+</body>
+</html>
