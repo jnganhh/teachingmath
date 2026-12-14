@@ -1931,7 +1931,8 @@
     document.getElementById('streakVal').textContent = String(store.streak);
     document.getElementById('starsTotal').textContent = String(totalStars);
     document.getElementById('coinsTotal').textContent = String(totalCoins);
-    document.getElementById('studentLabel').textContent = store.student.name ? store.student.name.split(' ')[0] : 'Sign In';
+    const stuLbl = document.getElementById('studentLabel');
+    if (stuLbl) stuLbl.textContent = store.student.name ? store.student.name.split(' ')[0] : 'Guest Mode';
   }
 
   function updateGoBtn() {

@@ -1795,6 +1795,10 @@ async function syncToFirestore(reason = 'milestone') {
 const MILESTONE = 20;
 const totalCorrect = () => Object.values(store.skills).reduce((a, s) => a + s.correct, 0);
 function askStudent() {
+  if (!$('studentModal') || !$('stuName')) {
+    if (typeof window.openStudentModal === 'function') window.openStudentModal();
+    return;
+  }
   $('stuName').value = store.student?.name || ''; $('stuClass').value = store.student?.cls || '';
   $('studentModal').classList.replace('hidden', 'flex'); $('stuName').focus();
 }
@@ -1816,10 +1820,10 @@ if ($('studentForm')) $('studentForm').onsubmit = e => {
   } else {
     store.student = nextStudent;
   }
-  save(); $('studentLabel').textContent = `${store.student.name} (${store.student.cls})`;
+  save(); if ($('studentLabel')) $('studentLabel').textContent = `${store.student.name} (${store.student.cls})`;
   $('studentModal').classList.replace('flex', 'hidden'); $('answer').focus();
 };
-$('changeStudent').onclick = askStudent;
+if ($('changeStudent')) $('changeStudent').onclick = askStudent;
 
 function buildReportData(label) {
   const summary = Object.entries(SKILLS).map(([id, S]) => { const k = store.skills[id]; return k ? `${S.name}: ${k.correct}/${k.attempts} correct, mastery ${masteryOf(id)}%` : null; }).filter(Boolean).join('\n');
@@ -2670,7 +2674,7 @@ function endBreak(addSec) {
 
 /* ================= Init ================= */
 renderChips(); renderProgress(); newQuestion();
-if (store.student) $('studentLabel').textContent = `${store.student.name} (${store.student.cls})`; else askStudent();
+if ($('studentLabel')) $('studentLabel').textContent = store.student ? `${store.student.name} (${store.student.cls})` : 'Guest Mode (Local Only)';
 flushEmails(); // retry any reports that failed to send earlier
 </script>
 

@@ -1058,7 +1058,9 @@
       $('statAccuracy').textContent = `${acc}%`;
       $('statXP').textContent = store.xp;
       $('activeTimeLabel').textContent = `${Math.floor(store.activeSec / 60)}m`;
-      $('studentLabel').textContent = store.student ? `${store.student.name} (${store.student.cls})` : 'Sign In';
+      if ($('studentLabel')) {
+        $('studentLabel').textContent = store.student ? `${store.student.name} (${store.student.cls})` : 'Guest Mode';
+      }
     }
 
     function updateHudUI() {
@@ -1741,12 +1743,16 @@
     });
 
     function openStudentModal() {
+      if (!$('studentModal') || !$('stuName')) {
+        if (typeof window.openStudentModal === 'function') window.openStudentModal();
+        return;
+      }
       $('stuName').value = store.student?.name || '';
       $('stuClass').value = store.student?.cls || '';
       $('studentModal').classList.replace('hidden', 'flex');
       $('stuName').focus();
     }
-    $('studentBtn').addEventListener('click', openStudentModal);
+    $('studentBtn')?.addEventListener('click', openStudentModal);
     $('cancelStudentBtn')?.addEventListener('click', () => $('studentModal').classList.replace('flex', 'hidden'));
     $('studentForm')?.addEventListener('submit', e => {
       e.preventDefault();

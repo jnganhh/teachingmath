@@ -259,6 +259,9 @@
         </div>
         <div>
           <div class="flex items-center gap-2 flex-wrap">
+            <a href="./index.html" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-sage-100 hover:bg-sage-200 text-forest border border-sage-200 transition-colors">
+              ← Learning Hub
+            </a>
             <h1 class="font-display text-xl sm:text-2xl font-bold text-sage-900 tracking-tight leading-none">
               TrigWave Studio
             </h1>
@@ -3054,6 +3057,16 @@
       nextDrill1('cos', 240);
       nextDrill2(SOLVE_BANK[4]);
       nextDrill3();
+
+      const params = new URLSearchParams(window.location.search);
+      const qUnit = params.get('unit');
+      if (qUnit === 'rad' || qUnit === 'deg') {
+        setAngleUnit(qUnit);
+      }
+      const qTab = params.get('tab');
+      if (qTab && tabs.includes(qTab)) {
+        switchTab(qTab);
+      }
     }
 
     window.addEventListener('resize', () => {

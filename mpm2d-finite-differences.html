@@ -1228,10 +1228,18 @@
       document.getElementById('statStreak').textContent = store.streak;
       document.getElementById('statTime').textContent = Math.floor(store.activeSec / 60) + ' min';
       const label = document.getElementById('studentLabel');
-      label.textContent = store.student.name ? `${store.student.name} (${store.student.cls || 'MPM2D'})` : 'Sign in (Optional)';
+      if (label) {
+        label.textContent = store.student.name ? `${store.student.name} (${store.student.cls || 'MPM2D'})` : 'Guest Mode (Local Only)';
+      }
     }
 
     function openStudentModal() {
+      if (!document.getElementById('studentModal') || !document.getElementById('stuName')) {
+        if (typeof window.openStudentModal === 'function' && window.openStudentModal !== openStudentModal) {
+          window.openStudentModal();
+        }
+        return;
+      }
       document.getElementById('stuName').value = store.student.name || '';
       document.getElementById('stuCls').value = store.student.cls || '';
       document.getElementById('studentModal').classList.remove('hidden');
