@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hok Hei Ngan — Secondary Mathematics Teaching Portfolio</title>
+  <meta name="description" content="Teaching portfolio for Hok Hei Ngan, Ontario secondary mathematics teacher. Includes an MPM2D lesson case study structured around Building Thinking Classrooms and RatioStrings.">
+  <style>
+    :root {
+      --bg: #f7f9f5;
+      --surface: #ffffff;
+      --surface-muted: #f0f5f1;
+      --surface-warm: #faf9f5;
+      --border: #d5e0d7;
+      --border-strong: #9ab3a0;
+      --ink: #14241c;
+      --ink-secondary: #3f5247;
+      --ink-muted: #596c61;
+      --accent: #2d6a4f;
+      --accent-dark: #1b4332;
+      --accent-soft: #e6f2eb;
+      --highlight: #b45309;
+      --highlight-soft: #fef3c7;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --max-w: 44rem;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-serif: Georgia, "Times New Roman", serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 1rem;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Keyboard accessibility */
+    :focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: 0.75rem;
+      top: -4rem;
+      z-index: 100;
+      background: var(--accent-dark);
+      color: #ffffff;
+      padding: 0.65rem 1rem;
+      border-radius: 8px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .skip-link:focus {
+      top: 0.75rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 1.125rem;
+    }
+
+    /* Top bar */
+    .site-header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      min-height: 3.25rem;
+      padding-top: 0.35rem;
+      padding-bottom: 0.35rem;
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--ink);
+      text-decoration: none;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .header-nav {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      flex-wrap: nowrap;
+    }
+
+    .header-nav a {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      text-decoration: none;
+      padding: 0.35rem 0.45rem;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .header-nav a:hover {
+      color: var(--accent-dark);
+      background: var(--accent-soft);
+    }
+
+    /* Anchor offset for sticky header */
+    #top,
+    #sample-lesson {
+      scroll-margin-top: 4rem;
+    }
+
+    /* Hero — designed to fit cleanly on a mobile first screen */
+    .hero {
+      padding: 1.4rem 0 1.85rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent-dark);
+      background: var(--accent-soft);
+      padding: 0.3rem 0.65rem;
+      border-radius: 999px;
+      margin-bottom: 0.9rem;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.75rem, 6vw, 2.35rem);
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+      margin: 0 0 0.9rem;
+      color: var(--ink);
+    }
+
+    .hero-lead {
+      font-size: 1.05rem;
+      color: var(--ink-secondary);
+      margin: 0 0 1.25rem;
+      max-width: 38rem;
+    }
+
+    .principles-list {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 1.5rem;
+      display: grid;
+      gap: 0.65rem;
+    }
+
+    .principles-list li {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 0.7rem 0.9rem;
+      font-size: 0.94rem;
+      color: var(--ink);
+    }
+
+    .principles-list strong {
+      color: var(--accent-dark);
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      min-height: 48px;
+      padding: 0.75rem 1.35rem;
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 1rem;
+      text-decoration: none;
+      border-radius: 10px;
+      border: 2px solid transparent;
+      box-shadow: 0 2px 8px rgba(27, 67, 50, 0.18);
+      transition: background-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-dark);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      min-height: 46px;
+      padding: 0.65rem 1.1rem;
+      background: var(--surface);
+      color: var(--accent-dark);
+      font-weight: 600;
+      font-size: 0.95rem;
+      text-decoration: none;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-strong);
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    /* Main Case Study */
+    .case-study {
+      padding: 2.25rem 0 3rem;
+    }
+
+    .section-kicker {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin: 0 0 0.35rem;
+    }
+
+    h2 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.4rem, 4.5vw, 1.85rem);
+      line-height: 1.24;
+      margin: 0 0 0.75rem;
+      color: var(--ink);
+    }
+
+    h3 {
+      font-size: 1.1rem;
+      line-height: 1.3;
+      margin: 0 0 0.5rem;
+      color: var(--ink);
+    }
+
+    p {
+      margin: 0 0 0.9rem;
+    }
+
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin: 0 0 1rem;
+    }
+
+    .meta-pill {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+    }
+
+    .framework-note {
+      font-size: 0.875rem;
+      color: var(--ink-muted);
+      background: var(--surface-warm);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 0.95rem;
+      margin-bottom: 1.75rem;
+    }
+
+    /* Lesson phase cards */
+    .phase-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 1.25rem;
+    }
+
+    .phase-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      box-shadow: 0 2px 6px rgba(20, 36, 28, 0.04);
+    }
+
+    .phase-header {
+      display: flex;
+      align-items: baseline;
+      gap: 0.65rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .phase-num {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.7rem;
+      height: 1.7rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      font-weight: 700;
+      font-size: 0.85rem;
+      font-family: var(--font-mono);
+    }
+
+    .phase-tag {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+      display: block;
+      margin-bottom: 0.15rem;
+    }
+
+    /* Diagram container */
+    .diagram-box {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.9rem;
+      margin: 0.9rem 0;
+      overflow-x: auto;
+    }
+
+    .diagram-box svg {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      margin: 0 auto;
+    }
+
+    .diagram-caption {
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      margin: 0.6rem 0 0;
+      text-align: center;
+    }
+
+    /* Prompt callout */
+    .prompt-callout {
+      background: var(--highlight-soft);
+      border: 1px solid #f5d08a;
+      border-left: 4px solid var(--highlight);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem 1rem;
+      margin: 0.9rem 0 0;
+    }
+
+    .prompt-callout-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #92400e;
+      display: block;
+      margin-bottom: 0.25rem;
+    }
+
+    .prompt-callout p {
+      margin: 0;
+      color: #451a03;
+      font-weight: 500;
+    }
+
+    /* Illustrative whiteboard reconstructions */
+    .boards-grid {
+      display: grid;
+      gap: 0.85rem;
+      margin-top: 0.9rem;
+    }
+
+    @media (min-width: 640px) {
+      .boards-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .board-card {
+      background: #fcfdfd;
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 0.9rem;
+    }
+
+    .board-label {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+      background: var(--surface-muted);
+      padding: 0.18rem 0.5rem;
+      border-radius: 4px;
+      margin-bottom: 0.5rem;
+    }
+
+    .board-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin: 0 0 0.45rem;
+      color: var(--ink);
+    }
+
+    .board-work {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      line-height: 1.55;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.6rem 0.75rem;
+      margin: 0 0 0.5rem;
+      color: var(--ink);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .board-note {
+      font-size: 0.84rem;
+      color: var(--ink-secondary);
+      margin: 0;
+    }
+
+    .illustrative-banner {
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      margin: 0.35rem 0 0;
+      font-style: italic;
+    }
+
+    /* Sequence list for consolidation */
+    .sequence-list {
+      margin: 0.75rem 0 0;
+      padding-left: 1.25rem;
+      display: grid;
+      gap: 0.5rem;
+    }
+
+    .sequence-list li {
+      color: var(--ink-secondary);
+      font-size: 0.95rem;
+    }
+
+    .sequence-list strong {
+      color: var(--ink);
+    }
+
+    /* Activity launch box */
+    .activity-box {
+      background: var(--accent-soft);
+      border: 1.5px solid #b7d7c3;
+      border-radius: var(--radius-sm);
+      padding: 1rem;
+      margin-top: 0.9rem;
+    }
+
+    .activity-box h4 {
+      margin: 0 0 0.35rem;
+      font-size: 1rem;
+      color: var(--accent-dark);
+    }
+
+    .activity-box p {
+      font-size: 0.92rem;
+      color: var(--ink-secondary);
+      margin: 0 0 0.85rem;
+    }
+
+    /* Independent check */
+    .cyu-questions {
+      margin: 0.75rem 0 0;
+      padding-left: 1.25rem;
+      display: grid;
+      gap: 0.45rem;
+      font-size: 0.95rem;
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 1.75rem 0 2.5rem;
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+    }
+
+    .footer-inner {
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .footer-links a {
+      color: var(--accent-dark);
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .footer-links a:hover {
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top">Hok Hei Ngan</a>
+      <nav class="header-nav" aria-label="Portfolio navigation">
+        <a href="#sample-lesson">Sample Lesson</a>
+        <a href="./mpm2d-trig-lesson/">RatioStrings</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section id="top" class="hero" aria-labelledby="hero-heading">
+      <div class="container">
+        <span class="eyebrow">Ontario Secondary Mathematics · Teaching Portfolio</span>
+        <h1 id="hero-heading">Students reason from structure before I name the formula.</h1>
+        <p class="hero-lead">
+          I teach Ontario secondary mathematics by launching a focused problem orally, getting students thinking in visibly random groups at vertical whiteboards, and using interactive tools to test their conjectures before formalizing notation.
+        </p>
+
+        <div class="hero-actions" style="margin-bottom: 1.35rem;">
+          <a class="btn-primary" href="#sample-lesson">
+            View a sample lesson
+            <span aria-hidden="true">↓</span>
+          </a>
+          <a class="btn-secondary" href="./mpm2d-trig-lesson/">
+            Open RatioStrings activity
+          </a>
+        </div>
+
+        <ul class="principles-list" aria-label="Core teaching approach" style="margin-bottom: 0;">
+          <li><strong>Think first, name second:</strong> Students notice invariant relationships and justify why they hold before learning vocabulary or procedures.</li>
+          <li><strong>Visible thinking for every student:</strong> Random groups at vertical surfaces make reasoning public, easier to revise, and easier to consolidate.</li>
+          <li><strong>Purposeful tech after discussion:</strong> Interactive web activities test student predictions and surface edge cases—never replacing the conversation.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="sample-lesson" class="case-study" aria-labelledby="case-study-heading">
+      <div class="container">
+        <p class="section-kicker">Sample Lesson Case Study</p>
+        <h2 id="case-study-heading">MPM2D: Why Right-Triangle Ratios Stay Constant Before Naming Trig</h2>
+
+        <div class="meta-strip" aria-label="Lesson metadata">
+          <span class="meta-pill">Course: MPM2D (Grade 10 Academic)</span>
+          <span class="meta-pill">Strand: Trigonometry &amp; Similar Triangles</span>
+          <span class="meta-pill">Tool: RatioStrings</span>
+        </div>
+
+        <p class="framework-note">
+          <strong>Lesson structure:</strong> Organized using classroom practices from Peter Liljedahl’s <em>Building Thinking Classrooms in Mathematics</em> (oral launch, visibly random groups at vertical whiteboards, keep-thinking prompts, sequenced consolidation, and a short independent check). Credited as an instructional framework; no endorsement is implied.
+        </p>
+
+        <ol class="phase-list">
+          <!-- Phase 1: Oral Launch -->
+          <li class="phase-card">
+            <div class="phase-header">
+              <span class="phase-num" aria-hidden="true">1</span>
+              <div>
+                <span class="phase-tag">Oral Launch · ~3 minutes</span>
+                <h3>Two Right Triangles, One Shared Acute Angle</h3>
+              </div>
+            </div>
+            <p>
+              Students gather standing around the front board—no notebooks, no formula sheet, and no mention of <code>sin</code>, <code>cos</code>, or <code>tan</code>. I sketch two different-sized right triangles that share the same acute angle <em>&theta;</em> and ask one question orally:
+            </p>
+            <p>
+              <strong>“These two right triangles are different sizes, but they share the same acute angle. Which side ratios stay the same across both triangles, and why must they stay the same?”</strong>
+            </p>
+
+            <div class="diagram-box">
+              <svg viewBox="0 0 560 205" role="img" aria-labelledby="launch-svg-title launch-svg-desc">
+                <title id="launch-svg-title">Two different-sized right triangles sharing an acute angle theta</title>
+                <desc id="launch-svg-desc">Small right triangle with legs 3 and 4 and hypotenuse 5 alongside a larger right triangle with legs 6 and 8 and hypotenuse 10, both marked with the same acute angle theta.</desc>
+                <!-- Small triangle: (45,165) to (185,165) to (185,60) -->
+                <polygon points="45,165 185,165 185,60" fill="#e6f2eb" stroke="#1b4332" stroke-width="2.5" stroke-linejoin="round" />
+                <!-- Right angle marker -->
+                <polyline points="171,165 171,151 185,151" fill="none" stroke="#1b4332" stroke-width="2" />
+                <!-- Angle arc theta -->
+                <path d="M 80,165 A 35,35 0 0 0 73,144" fill="none" stroke="#b45309" stroke-width="2.5" />
+                <text x="88" y="156" font-family="Georgia, serif" font-style="italic" font-size="16" font-weight="700" fill="#92400e">&theta;</text>
+                <!-- Labels small -->
+                <text x="115" y="186" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="700" fill="#14241c">4</text>
+                <text x="200" y="117" text-anchor="start" font-family="sans-serif" font-size="14" font-weight="700" fill="#14241c">3</text>
+                <text x="103" y="102" text-anchor="end" font-family="sans-serif" font-size="14" font-weight="700" fill="#14241c">5</text>
+                <text x="115" y="28" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="600" fill="#3f5247">Triangle A</text>
+
+                <!-- Large triangle: (275,165) to (505,165) to (505,25) -->
+                <polygon points="275,165 505,165 505,25" fill="#e6f2eb" stroke="#1b4332" stroke-width="2.5" stroke-linejoin="round" />
+                <!-- Right angle marker -->
+                <polyline points="489,165 489,149 505,149" fill="none" stroke="#1b4332" stroke-width="2" />
+                <!-- Angle arc theta -->
+                <path d="M 315,165 A 40,40 0 0 0 307,145" fill="none" stroke="#b45309" stroke-width="2.5" />
+                <text x="324" y="156" font-family="Georgia, serif" font-style="italic" font-size="16" font-weight="700" fill="#92400e">&theta;</text>
+                <!-- Labels large -->
+                <text x="390" y="186" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="700" fill="#14241c">8</text>
+                <text x="520" y="100" text-anchor="start" font-family="sans-serif" font-size="14" font-weight="700" fill="#14241c">6</text>
+                <text x="378" y="84" text-anchor="end" font-family="sans-serif" font-size="14" font-weight="700" fill="#14241c">10</text>
+                <text x="390" y="28" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="600" fill="#3f5247">Triangle B (scaled copy)</text>
+              </svg>
+              <p class="diagram-caption">Launch prompt: compare ratios within each triangle before naming sine, cosine, or tangent.</p>
+            </div>
+          </li>
+
+          <!-- Phase 2: Visibly Random Groups at Vertical Whiteboards -->
+          <li class="phase-card">
+            <div class="phase-header">
+              <span class="phase-num" aria-hidden="true">2</span>
+              <div>
+                <span class="phase-tag">Vertical Whiteboards · ~15 minutes</span>
+                <h3>Visibly Random Groups &amp; Illustrative Board Work</h3>
+              </div>
+            </div>
+            <p>
+              Students draw cards into visibly random groups of three and move to vertical non-permanent whiteboards (one marker per group, rotating the writer). Because work is upright and erasable, groups test ratios quickly and borrow ideas across boards without waiting for teacher approval.
+            </p>
+            <p class="illustrative-banner">
+              Note: The whiteboard excerpts below are illustrative reconstructions of typical MPM2D strategies—not photographs or quotes from specific students.
+            </p>
+
+            <div class="boards-grid">
+              <div class="board-card">
+                <span class="board-label">Illustrative Reconstruction · Board 1</span>
+                <p class="board-title">Numerical ratio check</p>
+                <div class="board-work">Triangle A: 3/5 = 0.6, 4/5 = 0.8, 3/4 = 0.75
+Triangle B: 6/10 = 0.6, 8/10 = 0.8, 6/8 = 0.75
+All 3 ratios match! Even flipped (5/3 = 10/6).</div>
+                <p class="board-note">Notices invariance across both triangles, but has not yet explained <em>why</em> it must hold for any size.</p>
+              </div>
+
+              <div class="board-card">
+                <span class="board-label">Illustrative Reconstruction · Board 2</span>
+                <p class="board-title">AA similarity &amp; scale-factor cancellation</p>
+                <div class="board-work">Both have 90° and θ → similar (AA~).
+Sides of B are k times sides of A:
+(k·3) / (k·5) = 3/5   (k cancels out!)</div>
+                <p class="board-note">Connects Grade 10 similar triangles to ratio invariance: scaling multiplies numerator and denominator by the same factor <em>k</em>.</p>
+              </div>
+            </div>
+
+            <div class="prompt-callout">
+              <span class="prompt-callout-label">Keep-Thinking Prompt (for groups ready to extend)</span>
+              <p>
+                “If we scale the triangle by 3.5, do your ratios change? What <em>has</em> to change in the triangle to make the ratio 3/5 change—and can you sketch a right triangle with a different acute angle that still has the same ratio?”
+              </p>
+            </div>
+          </li>
+
+          <!-- Phase 3: Testing Predictions with RatioStrings -->
+          <li class="phase-card">
+            <div class="phase-header">
+              <span class="phase-num" aria-hidden="true">3</span>
+              <div>
+                <span class="phase-tag">Interactive Verification · ~8 minutes</span>
+                <h3>Testing Student Predictions in RatioStrings</h3>
+              </div>
+            </div>
+            <p>
+              Only <em>after</em> groups have argued their conjectures on the boards do we open <strong>RatioStrings</strong>. Students predict what will happen when the triangle scales continuously versus when the acute angle changes, then use the interactive Ratio Explorer and problem strings to test those predictions in real time.
+            </p>
+
+            <div class="activity-box">
+              <h4>RatioStrings: Algebra, Similar Triangles &amp; Trig Lesson</h4>
+              <p>
+                Bridges proportional algebra, similar triangles, and primary trigonometric ratios with classroom problem strings and a live Ratio Explorer.
+              </p>
+              <a class="btn-primary" href="./mpm2d-trig-lesson/">
+                Open RatioStrings activity
+                <span aria-hidden="true">→</span>
+              </a>
+            </div>
+          </li>
+
+          <!-- Phase 4: Consolidation -->
+          <li class="phase-card">
+            <div class="phase-header">
+              <span class="phase-num" aria-hidden="true">4</span>
+              <div>
+                <span class="phase-tag">Consolidation · ~10 minutes</span>
+                <h3>Selecting and Sequencing Boards Before Naming Ratios</h3>
+              </div>
+            </div>
+            <p>
+              While circulating, I choose two or three boards to anchor a brief gallery walk—always moving from concrete noticing to general justification before introducing vocabulary:
+            </p>
+            <ol class="sequence-list">
+              <li><strong>Start with numerical invariance (Board 1):</strong> Confirm that every group got the same decimal values regardless of triangle size, so the whole class shares the observation.</li>
+              <li><strong>Move to algebraic justification (Board 2):</strong> Highlight AA similarity and <code>(k·opp)/(k·hyp) = opp/hyp</code> so students see <em>why</em> the angle alone determines each ratio.</li>
+              <li><strong>Name the ratios last:</strong> Once students agree that each ratio depends only on the angle <em>&theta;</em>, label them <code>sin &theta;</code>, <code>cos &theta;</code>, and <code>tan &theta;</code> as shorthand for the three invariant ratios they already proved.</li>
+            </ol>
+          </li>
+
+          <!-- Phase 5: Independent Check -->
+          <li class="phase-card">
+            <div class="phase-header">
+              <span class="phase-num" aria-hidden="true">5</span>
+              <div>
+                <span class="phase-tag">Independent Check · ~5 minutes</span>
+                <h3>Check Your Understanding: Rotated Right Triangle</h3>
+              </div>
+            </div>
+            <p>
+              Before leaving, students individually complete a short check using a <strong>rotated</strong> right triangle. Rotating the triangle prevents students from relying on “horizontal = adjacent, vertical = opposite” and checks whether they can orient sides relative to the marked angle.
+            </p>
+
+            <div class="diagram-box">
+              <svg viewBox="0 0 360 190" role="img" aria-labelledby="cyu-svg-title cyu-svg-desc">
+                <title id="cyu-svg-title">Rotated right triangle for independent check</title>
+                <desc id="cyu-svg-desc">A right triangle rotated so its hypotenuse of length 13 is horizontal along the bottom, with legs 5 and 12 meeting at the top right angle, and acute angle alpha marked at the bottom-right vertex.</desc>
+                <!-- Vertices: Left (55,150), Right (305,150), Top-left-ish right angle at (105,40) -->
+                <!-- Check right angle: vector (55-105, 150-40) = (-50, 110); vector (305-105, 150-40) = (200, 110). Let's make an exact 5-12-13 right triangle! -->
+                <!-- Hypotenuse along bottom: A=(50,150) to B=(310,150), length 260 (20*13). -->
+                <!-- Leg AC = 5*20 = 100, Leg BC = 12*20 = 240. -->
+                <!-- x_C = 50 + (100^2)/260 = 50 + 38.46 = 88.5; y_C = 150 - (100*240)/260 = 150 - 92.3 = 57.7 -->
+                <polygon points="50,150 310,150 88.5,57.7" fill="#e6f2eb" stroke="#1b4332" stroke-width="2.5" stroke-linejoin="round" />
+                <!-- Right angle marker at C(88.5, 57.7) -->
+                <!-- Unit vec CA = (-0.385, 0.923), CB = (0.923, 0.385); step 14 -->
+                <!-- P1 = (88.5 - 5.4, 57.7 + 12.9) = (83.1, 70.6) -->
+                <!-- P2 = (83.1 + 12.9, 70.6 + 5.4) = (96.0, 76.0) -->
+                <!-- P3 = (88.5 + 12.9, 57.7 + 5.4) = (101.4, 63.1) -->
+                <polyline points="83.1,70.6 96.0,76.0 101.4,63.1" fill="none" stroke="#1b4332" stroke-width="2" />
+                <!-- Angle arc alpha at B(310,150) -->
+                <path d="M 265,150 A 45,45 0 0 1 268.5,132.7" fill="none" stroke="#b45309" stroke-width="2.5" />
+                <text x="252" y="143" font-family="Georgia, serif" font-style="italic" font-size="16" font-weight="700" fill="#92400e">&alpha;</text>
+                <!-- Side labels -->
+                <text x="58" y="102" text-anchor="end" font-family="sans-serif" font-size="14" font-weight="700" fill="#14241c">5</text>
+                <text x="208" y="94" text-anchor="start" font-family="sans-serif" font-size="14" font-weight="700" fill="#14241c">12</text>
+                <text x="180" y="172" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="700" fill="#14241c">13</text>
+              </svg>
+              <p class="diagram-caption">Independent check: hypotenuse is horizontal so students must orient sides from angle &alpha;.</p>
+            </div>
+
+            <ol class="cyu-questions">
+              <li>Without a calculator, write the exact ratios for <code>sin &alpha;</code>, <code>cos &alpha;</code>, and <code>tan &alpha;</code>.</li>
+              <li>If this triangle were enlarged by a scale factor of 4, explain in one sentence why <code>sin &alpha;</code> would not change.</li>
+            </ol>
+          </li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p style="margin: 0;">
+        <strong>Hok Hei Ngan</strong> · Secondary Mathematics Teaching Portfolio (First Pass — MPM2D).
+      </p>
+      <div class="footer-links">
+        <a href="./mpm2d-trig-lesson/">Open RatioStrings (MPM2D)</a>
+        <a href="./index.html">Browse full interactive Learning Hub</a>
+        <a href="#top">Back to top</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
